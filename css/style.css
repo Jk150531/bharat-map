@@ -776,7 +776,7 @@ body.is-gene-mode #atlas { cursor: crosshair; }
 
 /* 断代跳转菜单（顶栏「断代」按钮） */
 .stage-menu {
-  position: absolute; right: 210px; top: calc(100% - 2px); width: 246px; z-index: 41;
+  position: fixed; left: 0; top: 0; width: 246px; z-index: 60;
   background: rgba(250, 245, 235, .98); border: 1px solid var(--hairline-strong);
   border-radius: 10px; box-shadow: var(--card-shadow); padding: 6px;
   max-height: min(70vh, 560px); overflow-y: auto; scrollbar-width: thin;
@@ -853,4 +853,10 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 @media (max-width: 380px) {
   html[lang="en"] .seal-mark { font-size: 16.5px; line-height: 1.14; letter-spacing: 0; max-width: 132px; display: block; }
   html[lang="en"] #site-heading { gap: 9px; }
+}
+
+/* 「断代」按钮打开态 */
+#btn-panel[aria-expanded="true"] {
+  background: rgba(181, 69, 47, .12); color: var(--vermilion);
+  border-color: rgba(181, 69, 47, .32);
 }

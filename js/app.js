@@ -2615,7 +2615,20 @@
     function setStageMenu(open) {
       const menu = $("#stage-menu");
       if (!menu) return;
-      if (open) renderStageMenu();
+      if (open) {
+        renderStageMenu();
+        // 锚在「断代」按钮下方，右缘对齐按钮右缘，向左展开；越界时夹回视口
+        const btn = $("#btn-panel");
+        const b = btn.getBoundingClientRect();
+        const w = menu.offsetWidth || 260;
+        const h = menu.offsetHeight || 420;
+        let left = b.right - w;
+        left = Math.max(10, Math.min(left, window.innerWidth - w - 10));
+        let top = b.bottom + 6;
+        if (top + h > window.innerHeight - 8) top = Math.max(10, window.innerHeight - h - 8);
+        menu.style.left = Math.round(left) + "px";
+        menu.style.top = Math.round(top) + "px";
+      }
       menu.classList.toggle("is-hidden", !open);
       $("#btn-panel").setAttribute("aria-expanded", String(open));
     }
