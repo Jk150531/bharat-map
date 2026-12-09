@@ -280,7 +280,10 @@ ul { list-style: none; }
 #act-toggle-pane:hover { background: #fffdf6; color: var(--text-main); }
 .tp-arrow { font-size: 11px; line-height: 1; opacity: .7; }
 .tp-label { writing-mode: vertical-rl; font-size: 10.5px; letter-spacing: .14em; }
-#workspace-body.pane-closed #chronicle-pane { display: none; }
+#workspace-body.pane-closed #chronicle-pane.pane-fade { animation: paneFade .22s ease-out; }
+@keyframes paneFade { from { opacity: .35; } to { opacity: 1; } }
+
+#chronicle-pane { display: none; }
 #workspace-body.pane-closed #act-toggle-pane .tp-arrow { transform: rotate(180deg); }
 
 .map-foot {

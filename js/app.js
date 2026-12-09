@@ -14,6 +14,7 @@
   let DATA = null;              // stages.json
   let FIGURES = {};             // figures.json
   let PALEO = null;             // paleo.json：旧岸线与没入海中的港口
+  let RIVERS_GEO = null;        // rivers.json，河名每帧按避让重排
   let GENE = null;              // genealogy.json（大区沿革）
   let CORR = null;              // corridors.json（商道）
   let REGIONS = null;           // regions.json（含名）
@@ -460,29 +461,51 @@
     "Tarim": "塔里木河", "Yarlung": "雅鲁藏布江", "Salween": "萨尔温江", "Ayeyarwady": "伊洛瓦底江"
   };
 
-  function buildRiverLabels(geo) {
+  function renderRiverLabels() {
     const g = $("#gl-rivers");
-    if (!g) return;
+    const geo = RIVERS_GEO;
+    if (!g || !geo) return;
+    g.querySelectorAll(".river-lbl").forEach(n => n.remove());
+    const taken = (labelBoxes || []).slice();
     const parts = [];
-    (geo.features || []).forEach(f => {
+    const MAJOR = ["Ganges", "Indus", "Brahmaputra", "Yamuna", "Narmada", "Godävari", "Krishna", "Cauvery"];
+    const feats = (geo.features || []).slice().sort((a, b) => {
+      const ia = MAJOR.indexOf(a.properties.name), ib = MAJOR.indexOf(b.properties.name);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+    feats.forEach(f => {
       const nm = f.properties.name;
       if (!nm || !RIVER_ZH[nm]) return;
+      const isMajor = MAJOR.indexOf(nm) >= 0;
       const polys = f.geometry.type === "LineString" ? [f.geometry.coordinates] : f.geometry.coordinates;
-      let best = null, bestLen = 0;
+      let pts = null, total = 0;
       polys.forEach(line => {
-        for (let i = 1; i < line.length; i++) {
-          const a = line[i - 1], b = line[i];
-          const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-          if (len > bestLen) { bestLen = len; best = [a, b]; }
-        }
+        if (!Array.isArray(line) || !Array.isArray(line[0]) || typeof line[0][0] !== "number") return;
+        let L = 0;
+        for (let i = 1; i < line.length; i++) L += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
+        if (L > total) { total = L; pts = line; }
       });
-      if (!best || bestLen < 1.2) return;
-      const lon = (best[0][0] + best[1][0]) / 2, lat = (best[0][1] + best[1][1]) / 2;
+      if (!pts || total < 2.5) return;
+      // 取总长一半处的点，比「最长单段」更居中
+      let acc = 0, mid = pts[0];
+      for (let i = 1; i < pts.length; i++) {
+        const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        if (acc + d >= total / 2) { mid = pts[i]; break; }
+        acc += d;
+      }
+      const lon = mid[0], lat = mid[1];
       if (lon < BBOX[0] || lon > BBOX[2] || lat < BBOX[1] || lat > BBOX[3]) return;
-      const x = proj.x(lon), y = proj.y(lat);
+      const x = proj.x(lon), y = proj.y(lat) - (isMajor ? 5 : 0);
       let label = LANG === "en" ? nm.replace(/\s+/g, " ").trim() : RIVER_ZH[nm];
       if (LANG === "en" && label.length > 16) label = label.split(" ")[0];
-      parts.push(`<text class="river-lbl" data-lx="${x.toFixed(1)}" data-ly="${y.toFixed(1)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" font-size="8.6" font-style="italic" fill="#54798c" fill-opacity=".92" stroke="rgba(248,243,232,.8)" stroke-width="2.2" paint-order="stroke" text-anchor="middle">${label}</text>`);
+      const lw = label.length * 8.6 * (LANG === "en" ? 0.56 : 1.0);
+      const box = { x: x - lw / 2, y: y - 5.5, w: lw, h: 11 };
+      const pad = 3;
+      // 主要大河即便贴着国名也照标；支流一律避让
+      const hits = !isMajor && taken.some(b => !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
+      if (hits) return;
+      taken.push(box);
+      parts.push(`<text class="river-lbl" data-lx="${x.toFixed(1)}" data-ly="${y.toFixed(1)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" font-size="9.2" font-style="italic" fill="#3d6274" fill-opacity=".95" stroke="rgba(250,246,236,.95)" stroke-width="2.8" paint-order="stroke" text-anchor="middle">${label}</text>`);
     });
     g.insertAdjacentHTML("beforeend", parts.join(""));
   }
@@ -499,7 +522,8 @@
       out += `<path d="${d}" fill="none" stroke="#6e93a4" stroke-width="${w}" stroke-opacity="0.62" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
     });
     g.innerHTML = out;
-    buildRiverLabels(geo);
+    RIVERS_GEO = geo;
+    renderRiverLabels();
   }
 
 
@@ -597,7 +621,13 @@
     $("#lg-caption").textContent = (capTxt && capTxt !== stageTxt) ? capTxt : "";
     $("#lg-years").textContent = fmtSpan(st.from, st.to);
 
-    // 右面板
+    // 右面板（换帧时轻轻淡入，避免硬切）
+    const paneEl = $("#chronicle-pane");
+    if (paneEl && !opt.silent) {
+      paneEl.classList.remove("pane-fade");
+      void paneEl.offsetWidth;
+      paneEl.classList.add("pane-fade");
+    }
     renderPanel(st, frame);
 
     // 地图
@@ -753,6 +783,7 @@
     });
 
 
+    labelBoxes = boxes;
     applyLabelScale(true);
   }
 
@@ -898,6 +929,7 @@
     });
 
     renderLabels(snap, totalArea);
+    renderRiverLabels();
     applyLabelScale(true);
     updateScaleBar(true);
     renderLegend(snap);
@@ -2418,6 +2450,7 @@
     if (geneMode) { if (geneKey) renderGenealogy(geneKey); else genePlaceholder(); }
     if (CORR) buildCorridors(CORR);
     buildPaleo();
+    if (RIVERS_GEO) buildRivers(RIVERS_GEO);
 
     if (DATA) {
       buildTimeline();
