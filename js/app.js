@@ -171,6 +171,40 @@
   }
 
   /* ---------------- 加载 ---------------- */
+
+  /* 海面装饰：波特兰海图式罗盘玫瑰 + 恒向线，只落在空白海面 */
+  function buildSeaOrnament() {
+    const g = $("#gl-sea-orn");
+    if (!g) return;
+    const cx = proj.x(63.2), cy = proj.y(3.2);   // 阿拉伯海西南空白处
+    const R = 96;
+    const NS = "http://www.w3.org/2000/svg";
+    const parts = [];
+    // 恒向线：十六向，极淡
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const L = 2600;
+      parts.push(`<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${(cx + Math.cos(a) * L).toFixed(1)}" y2="${(cy + Math.sin(a) * L).toFixed(1)}" stroke="#5a6f78" stroke-width="1.1" opacity="0.07"/>`);
+    }
+    // 罗盘玫瑰：8 长 8 短
+    const star = (r1, r2, n, rot, fill, op) => {
+      let d = "";
+      for (let i = 0; i < n * 2; i++) {
+        const a = rot + (i / (n * 2)) * Math.PI * 2;
+        const r = i % 2 === 0 ? r1 : r2;
+        d += `${i === 0 ? "M" : "L"}${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`;
+      }
+      return `<path d="${d}Z" fill="${fill}" opacity="${op}"/>`;
+    };
+    parts.push(star(R, R * 0.16, 8, -Math.PI / 2, "#4f6570", 0.14));
+    parts.push(star(R * 0.62, R * 0.1, 8, -Math.PI / 2 + Math.PI / 8, "#3f5560", 0.2));
+    parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${R.toFixed(1)}" fill="none" stroke="#4f6570" stroke-width="1.2" opacity="0.16"/>`);
+    parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(R * 1.06).toFixed(1)}" fill="none" stroke="#4f6570" stroke-width="0.8" opacity="0.1"/>`);
+    g.innerHTML = parts.join("");
+    const cb = $("#chk-sea-orn");
+    g.style.display = (cb && !cb.checked) ? "none" : "";
+  }
+
   async function boot() {
     initProjection();
     buildTimelineStatic();
@@ -204,6 +238,7 @@
     ri.setAttribute("x", rx1.toFixed(1)); ri.setAttribute("y", ry1.toFixed(1));
     ri.setAttribute("width", (rx2 - rx1).toFixed(1)); ri.setAttribute("height", (ry2 - ry1).toFixed(1));
     buildGraticule();
+    buildSeaOrnament();
     if (regions) buildRegions(regions);
     if (rivers) buildRivers(rivers);
     if (corridors) buildCorridors(corridors);
@@ -1068,6 +1103,30 @@
     stage.style.transform = `translate3d(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px, 0) scale(${transform.k.toFixed(3)})`;
   }
 
+  /* 平滑缩放补间：200ms 缓动，锚点保持在指针下 */
+  function animateZoom(clientX, clientY, targetK) {
+    const { r } = vbBox();
+    const k0 = transform.k, x0 = transform.x, y0 = transform.y;
+    const k1 = Math.max(1, Math.min(6, targetK));
+    const u = clientX - r.left, v = clientY - r.top;
+    const x1 = u - (u - x0) * (k1 / k0);
+    const y1 = v - (v - y0) * (k1 / k0);
+    const t0 = performance.now(), dur = 220;
+    const atlas = $("#atlas");
+    atlas.classList.add("is-camera-moving");
+    const step = () => {
+      const t = Math.min(1, (performance.now() - t0) / dur);
+      const e = 1 - Math.pow(1 - t, 3);
+      transform.x = x0 + (x1 - x0) * e;
+      transform.y = y0 + (y1 - y0) * e;
+      transform.k = k0 + (k1 - k0) * e;
+      applyTransform();
+      if (t < 1) requestAnimationFrame(step);
+      else atlas.classList.remove("is-camera-moving");
+    };
+    requestAnimationFrame(step);
+  }
+
   function bindUI() {
     const svg = $("#atlas");
     let drag = null, svgRect = null, rafId = 0, pending = null, idleTimer = 0;
@@ -1079,47 +1138,161 @@
       idleTimer = setTimeout(() => { svg.classList.remove("is-camera-moving"); }, 160);
     }
 
+    /* 指针登记：单指拖动 / 双指捏合 / 松手惯性 */
+    const pointers = new Map();
+    let pinch = null, glide = 0, lastTap = 0, lastTapXY = null;
+
+    function flushCamera() {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        if (!pending) return;
+        transform.x = pending.x; transform.y = pending.y;
+        if (pending.k != null) transform.k = pending.k;
+        applyTransform();
+      });
+    }
+
+    function pinchStart() {
+      const pts = [...pointers.values()];
+      const a = pts[0], b = pts[1];
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const { r, vb, sc } = vbBox();
+      pinch = {
+        d0: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+        k0: transform.k,
+        cx: (mx - r.left - transform.x) / (transform.k * sc) + vb.x,
+        cy: (my - r.top - transform.y) / (transform.k * sc) + vb.y
+      };
+      drag = null; pending = null;
+      if (glide) { cancelAnimationFrame(glide); glide = 0; }
+      markMoving();
+    }
+
     svg.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse") { pointers.clear(); pinch = null; }   // 清掉触摸残留
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      svg.setPointerCapture(e.pointerId);
+      if (pointers.size === 2) { pinchStart(); svg.classList.add("dragging"); return; }
+      if (pointers.size > 2) return;
       svgRect = svg.getBoundingClientRect();
-      const base = { x: e.clientX, y: e.clientY, tx: transform.x, ty: transform.y, moved: 0 };
+      if (glide) { cancelAnimationFrame(glide); glide = 0; }
+      const base = { x: e.clientX, y: e.clientY, tx: transform.x, ty: transform.y, moved: 0, t: performance.now(), vx: 0, vy: 0 };
       if (e.target.closest(".polity") || e.target.closest(".ms-dot")) drag = base;
       else drag = Object.assign(base, { pan: true });
-      svg.setPointerCapture(e.pointerId);
       svg.classList.add("dragging");
     });
 
     svg.addEventListener("pointermove", e => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (pinch && pointers.size >= 2) {
+        const pts = [...pointers.values()];
+        const a = pts[0], b = pts[1];
+        const d = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+        const k = Math.max(1, Math.min(6, pinch.k0 * (d / pinch.d0)));
+        const { r, vb, sc } = vbBox();
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        pending = {
+          x: (mx - r.left) - (pinch.cx - vb.x) * sc * k,
+          y: (my - r.top) - (pinch.cy - vb.y) * sc * k,
+          k
+        };
+        markMoving();
+        flushCamera();
+        return;
+      }
+
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
       if (drag.moved <= 4 && !drag.pan) return;
+      const now = performance.now(), dt = Math.max(1, now - drag.t);
+      drag.vx = ((e.clientX - drag.lastX) || 0) / dt;
+      drag.vy = ((e.clientY - drag.lastY) || 0) / dt;
+      drag.lastX = e.clientX; drag.lastY = e.clientY; drag.t = now;
       pending = { x: drag.tx + dx, y: drag.ty + dy, k: transform.k };
-      if (rafId) return;
       markMoving();
-      rafId = requestAnimationFrame(() => {
-        rafId = 0;
-        if (!pending) return;
-        transform.x = pending.x; transform.y = pending.y; transform.k = pending.k;
-        applyTransform();
-      });
+      flushCamera();
     });
 
-    const endDrag = () => {
+    function endDrag(e) {
+      if (e && e.pointerId != null) pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinch = null;
+      if (pointers.size > 0) return;             // 还有手指按着，继续
+      const wasDrag = drag;
       drag = null; svgRect = null;
+      if (pointers.size === 1) {
+        const p = [...pointers.values()][0];
+        drag = { x: p.x, y: p.y, tx: transform.x, ty: transform.y, moved: 0, pan: true, lastX: p.x, lastY: p.y, t: performance.now(), vx: 0, vy: 0 };
+      }
       svg.classList.remove("dragging");
       if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-      if (pending) { transform.x = pending.x; transform.y = pending.y; transform.k = pending.k; pending = null; applyTransform(); }
+      if (pending) { transform.x = pending.x; transform.y = pending.y; if (pending.k != null) transform.k = pending.k; pending = null; applyTransform(); }
       clearTimeout(idleTimer);
       svg.classList.remove("is-camera-moving");
-    };
+
+      // 松手惯性：仅平移、速度足够时滑行，120ms 内衰减到停
+      if (wasDrag && wasDrag.pan && wasDrag.lastX != null) {
+        let vx = wasDrag.vx || 0, vy = wasDrag.vy || 0;
+        if (Math.hypot(vx, vy) > 0.25) {
+          const t0 = performance.now();
+          const step = () => {
+            const t = (performance.now() - t0) / 1000;
+            const damp = Math.exp(-t * 7);
+            if (damp < 0.04) { glide = 0; applyTransform(); return; }
+            transform.x += vx * 22 * damp;
+            transform.y += vy * 22 * damp;
+            applyTransform();
+            glide = requestAnimationFrame(step);
+          };
+          markMoving();
+          glide = requestAnimationFrame(step);
+        }
+      }
+    }
     svg.addEventListener("pointerup", endDrag);
     svg.addEventListener("pointercancel", endDrag);
+
+    // 双击 / 双触：放大到 1.9 倍，已在 2.6 倍以上则复位
+    svg.addEventListener("dblclick", e => {
+      e.preventDefault();
+      if (typeof geneMode !== "undefined" && geneMode) return;
+      if (transform.k > 2.6) { transform = { k: 1, x: 0, y: 0 }; applyTransform(); return; }
+      animateZoom(e.clientX, e.clientY, 1.9);
+    });
 
     svg.addEventListener("wheel", e => {
       e.preventDefault();
       markMoving();
       zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.15 : 0.87, svgRect || svg.getBoundingClientRect());
     }, { passive: false });
+
+    const shareBtn = $("#btn-share-link");
+    if (shareBtn) shareBtn.addEventListener("click", async () => {
+      const q = new URLSearchParams(location.search);
+      if (curFrame) q.set("f", curFrame);
+      q.delete("year");
+      if (LANG === "en") q.set("lang", "en"); else q.delete("lang");
+      const url = location.origin + location.pathname + "?" + q.toString();
+      const tip = $("#tooltip");
+      let ok = false;
+      try { await navigator.clipboard.writeText(url); ok = true; } catch (err) { ok = false; }
+      if (!ok) {
+        const ta = document.createElement("textarea");
+        ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+        ta.remove();
+      }
+      const pop = $("#more-popover"); if (pop) pop.classList.add("is-hidden");
+      if (tip) {
+        tip.innerHTML = ok ? (LANG === "en" ? "Link copied" : "链接已复制") : url;
+        tip.classList.add("is-toast", "on");
+        setTimeout(() => tip.classList.remove("is-toast", "on"), 1600);
+      }
+    });
 
     const resetView = () => { transform = { k: 1, x: 0, y: 0 }; applyTransform(); };
     const btnReset = $("#act-reset-camera");
@@ -1176,6 +1349,7 @@
     bindLayer("#chk-events", () => { const st = curStage, fr = curFrame ? stageOfFrame(curFrame).frames.find(f => f.id === curFrame) : null; if (st && fr) renderMilestones(st, fr); });
     bindLayer("#chk-terrain", v => { $("#relief-img").style.display = v ? "" : "none"; $("#veil").style.display = v ? "" : "none"; });
     bindLayer("#chk-graticule", v => { $("#gl-graticule").style.display = v ? "" : "none"; });
+    bindLayer("#chk-sea-orn", v => { const g = $("#gl-sea-orn"); if (g) g.style.display = v ? "" : "none"; });
     bindLayer("#chk-regions", v => { const el = $("#gl-regions"); if (el) el.style.display = v ? "" : "none"; });
     bindLayer("#chk-rivers", v => { const el = $("#gl-rivers"); if (el) el.style.display = v ? "" : "none"; });
     const gc = $("#chk-ghost"); if (gc) gc.addEventListener("change", () => renderGhost());
@@ -1245,6 +1419,34 @@
     // 触屏：点击空白收起
     svg.addEventListener("click", e => {
       if (!e.target.closest(".polity") && !e.target.closest(".ms-dot")) highlightPolity(null);
+    });
+
+    // 键盘：←/→ 逐帧、空格播放、+/- 缩放、0 复位
+    document.addEventListener("keydown", e => {
+      const t = e.target;
+      const tag = (t && t.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select" || (t && t.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const box = vbBox().r;
+      const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        if (!DATA) return;
+        const ids = flatFrames();
+        const i = ids.indexOf(curFrame);
+        if (i < 0) return;
+        const n = i + (e.key === "ArrowRight" ? 1 : -1);
+        if (n < 0 || n >= ids.length) return;
+        e.preventDefault(); stopPlay(); gotoFrame(ids[n]);
+      } else if (e.code === "Space" && tag !== "button") {
+        e.preventDefault(); togglePlay();
+      } else if (e.key === "+" || e.key === "=") {
+        e.preventDefault(); animateZoom(cx, cy, transform.k * 1.3);
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault(); animateZoom(cx, cy, transform.k / 1.3);
+      } else if (e.key === "0") {
+        e.preventDefault();
+        transform = { k: 1, x: 0, y: 0 }; applyTransform();
+      }
     });
   }
 
