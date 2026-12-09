@@ -290,6 +290,18 @@
       }
       return `<path d="${d}" fill="none" stroke="#f0f7f9" stroke-width="1.1" opacity="${op}" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
     };
+    // 版画浪：三处空海放浪头，取原站那种铜版/浮世的味
+    const wavePlate = (lon, lat, w, rot, flip, op) => {
+      const cx = proj.x(lon), cy = proj.y(lat);
+      const h = w * 0.614;
+      const fx = flip ? -1 : 1;
+      return `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot}) scale(${fx} 1) translate(${(-w / 2).toFixed(1)} ${(-h / 2).toFixed(1)})" opacity="${op}">`
+        + `<image href="assets/wave.png" width="${w.toFixed(0)}" height="${h.toFixed(0)}" preserveAspectRatio="none"/></g>`;
+    };
+    parts.push(wavePlate(60.4, 12.6, 1360, -8, false, 0.6));
+    parts.push(wavePlate(91.8, 7.6, 1180, 7, true, 0.52));
+    parts.push(wavePlate(77.0, -0.6, 1250, 2, false, 0.44));
+
     // 海纹簇：经度、纬度、长度、振幅、倾角、行数、不透明度
     const CLUSTERS = [
       [62.4, 21.0, 380, 6.5, -0.12, 6, 0.3], [58.8, 17.4, 420, 6.8, -0.09, 6, 0.28],
@@ -302,7 +314,7 @@
       [79.6, 0.8, 440, 6.6, 0.0, 5, 0.24], [70.2, 6.6, 340, 5.8, -0.02, 4, 0.2],
       [96.4, 6.0, 320, 5.6, 0.05, 4, 0.2]
     ];
-    CLUSTERS.forEach(c => parts.push(cluster(c[0], c[1], c[2] * 0.55, c[3], c[4], 3, c[6] * 0.5)));
+    CLUSTERS.slice(0, 8).forEach(c => parts.push(cluster(c[0], c[1], c[2] * 0.4, c[3], c[4], 2, c[6] * 0.4)));
 
 
     const SEA_FIELDS = [
@@ -486,7 +498,13 @@
     // 左卡
     const li = st.frames.findIndex(f => f.id === fid);
     $("#lg-stage").textContent = LANG === "en" ? st.en : st.zh;
-    $("#lg-idx").textContent = `${st.frames[li].id === fid ? li + 1 : li + 1} / ${totalFrames()}`;
+    $("#lg-idx").textContent = `${li + 1} / ${totalFrames()}`;
+    const tlc = $("#tl-cur");
+    if (tlc) tlc.textContent = `${fmtSpan(st.from, st.to)} · ${LANG === "en" ? st.en : st.zh}`;
+    const dots = $("#lg-dots");
+    if (dots) {
+      dots.innerHTML = st.frames.map((f, i) => `<i class="${i === li ? "on" : ""}"></i>`).join("");
+    }
     const capTxt = (LANG === "en" && frame.caption_en) ? frame.caption_en : frame.caption;
     const stageTxt = LANG === "en" ? st.en : st.zh;
     $("#lg-caption").textContent = (capTxt && capTxt !== stageTxt) ? capTxt : "";
@@ -593,7 +611,7 @@
       const name = LANG === "en" ? p.en : p.zh;
       const anchor = labelAnchor(p);
       const fsBase = share > 0.16 ? 20 : share > 0.09 ? 17 : share > 0.04 ? 14.5 : 12;
-      const fs = LANG === "en" ? fsBase * 1.06 : fsBase;
+      const fs = LANG === "en" ? fsBase * 1.16 : fsBase;
       const w = name.length * fs * (LANG === "en" ? 0.56 : 1.02);
       const h = fs * 1.2;
       const box = { x: anchor[0] - w / 2, y: anchor[1] - h / 2, w, h };

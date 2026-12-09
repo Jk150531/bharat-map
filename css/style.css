@@ -132,7 +132,7 @@ ul { list-style: none; }
 }
 #svg-stage-wrap.dragging { cursor: grabbing; }
 #atlas { display: block; width: 100%; height: 100%; }
-#relief-img { filter: saturate(.62) brightness(1) contrast(.92); }
+#relief-img { filter: saturate(.82) brightness(1.02) contrast(1.07); }
 #veil { pointer-events: none; }
 #ocean-tile { display: none; }
 .graticule { opacity: .15; }
@@ -141,8 +141,8 @@ ul { list-style: none; }
 #gl-polities { filter: saturate(.86); }
 #gl-polities path { stroke: rgba(43, 38, 34, .28); stroke-width: .7; stroke-linejoin: round; }
 #gl-labels text {
-  fill: #211c17; fill-opacity: .93; font-family: var(--serif-stack); font-weight: 700;
-  paint-order: stroke; stroke: rgba(246, 240, 226, .9); stroke-width: 2.6px; stroke-linejoin: round;
+  fill: #1e1a15; fill-opacity: 1; font-family: var(--serif-stack); font-weight: 700;
+  paint-order: stroke; stroke: rgba(248, 243, 232, .95); stroke-width: 3px; stroke-linejoin: round;
 }
 #gl-markers text { font-family: var(--sans-stack); }
 .polity { cursor: pointer; transition: opacity .2s; }
@@ -230,6 +230,9 @@ ul { list-style: none; }
 .legend-collapse span { display: block; width: 2px; height: 2px; border-radius: 50%; background: var(--text-main); }
 .legend-collapse:hover { opacity: .9; }
 .legend-head { padding: 10px 13px 8px; border-bottom: 1px solid var(--hairline); }
+.lg-dots { display: inline-flex; gap: 4px; align-items: center; margin-left: 6px; }
+.lg-dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(43,38,34,.22); display: block; }
+.lg-dots i.on { background: var(--vermilion); }
 .lh-kicker { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-right: 22px; }
 #lg-stage { font-size: 11px; color: var(--vermilion); letter-spacing: .1em; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lg-idx { font-size: 10.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; flex: 0 0 auto; }
@@ -415,7 +418,8 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
   border-top: 4px solid var(--text-main);
 }
 #scrubber-Bubble.is-on { opacity: 1; }
-#tl-track { position: relative; height: 28px; }
+#tl-track { position: relative; height: 31px; }
+.tl-cur { display: none; font-size: 10.5px; color: rgba(43, 38, 34, .72); letter-spacing: .02em; text-align: center; margin-top: 2px; }
 .tl-bands { position: absolute; inset: 0; display: block; border-radius: 3px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(43, 38, 34, .1); }
 .tl-band {
   position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center;
@@ -423,7 +427,7 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
 }
 .tl-band:last-child { border-right: 0; }
 .tl-band { overflow: hidden; }
-.tl-band span { font-size: 9.6px; color: rgba(38, 33, 27, .8); letter-spacing: .03em; padding: 0 3px; pointer-events: none; white-space: nowrap; }
+.tl-band span { font-size: 10.6px; color: rgba(38, 33, 27, .8); letter-spacing: .03em; padding: 0 3px; pointer-events: none; white-space: nowrap; }
 .tl-band.is-on { box-shadow: inset 0 -3px 0 var(--vermilion); }
 #tl-range { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
 .tl-playhead {
@@ -518,6 +522,8 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
   .tl-ticks em:not(.is-major) { display: none; }
   .tl-band span { font-size: 8.6px; }
   .tl-band:not(.is-on) span { visibility: hidden; }
+  .tl-band.is-on span { display: none; }
+  .tl-cur { display: block; }
   .tl-band.is-on span { font-size: 10px; }
   /* 抽屉展开时，左上图例卡让位，避免与史志标题重复 */
   #workspace-body.pane-open #legend { opacity: 0; pointer-events: none; transition: opacity .2s ease; }

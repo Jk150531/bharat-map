@@ -18,7 +18,14 @@ _sea = os.path.join(ROOT, "assets/sea-tile.png")
 if os.path.exists(_sea):
     _b64 = base64.b64encode(open(_sea, "rb").read()).decode()
     css = css.replace("url(../assets/sea-tile.png)", "url(data:image/png;base64,%s)" % _b64)
+
 js = read("js/app.js")
+
+# 版画浪图同样内联，避免发布链路抓不到 SVG image 的引用
+_wave = os.path.join(ROOT, "assets/wave.png")
+if os.path.exists(_wave):
+    _wb64 = base64.b64encode(open(_wave, "rb").read()).decode()
+    js = js.replace('"assets/wave.png"', '"data:image/png;base64,%s"' % _wb64)
 
 payload = {"stages": json.loads(read("data/stages.json")), "land": json.loads(read("data/land.json")), "snaps": {}}
 for extra in ("regions", "rivers", "figures", "genealogy", "corridors"):
