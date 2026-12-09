@@ -14,7 +14,8 @@
   let DATA = null;              // stages.json
   let FIGURES = {};             // figures.json
   let PALEO = null;             // paleo.json：旧岸线与没入海中的港口
-  let SITES = null;             // sites.json，历史地标
+  let SITES = null;
+  const BIG_H = 21;   // 只避让这一档以上的大字国名，小国名压得住             // sites.json，历史地标
   let RIVERS_GEO = null;        // rivers.json，河名每帧按避让重排
   let GENE = null;              // genealogy.json（大区沿革）
   let CORR = null;              // corridors.json（商道）
@@ -502,7 +503,7 @@
       const lw = nm.length * fs * (LANG === "en" ? 0.56 : 1.02);
       const box = { x: x - lw / 2, y: y - fs * 0.6, w: lw, h: fs * 1.1 };
       const pad = 3;
-      const hitBig = (labelBoxes || []).some(b => b.h > 16 && !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
+      const hitBig = (labelBoxes || []).some(b => b.h > BIG_H && !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
       if (hitBig) return;
       const hitSite = (siteBoxes || []).some(b => !(box.x - 3 > b.x + b.w || box.x + box.w + 3 < b.x || box.y - 2 > b.y + b.h || box.y + box.h + 2 < b.y));
       if (hitSite) return;
@@ -543,7 +544,7 @@
       const box = { x: x + 5, y: yy - fs * 0.62, w: lw, h: fs * 1.1 };
       const pad = 2.4;
       // 只避让大号国名（小国名压得住，不至于把地名全挤跑）
-      const hitLbl = (labelBoxes || []).some(b => b.h > 16 && !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
+      const hitLbl = (labelBoxes || []).some(b => b.h > BIG_H && !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
       if (hitLbl) return;
       const hitSite = used.some(b => !(box.x - 3 > b.x + b.w || box.x + box.w + 3 < b.x || box.y - 2 > b.y + b.h || box.y + box.h + 2 < b.y));
       if (hitSite) return;
@@ -861,7 +862,7 @@
       if (share < minShare) return;
       const name = LANG === "en" ? p.en : p.zh;
       const anchor = labelAnchor(p);
-      const fsBase = share > 0.16 ? 20 : share > 0.09 ? 17 : share > 0.04 ? 14.5 : 12;
+      const fsBase = share > 0.16 ? 21.5 : share > 0.09 ? 18.2 : share > 0.04 ? 15.6 : 13;
       const fs = LANG === "en" ? fsBase * 1.16 : fsBase;
       const w = name.length * fs * (LANG === "en" ? 0.56 : 1.02);
       const h = fs * 1.2;
@@ -950,7 +951,7 @@
     prevPolities = polityIndex(snap);
     if (!from) return;
 
-    let d = "";
+    let d = "", dSoft = "";
     let sameStage = false;
 
     if (from === nextStageId) {
@@ -962,10 +963,12 @@
       cur.forEach((v, id) => {
         const o = fromPol.get(id);
         const share = v.area / total;
-        const big = share > 0.012;
+        const big = share > 0.008;
         if (!o) { if (big) d += pathOf(v.geom) || ""; return; }
         const change = Math.abs(v.area - o.area) / Math.max(o.area, 1e-6);
-        if (big && change > 0.3) d += pathOf(v.geom) || "";
+        if (!big || change < 0.08) return;
+        if (change >= 0.3) d += pathOf(v.geom) || "";
+        else dSoft += pathOf(v.geom) || "";
       });
     } else {
       // 跨断代：按谱系归属比较，整片易主的区域一起点亮
@@ -982,11 +985,16 @@
       });
       changed.forEach(f => { const p = pathOf(f.geometry); if (p) d += p; });
     }
-    if (!d) return;
-    const path = document.createElementNS(NS, "path");
-    path.setAttribute("d", d);
-    path.setAttribute("class", "change-pulse" + (sameStage ? " stroke-only" : ""));
-    g.appendChild(path);
+    if (!d && !dSoft) return;
+    const mk = (dd, cls) => {
+      if (!dd) return;
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("d", dd);
+      path.setAttribute("class", cls);
+      g.appendChild(path);
+    };
+    mk(d, "change-pulse" + (sameStage ? " stroke-only" : ""));
+    mk(dSoft, "change-pulse stroke-only is-soft");
     changeTimer = setTimeout(() => { g.innerHTML = ""; }, 1900);
   }
 

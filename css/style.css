@@ -124,10 +124,12 @@ ul { list-style: none; }
 #svg-stage-wrap {
   position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden;
   background-color: #9aadb7;
-  background-image: url(../assets/sea-tile.png);
-  background-repeat: repeat;
-  background-size: 214px 214px;
-  background-blend-mode: normal;
+  background-image:
+    radial-gradient(120% 88% at 46% 42%, rgba(214, 227, 231, .55) 0%, rgba(178, 198, 206, .28) 42%, rgba(120, 143, 155, .3) 78%, rgba(96, 118, 132, .42) 100%),
+    url(../assets/sea-tile.png);
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 214px 214px;
+  background-blend-mode: normal, normal;
   cursor: grab; touch-action: none;
 }
 #svg-stage-wrap.dragging { cursor: grabbing; }
@@ -145,7 +147,7 @@ ul { list-style: none; }
 #gl-polities path { stroke: rgba(43, 38, 34, .28); stroke-width: .7; stroke-linejoin: round; }
 #gl-labels text {
   fill: #1e1a15; fill-opacity: 1; font-family: var(--serif-stack); font-weight: 700;
-  paint-order: stroke; stroke: rgba(248, 243, 232, .95); stroke-width: 3.3px; stroke-linejoin: round;
+  paint-order: stroke; stroke: rgba(249, 244, 233, .96); stroke-width: 4.1px; stroke-linejoin: round;
 }
 #gl-markers text { font-family: var(--sans-stack); }
 .polity { cursor: pointer; transition: opacity .2s; }
@@ -414,6 +416,7 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
 }
 
 /* 同断代两帧之间：只闪边界，不铺色，免得整片发红 */
+.change-pulse.is-soft { stroke-opacity: .3; stroke-width: 1.4; animation-duration: 1.6s; }
 .change-pulse.stroke-only {
   fill: none;
   stroke: #b5452f; stroke-width: 2.2; stroke-linejoin: round;
