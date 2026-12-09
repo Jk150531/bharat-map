@@ -768,3 +768,24 @@ body.is-gene-mode #atlas { cursor: crosshair; }
 #atlas.is-play #gl-regions,
 #atlas.is-play #gl-coast-hatch,
 #atlas.is-play #veil { visibility: hidden; }
+
+/* 断代跳转菜单（顶栏「断代」按钮） */
+.stage-menu {
+  position: absolute; right: 210px; top: calc(100% - 2px); width: 246px; z-index: 41;
+  background: rgba(250, 245, 235, .98); border: 1px solid var(--hairline-strong);
+  border-radius: 10px; box-shadow: var(--card-shadow); padding: 6px;
+  max-height: min(70vh, 560px); overflow-y: auto; scrollbar-width: thin;
+}
+.stage-menu.is-hidden { display: none; }
+html[lang="en"] .stage-menu { width: 300px; }
+html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
+.stage-menu button {
+  display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 8px;
+  width: 100%; padding: 6px 8px; border-radius: 7px; text-align: left; color: inherit;
+}
+.stage-menu button:hover { background: rgba(180, 150, 100, .16); }
+.stage-menu button.is-now { background: rgba(181, 69, 47, .09); }
+.stage-menu button.is-now .sm-name { color: var(--vermilion); }
+.stage-menu .sm-dot { width: 7px; height: 7px; border-radius: 50%; justify-self: center; }
+.stage-menu .sm-name { font-size: 12.6px; font-family: var(--serif-stack); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-menu .sm-years { font-size: 10px; color: var(--text-muted); font-variant-numeric: tabular-nums; }

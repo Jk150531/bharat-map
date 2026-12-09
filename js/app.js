@@ -2494,9 +2494,55 @@
       fitView();
     });
 
-    $("#btn-panel").addEventListener("click", () => {
-      if (window.matchMedia("(max-width: 900px)").matches) $("#workspace-body").classList.toggle("pane-open");
-      else $("#workspace-body").classList.toggle("pane-closed");
+    // 顶栏「断代」：桌面弹出十四断代跳转表；手机仍开合编年抽屉
+    const STAGE_SHORT = { sindhu: "Indus", vedic: "Vedic", mahajanapada: "16 States", maurya: "Maurya",
+      shunga: "Shunga", kushan: "Kushan", gupta: "Gupta", harsha: "Harsha", tripartite: "Tripartite",
+      chola: "Chola", sultanate: "Delhi", mughal: "Mughal", maratha: "Maratha", raj: "British Raj" };
+    function renderStageMenu() {
+      const menu = $("#stage-menu");
+      if (!menu || !DATA) return;
+      menu.innerHTML = DATA.stages.map((st, i) => {
+        const color = STAGE_COLORS[i % STAGE_COLORS.length];
+        const nm = LANG === "en" ? (STAGE_SHORT[st.id] || st.en) : st.zh;
+        return `<button type="button" data-stage="${st.id}" class="${st.id === (curStage && curStage.id) ? "is-now" : ""}">
+          <i class="sm-dot" style="background:${color}"></i>
+          <span class="sm-name">${nm}</span>
+          <span class="sm-years">${fmtSpan(st.from, st.to)}</span>
+        </button>`;
+      }).join("");
+      menu.querySelectorAll("button").forEach(b => {
+        b.addEventListener("click", () => {
+          const st = DATA.stages.find(x => x.id === b.dataset.stage);
+          if (!st) return;
+          menu.classList.add("is-hidden");
+          gotoFrame(st.frames[0].id);
+        });
+      });
+    }
+    function setStageMenu(open) {
+      const menu = $("#stage-menu");
+      if (!menu) return;
+      if (open) renderStageMenu();
+      menu.classList.toggle("is-hidden", !open);
+      $("#btn-panel").setAttribute("aria-expanded", String(open));
+    }
+    $("#btn-panel").addEventListener("click", e => {
+      e.stopPropagation();
+      if (window.matchMedia("(max-width: 900px)").matches) {
+        $("#workspace-body").classList.toggle("pane-open");
+        return;
+      }
+      renderStageMenu();
+      setStageMenu($("#stage-menu").classList.contains("is-hidden"));
+    });
+    document.addEventListener("click", e => {
+      const menu = $("#stage-menu");
+      if (!menu || menu.classList.contains("is-hidden")) return;
+      if (e.target.closest("#stage-menu") || e.target.closest("#btn-panel")) return;
+      setStageMenu(false);
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") setStageMenu(false);
     });
 
     // 触屏：点击空白收起
