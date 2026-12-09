@@ -133,11 +133,12 @@
     const cw = cx1 - cx0, ch = cy1 - cy0;
     const ccx = (cx0 + cx1) / 2, ccy = (cy0 + cy1) / 2;
 
-    // 纵向留一点天头地脚，横向略收紧
-    const padX = 0.05, padY = 0.075;
+    const portrait0 = r.width < 700;
+    // 纵向留一点天头地脚，横向略收紧；竖屏改为铺满高度，左右允许裁一点
+    const padX = 0.02, padY = portrait0 ? 0.07 : 0.03;
     let H = ch * (1 + padY * 2);
     let W = H * aspect;
-    if (W < cw * (1 + padX * 2)) { W = cw * (1 + padX * 2); H = W / aspect; }
+    if (!portrait0 && W < cw * (1 + padX * 2)) { W = cw * (1 + padX * 2); H = W / aspect; }
 
     // 竖屏保持完整图幅，只把图往上提，给底部控件留白
     // 桌面端左侧被图例卡压住，取景中心右移，避免右侧留大片空海
@@ -145,7 +146,7 @@
     const portrait = r.width < 700;
     const x0 = ccx - W * (0.5 - bias);
     let y0 = Math.max(-proj.H * .1, ccy - H / 2);
-    if (portrait) y0 = Math.max(-proj.H * .1, ccy - H * 0.42);
+    if (portrait) y0 = Math.max(-proj.H * .1, ccy - H * 0.47);
     svg.setAttribute("viewBox", `${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
     viewScale = (r.width || W) / W;
     nbox = null;
@@ -204,6 +205,28 @@
   /* ---------------- 加载 ---------------- */
 
   /* 海面装饰：波特兰海图式罗盘玫瑰 + 恒向线，只落在空白海面 */
+  // 沿岸晕带：几道由粗到细的描边叠在陆地下方，只露出海侧的一半，
+  // 看起来像近岸浅滩与刻出来的岸（不用滤镜，平移不重算）
+  function buildCoastHatch() {
+    const g = $("#gl-coast-hatch");
+    const land = $("#land");
+    if (!g || !land) return;
+    const d = land.getAttribute("d");
+    if (!d) return;
+    const RINGS = [
+      [52, 0.1],
+      [36, 0.13],
+      [23, 0.17],
+      [12, 0.24],
+      [5, 0.36]
+    ];
+    let out = "";
+    RINGS.forEach(([w, op]) => {
+      out += `<path d="${d}" fill="none" stroke="#33505b" stroke-width="${w}" opacity="${op}" stroke-linejoin="round"/>`;
+    });
+    g.innerHTML = out;
+  }
+
   function buildSeaOrnament() {
     const g = $("#gl-sea-orn");
     if (!g) return;
@@ -231,30 +254,57 @@
     parts.push(star(R * 0.62, R * 0.1, 8, -Math.PI / 2 + Math.PI / 8, "#3f5560", 0.2));
     parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${R.toFixed(1)}" fill="none" stroke="#4f6570" stroke-width="1.2" opacity="0.16"/>`);
     parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(R * 1.06).toFixed(1)}" fill="none" stroke="#4f6570" stroke-width="0.8" opacity="0.1"/>`);
-    // —— 海面版画波纹：几片海域的横向细浪 + 卷浪 ——
-    const wave = (lon, lat, len, amp, wl, rot, op) => {
+    // —— 海面版画浪：起脊、翻卷、向内收的钩浪，一簇多条平行勾线 ——
+    // 一簇细浪：成片、参差，像老海图上手刻的波纹
+    const cluster = (lon, lat, len, amp, rot, rows, op) => {
       const x0 = proj.x(lon), y0 = proj.y(lat);
-      let d = "";
-      const steps = Math.max(16, Math.round(len / 6));
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const u = len * 0.5 - len * t;
-        const v = Math.sin((u / wl) * Math.PI * 2) * amp;
-        const x = x0 + u * Math.cos(rot) - v * Math.sin(rot);
-        const y = y0 + u * Math.sin(rot) + v * Math.cos(rot);
-        d += `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
-      }
-      return `<path d="${d}" fill="none" stroke="#eef6f8" stroke-width="1.25" opacity="${op}" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
-    };
-    const curls = (lon, lat, r, op) => {
-      const x0 = proj.x(lon), y0 = proj.y(lat);
+      const cos = Math.cos(rot), sin = Math.sin(rot);
       let out = "";
-      for (let i = 1; i <= 4; i++) {
-        const rr = r * i * 0.34;
-        out += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} a${rr.toFixed(1)} ${rr.toFixed(1)} 0 1 1 ${(rr * 1.15).toFixed(1)} ${(rr * .35).toFixed(1)}" fill="none" stroke="#e8f1f4" stroke-width="1" opacity="${op}" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
+      for (let r = 0; r < rows; r++) {
+        const dy = r * amp * 1.85;
+        const ph = r * 1.13;                     // 行与行错开相位
+        const cut = (r % 3) * 0.11;              // 长短参差
+        let d = "";
+        const N = 46;
+        for (let i = 0; i <= N; i++) {
+          const t = i / N;
+          const u = -len * 0.5 + len * (t * (1 - cut) + cut * 0.5);
+          const v = Math.sin(t * Math.PI * 2.2 + ph) * amp * (1 - r * 0.06) + dy;
+          d += `${i === 0 ? "M" : "L"}${(x0 + u * cos - v * sin).toFixed(1)} ${(y0 + u * sin + v * cos).toFixed(1)}`;
+        }
+        out += `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="1.3" opacity="${(op * (1 - r * 0.07)).toFixed(3)}" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
       }
       return out;
     };
+    // 细浪：远处海面的一点起伏
+    const ripple = (lon, lat, len, amp, rot, op) => {
+      const x0 = proj.x(lon), y0 = proj.y(lat);
+      const cos = Math.cos(rot), sin = Math.sin(rot);
+      let d = "";
+      const N = 40;
+      for (let i = 0; i <= N; i++) {
+        const t = i / N;
+        const u = -len * 0.5 + len * t;
+        const v = Math.sin(t * Math.PI * 2.2) * amp;
+        d += `${i === 0 ? "M" : "L"}${(x0 + u * cos - v * sin).toFixed(1)} ${(y0 + u * sin + v * cos).toFixed(1)}`;
+      }
+      return `<path d="${d}" fill="none" stroke="#f0f7f9" stroke-width="1.1" opacity="${op}" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
+    };
+    // 海纹簇：经度、纬度、长度、振幅、倾角、行数、不透明度
+    const CLUSTERS = [
+      [62.4, 21.0, 380, 6.5, -0.12, 6, 0.3], [58.8, 17.4, 420, 6.8, -0.09, 6, 0.28],
+      [64.8, 13.6, 400, 6.6, -0.06, 6, 0.3], [58.0, 10.4, 380, 6.2, -0.03, 5, 0.26],
+      [65.2, 7.2, 400, 6.4, -0.01, 6, 0.28], [60.0, 3.6, 360, 6.0, 0.02, 5, 0.24],
+      [67.4, 1.6, 380, 6.2, 0.0, 5, 0.24], [73.2, 0.8, 420, 6.4, 0.01, 5, 0.24],
+      [87.0, 20.4, 380, 6.4, 0.1, 6, 0.28], [91.4, 17.0, 420, 6.6, 0.08, 6, 0.3],
+      [88.0, 13.2, 400, 6.4, 0.06, 6, 0.28], [93.6, 9.4, 400, 6.2, 0.05, 5, 0.26],
+      [90.2, 5.6, 380, 6.0, 0.03, 5, 0.24], [85.4, 3.0, 360, 5.8, 0.02, 4, 0.22],
+      [79.6, 0.8, 440, 6.6, 0.0, 5, 0.24], [70.2, 6.6, 340, 5.8, -0.02, 4, 0.2],
+      [96.4, 6.0, 320, 5.6, 0.05, 4, 0.2]
+    ];
+    CLUSTERS.forEach(c => parts.push(cluster(c[0], c[1], c[2] * 0.55, c[3], c[4], 3, c[6] * 0.5)));
+
+
     const SEA_FIELDS = [
       // 阿拉伯海
       [65.0, 18.2, 250, 6.5, 46, -0.12], [63.8, 15.2, 280, 7.0, 52, -0.1],
@@ -266,7 +316,7 @@
       // 南部印度洋
       [79.0, 3.4, 380, 6.8, 54, 0.02], [70.6, 2.8, 320, 6.2, 48, 0.0]
     ];
-    SEA_FIELDS.forEach((f, i) => parts.push(wave(f[0], f[1], f[2], f[3], f[4], f[5], i % 2 ? 0.16 : 0.2)));
+    SEA_FIELDS.forEach((f, i) => parts.push(ripple(f[0], f[1], f[2], f[3], f[5], i % 2 ? 0.16 : 0.2)));
     g.innerHTML = parts.join("");
     const cb = $("#chk-sea-orn");
     g.style.display = (cb && !cb.checked) ? "none" : "";
@@ -308,6 +358,7 @@
     ri.setAttribute("width", (rx2 - rx1).toFixed(1)); ri.setAttribute("height", (ry2 - ry1).toFixed(1));
     buildGraticule();
     buildSeaOrnament();
+    buildCoastHatch();
     if (regions) buildRegions(regions);
     if (rivers) buildRivers(rivers);
     if (corridors) buildCorridors(corridors);
@@ -448,6 +499,7 @@
     const snap = await getSnap(fid);
     if (curFrame !== fid) return;
     renderPolities(snap, frame);
+    flashChanges(st.id);
     prefetchAround(fid, 2);
     renderMilestones(st, frame);
     renderLegendDots(st, frame);
@@ -596,6 +648,47 @@
 
 
     applyLabelScale(true);
+  }
+
+  // 断代切换时，把「易主」的大区轻轻闪一下，提示这一代换了谁
+  let prevStageId = null;
+  let changeTimer = 0;
+  function ownerSet(gene, stageId) {
+    if (!gene || !gene.eras) return null;
+    const era = gene.eras.find(e => e.id === stageId);
+    if (!era) return null;
+    return (era.p || []).map(x => x.zh || x.en || "").sort().join("|");
+  }
+
+  function flashChanges(nextStageId) {
+    const g = $("#gl-changes");
+    if (!g) return;
+    clearTimeout(changeTimer);
+    g.innerHTML = "";
+    const from = prevStageId;
+    prevStageId = nextStageId;
+    if (!from || from === nextStageId || !GENE || !REGIONS) return;
+
+    const changed = [];
+    const feats = (REGIONS.features || []);
+    feats.forEach(f => {
+      const key = f.properties && f.properties.key;
+      const gene = GENE[key];
+      if (!gene) return;
+      const a = ownerSet(gene, from), b = ownerSet(gene, nextStageId);
+      if (a === null || b === null) return;
+      if (a !== b) changed.push(f);
+    });
+    if (!changed.length) return;
+
+    let d = "";
+    changed.forEach(f => { const p = pathOf(f.geometry); if (p) d += p; });
+    if (!d) return;
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("class", "change-pulse");
+    g.appendChild(path);
+    changeTimer = setTimeout(() => { g.innerHTML = ""; }, 1900);
   }
 
   function renderPolities(snap, frame) {
@@ -1339,6 +1432,22 @@
     canvas.width = W; canvas.height = H + strip;
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "#93a7b3"; ctx.fillRect(0, 0, W, H);
+    // 海纹：SVG 里海面现在只是画布底色，导出时补上同一张水纹贴图
+    try {
+      const bg = getComputedStyle(stage).backgroundImage || "";
+      const m = bg.match(/url\("?([^")]+)"?\)/);
+      if (m) {
+        const tile = await new Promise((res) => {
+          const t = new Image();
+          t.onload = () => res(t); t.onerror = () => res(null);
+          t.src = m[1];
+        });
+        if (tile) {
+          const ts = 214 * S;
+          for (let y = 0; y < H; y += ts) for (let x = 0; x < W; x += ts) ctx.drawImage(tile, x, y, ts, ts);
+        }
+      }
+    } catch (e) { /* 贴图缺失不影响出图 */ }
     ctx.drawImage(im, 0, 0, W, H);
     URL.revokeObjectURL(svgURL);
 
@@ -1891,7 +2000,11 @@
       b.className = "tl-band";
       b.dataset.stage = s.id;
       b.style.left = `${((s.from + 3300) / total * 100).toFixed(3)}%`;
-      b.style.width = `${(span / total * 100).toFixed(3)}%`;
+      // 断代在史料上偶有交叠，色带按「下一段起点」修剪，避免两块颜色压在一起
+      const nextFrom = DATA.stages[i + 1] ? DATA.stages[i + 1].from : s.to;
+      const visTo = Math.min(s.to, nextFrom);
+      const visSpan = Math.max(6, visTo - s.from);
+      b.style.width = `${(visSpan / total * 100).toFixed(3)}%`;
       b.style.background = STAGE_COLORS[i % STAGE_COLORS.length];
       b.title = `${s.zh} ${fmtSpan(s.from, s.to)}`;
       const label = LANG === "en" ? s.en : s.zh;
@@ -2058,6 +2171,10 @@
     document.querySelectorAll("[data-promo]").forEach(b => { const v = pb[b.dataset.promo]; if (v) b.textContent = v; });
     $("#about-body").innerHTML = t.about;
     $("#btn-lang").querySelector("span").textContent = LANG === "en" ? "中" : "EN";
+    document.querySelectorAll("[data-zh][data-en]").forEach(el => {
+      const v = el.dataset[LANG === "en" ? "en" : "zh"];
+      if (v) el.textContent = v;
+    });
     document.title = LANG === "en" ? "Five Indias Atlas" : "五天竺图谱 · 天竺历史地图";
     const sBody = $("#src-body");
     if (sBody && sBody.innerHTML) { sBody.innerHTML = SRC_DOC[LANG] || SRC_DOC.zh; const st2 = $("#src-title"); if (st2) st2.textContent = LANG === "en" ? "Sources" : "资料来源"; }

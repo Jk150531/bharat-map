@@ -11,6 +11,13 @@ def read(p):
 
 html = read("index.html")
 css = read("css/style.css")
+
+# 海纹贴图直接内联成 dataURL，单页发布不依赖相对路径
+import base64
+_sea = os.path.join(ROOT, "assets/sea-tile.png")
+if os.path.exists(_sea):
+    _b64 = base64.b64encode(open(_sea, "rb").read()).decode()
+    css = css.replace("url(../assets/sea-tile.png)", "url(data:image/png;base64,%s)" % _b64)
 js = read("js/app.js")
 
 payload = {"stages": json.loads(read("data/stages.json")), "land": json.loads(read("data/land.json")), "snaps": {}}

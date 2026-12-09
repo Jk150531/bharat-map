@@ -113,23 +113,48 @@
           </filter>
           <clipPath id="landClip"><path id="land-clip" /></clipPath>
           <filter id="foamBlur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.1"></feGaussianBlur></filter>
-          <pattern id="ocean-weave" width="168" height="84" patternUnits="userSpaceOnUse">
-            <g fill="none" stroke="#f2f8f6" stroke-opacity="0.055" stroke-width="1">
-              <circle cx="84" cy="84" r="24"></circle><circle cx="84" cy="84" r="46"></circle>
-              <circle cx="0" cy="84" r="24"></circle><circle cx="0" cy="84" r="46"></circle>
-              <circle cx="168" cy="84" r="24"></circle><circle cx="168" cy="84" r="46"></circle>
-              <circle cx="84" cy="0" r="24"></circle><circle cx="84" cy="0" r="46"></circle>
-            </g>
+          <pattern id="ocean-weave" width="512" height="512" patternUnits="userSpaceOnUse" patternTransform="scale(0.42)">
+            <image href="assets/sea-tile.png" x="0" y="0" width="256" height="256"></image>
+            <image href="assets/sea-tile.png" x="0" y="0" width="256" height="256" transform="translate(512,0) scale(-1,1)"></image>
+            <image href="assets/sea-tile.png" x="0" y="0" width="256" height="256" transform="translate(0,512) scale(1,-1)"></image>
+            <image href="assets/sea-tile.png" x="0" y="0" width="256" height="256" transform="translate(512,512) scale(-1,-1)"></image>
           </pattern>
           <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
             <line x1="0" y1="0" x2="0" y2="6" stroke="#8d7c5c" stroke-width="1" opacity="0.28"></line>
           </pattern>
+          <filter id="coastR33" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="33" result="m"/>
+            <feGaussianBlur in="m" stdDeviation="6" result="b"/>
+            <feFlood flood-color="#5c7c86" result="c"/>
+            <feComposite in="c" in2="b" operator="in"/>
+          </filter>
+          <filter id="coastR3" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="m"/>
+            <feFlood flood-color="#42606a" result="c"/>
+            <feComposite in="c" in2="m" operator="in"/>
+          </filter>
+          <filter id="coastR7" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="7" result="m"/>
+            <feFlood flood-color="#42606a" result="c"/>
+            <feComposite in="c" in2="m" operator="in"/>
+          </filter>
+          <filter id="coastR13" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="13" result="m"/>
+            <feFlood flood-color="#42606a" result="c"/>
+            <feComposite in="c" in2="m" operator="in"/>
+          </filter>
+          <filter id="coastR21" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="21" result="m"/>
+            <feFlood flood-color="#42606a" result="c"/>
+            <feComposite in="c" in2="m" operator="in"/>
+          </filter>
         </defs>
-        <rect id="sea-rect" x="-2400" y="-2400" width="7200" height="7200" fill="#93a7b3"></rect>
+        <rect id="sea-rect" x="-2400" y="-2400" width="7200" height="7200" fill="none"></rect>
         <rect id="ocean-tile" x="-2400" y="-2400" width="7200" height="7200" fill="url(#ocean-weave)" pointer-events="none"></rect>
         <g id="gl-sea-orn" pointer-events="none" aria-hidden="true"></g>
         <g id="viewport">
           <g id="gl-graticule" class="graticule"></g>
+          <g id="gl-coast-hatch" pointer-events="none"></g>
           <g id="gl-land">
             <image id="relief-img" href="assets/relief.jpg" preserveAspectRatio="none" clip-path="url(#landClip)" opacity="0.95"></image>
             <rect id="veil" x="0" y="0" width="100%" height="100%" fill="#f3eee4" opacity="0.14" clip-path="url(#landClip)" pointer-events="none"></rect>
@@ -139,6 +164,7 @@
           </g>
           <g id="gl-polities"></g>
           <g id="gl-regions" pointer-events="none"></g>
+          <g id="gl-changes" pointer-events="none"></g>
           <g id="gl-rivers" pointer-events="none" clip-path="url(#landClip)"></g>
           <g id="gl-corridors"></g>
           <g id="gl-ghost" pointer-events="none" clip-path="url(#landClip)"></g>
@@ -225,7 +251,7 @@
 
       <button id="m-open-pane" type="button" aria-label="打开史志与事件">史志 · 事件 ▲</button>
       <div class="tooltip" id="tooltip"></div>
-      <div class="map-foot"><span id="t-foot-left">示意性复原 · 以大区归并着色，非实测疆界</span></div>
+      <div class="map-foot"><span id="t-foot-left" data-zh="示意性复原 · 以大区归并着色，非实测疆界" data-en="Schematic reconstruction · coloured by region, not surveyed borders">示意性复原 · 以大区归并着色，非实测疆界</span></div>
     </div>
 
     <aside id="chronicle-pane">

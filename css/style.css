@@ -123,13 +123,18 @@ ul { list-style: none; }
 #viewport-frame { position: relative; flex: 1 1 auto; display: flex; min-width: 0; }
 #svg-stage-wrap {
   position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden;
-  background: #93a7b3; cursor: grab; touch-action: none;
+  background-color: #93a7b3;
+  background-image: url(../assets/sea-tile.png);
+  background-repeat: repeat;
+  background-size: 214px 214px;
+  background-blend-mode: normal;
+  cursor: grab; touch-action: none;
 }
 #svg-stage-wrap.dragging { cursor: grabbing; }
 #atlas { display: block; width: 100%; height: 100%; }
 #relief-img { filter: saturate(.62) brightness(1) contrast(.92); }
 #veil { pointer-events: none; }
-#ocean-tile { opacity: .86; }
+#ocean-tile { display: none; }
 .graticule { opacity: .15; }
 .graticule line { stroke: #5d554c; stroke-width: .7; stroke-dasharray: 3 5; }
 #coast { fill: none; stroke: rgba(72, 62, 46, .5); stroke-width: .9; }
@@ -373,6 +378,20 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
   color: var(--text-secondary); font-size: 11.4px; font-weight: 700; font-variant-numeric: tabular-nums;
 }
 #scrubber-rail-wrap { position: relative; min-width: 0; padding-top: 20px; }
+/* 断代切换：易主的大区闪一下 */
+.change-pulse {
+  fill: #b5452f; fill-opacity: .2;
+  stroke: #b5452f; stroke-opacity: .55; stroke-width: 1.1;
+  animation: chgPulse 2.3s cubic-bezier(.3, .7, .4, 1) forwards;
+  pointer-events: none;
+}
+@keyframes chgPulse {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  55% { opacity: .92; }
+  100% { opacity: 0; }
+}
+
 /* 断代切换时色块呼吸，接近原站的柔和过渡 */
 .polity path { transition: fill .32s ease, fill-opacity .32s ease; }
 #atlas.is-camera-moving .polity path { transition: none; }
@@ -403,6 +422,7 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
   border-right: 1px solid rgba(246, 240, 226, .5); cursor: pointer; overflow: hidden; box-sizing: border-box;
 }
 .tl-band:last-child { border-right: 0; }
+.tl-band { overflow: hidden; }
 .tl-band span { font-size: 9.6px; color: rgba(38, 33, 27, .8); letter-spacing: .03em; padding: 0 3px; pointer-events: none; white-space: nowrap; }
 .tl-band.is-on { box-shadow: inset 0 -3px 0 var(--vermilion); }
 #tl-range { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
@@ -497,6 +517,8 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
   #btn-play { width: 34px; height: 34px; }
   .tl-ticks em:not(.is-major) { display: none; }
   .tl-band span { font-size: 8.6px; }
+  .tl-band:not(.is-on) span { visibility: hidden; }
+  .tl-band.is-on span { font-size: 10px; }
   /* 抽屉展开时，左上图例卡让位，避免与史志标题重复 */
   #workspace-body.pane-open #legend { opacity: 0; pointer-events: none; transition: opacity .2s ease; }
 
