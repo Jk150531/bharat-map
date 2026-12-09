@@ -105,7 +105,7 @@
     svg.setAttribute("viewBox", `${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
   }
 
-  function pathOf(geom) {
+  function pathOf(geom, lineMode) {
     const out = [];
     const ring = r => {
       let d = "";
@@ -114,10 +114,12 @@
         const x = proj.x(p[0]).toFixed(1), y = proj.y(p[1]).toFixed(1);
         d += (i ? "L" : "M") + x + " " + y;
       }
-      return d + "Z";
+      return lineMode ? d : d + "Z";
     };
     if (geom.type === "Polygon") geom.coordinates.forEach(r => out.push(ring(r)));
     else if (geom.type === "MultiPolygon") geom.coordinates.forEach(poly => poly.forEach(r => out.push(ring(r))));
+    else if (geom.type === "LineString") out.push(ring(geom.coordinates));
+    else if (geom.type === "MultiLineString") geom.coordinates.forEach(r => out.push(ring(r)));
     return out.join("");
   }
 
@@ -158,9 +160,11 @@
     initProjection();
     buildTimelineStatic();
     applyLang();
-    const [stages, land] = await Promise.all([
+    const [stages, land, regions, rivers] = await Promise.all([
       fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
-      fetch("data/land.json?b=" + BUILD).then(r => r.json())
+      fetch("data/land.json?b=" + BUILD).then(r => r.json()),
+      fetch("data/regions.json?b=" + BUILD).then(r => r.json()).catch(() => null),
+      fetch("data/rivers.json?b=" + BUILD).then(r => r.json()).catch(() => null)
     ]);
     DATA = stages;
     LAND = land;
@@ -169,13 +173,16 @@
     $("#coast").setAttribute("d", pathOf(land.geometry));
     $("#land-clip").setAttribute("d", pathOf(land.geometry));
     const ri = $("#relief-img");
-    ri.removeAttribute("clip-path");
+    ri.setAttribute("href", "assets/relief.jpg?b=" + BUILD);
+    ri.setAttribute("clip-path", "url(#landClip)");
     ri.setAttribute("opacity", "1");
     const rx1 = proj.x(45.0), rx2 = proj.x(112.5);
     const ry1 = proj.y(45.06), ry2 = proj.y(-5.57);
     ri.setAttribute("x", rx1.toFixed(1)); ri.setAttribute("y", ry1.toFixed(1));
     ri.setAttribute("width", (rx2 - rx1).toFixed(1)); ri.setAttribute("height", (ry2 - ry1).toFixed(1));
     buildGraticule();
+    if (regions) buildRegions(regions);
+    if (rivers) buildRivers(rivers);
     buildTimeline();
     bindUI();
 
@@ -188,6 +195,28 @@
       const bs = $("#boot-screen");
       if (bs) { bs.classList.add("is-done"); setTimeout(() => bs.remove(), 700); }
     });
+  }
+
+  function buildRegions(geo) {
+    const g = $("#gl-regions");
+    if (!g) return;
+    let d = "";
+    geo.features.forEach(f => { d += pathOf(f.geometry, 2); });
+    g.innerHTML = `<path d="${d}" fill="none" stroke="#5f4c31" stroke-width="0.45" stroke-opacity="0.3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  }
+
+  function buildRivers(geo) {
+    const g = $("#gl-rivers");
+    if (!g) return;
+    const tiers = [[3, 1.05], [5, 0.8], [9, 0.6]];
+    let out = "";
+    tiers.forEach(([max, w]) => {
+      let d = "";
+      geo.features.forEach(f => { if (f.properties.sr <= max) d += pathOf(f.geometry, 1); });
+      if (!d) return;
+      out += `<path d="${d}" fill="none" stroke="#6e93a4" stroke-width="${w}" stroke-opacity="0.62" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+    });
+    g.innerHTML = out;
   }
 
   function buildGraticule() {
@@ -238,7 +267,9 @@
     const li = st.frames.findIndex(f => f.id === fid);
     $("#lg-stage").textContent = LANG === "en" ? st.en : st.zh;
     $("#lg-idx").textContent = `${st.frames[li].id === fid ? li + 1 : li + 1} / ${totalFrames()}`;
-    $("#lg-caption").textContent = (LANG === "en" && frame.caption_en) ? frame.caption_en : frame.caption;
+    const capTxt = (LANG === "en" && frame.caption_en) ? frame.caption_en : frame.caption;
+    const stageTxt = LANG === "en" ? st.en : st.zh;
+    $("#lg-caption").textContent = (capTxt && capTxt !== stageTxt) ? capTxt : "";
     $("#lg-years").textContent = fmtSpan(st.from, st.to);
 
     // 右面板
@@ -318,7 +349,7 @@
       const path = document.createElementNS(NS, "path");
       path.setAttribute("d", d);
       path.setAttribute("fill", p.tint);
-      path.setAttribute("fill-opacity", "0.82");
+      path.setAttribute("fill-opacity", "0.78");
       grp.appendChild(path);
       grp.addEventListener("mouseenter", e => showTip(e, p));
       grp.addEventListener("mousemove", moveTip);
@@ -335,10 +366,10 @@
       if (share < 0.004 && transform.k < 1.6) return;
       const name = LANG === "en" ? p.en : p.zh;
       const anchor = labelAnchor(p);
-      const fsBase = share > 0.13 ? 17.5 : share > 0.06 ? 15 : share > 0.025 ? 13 : 11;
+      const fsBase = share > 0.16 ? 20 : share > 0.09 ? 17 : share > 0.04 ? 14.5 : 12;
       const fs = LANG === "en" ? fsBase * 1.06 : fsBase;
       const w = name.length * fs * (LANG === "en" ? 0.56 : 1.02);
-      const h = fs * 1.15;
+      const h = fs * 1.2;
       const box = { x: anchor[0] - w / 2, y: anchor[1] - h / 2, w, h };
       const pad = 4;
       const hit = boxes.some(b => !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
@@ -356,7 +387,7 @@
     });
 
     // 3) 都城：只给最大的四个，且不压字
-    ordered.slice(0, 4).forEach(p => {
+    ordered.slice(0, 6).forEach(p => {
       const cx = proj.x(p.lon), cy = proj.y(p.lat);
       const dot = document.createElementNS(NS, "circle");
       dot.setAttribute("cx", cx.toFixed(1)); dot.setAttribute("cy", cy.toFixed(1));
@@ -606,6 +637,8 @@
     bindLayer("#chk-sites", v => { document.querySelectorAll("#gl-markers .site").forEach(n => n.style.display = v ? "" : "none"); });
     bindLayer("#chk-terrain", v => { $("#relief-img").style.display = v ? "" : "none"; $("#veil").style.display = v ? "" : "none"; });
     bindLayer("#chk-graticule", v => { $("#gl-graticule").style.display = v ? "" : "none"; });
+    bindLayer("#chk-regions", v => { const el = $("#gl-regions"); if (el) el.style.display = v ? "" : "none"; });
+    bindLayer("#chk-rivers", v => { const el = $("#gl-rivers"); if (el) el.style.display = v ? "" : "none"; });
 
     // 侧栏收起 / 移动端抽屉
     const pane = $("#chronicle-pane");
@@ -875,8 +908,14 @@
 
   function openPanel() { if (window.innerWidth <= 900) $("#workspace-body").classList.add("pane-open"); }
 
+  const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    if (isLocal) {
+      navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+      caches && caches.keys && caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
+    } else {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    }
   }
 
   boot();

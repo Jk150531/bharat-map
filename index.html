@@ -9,6 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/seal_192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23a8402c'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23f6ecd8' font-family='serif'%3E竺%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -75,6 +77,8 @@
       <div class="layers-pop-grid">
         <label class="layer-chip"><input type="checkbox" id="chk-polities" checked><span>势力疆域</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-labels" checked><span>国名</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-regions" checked><span>大区界线</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-rivers" checked><span>河川</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-sites" checked><span>都城古地名</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-terrain" checked><span>地形晕渲</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-graticule"><span>经纬网</span></label>
@@ -92,24 +96,31 @@
             <feDropShadow dx="0" dy="1.4" stdDeviation="2.2" flood-color="#0d2228" flood-opacity="0.32"></feDropShadow>
           </filter>
           <clipPath id="landClip"><path id="land-clip" /></clipPath>
-          <pattern id="ocean-weave" width="34" height="34" patternUnits="userSpaceOnUse">
-            <path d="M34 0 L0 0 L0 34" fill="none" stroke="#eef5f3" stroke-opacity="0.26" stroke-width="0.9"></path>
+          <pattern id="ocean-weave" width="168" height="84" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="#f2f8f6" stroke-opacity="0.12" stroke-width="1.1">
+              <circle cx="84" cy="84" r="24"></circle><circle cx="84" cy="84" r="46"></circle>
+              <circle cx="0" cy="84" r="24"></circle><circle cx="0" cy="84" r="46"></circle>
+              <circle cx="168" cy="84" r="24"></circle><circle cx="168" cy="84" r="46"></circle>
+              <circle cx="84" cy="0" r="24"></circle><circle cx="84" cy="0" r="46"></circle>
+            </g>
           </pattern>
           <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
             <line x1="0" y1="0" x2="0" y2="6" stroke="#8d7c5c" stroke-width="1" opacity="0.28"></line>
           </pattern>
         </defs>
-        <rect id="sea-rect" x="0" y="0" width="100%" height="100%" fill="#dbe4e0"></rect>
+        <rect id="sea-rect" x="0" y="0" width="100%" height="100%" fill="#9db7c1"></rect>
         <rect id="ocean-tile" x="0" y="0" width="100%" height="100%" fill="url(#ocean-weave)" pointer-events="none"></rect>
         <g id="viewport">
           <g id="gl-graticule" class="graticule"></g>
           <g id="gl-land">
             <image id="relief-img" href="assets/relief.jpg" preserveAspectRatio="none" clip-path="url(#landClip)" opacity="0.95"></image>
-            <rect id="veil" x="0" y="0" width="100%" height="100%" fill="#f3eee4" opacity="0.34" pointer-events="none"></rect>
+            <rect id="veil" x="0" y="0" width="100%" height="100%" fill="#f3eee4" opacity="0.14" clip-path="url(#landClip)" pointer-events="none"></rect>
             <path id="land" fill="none"></path>
-            <path id="coast" fill="none" stroke="#6d5f45" stroke-width="1.1" opacity="0.85"></path>
+            <path id="coast" fill="none" stroke="#61543c" stroke-width="1.2" opacity="0.9"></path>
           </g>
           <g id="gl-polities"></g>
+          <g id="gl-regions" pointer-events="none"></g>
+          <g id="gl-rivers" pointer-events="none" clip-path="url(#landClip)"></g>
           <g id="gl-labels" pointer-events="none"></g>
           <g id="gl-markers"></g>
         </g>
