@@ -395,6 +395,11 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
 .mobile-chronicle-btn { display: none; }
 
 /* ================= 时间轴 ================= */
+/* 固定视口：整站不随手指滚动，滚动只发生在抽屉与浮层内部 */
+html, body { height: 100%; }
+body:not(.doc-page) { overflow: hidden; overscroll-behavior: none; }
+html:has(body:not(.doc-page)) { overflow: hidden; }
+
 #scrubber-dock {
   flex: 0 0 auto; position: relative;
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px;
@@ -558,7 +563,7 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
     transition: transform .3s ease, visibility .3s; z-index: 35; padding: 14px 16px 20px;
     box-shadow: 0 -10px 30px rgba(43, 38, 34, .14); background: #f7f2e7;
   }
-  #chronicle-pane::before { content: ""; position: absolute; left: 50%; top: 6px; width: 34px; height: 3px; margin-left: -17px; border-radius: 2px; background: rgba(43,38,34,.18); }
+  #chronicle-pane::before { content: ""; position: absolute; z-index: 9; left: 50%; top: 6px; width: 34px; height: 3px; margin-left: -17px; border-radius: 2px; background: rgba(43,38,34,.18); }
   #workspace-body.pane-open #chronicle-pane { transform: translateY(0); visibility: visible; }
   #m-open-pane {
     position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 14;
@@ -808,7 +813,9 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 .pane-stages { display: none; }
 @media (max-width: 900px) {
   .pane-stages {
-    flex: 0 0 auto; display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 8px 12px 6px;
+    position: sticky; top: -18px; z-index: 3; margin-top: -18px;
+    flex: 0 0 auto; display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 22px 4px 6px;
+    background: #f7f1e4;
     scrollbar-width: none; -webkit-overflow-scrolling: touch;
     border-bottom: 1px solid var(--hairline);
   }
@@ -819,4 +826,18 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     background: rgba(255, 253, 248, .8); white-space: nowrap;
   }
   .pane-stages button.is-now { background: var(--vermilion); border-color: var(--vermilion); color: #fff; }
+}
+
+/* 手机：时间轴下方的一行「‹ 段名与年份 ›」逐帧按钮 */
+.tl-cur-row { display: none; }
+@media (max-width: 900px) {
+  .tl-cur-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 1px; }
+  .tl-cur-row .tl-cur { display: block; margin-top: 0; }
+  .m-frame-nav {
+    flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+    border: 1px solid var(--hairline); background: rgba(255, 253, 248, .9);
+    color: rgba(43, 38, 34, .68); font-size: 15px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .m-frame-nav:active { background: rgba(181, 69, 47, .13); color: var(--vermilion); }
 }

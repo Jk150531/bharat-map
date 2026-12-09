@@ -991,7 +991,11 @@
   function flashChanges(nextStageId, frameId, snap, quiet) {
     const g = $("#gl-changes");
     if (!g) return;
-    if (quiet) { prevStageId = nextStageId; prevFrameId = frameId; prevPolities = (snap && snap.polities) || []; g.innerHTML = ""; return; }
+    if (quiet) {
+      prevStageId = nextStageId; prevFrameId = frameId;
+      prevPolities = snap ? polityIndex(snap) : null;
+      g.innerHTML = ""; return;
+    }
     clearTimeout(changeTimer);
     g.innerHTML = "";
     const from = prevStageId, fromFrame = prevFrameId, fromPol = prevPolities;
@@ -2526,6 +2530,9 @@
     };
     $("#step-prev").addEventListener("click", () => stepTo(-1));
     $("#step-next").addEventListener("click", () => stepTo(1));
+    const mPrev = $("#m-frame-prev"), mNext = $("#m-frame-next");
+    if (mPrev) mPrev.addEventListener("click", () => stepTo(-1));
+    if (mNext) mNext.addEventListener("click", () => stepTo(1));
     $("#inp-year").addEventListener("change", e => {
       const raw = e.target.value.replace(/\s/g, "");
       const m = raw.match(/^(前|BCE?|bc|e?)/i);
