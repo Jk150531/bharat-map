@@ -63,6 +63,21 @@ python3 build_site_data.py   # 大区 + 帧定义 → data/stages.json、data/sn
 - 附属页（story / about 单页）、图层菜单、全图/视野切换、缓存哨兵（version.json / SW）尚未拆分，凡例目前是弹层
 - 海岸一线因 GADM 县级单元未铺到海岸线，约有 5–10 km 宽的数据缝隙，现以地形本色呈现，不做补齐
 
+## 结构（v2 重皮后）
+
+```
+bharat-site/
+  index.html            主图：顶栏 / 浮层搜索 / 图例卡 / SVG 地图 / 右栏编年 / 底部年表
+  about.html            使用说明与凡例（独立页）
+  story.html            制作笔记（独立页）
+  css/style.css         全站样式，900px 断点转底部抽屉
+  js/app.js             引擎
+  manifest.webmanifest  PWA 清单
+  sw.js / version.json  缓存哨兵（外壳缓存，帧数据网络优先）
+  assets/icons/         朱印图标
+  build_publish.py      打包单文件发布版 → publish/（数据内联，供 doubao-html 发布）
+```
+
 ## 与原项目的对齐
 
 版式、色板、间距全部取自「大和物語」原站（`nihon-map` 之 `css/style.css` :root 变量与 50px 顶栏 / 236px 图例卡 /
@@ -72,7 +87,10 @@ python3 build_site_data.py   # 大区 + 帧定义 → data/stages.json、data/sn
 已对齐：顶栏细字标与朱印、左上图例卡（断代名 / 帧名 / 年份 / 色块行 / 旁注）、右栏断代说明与事件条（年份方框）、
 底部比例色带 + 朱砂游标 + 播放钮、整幅地形晕渲、米纸薄纱、移动端 900px 断点转底部抽屉。
 
-未对齐：见「已知限制」前两条。
+已补：浮层搜索（地图左上）、图例卡 2 列 / 断代期次 / 收起、右侧「都 · 座城」行、右缘「全图」收栏、右下复位视图 + 比例尺、
+年表倍速钮、悬停年份气泡、右侧年份步进、图层开关（势力 / 国名 / 都城 / 地形 / 经纬网）、引导层、独立说明页与制作笔记、PWA 清单与缓存哨兵。
+
+未对齐：原站的俳句、雅乐、家系、四十七国等日文专属模块不做；图层菜单未做「差异对比」。
 
 ## 上线
 

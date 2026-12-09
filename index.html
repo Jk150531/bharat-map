@@ -4,119 +4,205 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>五天竺图谱 · 天竺历史地图</title>
-<meta name="description" content="印度次大陆历史地图时间轴：前2600年印度河文明至1947年印巴分治，十四断代二十八帧。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23a63f2e'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23f6ecd8' font-family='serif'%3E竺%3C/text%3E%3C/svg%3E">
+<meta name="description" content="印度次大陆历史地图时间轴：前2600年印度河文明至1947年印巴分治，十四断代二十八帧，五十一历史大区。">
+<meta name="theme-color" content="#f3eee4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/seal_192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23a8402c'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23f6ecd8' font-family='serif'%3E竺%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <span class="seal">竺</span>
-    <div class="brand-txt">
-      <h1 id="t-brand">五天竺图谱</h1>
-      <p id="t-sub">天竺 · 前二六〇〇 — 一九四七</p>
+
+<div id="boot-screen">
+  <div class="bs-inner">
+    <div class="bs-seal">五天竺图谱</div>
+    <div class="bs-sub">五十一大区 · 二十八帧</div>
+    <div class="bs-bar"><span class="bs-shimmer"></span></div>
+    <div class="bs-hint" id="bs-hint">正在展开次大陆…</div>
+  </div>
+</div>
+
+<header id="nav-bar">
+  <div class="brand-group">
+    <h1 id="site-heading">
+      <a class="home-link" id="act-home" href="./" title="回到首页">
+        <span class="crest-mark" aria-hidden="true">竺</span>
+        <span class="seal-mark" id="t-brand">五天竺图谱</span>
+      </a>
+      <span class="subtitle-mark" id="t-sub">天竺 · 前二六〇〇 — 一九四七</span>
+    </h1>
+  </div>
+
+  <div class="control-strip" role="toolbar" aria-label="地图图层与交互模式">
+    <button id="btn-layers" class="action-btn subtle layers-trigger-btn" type="button" aria-expanded="false" aria-controls="layers-popover" title="展开或收起地图图层开关">
+      <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.8L1.5 5.2 8 8.6l6.5-3.4L8 1.8zM1.5 8.2L8 11.6l6.5-3.4M1.5 11.2L8 14.6l6.5-3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="t-layers">图层</span>
+      <span class="caret-mark" aria-hidden="true">▾</span>
+    </button>
+    <span class="toolbar-divider" aria-hidden="true"></span>
+    <button id="btn-panel" class="action-btn subtle" type="button" title="展开断代与事件侧栏">
+      <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.6 3.4h10.8M2.6 8h10.8M2.6 12.6h7" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>
+      <span id="t-stage">断代</span>
+    </button>
+    <div class="locale-pill-group" role="group" aria-label="切换语言 / Switch language">
+      <button id="btn-lang" class="action-btn subtle locale-switch" title="切换语言 / Switch language">
+        <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.3"/><ellipse cx="8" cy="8" rx="2.8" ry="6.2" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.2"/></svg>
+        <span id="t-lang-label">EN</span>
+      </button>
+    </div>
+    <button id="btn-about" class="action-btn subtle more-menu-btn" type="button" aria-expanded="false" aria-controls="more-popover" title="关于这张图 · 凡例">
+      <span class="more-dots-mark" aria-hidden="true">⋯</span>
+    </button>
+    <div id="more-popover" class="more-popover is-hidden" role="menu">
+      <button class="more-pop-link" type="button" data-open-sheet="about">
+        <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.35"/><line x1="8" y1="7.2" x2="8" y2="11.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="4.9" r="0.9" fill="currentColor"/></svg>
+        <span class="more-link-text"><span class="more-link-title">凡例 · 这张图怎么看</span><span class="more-link-sub">断代、帧、边界性质与数据</span></span>
+      </button>
+      <a class="more-pop-link" href="about.html">
+        <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.2 2.2h8.2a1.4 1.4 0 0 1 1.4 1.4v10.2l-2.6-1.6-2.5 1.6-2.5-1.6-2 1.2V3.6a1.4 1.4 0 0 1 1.4-1.4z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
+        <span class="more-link-text"><span class="more-link-title">使用说明 · 操作与图层</span><span class="more-link-sub">拖拽、缩放、快捷键、图层开关</span></span>
+      </a>
+      <a class="more-pop-link" href="story.html">
+        <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.6 3.4h10.8v9.2H2.6z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4.8 6h6M4.8 8.6h4.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        <span class="more-link-text"><span class="more-link-title">制作笔记 · 方法与数据</span><span class="more-link-sub">为什么这样着色、边界怎么来的</span></span>
+      </a>
     </div>
   </div>
-  <div class="tools">
-    <button class="tool" id="btn-search" aria-label="搜索"><svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="6"></circle><path d="M13.5 13.5 18 18"></path></svg><span id="t-search">搜索</span></button>
-    <button class="tool" id="btn-panel"><svg viewBox="0 0 20 20"><path d="M4 5h12M4 10h12M4 15h8"></path></svg><span id="t-stage">断代</span></button>
-    <button class="tool" id="btn-lang"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"></circle><path d="M3 10h14M10 3c2.5 3 2.5 11 0 14M10 3c-2.5 3-2.5 11 0 14"></path></svg><span>EN</span></button>
-    <button class="tool" id="btn-about"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"></circle><path d="M10 9v5M10 6.2v.2"></path></svg><span id="t-about">凡例</span></button>
+
+  <div id="layers-popover" class="layers-popover is-hidden" role="dialog" aria-label="地图图层开关">
+    <div class="layers-pop-section">
+      <div class="layers-pop-heading">历史舆图要素</div>
+      <div class="layers-pop-grid">
+        <label class="layer-chip"><input type="checkbox" id="chk-polities" checked><span>势力疆域</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-labels" checked><span>国名</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-sites" checked><span>都城古地名</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-terrain" checked><span>地形晕渲</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-graticule"><span>经纬网</span></label>
+      </div>
+    </div>
   </div>
 </header>
 
-<main class="stage">
-  <section class="map-wrap" id="map-wrap">
-    <svg id="atlas" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="天竺历史地图">
-      <defs>
-        <linearGradient id="sea" x1="0" y1="0" x2="0.35" y2="1">
-          <stop offset="0" stop-color="#2b5b66"></stop>
-          <stop offset="0.55" stop-color="#24505c"></stop>
-          <stop offset="1" stop-color="#153943"></stop>
-        </linearGradient>
-        <linearGradient id="landg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#eadfc4"></stop>
-          <stop offset="1" stop-color="#ddcda6"></stop>
-        </linearGradient>
-        <filter id="pshadow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="1.4" stdDeviation="2.2" flood-color="#0d2228" flood-opacity="0.32"></feDropShadow>
-        </filter>
-        <clipPath id="landClip"><path id="land-clip"/></clipPath>
-        <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-          <line x1="0" y1="0" x2="0" y2="6" stroke="#8d7c5c" stroke-width="1" opacity="0.28"></line>
-        </pattern>
-      </defs>
-      <rect id="sea-rect" x="0" y="0" width="100%" height="100%" fill="#dbe4e0"></rect>
-      <g id="viewport">
-        <g id="gl-graticule" class="graticule"></g>
-        <g id="gl-land">
-          <image id="relief-img" href="assets/relief.jpg" preserveAspectRatio="none" clip-path="url(#landClip)" opacity="0.95"></image>
-          <rect id="veil" x="0" y="0" width="100%" height="100%" fill="#f3eee4" opacity="0.34" pointer-events="none"></rect>
-          
-          <path id="land" fill="url(#landg)"></path>
-          <path id="coast" fill="none" stroke="#6d5f45" stroke-width="1.1" opacity="0.85"></path>
+<main id="workspace-body">
+  <div id="viewport-frame">
+    <div id="svg-stage-wrap">
+      <svg id="atlas" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="天竺历史地图">
+        <defs>
+          <filter id="pshadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="1.4" stdDeviation="2.2" flood-color="#0d2228" flood-opacity="0.32"></feDropShadow>
+          </filter>
+          <clipPath id="landClip"><path id="land-clip" /></clipPath>
+          <pattern id="ocean-weave" width="34" height="34" patternUnits="userSpaceOnUse">
+            <path d="M34 0 L0 0 L0 34" fill="none" stroke="#eef5f3" stroke-opacity="0.26" stroke-width="0.9"></path>
+          </pattern>
+          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="#8d7c5c" stroke-width="1" opacity="0.28"></line>
+          </pattern>
+        </defs>
+        <rect id="sea-rect" x="0" y="0" width="100%" height="100%" fill="#dbe4e0"></rect>
+        <rect id="ocean-tile" x="0" y="0" width="100%" height="100%" fill="url(#ocean-weave)" pointer-events="none"></rect>
+        <g id="viewport">
+          <g id="gl-graticule" class="graticule"></g>
+          <g id="gl-land">
+            <image id="relief-img" href="assets/relief.jpg" preserveAspectRatio="none" clip-path="url(#landClip)" opacity="0.95"></image>
+            <rect id="veil" x="0" y="0" width="100%" height="100%" fill="#f3eee4" opacity="0.34" pointer-events="none"></rect>
+            <path id="land" fill="none"></path>
+            <path id="coast" fill="none" stroke="#6d5f45" stroke-width="1.1" opacity="0.85"></path>
+          </g>
+          <g id="gl-polities"></g>
+          <g id="gl-labels" pointer-events="none"></g>
+          <g id="gl-markers"></g>
         </g>
-        <g id="gl-polities"></g>
-        <g id="gl-labels" pointer-events="none"></g>
-        <g id="gl-markers"></g>
-      </g>
-    </svg>
+      </svg>
 
-    <div class="legend" id="legend">
-      <div class="legend-head">
-        <div class="lh-top">
-          <span id="lg-stage">印度河文明</span>
-          <span id="lg-idx" class="lg-idx">1 / 28</span>
+      <div id="map-search-box" role="search">
+        <div class="search-input-wrap">
+          <svg class="search-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <input id="search-input" type="search" autocomplete="off" placeholder="国名 / 事件 / 年号" aria-label="搜索历史事件、国名与年号">
         </div>
-        <p id="lg-caption">哈拉帕成熟期</p>
-        <p id="lg-years" class="lg-years">前 2600 年</p>
+        <ul id="search-results" class="search-results-list is-hidden" role="listbox"></ul>
       </div>
-      <ul class="legend-list" id="lg-list"></ul>
-      <p class="legend-note" id="lg-note"></p>
-    </div>
 
-    <div class="map-ctrl">
-      <button data-act="in" aria-label="放大">＋</button>
-      <button data-act="out" aria-label="缩小">－</button>
-      <button data-act="reset" aria-label="复位">⌂</button>
-    </div>
-
-    <div class="search-pop" id="search-pop">
-      <input id="search-input" type="search" placeholder="国名 / 事件 / 年代" autocomplete="off">
-      <ul id="search-results"></ul>
-    </div>
-
-    <div class="tooltip" id="tooltip"></div>
-    <div class="map-foot">
-      <span id="t-foot-left">示意性复原 · 以大区归并着色，非实测疆界</span>
-      <span class="scalebar"><i></i><em>500 km</em></span>
-    </div>
-  </section>
-
-  <aside class="panel" id="panel">
-    <div class="panel-inner">
-      <div class="p-head">
-        <h2 id="p-title">印度河文明</h2>
-        <span id="p-years" class="p-years">前 3300 — 前 1300</span>
+      <div id="legend">
+        <button class="legend-collapse" id="act-legend-collapse" type="button" aria-label="收起或展开图例"><span></span><span></span></button>
+        <div class="legend-head">
+          <div class="lh-kicker"><span id="lg-stage">印度河文明</span><span id="lg-idx" class="lg-idx">1 / 28</span></div>
+          <p id="lg-caption">哈拉帕成熟期</p>
+          <p id="lg-years" class="lg-years">前 3300 — 前 1300</p>
+        </div>
+        <ul class="legend-list" id="lg-list"></ul>
+        <p class="legend-note" id="lg-note"></p>
       </div>
-      <div class="p-desc" id="p-desc"></div>
-      <h3 class="p-h3" id="t-events">主要事件</h3>
-      <ul class="event-list" id="p-events"></ul>
-      <div class="p-src" id="p-src"></div>
+
+      <div id="canvas-br-dock">
+        <button id="act-reset-camera" class="canvas-reset-btn" type="button" title="复位视图">
+          <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg>
+          <span>复位视图</span>
+        </button>
+        <div id="scale-bar-box" aria-hidden="true">
+          <div class="scale-label" id="scale-label-text">500 km</div>
+          <div class="scale-ruler" id="scale-ruler-bar"></div>
+        </div>
+      </div>
+
+      <button id="act-toggle-pane" type="button" title="收起编年侧栏（全屏看图）" aria-label="收起或展开编年侧栏"><span class="tp-arrow" aria-hidden="true">›</span><span class="tp-label" id="t-toggle-pane">全图</span></button>
+
+      <button id="btn-fs" class="fs-btn" type="button" title="全屏">⛶</button>
+
+      <button id="m-open-pane" type="button" aria-label="打开史志与事件">史志 · 事件 ▲</button>
+      <div class="tooltip" id="tooltip"></div>
+      <div class="map-foot"><span id="t-foot-left">示意性复原 · 以大区归并着色，非实测疆界</span></div>
     </div>
-  </aside>
+
+    <aside id="chronicle-pane">
+      <div class="dynasty-banner" id="p-banner">
+        <div class="dynasty-title-row">
+          <h2 id="p-title">印度河文明</h2>
+          <span id="p-years" class="span-label">前 3300 — 前 1300</span>
+        </div>
+        <div class="seat-row">
+          <span class="seat-tag" id="t-seat-label">都</span>
+          <span id="p-seat">哈拉帕</span>
+        </div>
+        <button id="act-mobile-chronicle" class="mobile-chronicle-btn" type="button" aria-expanded="false">史志 · 事件 ▲</button>
+      </div>
+      <p id="p-desc" class="dynasty-desc"></p>
+      <div class="milestone-section">
+        <h3 id="t-events">主要事件</h3>
+        <ul id="p-events" class="event-list"></ul>
+      </div>
+      <div class="disclaimer-box" id="p-src"></div>
+    </aside>
+  </div>
 </main>
 
-<footer class="timeline" id="timeline">
-  <div class="tl-left">
-    <button id="btn-play" class="play" aria-label="播放">▶</button>
-    <div class="year-badge"><span id="tl-year">前2600</span><em id="t-year">年</em></div>
+<footer id="scrubber-dock">
+  <div class="playback-controls-group">
+    <button id="btn-play" class="round-btn" type="button" title="自动播放 / 暂停（空格）" aria-label="播放" aria-pressed="false">
+      <svg class="ico-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><polygon points="4.5,2.8 13.2,8 4.5,13.2" fill="currentColor"/></svg>
+    </button>
+    <button id="act-speed" class="play-speed-btn" type="button" title="播放倍速"><span id="t-speed">1×</span></button>
   </div>
-  <div class="tl-track" id="tl-track">
-    <div class="tl-bands" id="tl-bands"></div>
-    <div class="tl-ticks" id="tl-ticks"></div>
-    <input type="range" id="tl-range" min="-3300" max="1947" step="1" value="-2600" aria-label="年份">
-    <div class="tl-playhead" id="tl-playhead"></div>
+
+  <div id="scrubber-rail-wrap">
+    <div id="scrubber-Bubble"><span id="bubble-text">前2600年 · 印度河文明</span></div>
+    <div id="scrubber-viewport">
+      <div id="scrubber-content">
+        <div id="tl-track" role="slider" tabindex="0" aria-label="年份滑块">
+          <div class="tl-bands" id="tl-bands"></div>
+          <input type="range" id="tl-range" min="-3300" max="1947" step="1" value="-2600" aria-label="年份">
+          <div class="tl-playhead" id="tl-playhead"></div>
+        </div>
+        <div class="tl-ticks" id="tl-ticks"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="year-stepper">
+    <button id="step-prev" class="step-nav-btn" type="button" title="上一历史阶段（←）" aria-label="上一历史阶段">‹</button>
+    <input id="inp-year" type="text" inputmode="numeric" value="前2600" aria-label="输入年份">
+    <span class="unit-label" id="t-year">年</span>
+    <button id="step-next" class="step-nav-btn" type="button" title="下一历史阶段（→）" aria-label="下一历史阶段">›</button>
   </div>
 </footer>
 
