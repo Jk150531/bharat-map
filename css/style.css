@@ -580,8 +580,9 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
   .legend-list li { font-size: 10.2px; padding: 2px 3px; }
   .legend-note { display: none; }
   #legend.is-collapsed #lg-caption,
-  #legend.is-collapsed #lg-years,
   #legend.is-collapsed .lg-dots { display: none; }
+  /* 折叠态保留年份小字：手机上一行断代名不足以定位 */
+  #legend.is-collapsed #lg-years { display: block; margin-top: 1px; font-size: 9.4px; opacity: .78; }
   #legend.is-collapsed .legend-head { padding-bottom: 0; }
   #canvas-br-dock { right: 8px; bottom: 10px; }
   .canvas-reset-btn span { display: none; }
@@ -739,3 +740,16 @@ body.is-gene-mode #atlas { cursor: crosshair; }
 @keyframes frameIn { from { opacity: .18; } to { opacity: 1; } }
 #gl-polities.frame-in, #gl-labels.frame-in,
 #gl-region-labels.frame-in, #gl-sites.frame-in { animation: frameIn .30s ease both; }
+
+/* 溯源卡：左侧年代线，让十四断代读成一条脊 */
+.gen-list li { position: relative; padding-left: 16px; }
+.gen-list li::before {
+  content: ""; position: absolute; left: 5px; top: 3px; bottom: 3px;
+  width: 1px; background: rgba(120, 100, 70, .22);
+}
+.gen-list li.is-current::before { left: 4.5px; width: 2px; background: var(--vermilion); }
+.gen-list li.is-current::after {
+  content: ""; position: absolute; left: 1.8px; top: 50%; width: 6px; height: 6px;
+  margin-top: -3px; border-radius: 50%; background: var(--vermilion);
+  box-shadow: 0 0 0 2px rgba(250, 246, 237, .95);
+}
