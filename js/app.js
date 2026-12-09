@@ -1697,6 +1697,7 @@
     }));
   }
 
+  let pendingFigure = null;
   function renderFigures(st) {
     const ul = $("#p-figures");
     if (!ul) return;
@@ -1707,10 +1708,55 @@
       const nm = LANG === "en" ? (f.en || f.name) : f.name;
       const nt = LANG === "en" ? (f.note_en || f.en_note || f.note) : f.note;
       li.innerHTML = `<b>${fmtYear(f.y)}</b><span class="fig-txt"><span class="fig-name">${nm}</span><em>${nt}</em></span>`;
+      li.dataset.y = f.y;
+      li.title = LANG === "en" ? "Jump to this year" : "跳到这一年";
+      li.addEventListener("click", () => {
+        ul.querySelectorAll("li.is-now").forEach(x => x.classList.remove("is-now"));
+        li.classList.add("is-now");
+        pendingFigure = f.name;
+        // 人物取「年份最近」的帧，比「不晚于该年」更贴近直觉
+        if (!frameOrder.length) computeFrameOrder();
+        let t = frameOrder[0];
+        frameOrder.forEach(it => {
+          if (Math.abs(it.frame.year - f.y) < Math.abs(t.frame.year - f.y)) t = it;
+        });
+        if (t && t.frame.id !== curFrame) gotoFrame(t.frame.id);
+      });
       ul.appendChild(li);
     });
+    if (pendingFigure) {
+      const hit = Array.from(ul.querySelectorAll("li")).find(li => {
+        const n = li.querySelector(".fig-name");
+        return n && n.textContent === (LANG === "en" ? (list.find(x => x.name === pendingFigure) || {}).en || pendingFigure : pendingFigure)
+          || (n && n.textContent === pendingFigure);
+      });
+      if (hit) {
+        hit.classList.add("is-now");
+        hit.scrollIntoView({ block: "nearest" });
+        pendingFigure = null;
+      }
+    }
     const sec = $("#figure-section");
     if (sec) sec.style.display = list.length ? "" : "none";
+  }
+
+  let atFlashTimer = null;
+  function highlightPolityAt(lon, lat) {
+    const g = $("#gl-polities");
+    if (!g) return;
+    g.querySelectorAll(".polity.is-flash").forEach(n => n.classList.remove("is-flash"));
+    const nodes = g.querySelectorAll(".polity");
+    let hit = null;
+    nodes.forEach(n => {
+      const p = (snapCache.get(curFrame) || {}).polities || [];
+      const item = p.find(x => x.id === n.dataset.id);
+      if (!item) return;
+      if (pointInGeom(lon, lat, item.geom)) hit = n;
+    });
+    if (!hit) return;
+    hit.classList.add("is-flash");
+    clearTimeout(atFlashTimer);
+    atFlashTimer = setTimeout(() => hit.classList.remove("is-flash"), 2400);
   }
 
   function focusSite(e) {
@@ -1723,15 +1769,23 @@
       <circle cx="${cx}" cy="${cy}" r="3.2" fill="#a63f2e" stroke="#fdf4e0" stroke-width="1.2"/>
       <text x="${cx}" y="${cy - 10}" font-size="11" text-anchor="middle" fill="#241c12" stroke="#f3e9d2" stroke-width="2.6" paint-order="stroke">${e.site}</text>`;
     g.appendChild(marker);
-    // 平移使点居中（以当前视口中心为准，竖屏也正确）
+    // 平移使点居中（以当前视口中心为准，竖屏也正确），带缓动推过去
     const { r, vb, sc } = vbBox();
-    const k = Math.max(transform.k, 1.25);
+    const k = Math.max(transform.k, 1.6);
+    const stage = $("#atlas");
     transform = {
       k,
       x: r.width / 2 - (cx - vb.x) * sc * k,
       y: r.height / 2 - (cy - vb.y) * sc * k
     };
+    if (stage) {
+      stage.classList.add("is-fly");
+      clearTimeout(focusSite._t);
+      focusSite._t = setTimeout(() => stage.classList.remove("is-fly"), 520);
+    }
     applyTransform();
+    // 落点处若属某政权，闪一下它的边界
+    highlightPolityAt(e.lon, e.lat);
   }
 
   /* ---------------- 缩放和平移 ---------------- */

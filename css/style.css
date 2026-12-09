@@ -138,6 +138,13 @@ ul { list-style: none; }
   background: radial-gradient(125% 95% at 50% 44%, rgba(255,251,240,0) 52%, rgba(58,48,34,.13) 100%);
 }
 #atlas { display: block; width: 100%; height: 100%; will-change: transform; backface-visibility: hidden; }
+#atlas.is-fly { transition: transform .46s cubic-bezier(.22, .68, .25, 1); }
+.polity.is-flash path { stroke: #a63f2e; stroke-width: 2.4; stroke-opacity: .9; animation: atFlash 2.4s ease-out forwards; }
+@keyframes atFlash {
+  0% { stroke-opacity: .95; }
+  60% { stroke-opacity: .55; }
+  100% { stroke-opacity: 0; }
+}
 #relief-img { filter: saturate(.8) hue-rotate(-8deg) brightness(1.04) contrast(1.12); }
 #veil { pointer-events: none; }
 .graticule { opacity: .15; }
@@ -350,6 +357,7 @@ html[lang="en"] #lg-caption { letter-spacing: 0; }
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .figure-list .fig-name { font-family: var(--serif-stack); font-size: 13px; font-weight: 600; color: var(--text-main); letter-spacing: .02em; }
+.figure-list li { cursor: pointer; }
 .figure-list li.is-now { background: rgba(181, 69, 47, .07); box-shadow: inset 2px 0 0 var(--vermilion); }
 .figure-list li.is-now .fig-name { color: var(--vermilion); }
 .figure-list em { display: block; margin-top: 2px; font-style: normal; font-size: 11.6px; line-height: 1.72; color: var(--text-secondary); }
