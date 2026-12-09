@@ -14,6 +14,10 @@ css = read("css/style.css")
 js = read("js/app.js")
 
 payload = {"stages": json.loads(read("data/stages.json")), "land": json.loads(read("data/land.json")), "snaps": {}}
+for extra in ("regions", "rivers"):
+    fp = "data/%s.json" % extra
+    if os.path.exists(os.path.join(ROOT, fp)):
+        payload[extra] = json.loads(read(fp))
 for fn in sorted(os.listdir(os.path.join(ROOT, "data/snap"))):
     if fn.endswith(".json"):
         payload["snaps"][fn[:-5]] = json.loads(read("data/snap/" + fn))
@@ -36,6 +40,8 @@ shim = """
       var p = m[1], v;
       if (p === "stages") v = D.stages;
       else if (p === "land") v = D.land;
+      else if (p === "regions") v = D.regions;
+      else if (p === "rivers") v = D.rivers;
       else if (p.indexOf("snap/") === 0) v = D.snaps[p.slice(5)];
       if (v) return Promise.resolve(new Response(JSON.stringify(v), { headers: { "Content-Type": "application/json" } }));
     }

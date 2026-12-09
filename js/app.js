@@ -101,7 +101,12 @@
     let H = proj.H, W = H * aspect;
     if (W < proj.W) { W = proj.W; H = W / aspect; }
     let x0 = proj.W / 2 - W / 2, y0 = proj.H / 2 - H / 2;
-    if (r.width < 700) y0 -= H * 0.10;   // 移动端上移，避开底部抽屉
+    if (r.width < 700) {
+      const z = 1.34;                    // 竖屏放大，减少空海
+      W /= z; H /= z;
+      x0 = proj.x(80.5) - W / 2;
+      y0 = proj.y(21.0) - H / 2;
+    }
     svg.setAttribute("viewBox", `${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
   }
 
@@ -185,6 +190,7 @@
     if (rivers) buildRivers(rivers);
     buildTimeline();
     bindUI();
+    if (window.innerWidth < 900) { const lgEl = $("#legend"); if (lgEl) lgEl.classList.add("is-collapsed"); }
 
     const params = new URLSearchParams(location.search);
     let f = params.get("f");

@@ -136,9 +136,8 @@ ul { list-style: none; }
 #gl-polities { filter: saturate(.86); }
 #gl-polities path { stroke: rgba(43, 38, 34, .28); stroke-width: .7; stroke-linejoin: round; }
 #gl-labels text {
-  fill: #221d18; font-family: var(--serif-stack); font-weight: 700;
-  paint-order: stroke; stroke: rgba(247,242,231,.72); stroke-width: 2.4px; stroke-linejoin: round;
-  paint-order: stroke; stroke: rgba(246, 240, 226, .94); stroke-width: 2.4; stroke-linejoin: round;
+  fill: #211c17; fill-opacity: .93; font-family: var(--serif-stack); font-weight: 700;
+  paint-order: stroke; stroke: rgba(246, 240, 226, .9); stroke-width: 2.6px; stroke-linejoin: round;
 }
 #gl-markers text { font-family: var(--sans-stack); }
 .polity { cursor: pointer; transition: opacity .2s; }
