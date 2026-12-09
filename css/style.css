@@ -129,7 +129,7 @@ ul { list-style: none; }
 #atlas { display: block; width: 100%; height: 100%; }
 #relief-img { filter: saturate(.62) brightness(1) contrast(.92); }
 #veil { pointer-events: none; }
-#ocean-tile { opacity: .8; }
+#ocean-tile { opacity: .86; }
 .graticule { opacity: .15; }
 .graticule line { stroke: #5d554c; stroke-width: .7; stroke-dasharray: 3 5; }
 #coast { fill: none; stroke: rgba(72, 62, 46, .5); stroke-width: .9; }
@@ -547,3 +547,21 @@ html[lang="en"] .gen-list .t-era { font-size: 11.6px; }
   body.is-gene-mode #legend { display: none; }
 }
 body.is-gene-mode #atlas { cursor: crosshair; }
+
+/* ---------- 史迹图层 ---------- */
+#gl-events { pointer-events: none; }
+.ms-dot { pointer-events: auto; cursor: pointer; }
+.ms-dot .ms-ring { fill: none; stroke: #7d3220; stroke-opacity: .5; stroke-width: .9; vector-effect: non-scaling-stroke; }
+.ms-dot.is-recent .ms-ring { fill: #f9f2e2; fill-opacity: .9; stroke-opacity: .95; stroke-width: 1.1; }
+.ms-dot:hover .ms-ring { fill-opacity: .95; stroke-opacity: 1; }
+.ms-dot:hover .ms-lbl { opacity: 1; }
+.ms-dot .ms-core { fill: #8c3a28; pointer-events: none; }
+.ms-dot .ms-lbl { font-size: 12.4px; fill: #3a2c1d; stroke: #f6efdf; stroke-width: 3; paint-order: stroke; opacity: 0; transition: opacity .12s; }
+.ms-dot.is-recent .ms-lbl { opacity: .95; }
+.ms-dot:hover .ms-lbl { opacity: 1; }
+
+/* ---------- 图例帧位点 ---------- */
+.lg-dots { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
+.lg-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(43,38,34,.3); cursor: pointer; transition: background .12s, transform .12s; }
+.lg-dots i:hover { background: rgba(181,69,47,.55); }
+.lg-dots i.is-cur { background: var(--vermilion); transform: scale(1.25); }

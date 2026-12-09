@@ -85,6 +85,7 @@
         <label class="layer-chip"><input type="checkbox" id="chk-rivers" checked><span data-en="Rivers">河川</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-ghost"><span data-en="Ghost of previous era">前代轮廓</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-sites" checked><span data-en="Capitals">都城古地名</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-events"><span data-en="Milestones">史迹</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-terrain" checked><span data-en="Terrain">地形晕渲</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-graticule"><span data-en="Graticule">经纬网</span></label>
       </div>
@@ -113,7 +114,7 @@
             <line x1="0" y1="0" x2="0" y2="6" stroke="#8d7c5c" stroke-width="1" opacity="0.28"></line>
           </pattern>
         </defs>
-        <rect id="sea-rect" x="-2400" y="-2400" width="7200" height="7200" fill="#9db7c1"></rect>
+        <rect id="sea-rect" x="-2400" y="-2400" width="7200" height="7200" fill="#93a7b3"></rect>
         <rect id="ocean-tile" x="-2400" y="-2400" width="7200" height="7200" fill="url(#ocean-weave)" pointer-events="none"></rect>
         <g id="viewport">
           <g id="gl-graticule" class="graticule"></g>
@@ -128,6 +129,7 @@
           <g id="gl-rivers" pointer-events="none" clip-path="url(#landClip)"></g>
           <g id="gl-ghost" pointer-events="none" clip-path="url(#landClip)"></g>
           <g id="gl-quiz" pointer-events="none" clip-path="url(#landClip)"></g>
+          <g id="gl-events" clip-path="url(#landClip)"></g>
           <g id="gl-labels" pointer-events="none"></g>
           <g id="gl-markers"></g>
         </g>
@@ -186,6 +188,7 @@
           <div class="lh-kicker"><span id="lg-stage">印度河文明</span><span id="lg-idx" class="lg-idx">1 / 28</span></div>
           <p id="lg-caption">哈拉帕成熟期</p>
           <p id="lg-years" class="lg-years">前 3300 — 前 1300</p>
+          <div class="lg-dots" id="lg-dots"></div>
         </div>
         <ul class="legend-list" id="lg-list"></ul>
         <p class="legend-note" id="lg-note"></p>

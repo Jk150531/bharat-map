@@ -303,6 +303,8 @@
     const snap = await getSnap(fid);
     if (curFrame !== fid) return;
     renderPolities(snap, frame);
+    renderMilestones(st, frame);
+    renderLegendDots(st, frame);
     updateSeat(snap, st);
     if (!opt.silent) {
       const q = new URLSearchParams(location.search);
@@ -503,6 +505,54 @@
       li.addEventListener("mouseleave", () => dimExcept(null));
       li.addEventListener("click", () => highlightPolity(p.id));
       ul.appendChild(li);
+    });
+  }
+
+
+  /* ---------------- 史迹层（当前断代事件） ---------------- */
+  function renderMilestones(st, frame) {
+    const g = $("#gl-events");
+    if (!g) return;
+    const on = $("#chk-events") && $("#chk-events").checked;
+    g.innerHTML = "";
+    if (!on || !st) return;
+    const list = (st.events || []).filter(e => e.year <= frame.year + 30
+      && e.lon > BBOX[0] - 1 && e.lon < BBOX[2] + 1 && e.lat > BBOX[1] - 1 && e.lat < BBOX[3] + 1);
+    list.forEach(e => {
+      const recent = Math.abs(e.year - frame.year) <= 30;
+      const nm = LANG === "en" ? (e.site_en || e.site) : e.site;
+      const node = document.createElementNS(NS, "g");
+      node.setAttribute("class", "ms-dot" + (recent ? " is-recent" : ""));
+      node.setAttribute("transform", `translate(${proj.x(e.lon).toFixed(1)} ${proj.y(e.lat).toFixed(1)})`);
+      node.innerHTML = `<circle class="ms-ring" r="${recent ? 8 : 5}"></circle>`
+        + (recent ? `<circle class="ms-core" r="3.2"></circle>` : "");
+      node.addEventListener("mouseenter", ev => showEventTip(ev, e));
+      node.addEventListener("mousemove", moveTip);
+      node.addEventListener("mouseleave", hideTip);
+      node.addEventListener("click", () => focusSite(e));
+      g.appendChild(node);
+    });
+  }
+
+  function showEventTip(ev, e) {
+    const tip = $("#tooltip");
+    const nm = LANG === "en" ? (e.site_en || e.site) : e.site;
+    const txt = LANG === "en" ? (e.text_en || e.text) : e.text;
+    tip.innerHTML = `${fmtYear(e.year)} · ${nm}<small>${txt}</small>`;
+    tip.classList.add("on");
+    moveTip(ev);
+  }
+
+  function renderLegendDots(st, frame) {
+    const box = $("#lg-dots");
+    if (!box || !st) return;
+    box.innerHTML = "";
+    st.frames.forEach(f => {
+      const i = document.createElement("i");
+      if (f.id === frame.id) i.classList.add("is-cur");
+      i.title = `${fmtYear(f.year)} · ${(LANG === "en" && f.caption_en) ? f.caption_en : f.caption}`;
+      i.addEventListener("click", () => gotoFrame(f.id));
+      box.appendChild(i);
     });
   }
 
@@ -1064,6 +1114,7 @@
     bindLayer("#chk-polities", v => { $("#gl-polities").style.display = v ? "" : "none"; });
     bindLayer("#chk-labels", v => { $("#gl-labels").style.display = v ? "" : "none"; });
     bindLayer("#chk-sites", v => { document.querySelectorAll("#gl-markers .site").forEach(n => n.style.display = v ? "" : "none"); });
+    bindLayer("#chk-events", () => { const st = curStage, fr = curFrame ? stageOfFrame(curFrame).frames.find(f => f.id === curFrame) : null; if (st && fr) renderMilestones(st, fr); });
     bindLayer("#chk-terrain", v => { $("#relief-img").style.display = v ? "" : "none"; $("#veil").style.display = v ? "" : "none"; });
     bindLayer("#chk-graticule", v => { $("#gl-graticule").style.display = v ? "" : "none"; });
     bindLayer("#chk-regions", v => { const el = $("#gl-regions"); if (el) el.style.display = v ? "" : "none"; });
@@ -1133,7 +1184,9 @@
     });
 
     // 触屏：点击空白收起
-    svg.addEventListener("click", e => { if (!e.target.closest(".polity")) highlightPolity(null); });
+    svg.addEventListener("click", e => {
+      if (!e.target.closest(".polity") && !e.target.closest(".ms-dot")) highlightPolity(null);
+    });
   }
 
   function zoomAt(clientX, clientY, factor) {
