@@ -137,7 +137,7 @@
 
     const portrait0 = r.width < 700;
     // 纵向留一点天头地脚，横向略收紧；竖屏改为铺满高度，左右允许裁一点
-    const padX = 0.02, padY = portrait0 ? 0.07 : 0.03;
+    const padX = 0.02, padY = portrait0 ? 0.045 : 0.03;
     let H = ch * (1 + padY * 2);
     let W = H * aspect;
     if (!portrait0 && W < cw * (1 + padX * 2)) { W = cw * (1 + padX * 2); H = W / aspect; }
@@ -153,7 +153,7 @@
       x0 = coreC - W / 2;
     }
     let y0 = Math.max(-proj.H * .1, ccy - H / 2);
-    if (portrait) y0 = Math.max(-proj.H * .1, ccy - H * 0.47);
+    if (portrait) y0 = Math.max(-proj.H * .1, ccy - H * 0.52);
     svg.setAttribute("viewBox", `${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
     viewScale = (r.width || W) / W;
     nbox = null;
@@ -1114,7 +1114,7 @@
     $("#p-desc").innerHTML = `<p>${desc}</p>`;
     const ul = $("#p-events");
     ul.innerHTML = "";
-    st.events.forEach(e => {
+    st.events.slice().sort((a, b) => a.year - b.year).forEach(e => {
       const li = document.createElement("li");
       const etext = (LANG === "en" && e.text_en) ? e.text_en : e.text;
       const esite = (LANG === "en" && e.site_en) ? e.site_en : e.site;
@@ -1520,7 +1520,7 @@
     list.forEach(f => {
       const li = document.createElement("li");
       const nm = LANG === "en" ? (f.en || f.name) : f.name;
-      const nt = LANG === "en" ? (f.note_en || f.note) : f.note;
+      const nt = LANG === "en" ? (f.note_en || f.en_note || f.note) : f.note;
       li.innerHTML = `<b>${fmtYear(f.y)}</b><span class="fig-txt"><span class="fig-name">${nm}</span><em>${nt}</em></span>`;
       ul.appendChild(li);
     });
@@ -2410,12 +2410,21 @@
       if ((p.zh + p.en).toLowerCase().includes(q))
         hits.push({ label: LANG === "en" ? p.en : p.zh, sub: LANG === "en" ? p.capEn : p.cap, kind: "polity", id: p.id });
     });
+    // 人物略传
+    Object.keys(FIGURES || {}).forEach(sid => {
+      (FIGURES[sid] || []).forEach(f => {
+        const hay = ((f.name || "") + " " + (f.en || "") + " " + (f.note || "") + " " + (f.note_en || "") + " " + (f.en_note || "")).toLowerCase();
+        if (!hay.includes(q)) return;
+        const tf = frameForYear(f.y);
+        hits.push({ label: LANG === "en" ? (f.en || f.name) : f.name, sub: `${fmtYear(f.y)} · ${LANG === "en" ? "figure" : "人物"}`, kind: "figure", f, fid: tf ? tf.frame.id : null });
+      });
+    });
     // 旧岸古港
     if (PALEO && PALEO.sites) PALEO.sites.forEach(pt => {
       if (((pt.zh || "") + (pt.en || "") + " " + (pt.zh_note || "")).toLowerCase().includes(q))
         hits.push({ label: LANG === "en" ? pt.en : pt.zh, sub: `${LANG === "en" ? "Old port" : "古港"} · ${fmtYear(pt.year)}`, kind: "paleo", pt });
     });
-    const PRI = { year: -1, polityjump: 0, stage: 1, frame: 2, polity: 3, paleo: 4, event: 5 };
+    const PRI = { year: -1, polityjump: 0, stage: 1, frame: 2, figure: 3, polity: 4, paleo: 5, event: 6 };
     hits.sort((a, b) => (PRI[a.kind] ?? 9) - (PRI[b.kind] ?? 9));
     if (!hits.length) { ul.innerHTML = `<li class="empty">${T[LANG].empty}</li>`; return; }
     hits.slice(0, 30).forEach(h => {
@@ -2436,6 +2445,17 @@
           toast(`${LANG === "en" ? h.pt.en : h.pt.zh} — ${LANG === "en" ? h.pt.en_note : h.pt.zh_note}`);
         }
         else if (h.kind === "polityjump") { gotoFrame(h.fid).then(() => highlightPolity(h.id)); }
+        else if (h.kind === "figure") {
+          const nm = LANG === "en" ? (h.f.en || h.f.name) : h.f.name;
+          const go = h.fid ? gotoFrame(h.fid) : Promise.resolve();
+          go.then(() => {
+            const li = [...document.querySelectorAll("#p-figures li")].find(x => x.querySelector(".fig-name")?.textContent === nm);
+            if (!li) return;
+            document.querySelectorAll("#p-figures li").forEach(x => x.classList.remove("is-now"));
+            li.classList.add("is-now");
+            li.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          });
+        }
       });
       ul.appendChild(li);
     });
