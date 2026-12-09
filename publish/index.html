@@ -875,6 +875,10 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
   border-color: rgba(181, 69, 47, .32);
 }
 
+/* 中英切换：整图轻淡过渡，避免重排时的硬跳 */
+#atlas { transition: opacity .16s ease; }
+#atlas.is-lang-switch { opacity: .6; }
+
 </style>
 </head>
 <body>
@@ -1086,7 +1090,7 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 
       <button id="btn-fs" class="fs-btn" type="button" title="全屏">⛶</button>
 
-      <button id="m-open-pane" type="button" aria-label="打开史志与事件">史志 · 事件 ▲</button>
+      <button id="m-open-pane" type="button" aria-label="打开史志与事件" data-en="Chronicle · Events" data-aria-en="Open chronicle and events">史志 · 事件 ▲</button>
       <div class="tooltip" id="tooltip"></div>
       <div class="map-foot"><span id="t-foot-left" data-zh="示意性复原 · 以大区归并着色，非实测疆界" data-en="Schematic reconstruction · coloured by region, not surveyed borders">示意性复原 · 以大区归并着色，非实测疆界</span></div>
     </div>
@@ -4231,6 +4235,10 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     document.querySelectorAll("[data-en]").forEach(el => {
       if (!el.dataset.zh) el.dataset.zh = el.textContent;
       el.textContent = LANG === "en" ? el.dataset.en : el.dataset.zh;
+      if (el.dataset.ariaEn) {
+        if (!el.dataset.ariaZh) el.dataset.ariaZh = el.getAttribute("aria-label") || "";
+        el.setAttribute("aria-label", LANG === "en" ? el.dataset.ariaEn : el.dataset.ariaZh);
+      }
     });
 
     if (geneMode) { if (geneKey) renderGenealogy(geneKey); else genePlaceholder(); }
@@ -4253,9 +4261,19 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
   }
 
   function toggleLang() {
+    const svg = $("#atlas");
+    const pane = $("#chronicle-pane");
+    const keepPane = pane ? pane.scrollTop : 0;
+    if (svg) svg.classList.add("is-lang-switch");
     LANG = LANG === "en" ? "zh" : "en";
     localStorage.setItem("bharat-lang", LANG);
     applyLang();
+    if (pane && keepPane) {
+      // 重排后把右栏滚回原处，别让读一半的段落跳回顶部
+      pane.scrollTop = keepPane;
+      requestAnimationFrame(() => { if (pane.scrollTop !== keepPane) pane.scrollTop = keepPane; });
+    }
+    if (svg) requestAnimationFrame(() => requestAnimationFrame(() => svg.classList.remove("is-lang-switch")));
     syncLangInUrl();
   }
 
