@@ -146,7 +146,12 @@
     // 桌面端左侧被图例卡压住，取景中心右移，避免右侧留大片空海
     const bias = r.width > 1100 ? -0.105 : 0;
     const portrait = r.width < 700;
-    const x0 = ccx - W * (0.5 - bias);
+    let x0 = ccx - W * (0.5 - bias);
+    // 竖屏裁切时以印度主体为中心，别把信德和阿萨姆一起切掉
+    if (portrait) {
+      const coreC = (proj.x(70.2) + proj.x(92.4)) / 2;
+      x0 = coreC - W / 2;
+    }
     let y0 = Math.max(-proj.H * .1, ccy - H / 2);
     if (portrait) y0 = Math.max(-proj.H * .1, ccy - H * 0.47);
     svg.setAttribute("viewBox", `${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
@@ -300,9 +305,9 @@
       return `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot}) scale(${fx} 1) translate(${(-w / 2).toFixed(1)} ${(-h / 2).toFixed(1)})" opacity="${op}">`
         + `<image href="assets/wave.png" width="${w.toFixed(0)}" height="${h.toFixed(0)}" preserveAspectRatio="none"/></g>`;
     };
-    parts.push(wavePlate(60.4, 12.6, 1360, -8, false, 0.6));
-    parts.push(wavePlate(91.8, 7.6, 1180, 7, true, 0.52));
-    parts.push(wavePlate(77.0, -0.6, 1250, 2, false, 0.44));
+    parts.push(wavePlate(60.4, 12.6, 1360, -8, false, 0.8));
+    parts.push(wavePlate(91.8, 7.6, 1180, 7, true, 0.72));
+    parts.push(wavePlate(77.0, -0.6, 1250, 2, false, 0.62));
 
     // 海纹簇：经度、纬度、长度、振幅、倾角、行数、不透明度
     const CLUSTERS = [
@@ -362,7 +367,8 @@
     $("#land").setAttribute("d", pathOf(land.geometry));
     const sh = $("#land-shadow"); if (sh) sh.setAttribute("d", pathOf(land.geometry));
     $("#coast").setAttribute("d", pathOf(land.geometry));
-    const cf = $("#coast-foam"); if (cf) cf.setAttribute("d", pathOf(land.geometry));
+    const cfd = pathOf(land.geometry);
+    ["coast-foam-a", "coast-foam-b", "coast-foam"].forEach(id => { const n = $("#" + id); if (n) n.setAttribute("d", cfd); });
     $("#land-clip").setAttribute("d", pathOf(land.geometry));
     const ri = $("#relief-img");
     ri.setAttribute("href", "assets/relief.jpg?b=" + BUILD);
@@ -502,8 +508,13 @@
       const box = { x: x - lw / 2, y: y - 5.5, w: lw, h: 11 };
       const pad = 3;
       // 主要大河即便贴着国名也照标；支流一律避让
-      const hits = !isMajor && taken.some(b => !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
-      if (hits) return;
+      // 国名照避；支流之间只做轻量互斥，避免全被国名挤掉
+      const hitsLabel = !isMajor && (labelBoxes || []).some(b => !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
+      if (hitsLabel) return;
+      if (!isMajor) {
+        const tooNear = taken.some(b => Math.abs((b.x + b.w / 2) - (box.x + box.w / 2)) < 26 && Math.abs((b.y + b.h / 2) - (box.y + box.h / 2)) < 11);
+        if (tooNear) return;
+      }
       taken.push(box);
       parts.push(`<text class="river-lbl" data-lx="${x.toFixed(1)}" data-ly="${y.toFixed(1)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" font-size="9.2" font-style="italic" fill="#3d6274" fill-opacity=".95" stroke="rgba(250,246,236,.95)" stroke-width="2.8" paint-order="stroke" text-anchor="middle">${label}</text>`);
     });
@@ -1107,6 +1118,7 @@
       const li = document.createElement("li");
       const etext = (LANG === "en" && e.text_en) ? e.text_en : e.text;
       const esite = (LANG === "en" && e.site_en) ? e.site_en : e.site;
+      li.dataset.y = e.year;
       li.innerHTML = `<b>${fmtYear(e.year)}</b><span class="ev-txt">${etext}<em>${esite}</em></span>`;
       if (e.year === frame.year) li.classList.add("is-now");
       li.addEventListener("click", () => {
@@ -1119,6 +1131,15 @@
       });
       ul.appendChild(li);
     });
+    // 沿原站口径：默认描出「当前年份之前最近一条」事件
+    if (!ul.querySelector("li.is-now")) {
+      let pick = null;
+      ul.querySelectorAll("li").forEach(li => {
+        const y = parseFloat(li.dataset.y);
+        if (!isNaN(y) && y <= frame.year) pick = li;
+      });
+      (pick || ul.querySelector("li"))?.classList.add("is-now");
+    }
     renderFigures(st);
     $("#p-src").textContent = T[LANG].src;
     if (typeof renderGhost === "function") renderGhost();
@@ -1808,7 +1829,7 @@
     function markMoving() {
       svg.classList.add("is-camera-moving");
       clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => { svg.classList.remove("is-camera-moving"); }, 160);
+      idleTimer = setTimeout(() => { svg.classList.remove("is-camera-moving"); }, 90);
     }
 
     /* 指针登记：单指拖动 / 双指捏合 / 松手惯性 */
@@ -2239,7 +2260,11 @@
       b.style.width = `${(visSpan / total * 100).toFixed(3)}%`;
       b.style.background = STAGE_COLORS[i % STAGE_COLORS.length];
       b.title = `${s.zh} ${fmtSpan(s.from, s.to)}`;
-      const label = LANG === "en" ? s.en : s.zh;
+      const EN_SHORT = { sindhu: "Indus", vedic: "Vedic", mahajanapada: "16 States", maurya: "Maurya",
+        shunga: "Shunga", kushan: "Kushan", gupta: "Gupta", harsha: "Harsha", tripartite: "Tripartite",
+        chola: "Chola", sultanate: "Delhi", mughal: "Mughal", maratha: "Maratha", raj: "British Raj" };
+      const label = LANG === "en" ? (EN_SHORT[s.id] || s.en) : s.zh;
+      b.dataset.label = label;
       b.innerHTML = `<span>${label}</span>`;
       b.addEventListener("click", () => gotoFrame(s.frames[0].id));
       bands.appendChild(b);
@@ -2250,11 +2275,26 @@
         const w = b.getBoundingClientRect().width;
         const sp = b.querySelector("span");
         sp.style.whiteSpace = "nowrap";
-        if (!sp.scrollWidth || w < 40) { sp.style.display = "none"; return; }
+        if (!sp.scrollWidth) { sp.style.display = "none"; return; }
+        if (w < 40) {
+          // 末年几段太窄：只让当前段以小字溢出显示，其余留空
+          if (!b.classList.contains("is-cur")) { sp.style.display = "none"; return; }
+          const fs = LANG === "en" ? 7.6 : 8.2;
+          sp.style.fontSize = fs + "px";
+          sp.style.letterSpacing = "0";
+          sp.style.padding = "0 0 0 2px";
+          const max = Math.max(2, Math.floor((w - 4) / (LANG === "en" ? fs * 0.56 : fs)));
+          const txt = b.dataset.label || sp.textContent;
+          if (txt.length > max) sp.textContent = txt.slice(0, max);
+          return;
+        }
         if (sp.scrollWidth > w - 10) {
           sp.style.fontSize = LANG === "en" ? "8.5px" : "9.5px";
           sp.style.letterSpacing = "0";
-          if (sp.scrollWidth > w - 8) sp.style.display = "none";
+          if (sp.scrollWidth > w - 8) {
+          if (b.classList.contains("is-cur")) sp.style.fontSize = LANG === "en" ? "8px" : "9px";
+          else sp.style.display = "none";
+        }
         }
       });
     });
