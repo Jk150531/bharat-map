@@ -106,32 +106,46 @@
 
   // 图面内容框（经纬度）：用作取景基准，比投影框更贴合印度本体
   const FIT_BOX = [61.6, 6.2, 97.0, 36.4];
+  let CONTENT_BOX = null;   // 由陆地几何实测出的投影坐标框
+
+  function computeContentBox(geom) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const walk = c => {
+      if (typeof c[0] === "number") {
+        const px = proj.x(c[0]), py = proj.y(c[1]);
+        if (px < x0) x0 = px; if (px > x1) x1 = px;
+        if (py < y0) y0 = py; if (py > y1) y1 = py;
+      } else c.forEach(walk);
+    };
+    if (geom) walk(geom.coordinates || geom);
+    if (!isFinite(x0)) return null;
+    return { x0, x1, y0, y1 };
+  }
 
   function fitView() {
     const svg = $("#atlas");
-    const r = ($("#viewport-frame") || $("#svg-stage-wrap")).getBoundingClientRect();
+    const r = ($("#svg-stage-wrap") || $("#viewport-frame")).getBoundingClientRect();
     const aspect = (r.width || 1.6) / (r.height || 0.72);
 
-    const cx0 = proj.x(FIT_BOX[0]), cx1 = proj.x(FIT_BOX[2]);
-    const cy0 = proj.y(FIT_BOX[3]), cy1 = proj.y(FIT_BOX[1]);
+    let cx0, cx1, cy0, cy1;
+    if (CONTENT_BOX) { cx0 = CONTENT_BOX.x0; cx1 = CONTENT_BOX.x1; cy0 = CONTENT_BOX.y0; cy1 = CONTENT_BOX.y1; }
+    else { cx0 = proj.x(FIT_BOX[0]); cx1 = proj.x(FIT_BOX[2]); cy0 = proj.y(FIT_BOX[3]); cy1 = proj.y(FIT_BOX[1]); }
     const cw = cx1 - cx0, ch = cy1 - cy0;
     const ccx = (cx0 + cx1) / 2, ccy = (cy0 + cy1) / 2;
 
     // 纵向留一点天头地脚，横向略收紧
-    const padX = 0.05, padY = 0.045;
+    const padX = 0.05, padY = 0.075;
     let H = ch * (1 + padY * 2);
     let W = H * aspect;
     if (W < cw * (1 + padX * 2)) { W = cw * (1 + padX * 2); H = W / aspect; }
 
-    if (r.width < 700) {
-      // 竖屏：再放大一档，减少上下空海
-      W /= 1.18; H /= 1.18;
-      H = Math.max(H, ch * 1.02);
-      W = H * aspect;
-    }
+    // 竖屏保持完整图幅，只把图往上提，给底部控件留白
     // 桌面端左侧被图例卡压住，取景中心右移，避免右侧留大片空海
     const bias = r.width > 1100 ? -0.105 : 0;
-    const x0 = ccx - W * (0.5 - bias), y0 = Math.max(-proj.H * .1, ccy - H / 2);
+    const portrait = r.width < 700;
+    const x0 = ccx - W * (0.5 - bias);
+    let y0 = Math.max(-proj.H * .1, ccy - H / 2);
+    if (portrait) y0 = Math.max(-proj.H * .1, ccy - H * 0.42);
     svg.setAttribute("viewBox", `${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
     viewScale = (r.width || W) / W;
     nbox = null;
@@ -277,6 +291,8 @@
     GENE = gene || null;
     CORR = corridors || null;
     REGIONS = regions;
+    CONTENT_BOX = computeContentBox(land.geometry);
+    fitView();
     $("#land").setAttribute("d", pathOf(land.geometry));
     const sh = $("#land-shadow"); if (sh) sh.setAttribute("d", pathOf(land.geometry));
     $("#coast").setAttribute("d", pathOf(land.geometry));
@@ -506,6 +522,82 @@
     g.innerHTML = out;
   }
 
+  // 国名与都城：缩放跨过阈值时重排，放大后补出小地名
+  let labelDensity = 0;
+  function renderLabels(snap, totalArea) {
+    const lg = $("#gl-labels"), gm = $("#gl-markers");
+    lg.innerHTML = ""; gm.innerHTML = "";
+    labelBoxes = [];
+    const dens = transform.k >= 2.6 ? 3 : transform.k >= 1.6 ? 2 : 1;
+    labelDensity = dens;
+    const minShare = dens === 3 ? 0.0012 : dens === 2 ? 0.0022 : 0.004;
+    if (!totalArea) totalArea = snap.polities.reduce((n, p) => n + p.area, 0) || 1;
+
+    const boxes = [];
+    const ordered = snap.polities.slice().sort((a, b) => b.area - a.area);
+    ordered.forEach(p => {
+      const share = p.area / totalArea;
+      if (share < minShare) return;
+      const name = LANG === "en" ? p.en : p.zh;
+      const anchor = labelAnchor(p);
+      const fsBase = share > 0.16 ? 20 : share > 0.09 ? 17 : share > 0.04 ? 14.5 : 12;
+      const fs = LANG === "en" ? fsBase * 1.06 : fsBase;
+      const w = name.length * fs * (LANG === "en" ? 0.56 : 1.02);
+      const h = fs * 1.2;
+      const box = { x: anchor[0] - w / 2, y: anchor[1] - h / 2, w, h };
+      const pad = 4;
+      const hit = boxes.some(b => !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
+      if (hit) return;
+      boxes.push(box);
+      const t = document.createElementNS(NS, "text");
+      t.textContent = name;
+      t.dataset.lx = anchor[0].toFixed(1);
+      t.dataset.ly = anchor[1].toFixed(1);
+      t.setAttribute("x", "0");
+      t.setAttribute("y", "0");
+      t.setAttribute("font-size", fs);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("dominant-baseline", "middle");
+      t.setAttribute("letter-spacing", LANG === "en" ? "0.02em" : "0.07em");
+      lg.appendChild(t);
+    });
+
+    ordered.slice(0, dens >= 2 ? 8 : 6).forEach(p => {
+      const cx = proj.x(p.lon), cy = proj.y(p.lat);
+      const dot = document.createElementNS(NS, "circle");
+      dot.setAttribute("cx", cx.toFixed(1)); dot.setAttribute("cy", cy.toFixed(1));
+      dot.setAttribute("r", 2.6);
+      dot.dataset.br = "2.6";
+      dot.setAttribute("fill", "#fdf5e2");
+      dot.setAttribute("stroke", "#3a2f22");
+      dot.setAttribute("stroke-width", 1);
+      dot.setAttribute("opacity", "0.9");
+      gm.appendChild(dot);
+      const capName = LANG === "en" ? p.capEn : p.cap;
+      const w = capName.length * 12.5 * (LANG === "en" ? 0.55 : 1.0);
+      const box = { x: cx - w / 2, y: cy - 26, w, h: 15 };
+      const hit = boxes.some(b => !(box.x > b.x + b.w || box.x + box.w < b.x || box.y > b.y + b.h || box.y + box.h < b.y));
+      if (!hit) {
+        boxes.push(box);
+        const ct = document.createElementNS(NS, "text");
+        ct.textContent = capName;
+        ct.dataset.lx = cx.toFixed(1); ct.dataset.ly = (cy - 8).toFixed(1);
+        ct.setAttribute("x", "0"); ct.setAttribute("y", "0");
+        ct.setAttribute("font-size", "12.5");
+        ct.setAttribute("text-anchor", "middle");
+        ct.setAttribute("fill", "#2c2318");
+        ct.setAttribute("stroke", "#f3e9d2");
+        ct.setAttribute("stroke-width", "3");
+        ct.setAttribute("paint-order", "stroke");
+        ct.setAttribute("opacity", "0.92");
+        gm.appendChild(ct);
+      }
+    });
+
+
+    applyLabelScale(true);
+  }
+
   function renderPolities(snap, frame) {
     const g = $("#gl-polities"), lg = $("#gl-labels"), gm = $("#gl-markers");
     g.innerHTML = ""; lg.innerHTML = ""; gm.innerHTML = "";
@@ -540,70 +632,9 @@
       g.appendChild(grp);
     });
 
-    // 2) 国名（按面积从大到小贪心避让）
-    const boxes = [];
-    const ordered = snap.polities.slice().sort((a, b) => b.area - a.area);
-    ordered.forEach(p => {
-      const share = p.area / totalArea;
-      if (share < 0.004 && transform.k < 1.6) return;
-      const name = LANG === "en" ? p.en : p.zh;
-      const anchor = labelAnchor(p);
-      const fsBase = share > 0.16 ? 20 : share > 0.09 ? 17 : share > 0.04 ? 14.5 : 12;
-      const fs = LANG === "en" ? fsBase * 1.06 : fsBase;
-      const w = name.length * fs * (LANG === "en" ? 0.56 : 1.02);
-      const h = fs * 1.2;
-      const box = { x: anchor[0] - w / 2, y: anchor[1] - h / 2, w, h };
-      const pad = 4;
-      const hit = boxes.some(b => !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
-      if (hit) return;
-      boxes.push(box);
-      const t = document.createElementNS(NS, "text");
-      t.textContent = name;
-      t.dataset.lx = anchor[0].toFixed(1);
-      t.dataset.ly = anchor[1].toFixed(1);
-      t.setAttribute("x", "0");
-      t.setAttribute("y", "0");
-      t.setAttribute("font-size", fs);
-      t.setAttribute("text-anchor", "middle");
-      t.setAttribute("dominant-baseline", "middle");
-      t.setAttribute("letter-spacing", LANG === "en" ? "0.02em" : "0.07em");
-      lg.appendChild(t);
-    });
-
-    // 3) 都城：只给最大的四个，且不压字
-    ordered.slice(0, 6).forEach(p => {
-      const cx = proj.x(p.lon), cy = proj.y(p.lat);
-      const dot = document.createElementNS(NS, "circle");
-      dot.setAttribute("cx", cx.toFixed(1)); dot.setAttribute("cy", cy.toFixed(1));
-      dot.setAttribute("r", 2.6);
-      dot.dataset.br = "2.6";
-      dot.setAttribute("fill", "#fdf5e2");
-      dot.setAttribute("stroke", "#3a2f22");
-      dot.setAttribute("stroke-width", 1);
-      dot.setAttribute("opacity", "0.9");
-      gm.appendChild(dot);
-      const capName = LANG === "en" ? p.capEn : p.cap;
-      const w = capName.length * 12.5 * (LANG === "en" ? 0.55 : 1.0);
-      const box = { x: cx - w / 2, y: cy - 26, w, h: 15 };
-      const hit = boxes.some(b => !(box.x > b.x + b.w || box.x + box.w < b.x || box.y > b.y + b.h || box.y + box.h < b.y));
-      if (!hit) {
-        boxes.push(box);
-        const ct = document.createElementNS(NS, "text");
-        ct.textContent = capName;
-        ct.dataset.lx = cx.toFixed(1); ct.dataset.ly = (cy - 8).toFixed(1);
-        ct.setAttribute("x", "0"); ct.setAttribute("y", "0");
-        ct.setAttribute("font-size", "12.5");
-        ct.setAttribute("text-anchor", "middle");
-        ct.setAttribute("fill", "#2c2318");
-        ct.setAttribute("stroke", "#f3e9d2");
-        ct.setAttribute("stroke-width", "3");
-        ct.setAttribute("paint-order", "stroke");
-        ct.setAttribute("opacity", "0.92");
-        gm.appendChild(ct);
-      }
-    });
-
+    renderLabels(snap, totalArea);
     applyLabelScale(true);
+    updateScaleBar(true);
     renderLegend(snap);
     $("#lg-note").textContent = (LANG === "en" && snap.note_en) ? snap.note_en : (snap.note || "");
   }
@@ -941,7 +972,7 @@
   function vbBox() {
     const svg = $("#atlas");
     // 用未变换的容器取布局盒：变换只作用在 #svg-stage-wrap 上
-    const r = ($("#viewport-frame") || svg).getBoundingClientRect();
+    const r = ($("#svg-stage-wrap") || svg).getBoundingClientRect();
     const vb = svg.viewBox.baseVal;
     const sc = (svg.clientWidth || r.width) / (vb.width || 1);
     return { r, vb, sc };
@@ -1199,7 +1230,7 @@
   // 地图在画框内的自然布局盒（未变换状态），用于精确钳制
   function naturalBox() {
     if (nbox) return nbox;
-    const f = $("#viewport-frame").getBoundingClientRect();
+    const f = $("#svg-stage-wrap").getBoundingClientRect();
     const s = $("#atlas").getBoundingClientRect();
     const k = transform.k || 1;
     nbox = {
@@ -1213,7 +1244,7 @@
 
   function clampTransform() {
     // 以「真实图面」为界：k=1 居中不动，k>1 只能拖到图边，绝不拖出图外
-    const f = $("#viewport-frame").getBoundingClientRect();
+    const f = $("#svg-stage-wrap").getBoundingClientRect();
     const W = f.width || 1, H = f.height || 1;
     const b = naturalBox();
     const k = transform.k;
@@ -1224,6 +1255,39 @@
     else transform.y = Math.min(-b.y * k, Math.max(H - (b.y + b.h) * k, transform.y));
   }
 
+  // 动态比例尺：随缩放换算，取整到好看的公里数
+  const NICE_KM = [25, 50, 100, 200, 300, 500, 1000, 2000, 3000];
+  let lastScaleK = -1;
+  function updateScaleBar(force) {
+    const k = transform.k;
+    if (!force && Math.abs(k - lastScaleK) / Math.max(0.001, lastScaleK) < 0.01) return;
+    lastScaleK = k;
+    const bar = $("#scale-ruler-bar"), lab = $("#scale-label-text");
+    if (!bar || !lab || !proj) return;
+    const svg = $("#atlas");
+    const vbW = (svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 1;
+    const sc = (svg.clientWidth || 1) / vbW;          // 屏幕像素/投影单位
+    const pxPerDeg = proj.s * (Math.PI / 180) * sc * k; // 屏幕像素/经度
+    const kmPerPx = 103.2 / Math.max(0.0001, pxPerDeg); // 取北纬 22° 附近
+    let best = NICE_KM[0], bestW = 0, bestErr = 1e9;
+    NICE_KM.forEach(km => {
+      const w = km / kmPerPx;
+      if (w < 42 || w > 104) return;
+      const err = Math.abs(w - 72);
+      if (err < bestErr) { bestErr = err; best = km; bestW = w; }
+    });
+    if (!bestW) {
+      // 无合适档位时退回最接近 72px 的
+      let d = 1e9;
+      NICE_KM.forEach(km => {
+        const w = km / kmPerPx, e = Math.abs(w - 72);
+        if (e < d) { d = e; best = km; bestW = w; }
+      });
+    }
+    bar.style.width = Math.round(bestW) + "px";
+    lab.textContent = (LANG === "en" ? `${best} km` : `${best} 公里`);
+  }
+
   function applyTransform() {
     const stage = $("#atlas");
     if (!stage) return;
@@ -1231,6 +1295,17 @@
     stage.style.transformOrigin = "0 0";
     stage.style.transform = `translate3d(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px, 0) scale(${transform.k.toFixed(3)})`;
     applyLabelScale(false);
+    updateScaleBar(false);
+    if (labelDensity) {
+      const dens = transform.k >= 2.6 ? 3 : transform.k >= 1.6 ? 2 : 1;
+      if (dens !== labelDensity) {
+        clearTimeout(renderLabels._t);
+        renderLabels._t = setTimeout(() => {
+          const snap = snapCache.get(curFrame);
+          if (snap) renderLabels(snap);
+        }, 180);
+      }
+    }
   }
 
   /* 平滑缩放补间：200ms 缓动，锚点保持在指针下 */
@@ -1650,7 +1725,8 @@
       const b = document.createElement("div");
       b.className = "tl-band";
       b.dataset.stage = s.id;
-      b.style.flex = `0 0 ${(span / total * 100).toFixed(3)}%`;
+      b.style.left = `${((s.from + 3300) / total * 100).toFixed(3)}%`;
+      b.style.width = `${(span / total * 100).toFixed(3)}%`;
       b.style.background = STAGE_COLORS[i % STAGE_COLORS.length];
       b.title = `${s.zh} ${fmtSpan(s.from, s.to)}`;
       const label = LANG === "en" ? s.en : s.zh;

@@ -1,1 +1,2570 @@
-{"stages":[{"id":"sindhu","zh":"印度河文明","en":"Indus Civilization","from":-3300,"to":-1300,"desc_zh":"青铜时代的城市文明。哈拉帕与摩亨佐达罗以砖砌城垣、下水道与印章文字著称，与两河、波斯湾有海路贸易。公元前一千九百年后城市体系解体，无王名可考，故图以文化区着色，非政权疆界。","desc_en":"Bronze Age urban civilisation of the Indus and Ghaggar-Hakra valleys, known for grid-planned cities, drains and seals. After 1900 BCE its cities dissolved; the map colours culture areas, not states.","frames":[{"id":"f_harappa_2600","year":-2600,"caption":"哈拉帕成熟期","note":"成熟期城市文明，摩亨佐达罗、哈拉帕、多拉维拉并峙；西至俾路支，东及恒河上游。","caption_en":"Mature Harappan","note_en":"Mature urban civilisation: Mohenjo-daro, Harappa and Dholavira flourish; from Balochistan to the upper Ganga."},{"id":"f_harappa_1900","year":-1900,"caption":"城市衰亡","note":"河流改道与季风减弱，城市废弃、人口东移；信度与古吉拉特残存晚期聚落。","caption_en":"Cities Abandoned","note_en":"Rivers shift and the monsoon weakens; cities are abandoned and people move east, with late settlements left in Sindh and Gujarat."}],"events":[{"year":-2600,"text":"摩亨佐达罗大浴池与城垣建成","site":"摩亨佐达罗","lon":68.14,"lat":27.33,"text_en":"Great Bath and citadel walls raised at Mohenjo-daro","site_en":"Mohenjo-daro"},{"year":-2600,"text":"哈拉帕城郭与谷仓区成形","site":"哈拉帕","lon":72.86,"lat":30.63,"text_en":"Citadel and granaries take shape at Harappa","site_en":"Harappa"},{"year":-2500,"text":"罗塔尔船坞开凿，海路通波斯湾","site":"罗塔尔","lon":72.25,"lat":22.52,"text_en":"Dockyard cut at Lothal, opening the sea road to the Gulf","site_en":"Lothal"},{"year":-2400,"text":"多拉维拉水坝与城堡扩建","site":"多拉维拉","lon":70.22,"lat":23.89,"text_en":"Reservoirs and castle expanded at Dholavira","site_en":"Dholavira"},{"year":-2200,"text":"短吻印章与重量制在印度河全域通行","site":"摩亨佐达罗","lon":68.14,"lat":27.33,"text_en":"Short-horned seals and standard weights spread across the Indus","site_en":"Mohenjo-daro"},{"year":-1900,"text":"萨拉斯瓦蒂河系断流，城市开始废弃","site":"卡利班甘","lon":74.13,"lat":29.47,"text_en":"The Sarasvati system dries and cities begin to be abandoned","site_en":"Kalibangan"},{"year":-1700,"text":"晚期哈拉帕聚落东移恒河上游","site":"阿拉姆吉尔普尔","lon":77.48,"lat":28.99,"text_en":"Late Harappan settlements shift east to the upper Ganga","site_en":"Alamgirpur"}]},{"id":"vedic","zh":"吠陀时代","en":"Vedic Age","from":-1500,"to":-600,"desc_zh":"《梨俱吠陀》诸部自西北进入五河与恒河上游，以牛、马、苏摩祭与火祭组织社会。晚期铁器普及、灰彩陶北印度通行，部落联盟渐成地域王国，婆罗门教与种姓秩序在此定型。","desc_en":"Indo-Aryan clans entered the Panjab and upper Ganga plain, composing the Rigveda. Iron, painted grey ware and settled agriculture turned tribal lineages into territorial kingdoms.","frames":[{"id":"f_vedic_1200","year":-1200,"caption":"俱卢之野","note":"雅利安部落自西北入五河，俱卢-般遮罗结为婆罗门正统中心；恒河上游出现灰彩陶聚落。","caption_en":"Field of Kuru","note_en":"Indo-Aryan tribes enter the Panjab; Kuru-Panchala becomes the Brahmanical heartland as painted grey ware settlements appear on the upper Ganga."},{"id":"f_vedic_900","year":-900,"caption":"祭坛与王权","note":"铁器与犁耕推进，恒河平原诸部落转为地域王国；迦尸、憍萨罗、毗提诃争衡东方。","caption_en":"Altars and Kingship","note_en":"Iron and the plough spread; tribal chiefdoms turn into territorial kingdoms, with Kashi, Kosala and Videha contending in the east."}],"events":[{"year":-1500,"text":"《梨俱吠陀》最古诸卷成篇","site":"五河","lon":74.0,"lat":31.5,"text_en":"The oldest books of the Rigveda are composed","site_en":"Panjab"},{"year":-1400,"text":"十王之战，婆罗多部胜于罗毗","site":"罗毗河","lon":73.6,"lat":30.2,"text_en":"Battle of the Ten Kings; the Bharatas win on the Ravi","site_en":"Ravi"},{"year":-1200,"text":"俱卢部定都象城，婆罗门祭仪北移","site":"象城","lon":77.99,"lat":29.16,"text_en":"The Kuru make Hastinapura their capital as Brahmanical ritual moves north","site_en":"Hastinapura"},{"year":-1000,"text":"灰彩陶在恒河上游普及","site":"阿喜差特拉","lon":79.13,"lat":28.37,"text_en":"Painted grey ware spreads over the upper Ganga","site_en":"Ahichchhatra"},{"year":-900,"text":"铁器与铁犁传入恒河平原","site":"毗提诃","lon":86.13,"lat":26.34,"text_en":"Iron and the iron plough reach the Ganga plain","site_en":"Videha"},{"year":-800,"text":"《梵书》编定，祭坛几何规范化","site":"俱卢之野","lon":76.8,"lat":29.9,"text_en":"The Brahmanas are compiled and altar geometry standardised","site_en":"Kurukshetra"},{"year":-700,"text":"迦尸、憍萨罗、毗提诃成三国鼎立","site":"波罗奈","lon":83.01,"lat":25.32,"text_en":"Kashi, Kosala and Videha emerge as three rival powers","site_en":"Varanasi"}]},{"id":"mahajanapada","zh":"十六大国","en":"Mahajanapadas","from":-600,"to":-345,"desc_zh":"恒河平原进入铁器与铸币时代，十六个地域国家并立，共和制释迦、跋阇与君主制摩揭陀并存。摩揭陀据矿产与商路，历诃黎、幼龙、难陀三朝而独强。佛陀、大雄皆在此期说法。","desc_en":"Sixteen territorial states arose along the Ganga, mixing republics and monarchies. Magadha, rich in iron and trade, absorbed its rivals under the Haryanka, Shishunaga and Nanda lines.","frames":[{"id":"f_maha_600","year":-600,"caption":"十六大国","note":"恒河平原十六国并立：摩揭陀、憍萨罗、跋蹉、阿槃提最强；西北犍陀罗、剑浮沙接波斯与希腊世界。","caption_en":"Sixteen Mahajanapadas","note_en":"Sixteen states share the Ganga plain, led by Magadha, Kosala, Vatsa and Avanti; Gandhara and Kamboja face the Persian and Greek worlds."},{"id":"f_maha_400","year":-400,"caption":"摩揭陀北进","note":"摩揭陀并鸯伽、跋阇、迦尸、憍萨罗，都华氏城；难陀王朝集权，恒河平原统一在望。","caption_en":"Magadha Advances","note_en":"Magadha absorbs Anga, Vajji, Kashi and Kosala and rules from Pataliputra; the Nandas centralise power as the plain nears unification."}],"events":[{"year":-600,"text":"十六大国格局见于《长阿含》","site":"王舍城","lon":85.42,"lat":25.02,"text_en":"The sixteen mahajanapadas are listed in the Dirgha Agama","site_en":"Rajagriha"},{"year":-566,"text":"佛陀生于迦毗罗卫，出家成道","site":"蓝毗尼","lon":83.28,"lat":27.48,"text_en":"The Buddha is born at Kapilavastu and attains enlightenment","site_en":"Lumbini"},{"year":-543,"text":"频毗娑罗王都王舍城，结好憍萨罗","site":"王舍城","lon":85.42,"lat":25.02,"text_en":"Bimbisara rules from Rajagriha and allies with Kosala","site_en":"Rajagriha"},{"year":-500,"text":"阿阇世筑华氏城塞，弑父继位","site":"华氏城","lon":85.14,"lat":25.6,"text_en":"Ajatashatru fortifies Pataliputra after seizing the throne","site_en":"Pataliputra"},{"year":-468,"text":"大雄入灭，耆那教结集","site":"波婆","lon":85.5,"lat":25.6,"text_en":"Mahavira dies and the Jain canon is recited","site_en":"Pava"},{"year":-413,"text":"幼龙王朝迁都华氏城","site":"华氏城","lon":85.14,"lat":25.6,"text_en":"The Haryankas move the capital to Pataliputra","site_en":"Pataliputra"},{"year":-364,"text":"摩诃帕德摩·难陀篡位，尽有恒河平原","site":"华氏城","lon":85.14,"lat":25.6,"text_en":"Mahapadma Nanda usurps the throne and holds the whole Ganga plain","site_en":"Pataliputra"},{"year":-327,"text":"亚历山大渡印度河，犍陀罗诸国降","site":"呾叉始罗","lon":72.83,"lat":33.75,"text_en":"Alexander crosses the Indus and the Gandharan states submit","site_en":"Taxila"}]},{"id":"maurya","zh":"孔雀王朝","en":"Maurya Empire","from":-322,"to":-185,"desc_zh":"印度第一个统一帝国。旃陀罗笈多逐希腊驻军、据华氏城；宾头娑罗南征德干；阿育王前261年灭羯陵伽，悔而崇法，以石柱、摩崖敕令宣示达摩。帝国以御道、密探与半自治行省维系统治。","desc_en":"India's first subcontinental empire. Chandragupta expelled the Greek garrisons, Bindusara pushed into the Deccan, and Ashoka after Kalinga ruled by dhamma edicts carved on rock and pillars.","frames":[{"id":"f_maurya_320","year":-320,"caption":"月护王开国","note":"旃陀罗笈多逐希腊留守，据五河与恒河，都华氏城；南印三国未服，羯陵伽独立。","caption_en":"Chandragupta's Founding","note_en":"Chandragupta expels the Greek garrisons and holds the Panjab and Ganga, ruling from Pataliputra; the southern kingdoms and Kalinga remain independent."},{"id":"f_maurya_250","year":-250,"caption":"阿育王盛世","note":"除极南三国，次大陆尽入孔雀版图；羯陵伽之战后崇法，石柱敕令遍立。","caption_en":"Ashoka's Zenith","note_en":"All but the far south enters the Mauryan realm; after Kalinga Ashoka turns to the Dharma, raising pillar edicts across the land."}],"events":[{"year":-321,"text":"旃陀罗笈多逐希腊留守，建孔雀王朝","site":"华氏城","lon":85.14,"lat":25.6,"text_en":"Chandragupta expels the Greek garrisons and founds the Mauryan empire","site_en":"Pataliputra"},{"year":-305,"text":"与塞琉古缔约，得阿拉霍西亚与格德罗西亚","site":"印度河","lon":71.5,"lat":33.0,"text_en":"Treaty with Seleucus gains Arachosia and Gedrosia","site_en":"Indus"},{"year":-298,"text":"旃陀罗笈多退位，随耆那教祖师苦行","site":"斯拉瓦纳贝拉戈拉","lon":76.49,"lat":12.86,"text_en":"Chandragupta abdicates and turns Jain ascetic","site_en":"Shravanabelagola"},{"year":-260,"text":"阿育王即位，镇呾叉始罗叛乱","site":"呾叉始罗","lon":72.83,"lat":33.75,"text_en":"Ashoka takes the throne and puts down the Taxila revolt","site_en":"Taxila"},{"year":-261,"text":"羯陵伽之战，死者十万，王悔而归法","site":"陀利","lon":85.3,"lat":20.3,"text_en":"The Kalinga war kills a hundred thousand; the king turns to Dharma","site_en":"Dhauli"},{"year":-258,"text":"摩崖法敕颁行，设达摩大官","site":"吉尔纳尔","lon":70.52,"lat":21.52,"text_en":"Rock edicts proclaimed and Dharma officers appointed","site_en":"Girnar"},{"year":-250,"text":"遣子摩哂陀传法于楞伽岛","site":"阿努拉德普勒","lon":80.4,"lat":8.35,"text_en":"Mahinda is sent to carry the Dharma to Lanka","site_en":"Anuradhapura"},{"year":-240,"text":"第三次结集于华氏城，编纂巴利三藏","site":"华氏城","lon":85.14,"lat":25.6,"text_en":"Third council at Pataliputra fixes the Pali canon","site_en":"Pataliputra"},{"year":-185,"text":"华友王弑君自立，孔雀终","site":"华氏城","lon":85.14,"lat":25.6,"text_en":"Pushyamitra kills his king and the Mauryan line ends","site_en":"Pataliputra"}]},{"id":"shunga","zh":"巽伽与百乘","en":"Shunga & Satavahana","from":-185,"to":30,"desc_zh":"孔雀解体后的两百年：北印巽伽复兴婆罗门祭仪，西北印度-希腊诸王以双语文钱币统治犍陀罗，德干百乘王朝开凿石窟、赞助商路。大陆南北首次形成对峙格局。","desc_en":"After the Mauryas: Shunga revival in the Ganga valley, Indo-Greek kings in Gandhara with bilingual coinage, and the Satavahanas in the Deccan patronising cave monasteries and trade routes.","frames":[{"id":"f_shunga_-150","year":-150,"caption":"巽伽与百乘","note":"孔雀崩后北印分裂：巽伽据摩揭陀，印度-希腊入犍陀罗，百乘兴于德干，羯陵伽卡罗毗拉一度北征。","caption_en":"Shunga and Satavahana","note_en":"The Mauryan fall splits the north: the Shungas hold Magadha, Indo-Greeks enter Gandhara, the Satavahanas rise in the Deccan, and Kharavela of Kalinga raids north."},{"id":"f_shunga_100","year":100,"caption":"贵霜西来","note":"月氏五部中的贵霜越阿姆河南下，据犍陀罗与五河；西郡守领古吉拉特与摩腊婆，百乘极盛于德干。","caption_en":"Kushans from the West","note_en":"The Kushans cross the Amu and take Gandhara and the Panjab; the Western Satraps hold Gujarat and Malwa while the Satavahanas peak in the Deccan."}],"events":[{"year":-185,"text":"华友弑君，巽伽立国","site":"华氏城","lon":85.14,"lat":25.6,"text_en":"Pushyamitra founds the Shunga kingdom","site_en":"Pataliputra"},{"year":-180,"text":"德米特里越开伯尔，印度-希腊王国建立","site":"呾叉始罗","lon":72.83,"lat":33.75,"text_en":"Demetrius crosses the Khyber and the Indo-Greek kingdom begins","site_en":"Taxila"},{"year":-150,"text":"迦罗毗拉即位羯陵伽，重修巴鲁特塔门","site":"陀利","lon":85.3,"lat":20.3,"text_en":"Kharavela takes Kalinga and restores the Bharhut gateway","site_en":"Dhauli"},{"year":-100,"text":"百乘据波娄蜜多，控制德干商路","site":"般陀衍那","lon":75.2,"lat":19.48,"text_en":"The Satavahanas hold Pratishthana and the Deccan trade routes","site_en":"Paithan"},{"year":-78,"text":"塞种纪元起，西郡守渐兴","site":"邬阇衍那","lon":75.78,"lat":23.18,"text_en":"The Shaka era begins as the Western Satraps rise","site_en":"Ujjain"},{"year":-50,"text":"阿旃陀第九窟开凿","site":"阿旃陀","lon":75.7,"lat":20.55,"text_en":"Cave 9 at Ajanta is cut","site_en":"Ajanta"},{"year":50,"text":"贵霜丘就却越阿姆河，据犍陀罗","site":"布路沙布逻","lon":71.58,"lat":34.01,"text_en":"Kujula Kadphises crosses the Amu and takes Gandhara","site_en":"Purusapura"},{"year":78,"text":"迦腻色伽纪元，贵霜极盛","site":"布路沙布逻","lon":71.58,"lat":34.01,"text_en":"Kanishka's era opens at the height of Kushan power","site_en":"Purusapura"}]},{"id":"kushan","zh":"贵霜","en":"Kushan Empire","from":30,"to":320,"desc_zh":"月氏贵霜部南下，以犍陀罗为中心统合五河、巴克特里亚与恒河上游。迦腻色伽赞助佛教第四次结集，犍陀罗与秣菟罗两大造像体系并兴；丝路商队自长安抵布路沙布逻。","desc_en":"The Kushans, descendants of the Yuezhi, ruled from Gandhara over the Panjab, Bactria and the upper Ganga. Kanishka patronised the Fourth Buddhist Council; Gandhara and Mathura sculpture flourished along the Silk Road.","frames":[{"id":"f_kushan_150","year":150,"caption":"迦腻色伽治下","note":"贵霜以布路沙布逻为冬都、迦毕试为夏都，控丝路中段；犍陀罗造像融希腊技法，佛法定于第四次结集。","caption_en":"Under Kanishka","note_en":"Purusapura is the winter capital and Kapisha the summer one, commanding the middle Silk Road; Gandhara sculpture blends Greek technique as the Fourth Council fixes the canon."},{"id":"f_kushan_300","year":300,"caption":"贵霜之末","note":"萨珊与寄多罗蚕食西北，贵霜余部退守犍陀罗；笈多将兴于摩揭陀，百乘已裂为诸小国。","caption_en":"Twilight of the Kushans","note_en":"Sasanians and Kidarites erode the north-west and the Kushans fall back on Gandhara; the Guptas are rising in Magadha as Satavahana power fragments."}],"events":[{"year":127,"text":"迦腻色伽即位，建贵霜纪元","site":"布路沙布逻","lon":71.58,"lat":34.01,"text_en":"Kanishka accedes and starts the Kushan era","site_en":"Purusapura"},{"year":130,"text":"第四次佛结集于迦湿弥罗","site":"罽宾","lon":74.8,"lat":34.08,"text_en":"The Fourth Buddhist Council meets in Kashmir","site_en":"Kashmir"},{"year":150,"text":"迦腻色伽舍利塔建于布路沙布逻","site":"布路沙布逻","lon":71.58,"lat":34.01,"text_en":"Kanishka's stupa raised at Purusapura","site_en":"Purusapura"},{"year":160,"text":"秣菟罗造像立迦腻色伽像","site":"秣菟罗","lon":77.67,"lat":27.49,"text_en":"A portrait statue of Kanishka is set up at Mathura","site_en":"Mathura"},{"year":200,"text":"贵霜钱币铸波斯诸神与佛陀","site":"布路沙布逻","lon":71.58,"lat":34.01,"text_en":"Kushan coinage carries Persian gods and the Buddha","site_en":"Purusapura"},{"year":240,"text":"萨珊沙普尔一世取犍陀罗","site":"呾叉始罗","lon":72.83,"lat":33.75,"text_en":"Shapur I of the Sasanians takes Gandhara","site_en":"Taxila"},{"year":275,"text":"寄多罗贵霜据巴克特里亚","site":"巴克特拉","lon":66.9,"lat":36.76,"text_en":"The Kidarite Kushans hold Bactria","site_en":"Bactra"},{"year":320,"text":"旃陀罗笈多一世即位于摩揭陀，笈多纪元始","site":"华氏城","lon":85.14,"lat":25.6,"text_en":"Chandragupta I accedes in Magadha and the Gupta era begins","site_en":"Pataliputra"}]},{"id":"gupta","zh":"笈多王朝","en":"Gupta Empire","from":320,"to":550,"desc_zh":"印度古典文化的黄金时代：梵语文学、天文学、零与十进制、阿旃陀壁画、那烂陀僧院皆成于此。沙摩陀罗笈多与超日王两代极盛，晚期白匈奴南下，帝国碎裂。","desc_en":"The classical age of Sanskrit literature, astronomy, decimal notation, the Ajanta murals and Nalanda. Samudragupta and Chandragupta II expanded; the Alchon Huns broke the north in the 6th century.","frames":[{"id":"f_gupta_400","year":400,"caption":"超日王盛世","note":"沙摩陀罗笈多南征至德干，超日王取西郡守之地，北印一统；南印帕拉瓦、迦昙婆、西恒伽并立。","caption_en":"Samudragupta's Zenith","note_en":"Samudragupta campaigns to the Deccan and Chandragupta II takes the Western Satrap lands, uniting the north; Pallava, Kadamba and Western Ganga rule the south."},{"id":"f_gupta_500","year":500,"caption":"白匈奴南下","note":"头罗曼陀与摩醯逻矩罗破笈多北境，犍陀罗、五河与摩腊婆残破；笈多名存实亡，诸侯自立。","caption_en":"Huna Invasions","note_en":"Toramana and Mihirakula break the Gupta frontier; Gandhara, the Panjab and Malwa are laid waste and Gupta authority dissolves into local lordships."}],"events":[{"year":320,"text":"旃陀罗笈多一世娶离车公主，笈多纪元始","site":"华氏城","lon":85.14,"lat":25.6,"text_en":"Chandragupta I marries a Lichchhavi princess as the Gupta era opens","site_en":"Pataliputra"},{"year":350,"text":"沙摩陀罗笈多南征，诸王称臣","site":"华氏城","lon":85.14,"lat":25.6,"text_en":"Samudragupta campaigns south and kings submit","site_en":"Pataliputra"},{"year":380,"text":"超日王即位，取西郡守地","site":"邬阇衍那","lon":75.78,"lat":23.18,"text_en":"Chandragupta II takes the Western Satrap lands","site_en":"Ujjain"},{"year":400,"text":"法显至华氏城，记那烂陀与医方","site":"华氏城","lon":85.14,"lat":25.6,"text_en":"Faxian reaches Pataliputra and records Nalanda and its medicine","site_en":"Pataliputra"},{"year":415,"text":"迦梨陀娑作《云使》《沙恭达罗》","site":"邬阇衍那","lon":75.78,"lat":23.18,"text_en":"Kalidasa writes the Meghaduta and Abhijnanashakuntala","site_en":"Ujjain"},{"year":450,"text":"那烂陀寺扩建，学僧万人","site":"那烂陀","lon":85.44,"lat":25.14,"text_en":"Nalanda expands to ten thousand monks","site_en":"Nalanda"},{"year":460,"text":"白匈奴头罗曼陀据犍陀罗","site":"奢羯罗","lon":74.5,"lat":32.5,"text_en":"The Huna Toramana seizes Gandhara","site_en":"Sakala"},{"year":500,"text":"摩醯逻矩罗破摩腊婆，笈多北境尽失","site":"邬阇衍那","lon":75.78,"lat":23.18,"text_en":"Mihirakula breaks Malwa and the Gupta north is lost","site_en":"Ujjain"}]},{"id":"harsha","zh":"戒日与遮娄其","en":"Harsha & Chalukya","from":550,"to":750,"desc_zh":"曲女城的戒日王（606—647）再度统一北印，玄奘在其廷讲经；南印遮娄其与帕拉瓦百年争衡，帕拉瓦建海港摩诃巴利普兰，文化随海路传至爪哇与占婆。","desc_en":"Harsha of Kanauj reunified the north while Xuanzang studied at his court. In the south the Chalukyas and Pallavas fought for a century, and Pallava ports carried Indian art to Java and Champa.","frames":[{"id":"f_harsha_640","year":640,"caption":"戒日王与遮娄其","note":"戒日王并曲女城、华氏城，玄奘所见北印一统；德干遮娄其破戒日于纳尔默达河，南印帕拉瓦都建志。","caption_en":"Harsha and the Chalukyas","note_en":"Harsha unites Kannauj and Pataliputra as Xuanzang saw; the Chalukyas check him on the Narmada while the Pallavas rule from Kanchipuram."},{"id":"f_harsha_730","year":730,"caption":"诸侯并立","note":"戒日王无嗣而崩，曲女城王统断绝；遮娄其、帕拉瓦争德干，波罗将兴于孟加拉。","caption_en":"Lords Aplenty","note_en":"Harsha dies without an heir and the Kannauj line ends; Chalukyas and Pallavas fight over the Deccan as the Palas rise in Bengal."}],"events":[{"year":606,"text":"戒日王即位曲女城","site":"曲女城","lon":79.05,"lat":27.05,"text_en":"Harsha accedes at Kannauj","site_en":"Kannauj"},{"year":618,"text":"戒日王并高达，移都曲女城","site":"羯罗拿苏伐剌那","lon":88.05,"lat":24.1,"text_en":"Harsha annexes Gauda and moves his court to Kannauj","site_en":"Karnasuvarna"},{"year":630,"text":"玄奘至那烂陀，后赴曲女城","site":"那烂陀","lon":85.44,"lat":25.14,"text_en":"Xuanzang arrives at Nalanda and later attends Harsha at Kannauj","site_en":"Nalanda"},{"year":634,"text":"遮娄其补罗稽舍二世破戒日于纳尔默达","site":"纳尔默达河","lon":76.0,"lat":22.0,"text_en":"Pulakeshin II of the Chalukyas defeats Harsha on the Narmada","site_en":"Narmada"},{"year":642,"text":"补罗稽舍二世取建志补罗","site":"建志补罗","lon":79.7,"lat":12.83,"text_en":"Pulakeshin II takes Kanchipuram","site_en":"Kanchipuram"},{"year":643,"text":"曲女城大会，十八国王与会","site":"曲女城","lon":79.05,"lat":27.05,"text_en":"Assembly at Kannauj attended by eighteen kings","site_en":"Kannauj"},{"year":647,"text":"戒日王崩，王统绝","site":"曲女城","lon":79.05,"lat":27.05,"text_en":"Harsha dies without an heir","site_en":"Kannauj"},{"year":700,"text":"摩诃巴利普兰五车神庙开凿","site":"摩诃巴利普兰","lon":80.19,"lat":12.62,"text_en":"The Pancha Rathas are cut at Mamallapuram","site_en":"Mamallapuram"}]},{"id":"tripartite","zh":"三国争衡","en":"Tripartite Struggle","from":750,"to":1000,"desc_zh":"波罗、波罗提诃罗、罗湿陀罗拘陀三方争夺曲女城凡二百年，谁据其地即为“北印之主”。同期南印朱罗复苏，海上贸易把印度洋变成香料与佛经的通道。","desc_en":"Three powers — Pala, Pratihara and Rashtrakuta — fought for Kanauj for two centuries. In the south the Cholas revived, and Indian Ocean trade carried spices, textiles and Buddhist texts.","frames":[{"id":"f_tri_800","year":800,"caption":"三国争衡","note":"波罗、罗湿陀罗拘陀、波罗提诃罗争曲女城；南印朱罗复起，僧伽罗都波隆纳鲁瓦。","caption_en":"Three Powers","note_en":"Palas, Rashtrakutas and Pratiharas contend for Kannauj; the Cholas revive in the south and the Sinhalese move their capital to Polonnaruwa."},{"id":"f_tri_950","year":950,"caption":"曲女城之衰","note":"波罗提诃罗瓦解，昌德拉、波罗摩罗、乔汉自立；罗湿陀罗拘陀为遮娄其后裔所代，朱罗将并南印。","caption_en":"Kannauj Declines","note_en":"The Pratiharas break up into Chandellas, Paramaras and Chauhans; the Rashtrakutas give way to the later Chalukyas and the Cholas prepare to absorb the south."}],"events":[{"year":750,"text":"瞿波罗建波罗王朝于孟加拉","site":"华氏城","lon":85.14,"lat":25.6,"text_en":"Gopala founds the Pala dynasty in Bengal","site_en":"Pataliputra"},{"year":783,"text":"罗湿陀罗拘陀迁都埃洛拉，凿凯拉萨神庙","site":"埃洛拉","lon":75.18,"lat":20.02,"text_en":"The Rashtrakutas move to Ellora and cut the Kailasa temple","site_en":"Ellora"},{"year":800,"text":"商羯罗游历四方，立四大僧院","site":"斯林格里","lon":75.25,"lat":13.42,"text_en":"Shankara travels the land and founds four monasteries","site_en":"Sringeri"},{"year":815,"text":"波罗提诃罗那伽跋陀罗二世取曲女城","site":"曲女城","lon":79.05,"lat":27.05,"text_en":"Nagabhata II of the Pratiharas takes Kannauj","site_en":"Kannauj"},{"year":850,"text":"朱罗毗阇耶拉耶取坦贾武尔","site":"坦贾武尔","lon":79.14,"lat":10.79,"text_en":"Vijayalaya Chola takes Tanjore","site_en":"Thanjavur"},{"year":907,"text":"波罗王朝建超戒寺","site":"超戒寺","lon":88.3,"lat":25.0,"text_en":"The Palas found Vikramashila","site_en":"Vikramashila"},{"year":950,"text":"罗湿陀罗拘陀破坦贾武尔，象头神门未启","site":"坦贾武尔","lon":79.14,"lat":10.79,"text_en":"The Rashtrakutas sack Tanjore but the Ganesha door stays shut","site_en":"Thanjavur"},{"year":985,"text":"罗阇罗阇一世即位朱罗","site":"坦贾武尔","lon":79.14,"lat":10.79,"text_en":"Rajaraja I accedes to the Chola throne","site_en":"Thanjavur"}]},{"id":"chola","zh":"朱罗海权","en":"Chola Empire","from":1000,"to":1200,"desc_zh":"南印朱罗进入海上帝国时代：罗阇罗阇建布里哈迪斯瓦拉大庙，罗金陀罗远征恒河与室利佛逝，商船往来于泉州、三佛齐与波斯湾。此后朱罗内乱，潘地亚复兴。","desc_en":"The Cholas built the Brihadisvara temple, raided the Ganga and Srivijaya, and linked ports from Quanzhou to the Persian Gulf. Their decline opened the way for the Pandyas.","frames":[{"id":"f_chola_1050","year":1050,"caption":"朱罗海权","note":"罗阇罗阇与罗金陀罗父子据南印全境，北至恒河、南取楞伽、西征室利佛逝，印度洋贸易入朱罗之手。","caption_en":"Chola Sea Power","note_en":"Rajaraja and Rajendra hold the whole south, reach the Ganga, take Lanka and raid Srivijaya, drawing Indian Ocean trade into Chola hands."},{"id":"f_chola_1150","year":1150,"caption":"诸国分立","note":"朱罗衰，曷萨拉、迦迦提亚、雅达瓦分据德干；北印伽哈达瓦拉、乔汉、昌德拉并立，犀那据孟加拉。","caption_en":"Many Kingdoms","note_en":"Chola power wanes as Hoysalas, Kakatiyas and Yadavas divide the Deccan; Gahadavalas, Chauhans and Chandellas hold the north and the Senas rule Bengal."}],"events":[{"year":1010,"text":"罗阇罗阇建布里哈迪斯瓦拉大庙","site":"坦贾武尔","lon":79.14,"lat":10.79,"text_en":"Rajaraja builds the Brihadisvara temple","site_en":"Thanjavur"},{"year":1014,"text":"罗金陀罗一世即位，北征至恒河","site":"恒河","lon":87.0,"lat":25.3,"text_en":"Rajendra I accedes and campaigns to the Ganga","site_en":"Ganga"},{"year":1025,"text":"朱罗远征室利佛逝，取吉打","site":"吉打","lon":100.37,"lat":6.12,"text_en":"A Chola expedition raids Srivijaya and takes Kedah","site_en":"Kedah"},{"year":1030,"text":"建恒伽贡达朱罗补罗城，引恒河水","site":"恒伽贡达","lon":79.45,"lat":11.2,"text_en":"Gangaikonda Cholapuram is founded with Ganga water","site_en":"Gangaikonda Cholapuram"},{"year":1055,"text":"朱罗与遮娄其争通加巴德拉河","site":"通加巴德特拉","lon":76.3,"lat":15.2,"text_en":"Cholas and Chalukyas fight over the Tungabhadra","site_en":"Tungabhadra"},{"year":1070,"text":"库洛通加一世并遮娄其，称朱罗-遮娄其","site":"建志补罗","lon":79.7,"lat":12.83,"text_en":"Kulottunga I absorbs the Chalukyas and rules as Chola-Chalukya","site_en":"Kanchipuram"},{"year":1118,"text":"毗克罗摩朱罗取羯陵伽迦陵那伽","site":"迦陵那伽","lon":84.3,"lat":18.6,"text_en":"Vikrama Chola takes Kalinganagara in Kalinga","site_en":"Kalinganagara"},{"year":1150,"text":"曷萨拉迁都多拉萨穆德拉","site":"多拉萨穆德拉","lon":76.0,"lat":13.3,"text_en":"The Hoysalas move their capital to Dvarasamudra","site_en":"Dvarasamudra"}]},{"id":"sultanate","zh":"德里苏丹国","en":"Delhi Sultanate","from":1206,"to":1526,"desc_zh":"突厥-阿富汗王朝以德里为都，历奴隶、卡尔吉、图格鲁克、赛义德、洛迪五朝。阿拉乌丁·卡尔吉一度兵抵马杜赖，图格鲁克迁都德干失败；1398年帖木儿屠德里，帝国遂裂。","desc_en":"Five Turkic-Afghan dynasties ruled from Delhi. Alauddin Khalji's armies reached Madurai, Muhammad bin Tughluq's Deccan capital failed, and Timur's sack of 1398 shattered the sultanate.","frames":[{"id":"f_delhi_1300","year":1300,"caption":"阿拉乌丁之治","note":"德里苏丹国并古吉拉特、马尔瓦与德干北境，偶至马杜赖；雅达瓦、迦迦提亚、曷萨拉、潘地亚尚存。","caption_en":"Alauddin's Rule","note_en":"The Delhi Sultanate absorbs Gujarat, Malwa and the northern Deccan and raids as far as Madurai, while Yadavas, Kakatiyas, Hoysalas and Pandyas survive."},{"id":"f_delhi_1400","year":1400,"caption":"帖木儿之后","note":"德里残破，苏丹仅保恒河上游；巴赫曼尼与毗奢耶那伽罗分据德干，孟加拉、古吉拉特、摩腊婆、乔恩普尔各自立国。","caption_en":"After Timur","note_en":"Delhi lies ruined and the sultan holds only the upper Ganga; Bahmani and Vijayanagara split the Deccan as Bengal, Gujarat, Malwa and Jaunpur declare themselves."}],"events":[{"year":1206,"text":"库特布丁·艾伊拜克立德里苏丹国","site":"德里","lon":77.2,"lat":28.62,"text_en":"Qutb al-Din Aibak founds the Delhi Sultanate","site_en":"Delhi"},{"year":1221,"text":"花剌子模王子札兰丁败于印度河","site":"印度河","lon":71.8,"lat":32.9,"text_en":"Jalal al-Din of Khwarazm is beaten on the Indus","site_en":"Indus"},{"year":1290,"text":"卡尔吉王朝建立","site":"德里","lon":77.2,"lat":28.62,"text_en":"The Khalji dynasty takes Delhi","site_en":"Delhi"},{"year":1303,"text":"阿拉乌丁取奇托尔，美华尔女子自焚","site":"奇托尔","lon":74.64,"lat":24.88,"text_en":"Alauddin takes Chittor and the women of Mewar immolate themselves","site_en":"Chittor"},{"year":1311,"text":"马利克·卡富尔至马杜赖，潘地亚纳贡","site":"马杜赖","lon":78.12,"lat":9.93,"text_en":"Malik Kafur reaches Madurai and the Pandyas pay tribute","site_en":"Madurai"},{"year":1327,"text":"图格鲁克迁都道拉塔巴德","site":"道拉塔巴德","lon":75.21,"lat":19.94,"text_en":"The Tughluqs move the capital to Daulatabad","site_en":"Daulatabad"},{"year":1336,"text":"毗奢耶那伽罗建城","site":"毗奢耶那伽罗","lon":76.47,"lat":15.33,"text_en":"Vijayanagara is founded","site_en":"Vijayanagara"},{"year":1347,"text":"巴赫曼尼苏丹国建于比达尔","site":"比达尔","lon":77.52,"lat":17.91,"text_en":"The Bahmani sultanate is founded at Bidar","site_en":"Bidar"},{"year":1398,"text":"帖木儿屠德里，俘工匠北归","site":"德里","lon":77.2,"lat":28.62,"text_en":"Timur sacks Delhi and carries its craftsmen north","site_en":"Delhi"}]},{"id":"mughal","zh":"莫卧儿帝国","en":"Mughal Empire","from":1526,"to":1707,"desc_zh":"巴布尔以降，阿克巴以联姻、曼萨布达尔制与波斯语行政统合北印；沙贾汗建泰姬陵，奥朗则布南征二十年并德干二苏丹国，版图最广而国力已疲。","desc_en":"Babur founded the empire; Akbar unified the north through alliance, mansabdari ranks and Persian administration. Shah Jahan built the Taj Mahal; Aurangzeb's Deccan wars stretched the empire to its limit.","frames":[{"id":"f_mughal_1600","year":1600,"caption":"阿克巴之治","note":"莫卧儿并北印、古吉拉特、孟加拉与德干北缘；德干高原比贾普尔、戈尔孔达独立，美华尔、马尔瓦尔未服。","caption_en":"Akbar's Order","note_en":"The Mughals hold the north, Gujarat, Bengal and the Deccan rim; Bijapur and Golconda stay independent and Mewar and Marwar remain unsubdued."},{"id":"f_mughal_1700","year":1700,"caption":"奥朗则布极盛","note":"奥朗则布并比贾普尔、戈尔孔达，版图南抵坦贾武尔；马拉塔起于西高止，阿豪姆、锡克未平。","caption_en":"Aurangzeb's Zenith","note_en":"Aurangzeb annexes Bijapur and Golconda and reaches Tanjore; the Marathas rise in the Western Ghats while the Ahoms and Sikhs remain unreconciled."}],"events":[{"year":1526,"text":"第一次帕尼帕特之战，巴布尔建莫卧儿","site":"帕尼帕特","lon":76.97,"lat":29.39,"text_en":"First battle of Panipat; Babur founds the Mughal empire","site_en":"Panipat"},{"year":1556,"text":"第二次帕尼帕特，阿克巴复位","site":"帕尼帕特","lon":76.97,"lat":29.39,"text_en":"Second battle of Panipat restores Akbar","site_en":"Panipat"},{"year":1565,"text":"阿克巴破美华尔，奇托尔陷","site":"奇托尔","lon":74.64,"lat":24.88,"text_en":"Akbar breaks Mewar and Chittor falls","site_en":"Chittor"},{"year":1571,"text":"法泰赫普尔西克里建成","site":"法泰赫普尔西克里","lon":77.66,"lat":27.09,"text_en":"Fatehpur Sikri is completed","site_en":"Fatehpur Sikri"},{"year":1600,"text":"东印度公司获英王特许状","site":"伦敦","lon":-0.13,"lat":51.51,"text_en":"The East India Company receives its royal charter","site_en":"London"},{"year":1632,"text":"沙贾汗为慕塔芝建泰姬陵","site":"阿格拉","lon":78.04,"lat":27.17,"text_en":"Shah Jahan builds the Taj Mahal for Mumtaz","site_en":"Agra"},{"year":1658,"text":"奥朗则布即位，囚沙贾汗于阿格拉堡","site":"阿格拉","lon":78.02,"lat":27.18,"text_en":"Aurangzeb takes the throne and imprisons Shah Jahan at Agra","site_en":"Agra"},{"year":1686,"text":"并比贾普尔","site":"比贾普尔","lon":75.7,"lat":16.83,"text_en":"Bijapur is annexed","site_en":"Bijapur"},{"year":1687,"text":"并戈尔孔达","site":"戈尔孔达","lon":78.4,"lat":17.38,"text_en":"Golconda is annexed","site_en":"Golconda"},{"year":1707,"text":"奥朗则布崩于艾哈迈德纳加尔","site":"艾哈迈德纳加尔","lon":74.75,"lat":19.09,"text_en":"Aurangzeb dies at Ahmadnagar","site_en":"Ahmadnagar"}]},{"id":"maratha","zh":"马拉塔与英印","en":"Maratha & Company","from":1707,"to":1857,"desc_zh":"马拉塔联盟自西高止崛起，1761年帕尼帕特败于阿富汗杜兰尼；同一世纪英东印度公司以普拉西、布克萨尔两战取得孟加拉税权，转而为次大陆最强军政力量。","desc_en":"The Maratha confederacy rose from the Western Ghats and fell at Panipat in 1761. In the same century the East India Company won Bengal's revenues at Plassey and Buxar and became the strongest power in India.","frames":[{"id":"f_maratha_1760","year":1760,"caption":"马拉塔与英印","note":"帕尼帕特之战前夜：马拉塔控德干、摩腊婆与古吉拉特，英人据孟加拉、马德拉斯与孟买，海得拉巴、迈索尔、锡克各自立国。","caption_en":"Marathas and the Company","note_en":"On the eve of Panipat the Marathas hold the Deccan, Malwa and Gujarat, the British sit in Bengal, Madras and Bombay, and Hyderabad, Mysore and the Sikhs stand apart."},{"id":"f_maratha_1800","year":1800,"caption":"英人经略","note":"四次英迈战争与三次马拉塔战争间：英人据孟加拉、马德拉斯、孟买与恒河下游，马拉塔联盟尚存，锡克据五河。","caption_en":"The Company Advances","note_en":"Between the Mysore and Maratha wars the British hold Bengal, Madras, Bombay and the lower Ganga; the Maratha confederacy endures and the Sikhs hold the Panjab."}],"events":[{"year":1708,"text":"沙胡授佩什瓦权，巴拉吉·维什瓦纳特当政","site":"浦那","lon":73.86,"lat":18.52,"text_en":"Shahu grants the Peshwa office to Balaji Vishwanath","site_en":"Pune"},{"year":1737,"text":"巴吉拉奥一世兵临德里","site":"德里","lon":77.2,"lat":28.62,"text_en":"Baji Rao I rides to the gates of Delhi","site_en":"Delhi"},{"year":1757,"text":"普拉西之战，英人得孟加拉税权","site":"普拉西","lon":88.25,"lat":23.8,"text_en":"Plassey gives the Company the revenues of Bengal","site_en":"Plassey"},{"year":1761,"text":"第三次帕尼帕特之战，马拉塔大败","site":"帕尼帕特","lon":76.97,"lat":29.39,"text_en":"Third battle of Panipat routs the Marathas","site_en":"Panipat"},{"year":1764,"text":"布克萨尔之战，英人控恒河下游","site":"布克萨尔","lon":83.98,"lat":25.56,"text_en":"Buxar puts the lower Ganga under Company control","site_en":"Buxar"},{"year":1799,"text":"塞林伽巴丹陷，提普苏丹战死","site":"塞林伽巴丹","lon":76.68,"lat":12.42,"text_en":"Seringapatam falls and Tipu Sultan is killed","site_en":"Seringapatam"},{"year":1818,"text":"第三次马拉塔战争终，佩什瓦退位","site":"浦那","lon":73.86,"lat":18.52,"text_en":"The Third Maratha War ends and the Peshwa abdicates","site_en":"Pune"},{"year":1849,"text":"第二次锡克战争，并五河","site":"拉合尔","lon":74.35,"lat":31.55,"text_en":"The Second Sikh War annexes the Panjab","site_en":"Lahore"},{"year":1857,"text":"印度兵变自密拉特起","site":"密拉特","lon":77.71,"lat":28.98,"text_en":"The revolt begins at Meerut","site_en":"Meerut"}]},{"id":"raj","zh":"英属印度","en":"British Raj","from":1858,"to":1947,"desc_zh":"公司统治移交王室，railway、电报、英语教育与新式大学重塑次大陆；同时民族运动自国大党1885年成立而兴起，1947年分治独立。","desc_en":"Crown rule replaced the Company. Railways, telegraph, English education and universities reshaped the subcontinent, while the Congress (1885) and the freedom movement ended in Partition and independence in 1947.","frames":[{"id":"f_raj_1880","year":1880,"caption":"英属印度","note":"维多利亚称印度女皇；英属省与土邦并存，海得拉巴、迈索尔、克什米尔、拉其普特诸邦内政自治。","caption_en":"British India","note_en":"Victoria is Empress of India; provinces and princely states coexist, with Hyderabad, Mysore, Kashmir and Rajputana autonomous in internal affairs."},{"id":"f_raj_1947","year":1947,"caption":"印巴分治","note":"1947年8月，英属印度分为印度与巴基斯坦两个自治领；土邦自行归附，克什米尔、海得拉巴、朱纳加德归属未定。","caption_en":"Partition","note_en":"In August 1947 British India becomes the dominions of India and Pakistan; the states accede on their own, leaving Kashmir, Hyderabad and Junagadh unsettled."}],"events":[{"year":1858,"text":"维多利亚女王诏，公司统治终","site":"阿拉哈巴德","lon":81.85,"lat":25.44,"text_en":"Victoria's proclamation ends Company rule","site_en":"Allahabad"},{"year":1877,"text":"维多利亚称印度女皇，德里杜尔巴","site":"德里","lon":77.2,"lat":28.62,"text_en":"Victoria is proclaimed Empress of India at the Delhi Durbar","site_en":"Delhi"},{"year":1885,"text":"印度国大党成立于孟买","site":"孟买","lon":72.88,"lat":18.94,"text_en":"The Indian National Congress is founded in Bombay","site_en":"Bombay"},{"year":1905,"text":"孟加拉分治，抵制英货运动起","site":"加尔各答","lon":88.36,"lat":22.57,"text_en":"The partition of Bengal sparks a boycott of British goods","site_en":"Calcutta"},{"year":1911,"text":"迁都德里","site":"德里","lon":77.2,"lat":28.62,"text_en":"The capital moves to Delhi","site_en":"Delhi"},{"year":1919,"text":"阿姆利则惨案，贾利安瓦拉巴格","site":"阿姆利则","lon":74.87,"lat":31.63,"text_en":"The Jallianwala Bagh massacre at Amritsar","site_en":"Amritsar"},{"year":1930,"text":"甘地食盐进军至丹迪","site":"丹迪","lon":72.75,"lat":20.92,"text_en":"Gandhi's Salt March reaches Dandi","site_en":"Dandi"},{"year":1942,"text":"退出印度运动","site":"孟买","lon":72.88,"lat":18.94,"text_en":"The Quit India movement is launched","site_en":"Bombay"},{"year":1947,"text":"蒙巴顿方案，印巴分治","site":"新德里","lon":77.21,"lat":28.61,"text_en":"The Mountbatten Plan partitions India and Pakistan","site_en":"New Delhi"}]}],"polity_index":{"harappa":["f_harappa_2600"],"baloch_c":["f_harappa_2600","f_harappa_1900","f_vedic_1200","f_vedic_900","f_shunga_-150"],"ochre":["f_harappa_2600","f_harappa_1900"],"harappa_late":["f_harappa_1900"],"kuru":["f_vedic_1200","f_vedic_900","f_maha_600","f_maha_400"],"panchala":["f_vedic_1200","f_vedic_900","f_maha_600","f_maha_400"],"kosala_v":["f_vedic_1200","f_vedic_900","f_maha_600"],"videha":["f_vedic_1200","f_vedic_900"],"kashi":["f_vedic_900","f_maha_600"],"magadha":["f_vedic_900","f_maha_600","f_maha_400"],"anga":["f_maha_600"],"vajji":["f_maha_600"],"vatsa":["f_maha_600"],"chedi":["f_maha_600","f_maha_400"],"avanti":["f_maha_600","f_maha_400"],"matsya":["f_maha_600","f_maha_400"],"surasena":["f_maha_600","f_maha_400"],"gandhara":["f_maha_600","f_maha_400"],"kamboja":["f_maha_600"],"asmaka":["f_maha_600","f_maha_400","f_maurya_320"],"chera":["f_maha_600","f_maha_400","f_maurya_320","f_maurya_250","f_shunga_-150","f_shunga_100","f_kushan_150","f_kushan_300","f_gupta_400","f_gupta_500","f_harsha_640","f_harsha_730","f_tri_800","f_tri_950","f_chola_1150","f_delhi_1300","f_delhi_1400","f_mughal_1600","f_mughal_1700"],"chola":["f_maha_600","f_maha_400","f_maurya_320","f_maurya_250","f_shunga_-150","f_shunga_100","f_kushan_150","f_kushan_300","f_gupta_400","f_gupta_500","f_harsha_640","f_harsha_730","f_tri_800","f_tri_950"],"pandya":["f_maha_600","f_maha_400","f_maurya_320","f_maurya_250","f_shunga_-150","f_shunga_100","f_kushan_150","f_kushan_300","f_gupta_400","f_gupta_500","f_harsha_640","f_harsha_730","f_tri_800","f_tri_950","f_chola_1150","f_delhi_1300","f_delhi_1400","f_mughal_1600","f_mughal_1700","f_maratha_1760","f_maratha_1800"],"maurya":["f_maurya_320","f_maurya_250"],"kalinga":["f_maurya_320","f_shunga_-150","f_shunga_100","f_kushan_150","f_kushan_300","f_gupta_400","f_gupta_500"],"seleucid":["f_maurya_320"],"lanka_p":["f_maurya_250","f_shunga_-150","f_shunga_100","f_kushan_150","f_kushan_300","f_gupta_400","f_gupta_500","f_harsha_640","f_harsha_730","f_tri_800","f_tri_950","f_chola_1150","f_delhi_1300","f_delhi_1400","f_mughal_1600","f_mughal_1700","f_maratha_1760"],"shunga":["f_shunga_-150","f_shunga_100"],"indo_greek":["f_shunga_-150"],"satavahana":["f_shunga_-150","f_shunga_100","f_kushan_150"],"kushan":["f_shunga_100","f_kushan_150","f_kushan_300"],"satrap":["f_shunga_100","f_kushan_150","f_kushan_300"],"vakataka":["f_kushan_300","f_gupta_400","f_gupta_500"],"pallava":["f_kushan_300","f_gupta_400","f_gupta_500","f_harsha_640","f_harsha_730","f_tri_800"],"kadamba":["f_kushan_300","f_gupta_400","f_gupta_500"],"gupta":["f_kushan_300","f_gupta_400","f_gupta_500"],"kamarupa":["f_gupta_400","f_gupta_500","f_harsha_640","f_harsha_730","f_tri_800","f_tri_950","f_chola_1050","f_chola_1150","f_delhi_1300"],"huna":["f_gupta_500"],"harsha":["f_harsha_640"],"gauda":["f_harsha_640"],"chalukya":["f_harsha_640","f_harsha_730","f_chola_1050","f_chola_1150","f_delhi_1300"],"kashmir_s":["f_harsha_640","f_harsha_730","f_tri_800","f_tri_950","f_chola_1050","f_chola_1150","f_delhi_1300","f_delhi_1400","f_maratha_1760","f_maratha_1800","f_raj_1880","f_raj_1947"],"sindh":["f_harsha_640","f_tri_800","f_tri_950","f_chola_1050","f_chola_1150","f_delhi_1300"],"kalachuri":["f_harsha_640","f_harsha_730","f_tri_800","f_tri_950","f_chola_1050","f_chola_1150","f_delhi_1300","f_delhi_1400","f_mughal_1600","f_mughal_1700"],"pala":["f_harsha_730","f_tri_800","f_tri_950","f_chola_1050"],"gahadavala":["f_harsha_730","f_chola_1050","f_chola_1150"],"pratihara":["f_harsha_730","f_tri_800","f_tri_950"],"odisha_g":["f_harsha_730"],"rashtrakuta":["f_tri_800","f_tri_950"],"ganga_e":["f_tri_800","f_tri_950","f_chola_1050","f_chola_1150","f_delhi_1300","f_delhi_1400"],"paramara":["f_tri_950","f_chola_1050","f_chola_1150"],"chandella":["f_tri_950","f_chola_1050","f_chola_1150"],"chahamana":["f_tri_950","f_chola_1050","f_chola_1150"],"gujarat_s":["f_tri_950","f_chola_1050","f_chola_1150","f_delhi_1400","f_raj_1880"],"ganga_w":["f_tri_950"],"chola_imp":["f_chola_1050","f_chola_1150","f_delhi_1300","f_delhi_1400"],"ghaznavid":["f_chola_1050"],"hoysala":["f_chola_1050","f_chola_1150","f_delhi_1300"],"kakatiya":["f_chola_1150","f_delhi_1300"],"yadava":["f_chola_1150","f_delhi_1300"],"sena":["f_chola_1150"],"delhi":["f_delhi_1300","f_delhi_1400"],"jaunpur":["f_delhi_1400"],"bengal_s":["f_delhi_1400"],"malwa_s":["f_delhi_1400"],"mewar":["f_delhi_1400","f_mughal_1600"],"bahmani":["f_delhi_1400"],"vijayanagara":["f_delhi_1400","f_mughal_1600"],"ahom":["f_delhi_1400","f_mughal_1600","f_mughal_1700","f_maratha_1760","f_maratha_1800"],"mughal":["f_mughal_1600","f_mughal_1700","f_maratha_1760","f_maratha_1800"],"bijapur":["f_mughal_1600"],"golconda":["f_mughal_1600"],"marwar":["f_mughal_1600"],"nepal_g":["f_mughal_1600","f_mughal_1700","f_maratha_1760","f_maratha_1800","f_raj_1880","f_raj_1947"],"bhutan":["f_mughal_1600","f_mughal_1700","f_maratha_1760","f_maratha_1800","f_raj_1880","f_raj_1947"],"sikkim":["f_mughal_1600","f_mughal_1700","f_maratha_1760","f_maratha_1800","f_raj_1880"],"maratha":["f_mughal_1700","f_maratha_1760","f_maratha_1800"],"awadh_n":["f_maratha_1760"],"british":["f_maratha_1760","f_maratha_1800","f_raj_1880"],"hyderabad":["f_maratha_1760","f_maratha_1800","f_raj_1880","f_raj_1947"],"mysore":["f_maratha_1760","f_maratha_1800","f_raj_1880"],"sikh":["f_maratha_1760","f_maratha_1800"],"rajput":["f_maratha_1760","f_maratha_1800","f_raj_1880"],"travancore":["f_maratha_1760","f_maratha_1800"],"portuguese":["f_maratha_1800","f_raj_1880"],"afghan":["f_raj_1880","f_raj_1947"],"india":["f_raj_1947"],"pakistan":["f_raj_1947"],"ceylon_b":["f_raj_1947"]},"polity_meta":{"harappa":{"zh":"印度河文明","en":"Indus Civilization","cap":"哈拉帕","capEn":"Harappa","year":-2600},"baloch_c":{"zh":"俾路支诸文化","en":"Baloch Cultures","cap":"梅赫尔格尔","capEn":"Mehrgarh","year":-2600},"ochre":{"zh":"赭陶文化","en":"Ochre Pottery","cap":"阿兰吉普尔","capEn":"Alamgirpur","year":-2600},"harappa_late":{"zh":"晚期哈拉帕","en":"Late Harappan","cap":"摩亨佐达罗","capEn":"Mohenjo-daro","year":-1900},"kuru":{"zh":"俱卢","en":"Kuru","cap":"象城","capEn":"Hastinapura","year":-1200},"panchala":{"zh":"般遮罗","en":"Panchala","cap":"阿喜差特拉","capEn":"Ahichchhatra","year":-1200},"kosala_v":{"zh":"憍萨罗","en":"Kosala","cap":"舍卫城","capEn":"Shravasti","year":-1200},"videha":{"zh":"毗提诃","en":"Videha","cap":"弥萨罗","capEn":"Mithila","year":-1200},"kashi":{"zh":"迦尸","en":"Kashi","cap":"波罗奈","capEn":"Varanasi","year":-900},"magadha":{"zh":"摩揭陀","en":"Magadha","cap":"王舍城","capEn":"Rajagriha","year":-900},"anga":{"zh":"鸯伽","en":"Anga","cap":"瞻波","capEn":"Champa","year":-600},"vajji":{"zh":"跋阇","en":"Vajji","cap":"吠舍离","capEn":"Vaishali","year":-600},"vatsa":{"zh":"跋蹉","en":"Vatsa","cap":"憍赏弥","capEn":"Kaushambi","year":-600},"chedi":{"zh":"支提","en":"Chedi","cap":"苏俱提摩提","capEn":"Suktimati","year":-600},"avanti":{"zh":"阿槃提","en":"Avanti","cap":"邬阇衍那","capEn":"Ujjain","year":-600},"matsya":{"zh":"摩蹉","en":"Matsya","cap":"毗罗陀那伽","capEn":"Viratanagara","year":-600},"surasena":{"zh":"秣菟罗","en":"Surasena","cap":"秣菟罗","capEn":"Mathura","year":-600},"gandhara":{"zh":"犍陀罗","en":"Gandhara","cap":"呾叉始罗","capEn":"Taxila","year":-600},"kamboja":{"zh":"剑浮沙","en":"Kamboja","cap":"罗阇普拉","capEn":"Rajapura","year":-600},"asmaka":{"zh":"阿湿波","en":"Assaka","cap":"波陀那","capEn":"Podana","year":-600},"chera":{"zh":"哲罗","en":"Chera","cap":"梵伽","capEn":"Vanji","year":-600},"chola":{"zh":"朱罗","en":"Chola","cap":"乌罗伽","capEn":"Uraiyur","year":-600},"pandya":{"zh":"潘地亚","en":"Pandya","cap":"马杜赖","capEn":"Madurai","year":-600},"maurya":{"zh":"孔雀王朝","en":"Maurya","cap":"华氏城","capEn":"Pataliputra","year":-320},"kalinga":{"zh":"羯陵伽","en":"Kalinga","cap":"多摩梨帝","capEn":"Tamralipti","year":-320},"seleucid":{"zh":"塞琉古","en":"Seleucid","cap":"巴克特拉","capEn":"Bactra","year":-320},"lanka_p":{"zh":"僧伽罗","en":"Sinhala","cap":"阿努拉德普勒","capEn":"Anuradhapura","year":-250},"shunga":{"zh":"巽伽","en":"Shunga","cap":"华氏城","capEn":"Pataliputra","year":-150},"indo_greek":{"zh":"印度-希腊","en":"Indo-Greek","cap":"呾叉始罗","capEn":"Taxila","year":-150},"satavahana":{"zh":"百乘王朝","en":"Satavahana","cap":"般陀衍那","capEn":"Pratishthana","year":-150},"kushan":{"zh":"贵霜","en":"Kushan","cap":"布路沙布逻","capEn":"Purushapura","year":100},"satrap":{"zh":"西郡守","en":"Western Satraps","cap":"邬阇衍那","capEn":"Ujjain","year":100},"vakataka":{"zh":"伐迦陀迦","en":"Vakataka","cap":"波婆那","capEn":"Pravarapura","year":300},"pallava":{"zh":"帕拉瓦","en":"Pallava","cap":"建志补罗","capEn":"Kanchipuram","year":300},"kadamba":{"zh":"迦昙婆","en":"Kadamba","cap":"巴那瓦西","capEn":"Banavasi","year":300},"gupta":{"zh":"笈多王朝","en":"Gupta","cap":"华氏城","capEn":"Pataliputra","year":300},"kamarupa":{"zh":"迦摩缕波","en":"Kamarupa","cap":"波拉毗湿奴","capEn":"Pragjyotishpura","year":400},"huna":{"zh":"白匈奴","en":"Alchon Huns","cap":"奢羯罗","capEn":"Sakala","year":500},"harsha":{"zh":"戒日王朝","en":"Harsha","cap":"曲女城","capEn":"Kanyakubja","year":640},"gauda":{"zh":"高达","en":"Gauda","cap":"羯罗拿苏伐剌那","capEn":"Karnasuvarna","year":640},"chalukya":{"zh":"遮娄其","en":"Chalukya","cap":"巴达米","capEn":"Badami","year":640},"kashmir_s":{"zh":"克什米尔","en":"Kashmir","cap":"斯利那加","capEn":"Srinagar","year":640},"sindh":{"zh":"信度","en":"Sindh","cap":"婆罗门纳巴德","capEn":"Brahmanabad","year":640},"kalachuri":{"zh":"迦拉丘里","en":"Kalachuri","cap":"拉坦普尔","capEn":"Ratanpur","year":640},"pala":{"zh":"波罗王朝","en":"Pala","cap":"华氏城","capEn":"Pataliputra","year":730},"gahadavala":{"zh":"伽哈达瓦拉","en":"Gahadavala","cap":"曲女城","capEn":"Kanyakubja","year":730},"pratihara":{"zh":"瞿折罗-波罗提诃罗","en":"Gurjara-Pratihara","cap":"曲女城","capEn":"Kanyakubja","year":730},"odisha_g":{"zh":"羯陵伽","en":"Gajapati","cap":"卡特克","capEn":"Cuttack","year":730},"rashtrakuta":{"zh":"罗湿陀罗拘陀","en":"Rashtrakuta","cap":"罗阇凯亚","capEn":"Rajakesari","year":800},"ganga_e":{"zh":"东恒伽","en":"Eastern Ganga","cap":"迦陵那伽","capEn":"Kalinganagara","year":800},"paramara":{"zh":"帕拉马拉","en":"Paramara","cap":"陀罗","capEn":"Dhara","year":950},"chandella":{"zh":"昌德拉","en":"Chandella","cap":"卡朱拉霍","capEn":"Khajuraho","year":950},"chahamana":{"zh":"乔汉","en":"Chahamana","cap":"阿杰梅尔","capEn":"Ajmer","year":950},"gujarat_s":{"zh":"古吉拉特苏丹国","en":"Gujarat Sultanate","cap":"艾哈迈达巴德","capEn":"Ahmedabad","year":950},"ganga_w":{"zh":"西恒伽","en":"Western Ganga","cap":"塔拉卡德","capEn":"Talakadu","year":950},"chola_imp":{"zh":"朱罗帝国","en":"Chola Empire","cap":"坦贾武尔","capEn":"Thanjavur","year":1050},"ghaznavid":{"zh":"伽色尼","en":"Ghaznavid","cap":"伽色尼","capEn":"Ghazni","year":1050},"hoysala":{"zh":"曷萨拉","en":"Hoysala","cap":"多拉萨穆德拉","capEn":"Dorasamudra","year":1050},"kakatiya":{"zh":"迦迦提亚","en":"Kakatiya","cap":"瓦朗加尔","capEn":"Warangal","year":1150},"yadava":{"zh":"雅达瓦","en":"Yadava","cap":"德瓦吉里","capEn":"Devagiri","year":1150},"sena":{"zh":"犀那","en":"Sena","cap":"罗克湿摩那婆提","capEn":"Lakshmanavati","year":1150},"delhi":{"zh":"德里苏丹国","en":"Delhi Sultanate","cap":"德里","capEn":"Delhi","year":1300},"jaunpur":{"zh":"乔恩普尔苏丹国","en":"Jaunpur Sultanate","cap":"乔恩普尔","capEn":"Jaunpur","year":1400},"bengal_s":{"zh":"孟加拉苏丹国","en":"Bengal Sultanate","cap":"高尔","capEn":"Gaur","year":1400},"malwa_s":{"zh":"摩腊婆苏丹国","en":"Malwa Sultanate","cap":"曼杜","capEn":"Mandu","year":1400},"mewar":{"zh":"美华尔","en":"Mewar","cap":"奇托尔","capEn":"Chittor","year":1400},"bahmani":{"zh":"巴赫曼尼","en":"Bahmani","cap":"阿萨纳巴德","capEn":"Ahsanabad","year":1400},"vijayanagara":{"zh":"毗奢耶那伽罗","en":"Vijayanagara","cap":"毗奢耶那伽罗","capEn":"Vijayanagara","year":1400},"ahom":{"zh":"阿豪姆","en":"Ahom","cap":"迦尔哈通","capEn":"Garhgaon","year":1400},"mughal":{"zh":"莫卧儿帝国","en":"Mughal Empire","cap":"阿格拉","capEn":"Agra","year":1600},"bijapur":{"zh":"比贾普尔","en":"Bijapur","cap":"比贾普尔","capEn":"Bijapur","year":1600},"golconda":{"zh":"戈尔孔达","en":"Golconda","cap":"戈尔孔达","capEn":"Golconda","year":1600},"marwar":{"zh":"马尔瓦尔","en":"Marwar","cap":"焦特布尔","capEn":"Jodhpur","year":1600},"nepal_g":{"zh":"尼泊尔","en":"Nepal","cap":"加德满都","capEn":"Kathmandu","year":1600},"bhutan":{"zh":"不丹","en":"Bhutan","cap":"普那卡","capEn":"Punakha","year":1600},"sikkim":{"zh":"锡金","en":"Sikkim","cap":"尤克索姆","capEn":"Yuksom","year":1600},"maratha":{"zh":"马拉塔","en":"Maratha","cap":"浦那","capEn":"Pune","year":1700},"awadh_n":{"zh":"阿瓦德","en":"Awadh","cap":"勒克瑙","capEn":"Lucknow","year":1760},"british":{"zh":"英属印度","en":"British India","cap":"加尔各答","capEn":"Calcutta","year":1760},"hyderabad":{"zh":"海得拉巴","en":"Hyderabad","cap":"海得拉巴","capEn":"Hyderabad","year":1760},"mysore":{"zh":"迈索尔","en":"Mysore","cap":"塞林伽巴丹","capEn":"Seringapatam","year":1760},"sikh":{"zh":"锡克帝国","en":"Sikh Empire","cap":"拉合尔","capEn":"Lahore","year":1760},"rajput":{"zh":"拉其普特","en":"Rajputana","cap":"乌代普尔","capEn":"Udaipur","year":1760},"travancore":{"zh":"特拉凡科","en":"Travancore","cap":"帕德马纳巴普兰","capEn":"Padmanabhapuram","year":1760},"portuguese":{"zh":"葡属印度","en":"Portuguese India","cap":"果阿","capEn":"Goa","year":1800},"afghan":{"zh":"阿富汗","en":"Afghanistan","cap":"喀布尔","capEn":"Kabul","year":1880},"india":{"zh":"印度联邦","en":"Union of India","cap":"新德里","capEn":"New Delhi","year":1947},"pakistan":{"zh":"巴基斯坦","en":"Pakistan","cap":"卡拉奇","capEn":"Karachi","year":1947},"ceylon_b":{"zh":"英属锡兰","en":"British Ceylon","cap":"科伦坡","capEn":"Colombo","year":1947}}}
+{
+ "stages": [
+  {
+   "id": "sindhu",
+   "zh": "印度河文明",
+   "en": "Indus Civilization",
+   "from": -3300,
+   "to": -1300,
+   "desc_zh": "青铜时代的城市文明。哈拉帕与摩亨佐达罗以砖砌城垣、下水道与印章文字著称，与两河、波斯湾有海路贸易。公元前一千九百年后城市体系解体，无王名可考，故图以文化区着色，非政权疆界。",
+   "desc_en": "Bronze Age urban civilisation of the Indus and Ghaggar-Hakra valleys, known for grid-planned cities, drains and seals. After 1900 BCE its cities dissolved; the map colours culture areas, not states.",
+   "frames": [
+    {
+     "id": "f_harappa_2600",
+     "year": -2600,
+     "caption": "哈拉帕成熟期",
+     "note": "成熟期城市文明，摩亨佐达罗、哈拉帕、多拉维拉并峙；西至俾路支，东及恒河上游。",
+     "caption_en": "Mature Harappan",
+     "note_en": "Mature urban civilisation: Mohenjo-daro, Harappa and Dholavira flourish; from Balochistan to the upper Ganga."
+    },
+    {
+     "id": "f_harappa_1900",
+     "year": -1900,
+     "caption": "城市衰亡",
+     "note": "河流改道与季风减弱，城市废弃、人口东移；信度与古吉拉特残存晚期聚落。",
+     "caption_en": "Cities Abandoned",
+     "note_en": "Rivers shift and the monsoon weakens; cities are abandoned and people move east, with late settlements left in Sindh and Gujarat."
+    }
+   ],
+   "events": [
+    {
+     "year": -2600,
+     "text": "摩亨佐达罗大浴池与城垣建成",
+     "site": "摩亨佐达罗",
+     "lon": 68.14,
+     "lat": 27.33,
+     "text_en": "Great Bath and citadel walls raised at Mohenjo-daro",
+     "site_en": "Mohenjo-daro"
+    },
+    {
+     "year": -2600,
+     "text": "哈拉帕城郭与谷仓区成形",
+     "site": "哈拉帕",
+     "lon": 72.86,
+     "lat": 30.63,
+     "text_en": "Citadel and granaries take shape at Harappa",
+     "site_en": "Harappa"
+    },
+    {
+     "year": -2500,
+     "text": "罗塔尔船坞开凿，海路通波斯湾",
+     "site": "罗塔尔",
+     "lon": 72.25,
+     "lat": 22.52,
+     "text_en": "Dockyard cut at Lothal, opening the sea road to the Gulf",
+     "site_en": "Lothal"
+    },
+    {
+     "year": -2400,
+     "text": "多拉维拉水坝与城堡扩建",
+     "site": "多拉维拉",
+     "lon": 70.22,
+     "lat": 23.89,
+     "text_en": "Reservoirs and castle expanded at Dholavira",
+     "site_en": "Dholavira"
+    },
+    {
+     "year": -2200,
+     "text": "短吻印章与重量制在印度河全域通行",
+     "site": "摩亨佐达罗",
+     "lon": 68.14,
+     "lat": 27.33,
+     "text_en": "Short-horned seals and standard weights spread across the Indus",
+     "site_en": "Mohenjo-daro"
+    },
+    {
+     "year": -1900,
+     "text": "萨拉斯瓦蒂河系断流，城市开始废弃",
+     "site": "卡利班甘",
+     "lon": 74.13,
+     "lat": 29.47,
+     "text_en": "The Sarasvati system dries and cities begin to be abandoned",
+     "site_en": "Kalibangan"
+    },
+    {
+     "year": -1700,
+     "text": "晚期哈拉帕聚落东移恒河上游",
+     "site": "阿拉姆吉尔普尔",
+     "lon": 77.48,
+     "lat": 28.99,
+     "text_en": "Late Harappan settlements shift east to the upper Ganga",
+     "site_en": "Alamgirpur"
+    }
+   ]
+  },
+  {
+   "id": "vedic",
+   "zh": "吠陀时代",
+   "en": "Vedic Age",
+   "from": -1500,
+   "to": -600,
+   "desc_zh": "《梨俱吠陀》诸部自西北进入五河与恒河上游，以牛、马、苏摩祭与火祭组织社会。晚期铁器普及、灰彩陶北印度通行，部落联盟渐成地域王国，婆罗门教与种姓秩序在此定型。",
+   "desc_en": "Indo-Aryan clans entered the Panjab and upper Ganga plain, composing the Rigveda. Iron, painted grey ware and settled agriculture turned tribal lineages into territorial kingdoms.",
+   "frames": [
+    {
+     "id": "f_vedic_1200",
+     "year": -1200,
+     "caption": "俱卢之野",
+     "note": "雅利安部落自西北入五河，俱卢-般遮罗结为婆罗门正统中心；恒河上游出现灰彩陶聚落。",
+     "caption_en": "Field of Kuru",
+     "note_en": "Indo-Aryan tribes enter the Panjab; Kuru-Panchala becomes the Brahmanical heartland as painted grey ware settlements appear on the upper Ganga."
+    },
+    {
+     "id": "f_vedic_900",
+     "year": -900,
+     "caption": "祭坛与王权",
+     "note": "铁器与犁耕推进，恒河平原诸部落转为地域王国；迦尸、憍萨罗、毗提诃争衡东方。",
+     "caption_en": "Altars and Kingship",
+     "note_en": "Iron and the plough spread; tribal chiefdoms turn into territorial kingdoms, with Kashi, Kosala and Videha contending in the east."
+    }
+   ],
+   "events": [
+    {
+     "year": -1500,
+     "text": "《梨俱吠陀》最古诸卷成篇",
+     "site": "五河",
+     "lon": 74.0,
+     "lat": 31.5,
+     "text_en": "The oldest books of the Rigveda are composed",
+     "site_en": "Panjab"
+    },
+    {
+     "year": -1400,
+     "text": "十王之战，婆罗多部胜于罗毗",
+     "site": "罗毗河",
+     "lon": 73.6,
+     "lat": 30.2,
+     "text_en": "Battle of the Ten Kings; the Bharatas win on the Ravi",
+     "site_en": "Ravi"
+    },
+    {
+     "year": -1200,
+     "text": "俱卢部定都象城，婆罗门祭仪北移",
+     "site": "象城",
+     "lon": 77.99,
+     "lat": 29.16,
+     "text_en": "The Kuru make Hastinapura their capital as Brahmanical ritual moves north",
+     "site_en": "Hastinapura"
+    },
+    {
+     "year": -1000,
+     "text": "灰彩陶在恒河上游普及",
+     "site": "阿喜差特拉",
+     "lon": 79.13,
+     "lat": 28.37,
+     "text_en": "Painted grey ware spreads over the upper Ganga",
+     "site_en": "Ahichchhatra"
+    },
+    {
+     "year": -900,
+     "text": "铁器与铁犁传入恒河平原",
+     "site": "毗提诃",
+     "lon": 86.13,
+     "lat": 26.34,
+     "text_en": "Iron and the iron plough reach the Ganga plain",
+     "site_en": "Videha"
+    },
+    {
+     "year": -800,
+     "text": "《梵书》编定，祭坛几何规范化",
+     "site": "俱卢之野",
+     "lon": 76.8,
+     "lat": 29.9,
+     "text_en": "The Brahmanas are compiled and altar geometry standardised",
+     "site_en": "Kurukshetra"
+    },
+    {
+     "year": -700,
+     "text": "迦尸、憍萨罗、毗提诃成三国鼎立",
+     "site": "波罗奈",
+     "lon": 83.01,
+     "lat": 25.32,
+     "text_en": "Kashi, Kosala and Videha emerge as three rival powers",
+     "site_en": "Varanasi"
+    }
+   ]
+  },
+  {
+   "id": "mahajanapada",
+   "zh": "十六大国",
+   "en": "Mahajanapadas",
+   "from": -600,
+   "to": -345,
+   "desc_zh": "恒河平原进入铁器与铸币时代，十六个地域国家并立，共和制释迦、跋阇与君主制摩揭陀并存。摩揭陀据矿产与商路，历诃黎、幼龙、难陀三朝而独强。佛陀、大雄皆在此期说法。",
+   "desc_en": "Sixteen territorial states arose along the Ganga, mixing republics and monarchies. Magadha, rich in iron and trade, absorbed its rivals under the Haryanka, Shishunaga and Nanda lines.",
+   "frames": [
+    {
+     "id": "f_maha_600",
+     "year": -600,
+     "caption": "十六大国",
+     "note": "恒河平原十六国并立：摩揭陀、憍萨罗、跋蹉、阿槃提最强；西北犍陀罗、剑浮沙接波斯与希腊世界。",
+     "caption_en": "Sixteen Mahajanapadas",
+     "note_en": "Sixteen states share the Ganga plain, led by Magadha, Kosala, Vatsa and Avanti; Gandhara and Kamboja face the Persian and Greek worlds."
+    },
+    {
+     "id": "f_maha_400",
+     "year": -400,
+     "caption": "摩揭陀北进",
+     "note": "摩揭陀并鸯伽、跋阇、迦尸、憍萨罗，都华氏城；难陀王朝集权，恒河平原统一在望。",
+     "caption_en": "Magadha Advances",
+     "note_en": "Magadha absorbs Anga, Vajji, Kashi and Kosala and rules from Pataliputra; the Nandas centralise power as the plain nears unification."
+    }
+   ],
+   "events": [
+    {
+     "year": -600,
+     "text": "十六大国格局见于《长阿含》",
+     "site": "王舍城",
+     "lon": 85.42,
+     "lat": 25.02,
+     "text_en": "The sixteen mahajanapadas are listed in the Dirgha Agama",
+     "site_en": "Rajagriha"
+    },
+    {
+     "year": -566,
+     "text": "佛陀生于迦毗罗卫，出家成道",
+     "site": "蓝毗尼",
+     "lon": 83.28,
+     "lat": 27.48,
+     "text_en": "The Buddha is born at Kapilavastu and attains enlightenment",
+     "site_en": "Lumbini"
+    },
+    {
+     "year": -543,
+     "text": "频毗娑罗王都王舍城，结好憍萨罗",
+     "site": "王舍城",
+     "lon": 85.42,
+     "lat": 25.02,
+     "text_en": "Bimbisara rules from Rajagriha and allies with Kosala",
+     "site_en": "Rajagriha"
+    },
+    {
+     "year": -500,
+     "text": "阿阇世筑华氏城塞，弑父继位",
+     "site": "华氏城",
+     "lon": 85.14,
+     "lat": 25.6,
+     "text_en": "Ajatashatru fortifies Pataliputra after seizing the throne",
+     "site_en": "Pataliputra"
+    },
+    {
+     "year": -468,
+     "text": "大雄入灭，耆那教结集",
+     "site": "波婆",
+     "lon": 85.5,
+     "lat": 25.6,
+     "text_en": "Mahavira dies and the Jain canon is recited",
+     "site_en": "Pava"
+    },
+    {
+     "year": -413,
+     "text": "幼龙王朝迁都华氏城",
+     "site": "华氏城",
+     "lon": 85.14,
+     "lat": 25.6,
+     "text_en": "The Haryankas move the capital to Pataliputra",
+     "site_en": "Pataliputra"
+    },
+    {
+     "year": -364,
+     "text": "摩诃帕德摩·难陀篡位，尽有恒河平原",
+     "site": "华氏城",
+     "lon": 85.14,
+     "lat": 25.6,
+     "text_en": "Mahapadma Nanda usurps the throne and holds the whole Ganga plain",
+     "site_en": "Pataliputra"
+    },
+    {
+     "year": -327,
+     "text": "亚历山大渡印度河，犍陀罗诸国降",
+     "site": "呾叉始罗",
+     "lon": 72.83,
+     "lat": 33.75,
+     "text_en": "Alexander crosses the Indus and the Gandharan states submit",
+     "site_en": "Taxila"
+    }
+   ]
+  },
+  {
+   "id": "maurya",
+   "zh": "孔雀王朝",
+   "en": "Maurya Empire",
+   "from": -322,
+   "to": -185,
+   "desc_zh": "印度第一个统一帝国。旃陀罗笈多逐希腊驻军、据华氏城；宾头娑罗南征德干；阿育王前261年灭羯陵伽，悔而崇法，以石柱、摩崖敕令宣示达摩。帝国以御道、密探与半自治行省维系统治。",
+   "desc_en": "India's first subcontinental empire. Chandragupta expelled the Greek garrisons, Bindusara pushed into the Deccan, and Ashoka after Kalinga ruled by dhamma edicts carved on rock and pillars.",
+   "frames": [
+    {
+     "id": "f_maurya_320",
+     "year": -320,
+     "caption": "月护王开国",
+     "note": "旃陀罗笈多逐希腊留守，据五河与恒河，都华氏城；南印三国未服，羯陵伽独立。",
+     "caption_en": "Chandragupta's Founding",
+     "note_en": "Chandragupta expels the Greek garrisons and holds the Panjab and Ganga, ruling from Pataliputra; the southern kingdoms and Kalinga remain independent."
+    },
+    {
+     "id": "f_maurya_250",
+     "year": -250,
+     "caption": "阿育王盛世",
+     "note": "除极南三国，次大陆尽入孔雀版图；羯陵伽之战后崇法，石柱敕令遍立。",
+     "caption_en": "Ashoka's Zenith",
+     "note_en": "All but the far south enters the Mauryan realm; after Kalinga Ashoka turns to the Dharma, raising pillar edicts across the land."
+    }
+   ],
+   "events": [
+    {
+     "year": -321,
+     "text": "旃陀罗笈多逐希腊留守，建孔雀王朝",
+     "site": "华氏城",
+     "lon": 85.14,
+     "lat": 25.6,
+     "text_en": "Chandragupta expels the Greek garrisons and founds the Mauryan empire",
+     "site_en": "Pataliputra"
+    },
+    {
+     "year": -305,
+     "text": "与塞琉古缔约，得阿拉霍西亚与格德罗西亚",
+     "site": "印度河",
+     "lon": 71.5,
+     "lat": 33.0,
+     "text_en": "Treaty with Seleucus gains Arachosia and Gedrosia",
+     "site_en": "Indus"
+    },
+    {
+     "year": -298,
+     "text": "旃陀罗笈多退位，随耆那教祖师苦行",
+     "site": "斯拉瓦纳贝拉戈拉",
+     "lon": 76.49,
+     "lat": 12.86,
+     "text_en": "Chandragupta abdicates and turns Jain ascetic",
+     "site_en": "Shravanabelagola"
+    },
+    {
+     "year": -260,
+     "text": "阿育王即位，镇呾叉始罗叛乱",
+     "site": "呾叉始罗",
+     "lon": 72.83,
+     "lat": 33.75,
+     "text_en": "Ashoka takes the throne and puts down the Taxila revolt",
+     "site_en": "Taxila"
+    },
+    {
+     "year": -261,
+     "text": "羯陵伽之战，死者十万，王悔而归法",
+     "site": "陀利",
+     "lon": 85.3,
+     "lat": 20.3,
+     "text_en": "The Kalinga war kills a hundred thousand; the king turns to Dharma",
+     "site_en": "Dhauli"
+    },
+    {
+     "year": -258,
+     "text": "摩崖法敕颁行，设达摩大官",
+     "site": "吉尔纳尔",
+     "lon": 70.52,
+     "lat": 21.52,
+     "text_en": "Rock edicts proclaimed and Dharma officers appointed",
+     "site_en": "Girnar"
+    },
+    {
+     "year": -250,
+     "text": "遣子摩哂陀传法于楞伽岛",
+     "site": "阿努拉德普勒",
+     "lon": 80.4,
+     "lat": 8.35,
+     "text_en": "Mahinda is sent to carry the Dharma to Lanka",
+     "site_en": "Anuradhapura"
+    },
+    {
+     "year": -240,
+     "text": "第三次结集于华氏城，编纂巴利三藏",
+     "site": "华氏城",
+     "lon": 85.14,
+     "lat": 25.6,
+     "text_en": "Third council at Pataliputra fixes the Pali canon",
+     "site_en": "Pataliputra"
+    },
+    {
+     "year": -185,
+     "text": "华友王弑君自立，孔雀终",
+     "site": "华氏城",
+     "lon": 85.14,
+     "lat": 25.6,
+     "text_en": "Pushyamitra kills his king and the Mauryan line ends",
+     "site_en": "Pataliputra"
+    }
+   ]
+  },
+  {
+   "id": "shunga",
+   "zh": "巽伽与百乘",
+   "en": "Shunga & Satavahana",
+   "from": -185,
+   "to": 30,
+   "desc_zh": "孔雀解体后的两百年：北印巽伽复兴婆罗门祭仪，西北印度-希腊诸王以双语文钱币统治犍陀罗，德干百乘王朝开凿石窟、赞助商路。大陆南北首次形成对峙格局。",
+   "desc_en": "After the Mauryas: Shunga revival in the Ganga valley, Indo-Greek kings in Gandhara with bilingual coinage, and the Satavahanas in the Deccan patronising cave monasteries and trade routes.",
+   "frames": [
+    {
+     "id": "f_shunga_-150",
+     "year": -150,
+     "caption": "巽伽与百乘",
+     "note": "孔雀崩后北印分裂：巽伽据摩揭陀，印度-希腊入犍陀罗，百乘兴于德干，羯陵伽卡罗毗拉一度北征。",
+     "caption_en": "Shunga and Satavahana",
+     "note_en": "The Mauryan fall splits the north: the Shungas hold Magadha, Indo-Greeks enter Gandhara, the Satavahanas rise in the Deccan, and Kharavela of Kalinga raids north."
+    },
+    {
+     "id": "f_shunga_100",
+     "year": 100,
+     "caption": "贵霜西来",
+     "note": "月氏五部中的贵霜越阿姆河南下，据犍陀罗与五河；西郡守领古吉拉特与摩腊婆，百乘极盛于德干。",
+     "caption_en": "Kushans from the West",
+     "note_en": "The Kushans cross the Amu and take Gandhara and the Panjab; the Western Satraps hold Gujarat and Malwa while the Satavahanas peak in the Deccan."
+    }
+   ],
+   "events": [
+    {
+     "year": -185,
+     "text": "华友弑君，巽伽立国",
+     "site": "华氏城",
+     "lon": 85.14,
+     "lat": 25.6,
+     "text_en": "Pushyamitra founds the Shunga kingdom",
+     "site_en": "Pataliputra"
+    },
+    {
+     "year": -180,
+     "text": "德米特里越开伯尔，印度-希腊王国建立",
+     "site": "呾叉始罗",
+     "lon": 72.83,
+     "lat": 33.75,
+     "text_en": "Demetrius crosses the Khyber and the Indo-Greek kingdom begins",
+     "site_en": "Taxila"
+    },
+    {
+     "year": -150,
+     "text": "迦罗毗拉即位羯陵伽，重修巴鲁特塔门",
+     "site": "陀利",
+     "lon": 85.3,
+     "lat": 20.3,
+     "text_en": "Kharavela takes Kalinga and restores the Bharhut gateway",
+     "site_en": "Dhauli"
+    },
+    {
+     "year": -100,
+     "text": "百乘据波娄蜜多，控制德干商路",
+     "site": "般陀衍那",
+     "lon": 75.2,
+     "lat": 19.48,
+     "text_en": "The Satavahanas hold Pratishthana and the Deccan trade routes",
+     "site_en": "Paithan"
+    },
+    {
+     "year": -78,
+     "text": "塞种纪元起，西郡守渐兴",
+     "site": "邬阇衍那",
+     "lon": 75.78,
+     "lat": 23.18,
+     "text_en": "The Shaka era begins as the Western Satraps rise",
+     "site_en": "Ujjain"
+    },
+    {
+     "year": -50,
+     "text": "阿旃陀第九窟开凿",
+     "site": "阿旃陀",
+     "lon": 75.7,
+     "lat": 20.55,
+     "text_en": "Cave 9 at Ajanta is cut",
+     "site_en": "Ajanta"
+    },
+    {
+     "year": 50,
+     "text": "贵霜丘就却越阿姆河，据犍陀罗",
+     "site": "布路沙布逻",
+     "lon": 71.58,
+     "lat": 34.01,
+     "text_en": "Kujula Kadphises crosses the Amu and takes Gandhara",
+     "site_en": "Purusapura"
+    },
+    {
+     "year": 78,
+     "text": "迦腻色伽纪元，贵霜极盛",
+     "site": "布路沙布逻",
+     "lon": 71.58,
+     "lat": 34.01,
+     "text_en": "Kanishka's era opens at the height of Kushan power",
+     "site_en": "Purusapura"
+    }
+   ]
+  },
+  {
+   "id": "kushan",
+   "zh": "贵霜",
+   "en": "Kushan Empire",
+   "from": 30,
+   "to": 320,
+   "desc_zh": "月氏贵霜部南下，以犍陀罗为中心统合五河、巴克特里亚与恒河上游。迦腻色伽赞助佛教第四次结集，犍陀罗与秣菟罗两大造像体系并兴；丝路商队自长安抵布路沙布逻。",
+   "desc_en": "The Kushans, descendants of the Yuezhi, ruled from Gandhara over the Panjab, Bactria and the upper Ganga. Kanishka patronised the Fourth Buddhist Council; Gandhara and Mathura sculpture flourished along the Silk Road.",
+   "frames": [
+    {
+     "id": "f_kushan_150",
+     "year": 150,
+     "caption": "迦腻色伽治下",
+     "note": "贵霜以布路沙布逻为冬都、迦毕试为夏都，控丝路中段；犍陀罗造像融希腊技法，佛法定于第四次结集。",
+     "caption_en": "Under Kanishka",
+     "note_en": "Purusapura is the winter capital and Kapisha the summer one, commanding the middle Silk Road; Gandhara sculpture blends Greek technique as the Fourth Council fixes the canon."
+    },
+    {
+     "id": "f_kushan_300",
+     "year": 300,
+     "caption": "贵霜之末",
+     "note": "萨珊与寄多罗蚕食西北，贵霜余部退守犍陀罗；笈多将兴于摩揭陀，百乘已裂为诸小国。",
+     "caption_en": "Twilight of the Kushans",
+     "note_en": "Sasanians and Kidarites erode the north-west and the Kushans fall back on Gandhara; the Guptas are rising in Magadha as Satavahana power fragments."
+    }
+   ],
+   "events": [
+    {
+     "year": 127,
+     "text": "迦腻色伽即位，建贵霜纪元",
+     "site": "布路沙布逻",
+     "lon": 71.58,
+     "lat": 34.01,
+     "text_en": "Kanishka accedes and starts the Kushan era",
+     "site_en": "Purusapura"
+    },
+    {
+     "year": 130,
+     "text": "第四次佛结集于迦湿弥罗",
+     "site": "罽宾",
+     "lon": 74.8,
+     "lat": 34.08,
+     "text_en": "The Fourth Buddhist Council meets in Kashmir",
+     "site_en": "Kashmir"
+    },
+    {
+     "year": 150,
+     "text": "迦腻色伽舍利塔建于布路沙布逻",
+     "site": "布路沙布逻",
+     "lon": 71.58,
+     "lat": 34.01,
+     "text_en": "Kanishka's stupa raised at Purusapura",
+     "site_en": "Purusapura"
+    },
+    {
+     "year": 160,
+     "text": "秣菟罗造像立迦腻色伽像",
+     "site": "秣菟罗",
+     "lon": 77.67,
+     "lat": 27.49,
+     "text_en": "A portrait statue of Kanishka is set up at Mathura",
+     "site_en": "Mathura"
+    },
+    {
+     "year": 200,
+     "text": "贵霜钱币铸波斯诸神与佛陀",
+     "site": "布路沙布逻",
+     "lon": 71.58,
+     "lat": 34.01,
+     "text_en": "Kushan coinage carries Persian gods and the Buddha",
+     "site_en": "Purusapura"
+    },
+    {
+     "year": 240,
+     "text": "萨珊沙普尔一世取犍陀罗",
+     "site": "呾叉始罗",
+     "lon": 72.83,
+     "lat": 33.75,
+     "text_en": "Shapur I of the Sasanians takes Gandhara",
+     "site_en": "Taxila"
+    },
+    {
+     "year": 275,
+     "text": "寄多罗贵霜据巴克特里亚",
+     "site": "巴克特拉",
+     "lon": 66.9,
+     "lat": 36.76,
+     "text_en": "The Kidarite Kushans hold Bactria",
+     "site_en": "Bactra"
+    },
+    {
+     "year": 320,
+     "text": "旃陀罗笈多一世即位于摩揭陀，笈多纪元始",
+     "site": "华氏城",
+     "lon": 85.14,
+     "lat": 25.6,
+     "text_en": "Chandragupta I accedes in Magadha and the Gupta era begins",
+     "site_en": "Pataliputra"
+    }
+   ]
+  },
+  {
+   "id": "gupta",
+   "zh": "笈多王朝",
+   "en": "Gupta Empire",
+   "from": 320,
+   "to": 550,
+   "desc_zh": "印度古典文化的黄金时代：梵语文学、天文学、零与十进制、阿旃陀壁画、那烂陀僧院皆成于此。沙摩陀罗笈多与超日王两代极盛，晚期白匈奴南下，帝国碎裂。",
+   "desc_en": "The classical age of Sanskrit literature, astronomy, decimal notation, the Ajanta murals and Nalanda. Samudragupta and Chandragupta II expanded; the Alchon Huns broke the north in the 6th century.",
+   "frames": [
+    {
+     "id": "f_gupta_400",
+     "year": 400,
+     "caption": "超日王盛世",
+     "note": "沙摩陀罗笈多南征至德干，超日王取西郡守之地，北印一统；南印帕拉瓦、迦昙婆、西恒伽并立。",
+     "caption_en": "Samudragupta's Zenith",
+     "note_en": "Samudragupta campaigns to the Deccan and Chandragupta II takes the Western Satrap lands, uniting the north; Pallava, Kadamba and Western Ganga rule the south."
+    },
+    {
+     "id": "f_gupta_500",
+     "year": 500,
+     "caption": "白匈奴南下",
+     "note": "头罗曼陀与摩醯逻矩罗破笈多北境，犍陀罗、五河与摩腊婆残破；笈多名存实亡，诸侯自立。",
+     "caption_en": "Huna Invasions",
+     "note_en": "Toramana and Mihirakula break the Gupta frontier; Gandhara, the Panjab and Malwa are laid waste and Gupta authority dissolves into local lordships."
+    }
+   ],
+   "events": [
+    {
+     "year": 320,
+     "text": "旃陀罗笈多一世娶离车公主，笈多纪元始",
+     "site": "华氏城",
+     "lon": 85.14,
+     "lat": 25.6,
+     "text_en": "Chandragupta I marries a Lichchhavi princess as the Gupta era opens",
+     "site_en": "Pataliputra"
+    },
+    {
+     "year": 350,
+     "text": "沙摩陀罗笈多南征，诸王称臣",
+     "site": "华氏城",
+     "lon": 85.14,
+     "lat": 25.6,
+     "text_en": "Samudragupta campaigns south and kings submit",
+     "site_en": "Pataliputra"
+    },
+    {
+     "year": 380,
+     "text": "超日王即位，取西郡守地",
+     "site": "邬阇衍那",
+     "lon": 75.78,
+     "lat": 23.18,
+     "text_en": "Chandragupta II takes the Western Satrap lands",
+     "site_en": "Ujjain"
+    },
+    {
+     "year": 400,
+     "text": "法显至华氏城，记那烂陀与医方",
+     "site": "华氏城",
+     "lon": 85.14,
+     "lat": 25.6,
+     "text_en": "Faxian reaches Pataliputra and records Nalanda and its medicine",
+     "site_en": "Pataliputra"
+    },
+    {
+     "year": 415,
+     "text": "迦梨陀娑作《云使》《沙恭达罗》",
+     "site": "邬阇衍那",
+     "lon": 75.78,
+     "lat": 23.18,
+     "text_en": "Kalidasa writes the Meghaduta and Abhijnanashakuntala",
+     "site_en": "Ujjain"
+    },
+    {
+     "year": 450,
+     "text": "那烂陀寺扩建，学僧万人",
+     "site": "那烂陀",
+     "lon": 85.44,
+     "lat": 25.14,
+     "text_en": "Nalanda expands to ten thousand monks",
+     "site_en": "Nalanda"
+    },
+    {
+     "year": 460,
+     "text": "白匈奴头罗曼陀据犍陀罗",
+     "site": "奢羯罗",
+     "lon": 74.5,
+     "lat": 32.5,
+     "text_en": "The Huna Toramana seizes Gandhara",
+     "site_en": "Sakala"
+    },
+    {
+     "year": 500,
+     "text": "摩醯逻矩罗破摩腊婆，笈多北境尽失",
+     "site": "邬阇衍那",
+     "lon": 75.78,
+     "lat": 23.18,
+     "text_en": "Mihirakula breaks Malwa and the Gupta north is lost",
+     "site_en": "Ujjain"
+    }
+   ]
+  },
+  {
+   "id": "harsha",
+   "zh": "戒日与遮娄其",
+   "en": "Harsha & Chalukya",
+   "from": 550,
+   "to": 750,
+   "desc_zh": "曲女城的戒日王（606—647）再度统一北印，玄奘在其廷讲经；南印遮娄其与帕拉瓦百年争衡，帕拉瓦建海港摩诃巴利普兰，文化随海路传至爪哇与占婆。",
+   "desc_en": "Harsha of Kanauj reunified the north while Xuanzang studied at his court. In the south the Chalukyas and Pallavas fought for a century, and Pallava ports carried Indian art to Java and Champa.",
+   "frames": [
+    {
+     "id": "f_harsha_640",
+     "year": 640,
+     "caption": "戒日王与遮娄其",
+     "note": "戒日王并曲女城、华氏城，玄奘所见北印一统；德干遮娄其破戒日于纳尔默达河，南印帕拉瓦都建志。",
+     "caption_en": "Harsha and the Chalukyas",
+     "note_en": "Harsha unites Kannauj and Pataliputra as Xuanzang saw; the Chalukyas check him on the Narmada while the Pallavas rule from Kanchipuram."
+    },
+    {
+     "id": "f_harsha_730",
+     "year": 730,
+     "caption": "诸侯并立",
+     "note": "戒日王无嗣而崩，曲女城王统断绝；遮娄其、帕拉瓦争德干，波罗将兴于孟加拉。",
+     "caption_en": "Lords Aplenty",
+     "note_en": "Harsha dies without an heir and the Kannauj line ends; Chalukyas and Pallavas fight over the Deccan as the Palas rise in Bengal."
+    }
+   ],
+   "events": [
+    {
+     "year": 606,
+     "text": "戒日王即位曲女城",
+     "site": "曲女城",
+     "lon": 79.05,
+     "lat": 27.05,
+     "text_en": "Harsha accedes at Kannauj",
+     "site_en": "Kannauj"
+    },
+    {
+     "year": 618,
+     "text": "戒日王并高达，移都曲女城",
+     "site": "羯罗拿苏伐剌那",
+     "lon": 88.05,
+     "lat": 24.1,
+     "text_en": "Harsha annexes Gauda and moves his court to Kannauj",
+     "site_en": "Karnasuvarna"
+    },
+    {
+     "year": 630,
+     "text": "玄奘至那烂陀，后赴曲女城",
+     "site": "那烂陀",
+     "lon": 85.44,
+     "lat": 25.14,
+     "text_en": "Xuanzang arrives at Nalanda and later attends Harsha at Kannauj",
+     "site_en": "Nalanda"
+    },
+    {
+     "year": 634,
+     "text": "遮娄其补罗稽舍二世破戒日于纳尔默达",
+     "site": "纳尔默达河",
+     "lon": 76.0,
+     "lat": 22.0,
+     "text_en": "Pulakeshin II of the Chalukyas defeats Harsha on the Narmada",
+     "site_en": "Narmada"
+    },
+    {
+     "year": 642,
+     "text": "补罗稽舍二世取建志补罗",
+     "site": "建志补罗",
+     "lon": 79.7,
+     "lat": 12.83,
+     "text_en": "Pulakeshin II takes Kanchipuram",
+     "site_en": "Kanchipuram"
+    },
+    {
+     "year": 643,
+     "text": "曲女城大会，十八国王与会",
+     "site": "曲女城",
+     "lon": 79.05,
+     "lat": 27.05,
+     "text_en": "Assembly at Kannauj attended by eighteen kings",
+     "site_en": "Kannauj"
+    },
+    {
+     "year": 647,
+     "text": "戒日王崩，王统绝",
+     "site": "曲女城",
+     "lon": 79.05,
+     "lat": 27.05,
+     "text_en": "Harsha dies without an heir",
+     "site_en": "Kannauj"
+    },
+    {
+     "year": 700,
+     "text": "摩诃巴利普兰五车神庙开凿",
+     "site": "摩诃巴利普兰",
+     "lon": 80.19,
+     "lat": 12.62,
+     "text_en": "The Pancha Rathas are cut at Mamallapuram",
+     "site_en": "Mamallapuram"
+    }
+   ]
+  },
+  {
+   "id": "tripartite",
+   "zh": "三国争衡",
+   "en": "Tripartite Struggle",
+   "from": 750,
+   "to": 1000,
+   "desc_zh": "波罗、波罗提诃罗、罗湿陀罗拘陀三方争夺曲女城凡二百年，谁据其地即为“北印之主”。同期南印朱罗复苏，海上贸易把印度洋变成香料与佛经的通道。",
+   "desc_en": "Three powers — Pala, Pratihara and Rashtrakuta — fought for Kanauj for two centuries. In the south the Cholas revived, and Indian Ocean trade carried spices, textiles and Buddhist texts.",
+   "frames": [
+    {
+     "id": "f_tri_800",
+     "year": 800,
+     "caption": "三国争衡",
+     "note": "波罗、罗湿陀罗拘陀、波罗提诃罗争曲女城；南印朱罗复起，僧伽罗都波隆纳鲁瓦。",
+     "caption_en": "Three Powers",
+     "note_en": "Palas, Rashtrakutas and Pratiharas contend for Kannauj; the Cholas revive in the south and the Sinhalese move their capital to Polonnaruwa."
+    },
+    {
+     "id": "f_tri_950",
+     "year": 950,
+     "caption": "曲女城之衰",
+     "note": "波罗提诃罗瓦解，昌德拉、波罗摩罗、乔汉自立；罗湿陀罗拘陀为遮娄其后裔所代，朱罗将并南印。",
+     "caption_en": "Kannauj Declines",
+     "note_en": "The Pratiharas break up into Chandellas, Paramaras and Chauhans; the Rashtrakutas give way to the later Chalukyas and the Cholas prepare to absorb the south."
+    }
+   ],
+   "events": [
+    {
+     "year": 750,
+     "text": "瞿波罗建波罗王朝于孟加拉",
+     "site": "华氏城",
+     "lon": 85.14,
+     "lat": 25.6,
+     "text_en": "Gopala founds the Pala dynasty in Bengal",
+     "site_en": "Pataliputra"
+    },
+    {
+     "year": 783,
+     "text": "罗湿陀罗拘陀迁都埃洛拉，凿凯拉萨神庙",
+     "site": "埃洛拉",
+     "lon": 75.18,
+     "lat": 20.02,
+     "text_en": "The Rashtrakutas move to Ellora and cut the Kailasa temple",
+     "site_en": "Ellora"
+    },
+    {
+     "year": 800,
+     "text": "商羯罗游历四方，立四大僧院",
+     "site": "斯林格里",
+     "lon": 75.25,
+     "lat": 13.42,
+     "text_en": "Shankara travels the land and founds four monasteries",
+     "site_en": "Sringeri"
+    },
+    {
+     "year": 815,
+     "text": "波罗提诃罗那伽跋陀罗二世取曲女城",
+     "site": "曲女城",
+     "lon": 79.05,
+     "lat": 27.05,
+     "text_en": "Nagabhata II of the Pratiharas takes Kannauj",
+     "site_en": "Kannauj"
+    },
+    {
+     "year": 850,
+     "text": "朱罗毗阇耶拉耶取坦贾武尔",
+     "site": "坦贾武尔",
+     "lon": 79.14,
+     "lat": 10.79,
+     "text_en": "Vijayalaya Chola takes Tanjore",
+     "site_en": "Thanjavur"
+    },
+    {
+     "year": 907,
+     "text": "波罗王朝建超戒寺",
+     "site": "超戒寺",
+     "lon": 88.3,
+     "lat": 25.0,
+     "text_en": "The Palas found Vikramashila",
+     "site_en": "Vikramashila"
+    },
+    {
+     "year": 950,
+     "text": "罗湿陀罗拘陀破坦贾武尔，象头神门未启",
+     "site": "坦贾武尔",
+     "lon": 79.14,
+     "lat": 10.79,
+     "text_en": "The Rashtrakutas sack Tanjore but the Ganesha door stays shut",
+     "site_en": "Thanjavur"
+    },
+    {
+     "year": 985,
+     "text": "罗阇罗阇一世即位朱罗",
+     "site": "坦贾武尔",
+     "lon": 79.14,
+     "lat": 10.79,
+     "text_en": "Rajaraja I accedes to the Chola throne",
+     "site_en": "Thanjavur"
+    }
+   ]
+  },
+  {
+   "id": "chola",
+   "zh": "朱罗",
+   "en": "Chola",
+   "from": 1000,
+   "to": 1200,
+   "desc_zh": "南印朱罗进入海上帝国时代：罗阇罗阇建布里哈迪斯瓦拉大庙，罗金陀罗远征恒河与室利佛逝，商船往来于泉州、三佛齐与波斯湾。此后朱罗内乱，潘地亚复兴。",
+   "desc_en": "The Cholas built the Brihadisvara temple, raided the Ganga and Srivijaya, and linked ports from Quanzhou to the Persian Gulf. Their decline opened the way for the Pandyas.",
+   "frames": [
+    {
+     "id": "f_chola_1050",
+     "year": 1050,
+     "caption": "朱罗海权",
+     "note": "罗阇罗阇与罗金陀罗父子据南印全境，北至恒河、南取楞伽、西征室利佛逝，印度洋贸易入朱罗之手。",
+     "caption_en": "Chola Sea Power",
+     "note_en": "Rajaraja and Rajendra hold the whole south, reach the Ganga, take Lanka and raid Srivijaya, drawing Indian Ocean trade into Chola hands."
+    },
+    {
+     "id": "f_chola_1150",
+     "year": 1150,
+     "caption": "诸国分立",
+     "note": "朱罗衰，曷萨拉、迦迦提亚、雅达瓦分据德干；北印伽哈达瓦拉、乔汉、昌德拉并立，犀那据孟加拉。",
+     "caption_en": "Many Kingdoms",
+     "note_en": "Chola power wanes as Hoysalas, Kakatiyas and Yadavas divide the Deccan; Gahadavalas, Chauhans and Chandellas hold the north and the Senas rule Bengal."
+    }
+   ],
+   "events": [
+    {
+     "year": 1010,
+     "text": "罗阇罗阇建布里哈迪斯瓦拉大庙",
+     "site": "坦贾武尔",
+     "lon": 79.14,
+     "lat": 10.79,
+     "text_en": "Rajaraja builds the Brihadisvara temple",
+     "site_en": "Thanjavur"
+    },
+    {
+     "year": 1014,
+     "text": "罗金陀罗一世即位，北征至恒河",
+     "site": "恒河",
+     "lon": 87.0,
+     "lat": 25.3,
+     "text_en": "Rajendra I accedes and campaigns to the Ganga",
+     "site_en": "Ganga"
+    },
+    {
+     "year": 1025,
+     "text": "朱罗远征室利佛逝，取吉打",
+     "site": "吉打",
+     "lon": 100.37,
+     "lat": 6.12,
+     "text_en": "A Chola expedition raids Srivijaya and takes Kedah",
+     "site_en": "Kedah"
+    },
+    {
+     "year": 1030,
+     "text": "建恒伽贡达朱罗补罗城，引恒河水",
+     "site": "恒伽贡达",
+     "lon": 79.45,
+     "lat": 11.2,
+     "text_en": "Gangaikonda Cholapuram is founded with Ganga water",
+     "site_en": "Gangaikonda Cholapuram"
+    },
+    {
+     "year": 1055,
+     "text": "朱罗与遮娄其争通加巴德拉河",
+     "site": "通加巴德特拉",
+     "lon": 76.3,
+     "lat": 15.2,
+     "text_en": "Cholas and Chalukyas fight over the Tungabhadra",
+     "site_en": "Tungabhadra"
+    },
+    {
+     "year": 1070,
+     "text": "库洛通加一世并遮娄其，称朱罗-遮娄其",
+     "site": "建志补罗",
+     "lon": 79.7,
+     "lat": 12.83,
+     "text_en": "Kulottunga I absorbs the Chalukyas and rules as Chola-Chalukya",
+     "site_en": "Kanchipuram"
+    },
+    {
+     "year": 1118,
+     "text": "毗克罗摩朱罗取羯陵伽迦陵那伽",
+     "site": "迦陵那伽",
+     "lon": 84.3,
+     "lat": 18.6,
+     "text_en": "Vikrama Chola takes Kalinganagara in Kalinga",
+     "site_en": "Kalinganagara"
+    },
+    {
+     "year": 1150,
+     "text": "曷萨拉迁都多拉萨穆德拉",
+     "site": "多拉萨穆德拉",
+     "lon": 76.0,
+     "lat": 13.3,
+     "text_en": "The Hoysalas move their capital to Dvarasamudra",
+     "site_en": "Dvarasamudra"
+    }
+   ]
+  },
+  {
+   "id": "sultanate",
+   "zh": "德里苏丹国",
+   "en": "Delhi Sultanate",
+   "from": 1206,
+   "to": 1526,
+   "desc_zh": "突厥-阿富汗王朝以德里为都，历奴隶、卡尔吉、图格鲁克、赛义德、洛迪五朝。阿拉乌丁·卡尔吉一度兵抵马杜赖，图格鲁克迁都德干失败；1398年帖木儿屠德里，帝国遂裂。",
+   "desc_en": "Five Turkic-Afghan dynasties ruled from Delhi. Alauddin Khalji's armies reached Madurai, Muhammad bin Tughluq's Deccan capital failed, and Timur's sack of 1398 shattered the sultanate.",
+   "frames": [
+    {
+     "id": "f_delhi_1300",
+     "year": 1300,
+     "caption": "阿拉乌丁之治",
+     "note": "德里苏丹国并古吉拉特、马尔瓦与德干北境，偶至马杜赖；雅达瓦、迦迦提亚、曷萨拉、潘地亚尚存。",
+     "caption_en": "Alauddin's Rule",
+     "note_en": "The Delhi Sultanate absorbs Gujarat, Malwa and the northern Deccan and raids as far as Madurai, while Yadavas, Kakatiyas, Hoysalas and Pandyas survive."
+    },
+    {
+     "id": "f_delhi_1400",
+     "year": 1400,
+     "caption": "帖木儿之后",
+     "note": "德里残破，苏丹仅保恒河上游；巴赫曼尼与毗奢耶那伽罗分据德干，孟加拉、古吉拉特、摩腊婆、乔恩普尔各自立国。",
+     "caption_en": "After Timur",
+     "note_en": "Delhi lies ruined and the sultan holds only the upper Ganga; Bahmani and Vijayanagara split the Deccan as Bengal, Gujarat, Malwa and Jaunpur declare themselves."
+    }
+   ],
+   "events": [
+    {
+     "year": 1206,
+     "text": "库特布丁·艾伊拜克立德里苏丹国",
+     "site": "德里",
+     "lon": 77.2,
+     "lat": 28.62,
+     "text_en": "Qutb al-Din Aibak founds the Delhi Sultanate",
+     "site_en": "Delhi"
+    },
+    {
+     "year": 1221,
+     "text": "花剌子模王子札兰丁败于印度河",
+     "site": "印度河",
+     "lon": 71.8,
+     "lat": 32.9,
+     "text_en": "Jalal al-Din of Khwarazm is beaten on the Indus",
+     "site_en": "Indus"
+    },
+    {
+     "year": 1290,
+     "text": "卡尔吉王朝建立",
+     "site": "德里",
+     "lon": 77.2,
+     "lat": 28.62,
+     "text_en": "The Khalji dynasty takes Delhi",
+     "site_en": "Delhi"
+    },
+    {
+     "year": 1303,
+     "text": "阿拉乌丁取奇托尔，美华尔女子自焚",
+     "site": "奇托尔",
+     "lon": 74.64,
+     "lat": 24.88,
+     "text_en": "Alauddin takes Chittor and the women of Mewar immolate themselves",
+     "site_en": "Chittor"
+    },
+    {
+     "year": 1311,
+     "text": "马利克·卡富尔至马杜赖，潘地亚纳贡",
+     "site": "马杜赖",
+     "lon": 78.12,
+     "lat": 9.93,
+     "text_en": "Malik Kafur reaches Madurai and the Pandyas pay tribute",
+     "site_en": "Madurai"
+    },
+    {
+     "year": 1327,
+     "text": "图格鲁克迁都道拉塔巴德",
+     "site": "道拉塔巴德",
+     "lon": 75.21,
+     "lat": 19.94,
+     "text_en": "The Tughluqs move the capital to Daulatabad",
+     "site_en": "Daulatabad"
+    },
+    {
+     "year": 1336,
+     "text": "毗奢耶那伽罗建城",
+     "site": "毗奢耶那伽罗",
+     "lon": 76.47,
+     "lat": 15.33,
+     "text_en": "Vijayanagara is founded",
+     "site_en": "Vijayanagara"
+    },
+    {
+     "year": 1347,
+     "text": "巴赫曼尼苏丹国建于比达尔",
+     "site": "比达尔",
+     "lon": 77.52,
+     "lat": 17.91,
+     "text_en": "The Bahmani sultanate is founded at Bidar",
+     "site_en": "Bidar"
+    },
+    {
+     "year": 1398,
+     "text": "帖木儿屠德里，俘工匠北归",
+     "site": "德里",
+     "lon": 77.2,
+     "lat": 28.62,
+     "text_en": "Timur sacks Delhi and carries its craftsmen north",
+     "site_en": "Delhi"
+    }
+   ]
+  },
+  {
+   "id": "mughal",
+   "zh": "莫卧儿帝国",
+   "en": "Mughal Empire",
+   "from": 1526,
+   "to": 1707,
+   "desc_zh": "巴布尔以降，阿克巴以联姻、曼萨布达尔制与波斯语行政统合北印；沙贾汗建泰姬陵，奥朗则布南征二十年并德干二苏丹国，版图最广而国力已疲。",
+   "desc_en": "Babur founded the empire; Akbar unified the north through alliance, mansabdari ranks and Persian administration. Shah Jahan built the Taj Mahal; Aurangzeb's Deccan wars stretched the empire to its limit.",
+   "frames": [
+    {
+     "id": "f_mughal_1600",
+     "year": 1600,
+     "caption": "阿克巴之治",
+     "note": "莫卧儿并北印、古吉拉特、孟加拉与德干北缘；德干高原比贾普尔、戈尔孔达独立，美华尔、马尔瓦尔未服。",
+     "caption_en": "Akbar's Order",
+     "note_en": "The Mughals hold the north, Gujarat, Bengal and the Deccan rim; Bijapur and Golconda stay independent and Mewar and Marwar remain unsubdued."
+    },
+    {
+     "id": "f_mughal_1700",
+     "year": 1700,
+     "caption": "奥朗则布极盛",
+     "note": "奥朗则布并比贾普尔、戈尔孔达，版图南抵坦贾武尔；马拉塔起于西高止，阿豪姆、锡克未平。",
+     "caption_en": "Aurangzeb's Zenith",
+     "note_en": "Aurangzeb annexes Bijapur and Golconda and reaches Tanjore; the Marathas rise in the Western Ghats while the Ahoms and Sikhs remain unreconciled."
+    }
+   ],
+   "events": [
+    {
+     "year": 1526,
+     "text": "第一次帕尼帕特之战，巴布尔建莫卧儿",
+     "site": "帕尼帕特",
+     "lon": 76.97,
+     "lat": 29.39,
+     "text_en": "First battle of Panipat; Babur founds the Mughal empire",
+     "site_en": "Panipat"
+    },
+    {
+     "year": 1556,
+     "text": "第二次帕尼帕特，阿克巴复位",
+     "site": "帕尼帕特",
+     "lon": 76.97,
+     "lat": 29.39,
+     "text_en": "Second battle of Panipat restores Akbar",
+     "site_en": "Panipat"
+    },
+    {
+     "year": 1565,
+     "text": "阿克巴破美华尔，奇托尔陷",
+     "site": "奇托尔",
+     "lon": 74.64,
+     "lat": 24.88,
+     "text_en": "Akbar breaks Mewar and Chittor falls",
+     "site_en": "Chittor"
+    },
+    {
+     "year": 1571,
+     "text": "法泰赫普尔西克里建成",
+     "site": "法泰赫普尔西克里",
+     "lon": 77.66,
+     "lat": 27.09,
+     "text_en": "Fatehpur Sikri is completed",
+     "site_en": "Fatehpur Sikri"
+    },
+    {
+     "year": 1600,
+     "text": "东印度公司获英王特许状",
+     "site": "伦敦",
+     "lon": -0.13,
+     "lat": 51.51,
+     "text_en": "The East India Company receives its royal charter",
+     "site_en": "London"
+    },
+    {
+     "year": 1632,
+     "text": "沙贾汗为慕塔芝建泰姬陵",
+     "site": "阿格拉",
+     "lon": 78.04,
+     "lat": 27.17,
+     "text_en": "Shah Jahan builds the Taj Mahal for Mumtaz",
+     "site_en": "Agra"
+    },
+    {
+     "year": 1658,
+     "text": "奥朗则布即位，囚沙贾汗于阿格拉堡",
+     "site": "阿格拉",
+     "lon": 78.02,
+     "lat": 27.18,
+     "text_en": "Aurangzeb takes the throne and imprisons Shah Jahan at Agra",
+     "site_en": "Agra"
+    },
+    {
+     "year": 1686,
+     "text": "并比贾普尔",
+     "site": "比贾普尔",
+     "lon": 75.7,
+     "lat": 16.83,
+     "text_en": "Bijapur is annexed",
+     "site_en": "Bijapur"
+    },
+    {
+     "year": 1687,
+     "text": "并戈尔孔达",
+     "site": "戈尔孔达",
+     "lon": 78.4,
+     "lat": 17.38,
+     "text_en": "Golconda is annexed",
+     "site_en": "Golconda"
+    },
+    {
+     "year": 1707,
+     "text": "奥朗则布崩于艾哈迈德纳加尔",
+     "site": "艾哈迈德纳加尔",
+     "lon": 74.75,
+     "lat": 19.09,
+     "text_en": "Aurangzeb dies at Ahmadnagar",
+     "site_en": "Ahmadnagar"
+    }
+   ]
+  },
+  {
+   "id": "maratha",
+   "zh": "马拉塔与英印",
+   "en": "Maratha & Company",
+   "from": 1707,
+   "to": 1857,
+   "desc_zh": "马拉塔联盟自西高止崛起，1761年帕尼帕特败于阿富汗杜兰尼；同一世纪英东印度公司以普拉西、布克萨尔两战取得孟加拉税权，转而为次大陆最强军政力量。",
+   "desc_en": "The Maratha confederacy rose from the Western Ghats and fell at Panipat in 1761. In the same century the East India Company won Bengal's revenues at Plassey and Buxar and became the strongest power in India.",
+   "frames": [
+    {
+     "id": "f_maratha_1760",
+     "year": 1760,
+     "caption": "马拉塔与英印",
+     "note": "帕尼帕特之战前夜：马拉塔控德干、摩腊婆与古吉拉特，英人据孟加拉、马德拉斯与孟买，海得拉巴、迈索尔、锡克各自立国。",
+     "caption_en": "Marathas and the Company",
+     "note_en": "On the eve of Panipat the Marathas hold the Deccan, Malwa and Gujarat, the British sit in Bengal, Madras and Bombay, and Hyderabad, Mysore and the Sikhs stand apart."
+    },
+    {
+     "id": "f_maratha_1800",
+     "year": 1800,
+     "caption": "英人经略",
+     "note": "四次英迈战争与三次马拉塔战争间：英人据孟加拉、马德拉斯、孟买与恒河下游，马拉塔联盟尚存，锡克据五河。",
+     "caption_en": "The Company Advances",
+     "note_en": "Between the Mysore and Maratha wars the British hold Bengal, Madras, Bombay and the lower Ganga; the Maratha confederacy endures and the Sikhs hold the Panjab."
+    }
+   ],
+   "events": [
+    {
+     "year": 1708,
+     "text": "沙胡授佩什瓦权，巴拉吉·维什瓦纳特当政",
+     "site": "浦那",
+     "lon": 73.86,
+     "lat": 18.52,
+     "text_en": "Shahu grants the Peshwa office to Balaji Vishwanath",
+     "site_en": "Pune"
+    },
+    {
+     "year": 1737,
+     "text": "巴吉拉奥一世兵临德里",
+     "site": "德里",
+     "lon": 77.2,
+     "lat": 28.62,
+     "text_en": "Baji Rao I rides to the gates of Delhi",
+     "site_en": "Delhi"
+    },
+    {
+     "year": 1757,
+     "text": "普拉西之战，英人得孟加拉税权",
+     "site": "普拉西",
+     "lon": 88.25,
+     "lat": 23.8,
+     "text_en": "Plassey gives the Company the revenues of Bengal",
+     "site_en": "Plassey"
+    },
+    {
+     "year": 1761,
+     "text": "第三次帕尼帕特之战，马拉塔大败",
+     "site": "帕尼帕特",
+     "lon": 76.97,
+     "lat": 29.39,
+     "text_en": "Third battle of Panipat routs the Marathas",
+     "site_en": "Panipat"
+    },
+    {
+     "year": 1764,
+     "text": "布克萨尔之战，英人控恒河下游",
+     "site": "布克萨尔",
+     "lon": 83.98,
+     "lat": 25.56,
+     "text_en": "Buxar puts the lower Ganga under Company control",
+     "site_en": "Buxar"
+    },
+    {
+     "year": 1799,
+     "text": "塞林伽巴丹陷，提普苏丹战死",
+     "site": "塞林伽巴丹",
+     "lon": 76.68,
+     "lat": 12.42,
+     "text_en": "Seringapatam falls and Tipu Sultan is killed",
+     "site_en": "Seringapatam"
+    },
+    {
+     "year": 1818,
+     "text": "第三次马拉塔战争终，佩什瓦退位",
+     "site": "浦那",
+     "lon": 73.86,
+     "lat": 18.52,
+     "text_en": "The Third Maratha War ends and the Peshwa abdicates",
+     "site_en": "Pune"
+    },
+    {
+     "year": 1849,
+     "text": "第二次锡克战争，并五河",
+     "site": "拉合尔",
+     "lon": 74.35,
+     "lat": 31.55,
+     "text_en": "The Second Sikh War annexes the Panjab",
+     "site_en": "Lahore"
+    },
+    {
+     "year": 1857,
+     "text": "印度兵变自密拉特起",
+     "site": "密拉特",
+     "lon": 77.71,
+     "lat": 28.98,
+     "text_en": "The revolt begins at Meerut",
+     "site_en": "Meerut"
+    }
+   ]
+  },
+  {
+   "id": "raj",
+   "zh": "英属印度",
+   "en": "British Raj",
+   "from": 1858,
+   "to": 1947,
+   "desc_zh": "公司统治移交王室，railway、电报、英语教育与新式大学重塑次大陆；同时民族运动自国大党1885年成立而兴起，1947年分治独立。",
+   "desc_en": "Crown rule replaced the Company. Railways, telegraph, English education and universities reshaped the subcontinent, while the Congress (1885) and the freedom movement ended in Partition and independence in 1947.",
+   "frames": [
+    {
+     "id": "f_raj_1880",
+     "year": 1880,
+     "caption": "英属印度",
+     "note": "维多利亚称印度女皇；英属省与土邦并存，海得拉巴、迈索尔、克什米尔、拉其普特诸邦内政自治。",
+     "caption_en": "British India",
+     "note_en": "Victoria is Empress of India; provinces and princely states coexist, with Hyderabad, Mysore, Kashmir and Rajputana autonomous in internal affairs."
+    },
+    {
+     "id": "f_raj_1947",
+     "year": 1947,
+     "caption": "印巴分治",
+     "note": "1947年8月，英属印度分为印度与巴基斯坦两个自治领；土邦自行归附，克什米尔、海得拉巴、朱纳加德归属未定。",
+     "caption_en": "Partition",
+     "note_en": "In August 1947 British India becomes the dominions of India and Pakistan; the states accede on their own, leaving Kashmir, Hyderabad and Junagadh unsettled."
+    }
+   ],
+   "events": [
+    {
+     "year": 1858,
+     "text": "维多利亚女王诏，公司统治终",
+     "site": "阿拉哈巴德",
+     "lon": 81.85,
+     "lat": 25.44,
+     "text_en": "Victoria's proclamation ends Company rule",
+     "site_en": "Allahabad"
+    },
+    {
+     "year": 1877,
+     "text": "维多利亚称印度女皇，德里杜尔巴",
+     "site": "德里",
+     "lon": 77.2,
+     "lat": 28.62,
+     "text_en": "Victoria is proclaimed Empress of India at the Delhi Durbar",
+     "site_en": "Delhi"
+    },
+    {
+     "year": 1885,
+     "text": "印度国大党成立于孟买",
+     "site": "孟买",
+     "lon": 72.88,
+     "lat": 18.94,
+     "text_en": "The Indian National Congress is founded in Bombay",
+     "site_en": "Bombay"
+    },
+    {
+     "year": 1905,
+     "text": "孟加拉分治，抵制英货运动起",
+     "site": "加尔各答",
+     "lon": 88.36,
+     "lat": 22.57,
+     "text_en": "The partition of Bengal sparks a boycott of British goods",
+     "site_en": "Calcutta"
+    },
+    {
+     "year": 1911,
+     "text": "迁都德里",
+     "site": "德里",
+     "lon": 77.2,
+     "lat": 28.62,
+     "text_en": "The capital moves to Delhi",
+     "site_en": "Delhi"
+    },
+    {
+     "year": 1919,
+     "text": "阿姆利则惨案，贾利安瓦拉巴格",
+     "site": "阿姆利则",
+     "lon": 74.87,
+     "lat": 31.63,
+     "text_en": "The Jallianwala Bagh massacre at Amritsar",
+     "site_en": "Amritsar"
+    },
+    {
+     "year": 1930,
+     "text": "甘地食盐进军至丹迪",
+     "site": "丹迪",
+     "lon": 72.75,
+     "lat": 20.92,
+     "text_en": "Gandhi's Salt March reaches Dandi",
+     "site_en": "Dandi"
+    },
+    {
+     "year": 1942,
+     "text": "退出印度运动",
+     "site": "孟买",
+     "lon": 72.88,
+     "lat": 18.94,
+     "text_en": "The Quit India movement is launched",
+     "site_en": "Bombay"
+    },
+    {
+     "year": 1947,
+     "text": "蒙巴顿方案，印巴分治",
+     "site": "新德里",
+     "lon": 77.21,
+     "lat": 28.61,
+     "text_en": "The Mountbatten Plan partitions India and Pakistan",
+     "site_en": "New Delhi"
+    }
+   ]
+  }
+ ],
+ "polity_index": {
+  "harappa": [
+   "f_harappa_2600"
+  ],
+  "baloch_c": [
+   "f_harappa_2600",
+   "f_harappa_1900",
+   "f_vedic_1200",
+   "f_vedic_900",
+   "f_shunga_-150"
+  ],
+  "ochre": [
+   "f_harappa_2600",
+   "f_harappa_1900"
+  ],
+  "harappa_late": [
+   "f_harappa_1900"
+  ],
+  "kuru": [
+   "f_vedic_1200",
+   "f_vedic_900",
+   "f_maha_600",
+   "f_maha_400"
+  ],
+  "panchala": [
+   "f_vedic_1200",
+   "f_vedic_900",
+   "f_maha_600",
+   "f_maha_400"
+  ],
+  "kosala_v": [
+   "f_vedic_1200",
+   "f_vedic_900",
+   "f_maha_600"
+  ],
+  "videha": [
+   "f_vedic_1200",
+   "f_vedic_900"
+  ],
+  "kashi": [
+   "f_vedic_900",
+   "f_maha_600"
+  ],
+  "magadha": [
+   "f_vedic_900",
+   "f_maha_600",
+   "f_maha_400"
+  ],
+  "anga": [
+   "f_maha_600"
+  ],
+  "vajji": [
+   "f_maha_600"
+  ],
+  "vatsa": [
+   "f_maha_600"
+  ],
+  "chedi": [
+   "f_maha_600",
+   "f_maha_400"
+  ],
+  "avanti": [
+   "f_maha_600",
+   "f_maha_400"
+  ],
+  "matsya": [
+   "f_maha_600",
+   "f_maha_400"
+  ],
+  "surasena": [
+   "f_maha_600",
+   "f_maha_400"
+  ],
+  "gandhara": [
+   "f_maha_600",
+   "f_maha_400"
+  ],
+  "kamboja": [
+   "f_maha_600"
+  ],
+  "asmaka": [
+   "f_maha_600",
+   "f_maha_400",
+   "f_maurya_320"
+  ],
+  "chera": [
+   "f_maha_600",
+   "f_maha_400",
+   "f_maurya_320",
+   "f_maurya_250",
+   "f_shunga_-150",
+   "f_shunga_100",
+   "f_kushan_150",
+   "f_kushan_300",
+   "f_gupta_400",
+   "f_gupta_500",
+   "f_harsha_640",
+   "f_harsha_730",
+   "f_tri_800",
+   "f_tri_950",
+   "f_chola_1150",
+   "f_delhi_1300",
+   "f_delhi_1400",
+   "f_mughal_1600",
+   "f_mughal_1700"
+  ],
+  "chola": [
+   "f_maha_600",
+   "f_maha_400",
+   "f_maurya_320",
+   "f_maurya_250",
+   "f_shunga_-150",
+   "f_shunga_100",
+   "f_kushan_150",
+   "f_kushan_300",
+   "f_gupta_400",
+   "f_gupta_500",
+   "f_harsha_640",
+   "f_harsha_730",
+   "f_tri_800",
+   "f_tri_950"
+  ],
+  "pandya": [
+   "f_maha_600",
+   "f_maha_400",
+   "f_maurya_320",
+   "f_maurya_250",
+   "f_shunga_-150",
+   "f_shunga_100",
+   "f_kushan_150",
+   "f_kushan_300",
+   "f_gupta_400",
+   "f_gupta_500",
+   "f_harsha_640",
+   "f_harsha_730",
+   "f_tri_800",
+   "f_tri_950",
+   "f_chola_1150",
+   "f_delhi_1300",
+   "f_delhi_1400",
+   "f_mughal_1600",
+   "f_mughal_1700",
+   "f_maratha_1760",
+   "f_maratha_1800"
+  ],
+  "maurya": [
+   "f_maurya_320",
+   "f_maurya_250"
+  ],
+  "kalinga": [
+   "f_maurya_320",
+   "f_shunga_-150",
+   "f_shunga_100",
+   "f_kushan_150",
+   "f_kushan_300",
+   "f_gupta_400",
+   "f_gupta_500"
+  ],
+  "seleucid": [
+   "f_maurya_320"
+  ],
+  "lanka_p": [
+   "f_maurya_250",
+   "f_shunga_-150",
+   "f_shunga_100",
+   "f_kushan_150",
+   "f_kushan_300",
+   "f_gupta_400",
+   "f_gupta_500",
+   "f_harsha_640",
+   "f_harsha_730",
+   "f_tri_800",
+   "f_tri_950",
+   "f_chola_1150",
+   "f_delhi_1300",
+   "f_delhi_1400",
+   "f_mughal_1600",
+   "f_mughal_1700",
+   "f_maratha_1760"
+  ],
+  "shunga": [
+   "f_shunga_-150",
+   "f_shunga_100"
+  ],
+  "indo_greek": [
+   "f_shunga_-150"
+  ],
+  "satavahana": [
+   "f_shunga_-150",
+   "f_shunga_100",
+   "f_kushan_150"
+  ],
+  "kushan": [
+   "f_shunga_100",
+   "f_kushan_150",
+   "f_kushan_300"
+  ],
+  "satrap": [
+   "f_shunga_100",
+   "f_kushan_150",
+   "f_kushan_300"
+  ],
+  "vakataka": [
+   "f_kushan_300",
+   "f_gupta_400",
+   "f_gupta_500"
+  ],
+  "pallava": [
+   "f_kushan_300",
+   "f_gupta_400",
+   "f_gupta_500",
+   "f_harsha_640",
+   "f_harsha_730",
+   "f_tri_800"
+  ],
+  "kadamba": [
+   "f_kushan_300",
+   "f_gupta_400",
+   "f_gupta_500"
+  ],
+  "gupta": [
+   "f_kushan_300",
+   "f_gupta_400",
+   "f_gupta_500"
+  ],
+  "kamarupa": [
+   "f_gupta_400",
+   "f_gupta_500",
+   "f_harsha_640",
+   "f_harsha_730",
+   "f_tri_800",
+   "f_tri_950",
+   "f_chola_1050",
+   "f_chola_1150",
+   "f_delhi_1300"
+  ],
+  "huna": [
+   "f_gupta_500"
+  ],
+  "harsha": [
+   "f_harsha_640"
+  ],
+  "gauda": [
+   "f_harsha_640"
+  ],
+  "chalukya": [
+   "f_harsha_640",
+   "f_harsha_730",
+   "f_chola_1050",
+   "f_chola_1150",
+   "f_delhi_1300"
+  ],
+  "kashmir_s": [
+   "f_harsha_640",
+   "f_harsha_730",
+   "f_tri_800",
+   "f_tri_950",
+   "f_chola_1050",
+   "f_chola_1150",
+   "f_delhi_1300",
+   "f_delhi_1400",
+   "f_maratha_1760",
+   "f_maratha_1800",
+   "f_raj_1880",
+   "f_raj_1947"
+  ],
+  "sindh": [
+   "f_harsha_640",
+   "f_tri_800",
+   "f_tri_950",
+   "f_chola_1050",
+   "f_chola_1150",
+   "f_delhi_1300"
+  ],
+  "kalachuri": [
+   "f_harsha_640",
+   "f_harsha_730",
+   "f_tri_800",
+   "f_tri_950",
+   "f_chola_1050",
+   "f_chola_1150",
+   "f_delhi_1300",
+   "f_delhi_1400",
+   "f_mughal_1600",
+   "f_mughal_1700"
+  ],
+  "pala": [
+   "f_harsha_730",
+   "f_tri_800",
+   "f_tri_950",
+   "f_chola_1050"
+  ],
+  "gahadavala": [
+   "f_harsha_730",
+   "f_chola_1050",
+   "f_chola_1150"
+  ],
+  "pratihara": [
+   "f_harsha_730",
+   "f_tri_800",
+   "f_tri_950"
+  ],
+  "odisha_g": [
+   "f_harsha_730"
+  ],
+  "rashtrakuta": [
+   "f_tri_800",
+   "f_tri_950"
+  ],
+  "ganga_e": [
+   "f_tri_800",
+   "f_tri_950",
+   "f_chola_1050",
+   "f_chola_1150",
+   "f_delhi_1300",
+   "f_delhi_1400"
+  ],
+  "paramara": [
+   "f_tri_950",
+   "f_chola_1050",
+   "f_chola_1150"
+  ],
+  "chandella": [
+   "f_tri_950",
+   "f_chola_1050",
+   "f_chola_1150"
+  ],
+  "chahamana": [
+   "f_tri_950",
+   "f_chola_1050",
+   "f_chola_1150"
+  ],
+  "gujarat_s": [
+   "f_tri_950",
+   "f_chola_1050",
+   "f_chola_1150",
+   "f_delhi_1400",
+   "f_raj_1880"
+  ],
+  "ganga_w": [
+   "f_tri_950"
+  ],
+  "chola_imp": [
+   "f_chola_1050",
+   "f_chola_1150",
+   "f_delhi_1300",
+   "f_delhi_1400"
+  ],
+  "ghaznavid": [
+   "f_chola_1050"
+  ],
+  "hoysala": [
+   "f_chola_1050",
+   "f_chola_1150",
+   "f_delhi_1300"
+  ],
+  "kakatiya": [
+   "f_chola_1150",
+   "f_delhi_1300"
+  ],
+  "yadava": [
+   "f_chola_1150",
+   "f_delhi_1300"
+  ],
+  "sena": [
+   "f_chola_1150"
+  ],
+  "delhi": [
+   "f_delhi_1300",
+   "f_delhi_1400"
+  ],
+  "jaunpur": [
+   "f_delhi_1400"
+  ],
+  "bengal_s": [
+   "f_delhi_1400"
+  ],
+  "malwa_s": [
+   "f_delhi_1400"
+  ],
+  "mewar": [
+   "f_delhi_1400",
+   "f_mughal_1600"
+  ],
+  "bahmani": [
+   "f_delhi_1400"
+  ],
+  "vijayanagara": [
+   "f_delhi_1400",
+   "f_mughal_1600"
+  ],
+  "ahom": [
+   "f_delhi_1400",
+   "f_mughal_1600",
+   "f_mughal_1700",
+   "f_maratha_1760",
+   "f_maratha_1800"
+  ],
+  "mughal": [
+   "f_mughal_1600",
+   "f_mughal_1700",
+   "f_maratha_1760",
+   "f_maratha_1800"
+  ],
+  "bijapur": [
+   "f_mughal_1600"
+  ],
+  "golconda": [
+   "f_mughal_1600"
+  ],
+  "marwar": [
+   "f_mughal_1600"
+  ],
+  "nepal_g": [
+   "f_mughal_1600",
+   "f_mughal_1700",
+   "f_maratha_1760",
+   "f_maratha_1800",
+   "f_raj_1880",
+   "f_raj_1947"
+  ],
+  "bhutan": [
+   "f_mughal_1600",
+   "f_mughal_1700",
+   "f_maratha_1760",
+   "f_maratha_1800",
+   "f_raj_1880",
+   "f_raj_1947"
+  ],
+  "sikkim": [
+   "f_mughal_1600",
+   "f_mughal_1700",
+   "f_maratha_1760",
+   "f_maratha_1800",
+   "f_raj_1880"
+  ],
+  "maratha": [
+   "f_mughal_1700",
+   "f_maratha_1760",
+   "f_maratha_1800"
+  ],
+  "awadh_n": [
+   "f_maratha_1760"
+  ],
+  "british": [
+   "f_maratha_1760",
+   "f_maratha_1800",
+   "f_raj_1880"
+  ],
+  "hyderabad": [
+   "f_maratha_1760",
+   "f_maratha_1800",
+   "f_raj_1880",
+   "f_raj_1947"
+  ],
+  "mysore": [
+   "f_maratha_1760",
+   "f_maratha_1800",
+   "f_raj_1880"
+  ],
+  "sikh": [
+   "f_maratha_1760",
+   "f_maratha_1800"
+  ],
+  "rajput": [
+   "f_maratha_1760",
+   "f_maratha_1800",
+   "f_raj_1880"
+  ],
+  "travancore": [
+   "f_maratha_1760",
+   "f_maratha_1800"
+  ],
+  "portuguese": [
+   "f_maratha_1800",
+   "f_raj_1880"
+  ],
+  "afghan": [
+   "f_raj_1880",
+   "f_raj_1947"
+  ],
+  "india": [
+   "f_raj_1947"
+  ],
+  "pakistan": [
+   "f_raj_1947"
+  ],
+  "ceylon_b": [
+   "f_raj_1947"
+  ]
+ },
+ "polity_meta": {
+  "harappa": {
+   "zh": "印度河文明",
+   "en": "Indus Civilization",
+   "cap": "哈拉帕",
+   "capEn": "Harappa",
+   "year": -2600
+  },
+  "baloch_c": {
+   "zh": "俾路支诸文化",
+   "en": "Baloch Cultures",
+   "cap": "梅赫尔格尔",
+   "capEn": "Mehrgarh",
+   "year": -2600
+  },
+  "ochre": {
+   "zh": "赭陶文化",
+   "en": "Ochre Pottery",
+   "cap": "阿兰吉普尔",
+   "capEn": "Alamgirpur",
+   "year": -2600
+  },
+  "harappa_late": {
+   "zh": "晚期哈拉帕",
+   "en": "Late Harappan",
+   "cap": "摩亨佐达罗",
+   "capEn": "Mohenjo-daro",
+   "year": -1900
+  },
+  "kuru": {
+   "zh": "俱卢",
+   "en": "Kuru",
+   "cap": "象城",
+   "capEn": "Hastinapura",
+   "year": -1200
+  },
+  "panchala": {
+   "zh": "般遮罗",
+   "en": "Panchala",
+   "cap": "阿喜差特拉",
+   "capEn": "Ahichchhatra",
+   "year": -1200
+  },
+  "kosala_v": {
+   "zh": "憍萨罗",
+   "en": "Kosala",
+   "cap": "舍卫城",
+   "capEn": "Shravasti",
+   "year": -1200
+  },
+  "videha": {
+   "zh": "毗提诃",
+   "en": "Videha",
+   "cap": "弥萨罗",
+   "capEn": "Mithila",
+   "year": -1200
+  },
+  "kashi": {
+   "zh": "迦尸",
+   "en": "Kashi",
+   "cap": "波罗奈",
+   "capEn": "Varanasi",
+   "year": -900
+  },
+  "magadha": {
+   "zh": "摩揭陀",
+   "en": "Magadha",
+   "cap": "王舍城",
+   "capEn": "Rajagriha",
+   "year": -900
+  },
+  "anga": {
+   "zh": "鸯伽",
+   "en": "Anga",
+   "cap": "瞻波",
+   "capEn": "Champa",
+   "year": -600
+  },
+  "vajji": {
+   "zh": "跋阇",
+   "en": "Vajji",
+   "cap": "吠舍离",
+   "capEn": "Vaishali",
+   "year": -600
+  },
+  "vatsa": {
+   "zh": "跋蹉",
+   "en": "Vatsa",
+   "cap": "憍赏弥",
+   "capEn": "Kaushambi",
+   "year": -600
+  },
+  "chedi": {
+   "zh": "支提",
+   "en": "Chedi",
+   "cap": "苏俱提摩提",
+   "capEn": "Suktimati",
+   "year": -600
+  },
+  "avanti": {
+   "zh": "阿槃提",
+   "en": "Avanti",
+   "cap": "邬阇衍那",
+   "capEn": "Ujjain",
+   "year": -600
+  },
+  "matsya": {
+   "zh": "摩蹉",
+   "en": "Matsya",
+   "cap": "毗罗陀那伽",
+   "capEn": "Viratanagara",
+   "year": -600
+  },
+  "surasena": {
+   "zh": "秣菟罗",
+   "en": "Surasena",
+   "cap": "秣菟罗",
+   "capEn": "Mathura",
+   "year": -600
+  },
+  "gandhara": {
+   "zh": "犍陀罗",
+   "en": "Gandhara",
+   "cap": "呾叉始罗",
+   "capEn": "Taxila",
+   "year": -600
+  },
+  "kamboja": {
+   "zh": "剑浮沙",
+   "en": "Kamboja",
+   "cap": "罗阇普拉",
+   "capEn": "Rajapura",
+   "year": -600
+  },
+  "asmaka": {
+   "zh": "阿湿波",
+   "en": "Assaka",
+   "cap": "波陀那",
+   "capEn": "Podana",
+   "year": -600
+  },
+  "chera": {
+   "zh": "哲罗",
+   "en": "Chera",
+   "cap": "梵伽",
+   "capEn": "Vanji",
+   "year": -600
+  },
+  "chola": {
+   "zh": "朱罗",
+   "en": "Chola",
+   "cap": "乌罗伽",
+   "capEn": "Uraiyur",
+   "year": -600
+  },
+  "pandya": {
+   "zh": "潘地亚",
+   "en": "Pandya",
+   "cap": "马杜赖",
+   "capEn": "Madurai",
+   "year": -600
+  },
+  "maurya": {
+   "zh": "孔雀王朝",
+   "en": "Maurya",
+   "cap": "华氏城",
+   "capEn": "Pataliputra",
+   "year": -320
+  },
+  "kalinga": {
+   "zh": "羯陵伽",
+   "en": "Kalinga",
+   "cap": "多摩梨帝",
+   "capEn": "Tamralipti",
+   "year": -320
+  },
+  "seleucid": {
+   "zh": "塞琉古",
+   "en": "Seleucid",
+   "cap": "巴克特拉",
+   "capEn": "Bactra",
+   "year": -320
+  },
+  "lanka_p": {
+   "zh": "僧伽罗",
+   "en": "Sinhala",
+   "cap": "阿努拉德普勒",
+   "capEn": "Anuradhapura",
+   "year": -250
+  },
+  "shunga": {
+   "zh": "巽伽",
+   "en": "Shunga",
+   "cap": "华氏城",
+   "capEn": "Pataliputra",
+   "year": -150
+  },
+  "indo_greek": {
+   "zh": "印度-希腊",
+   "en": "Indo-Greek",
+   "cap": "呾叉始罗",
+   "capEn": "Taxila",
+   "year": -150
+  },
+  "satavahana": {
+   "zh": "百乘王朝",
+   "en": "Satavahana",
+   "cap": "般陀衍那",
+   "capEn": "Pratishthana",
+   "year": -150
+  },
+  "kushan": {
+   "zh": "贵霜",
+   "en": "Kushan",
+   "cap": "布路沙布逻",
+   "capEn": "Purushapura",
+   "year": 100
+  },
+  "satrap": {
+   "zh": "西郡守",
+   "en": "Western Satraps",
+   "cap": "邬阇衍那",
+   "capEn": "Ujjain",
+   "year": 100
+  },
+  "vakataka": {
+   "zh": "伐迦陀迦",
+   "en": "Vakataka",
+   "cap": "波婆那",
+   "capEn": "Pravarapura",
+   "year": 300
+  },
+  "pallava": {
+   "zh": "帕拉瓦",
+   "en": "Pallava",
+   "cap": "建志补罗",
+   "capEn": "Kanchipuram",
+   "year": 300
+  },
+  "kadamba": {
+   "zh": "迦昙婆",
+   "en": "Kadamba",
+   "cap": "巴那瓦西",
+   "capEn": "Banavasi",
+   "year": 300
+  },
+  "gupta": {
+   "zh": "笈多王朝",
+   "en": "Gupta",
+   "cap": "华氏城",
+   "capEn": "Pataliputra",
+   "year": 300
+  },
+  "kamarupa": {
+   "zh": "迦摩缕波",
+   "en": "Kamarupa",
+   "cap": "波拉毗湿奴",
+   "capEn": "Pragjyotishpura",
+   "year": 400
+  },
+  "huna": {
+   "zh": "白匈奴",
+   "en": "Alchon Huns",
+   "cap": "奢羯罗",
+   "capEn": "Sakala",
+   "year": 500
+  },
+  "harsha": {
+   "zh": "戒日王朝",
+   "en": "Harsha",
+   "cap": "曲女城",
+   "capEn": "Kanyakubja",
+   "year": 640
+  },
+  "gauda": {
+   "zh": "高达",
+   "en": "Gauda",
+   "cap": "羯罗拿苏伐剌那",
+   "capEn": "Karnasuvarna",
+   "year": 640
+  },
+  "chalukya": {
+   "zh": "遮娄其",
+   "en": "Chalukya",
+   "cap": "巴达米",
+   "capEn": "Badami",
+   "year": 640
+  },
+  "kashmir_s": {
+   "zh": "克什米尔",
+   "en": "Kashmir",
+   "cap": "斯利那加",
+   "capEn": "Srinagar",
+   "year": 640
+  },
+  "sindh": {
+   "zh": "信度",
+   "en": "Sindh",
+   "cap": "婆罗门纳巴德",
+   "capEn": "Brahmanabad",
+   "year": 640
+  },
+  "kalachuri": {
+   "zh": "迦拉丘里",
+   "en": "Kalachuri",
+   "cap": "拉坦普尔",
+   "capEn": "Ratanpur",
+   "year": 640
+  },
+  "pala": {
+   "zh": "波罗王朝",
+   "en": "Pala",
+   "cap": "华氏城",
+   "capEn": "Pataliputra",
+   "year": 730
+  },
+  "gahadavala": {
+   "zh": "伽哈达瓦拉",
+   "en": "Gahadavala",
+   "cap": "曲女城",
+   "capEn": "Kanyakubja",
+   "year": 730
+  },
+  "pratihara": {
+   "zh": "瞿折罗-波罗提诃罗",
+   "en": "Gurjara-Pratihara",
+   "cap": "曲女城",
+   "capEn": "Kanyakubja",
+   "year": 730
+  },
+  "odisha_g": {
+   "zh": "羯陵伽",
+   "en": "Gajapati",
+   "cap": "卡特克",
+   "capEn": "Cuttack",
+   "year": 730
+  },
+  "rashtrakuta": {
+   "zh": "罗湿陀罗拘陀",
+   "en": "Rashtrakuta",
+   "cap": "罗阇凯亚",
+   "capEn": "Rajakesari",
+   "year": 800
+  },
+  "ganga_e": {
+   "zh": "东恒伽",
+   "en": "Eastern Ganga",
+   "cap": "迦陵那伽",
+   "capEn": "Kalinganagara",
+   "year": 800
+  },
+  "paramara": {
+   "zh": "帕拉马拉",
+   "en": "Paramara",
+   "cap": "陀罗",
+   "capEn": "Dhara",
+   "year": 950
+  },
+  "chandella": {
+   "zh": "昌德拉",
+   "en": "Chandella",
+   "cap": "卡朱拉霍",
+   "capEn": "Khajuraho",
+   "year": 950
+  },
+  "chahamana": {
+   "zh": "乔汉",
+   "en": "Chahamana",
+   "cap": "阿杰梅尔",
+   "capEn": "Ajmer",
+   "year": 950
+  },
+  "gujarat_s": {
+   "zh": "古吉拉特苏丹国",
+   "en": "Gujarat Sultanate",
+   "cap": "艾哈迈达巴德",
+   "capEn": "Ahmedabad",
+   "year": 950
+  },
+  "ganga_w": {
+   "zh": "西恒伽",
+   "en": "Western Ganga",
+   "cap": "塔拉卡德",
+   "capEn": "Talakadu",
+   "year": 950
+  },
+  "chola_imp": {
+   "zh": "朱罗帝国",
+   "en": "Chola Empire",
+   "cap": "坦贾武尔",
+   "capEn": "Thanjavur",
+   "year": 1050
+  },
+  "ghaznavid": {
+   "zh": "伽色尼",
+   "en": "Ghaznavid",
+   "cap": "伽色尼",
+   "capEn": "Ghazni",
+   "year": 1050
+  },
+  "hoysala": {
+   "zh": "曷萨拉",
+   "en": "Hoysala",
+   "cap": "多拉萨穆德拉",
+   "capEn": "Dorasamudra",
+   "year": 1050
+  },
+  "kakatiya": {
+   "zh": "迦迦提亚",
+   "en": "Kakatiya",
+   "cap": "瓦朗加尔",
+   "capEn": "Warangal",
+   "year": 1150
+  },
+  "yadava": {
+   "zh": "雅达瓦",
+   "en": "Yadava",
+   "cap": "德瓦吉里",
+   "capEn": "Devagiri",
+   "year": 1150
+  },
+  "sena": {
+   "zh": "犀那",
+   "en": "Sena",
+   "cap": "罗克湿摩那婆提",
+   "capEn": "Lakshmanavati",
+   "year": 1150
+  },
+  "delhi": {
+   "zh": "德里苏丹国",
+   "en": "Delhi Sultanate",
+   "cap": "德里",
+   "capEn": "Delhi",
+   "year": 1300
+  },
+  "jaunpur": {
+   "zh": "乔恩普尔苏丹国",
+   "en": "Jaunpur Sultanate",
+   "cap": "乔恩普尔",
+   "capEn": "Jaunpur",
+   "year": 1400
+  },
+  "bengal_s": {
+   "zh": "孟加拉苏丹国",
+   "en": "Bengal Sultanate",
+   "cap": "高尔",
+   "capEn": "Gaur",
+   "year": 1400
+  },
+  "malwa_s": {
+   "zh": "摩腊婆苏丹国",
+   "en": "Malwa Sultanate",
+   "cap": "曼杜",
+   "capEn": "Mandu",
+   "year": 1400
+  },
+  "mewar": {
+   "zh": "美华尔",
+   "en": "Mewar",
+   "cap": "奇托尔",
+   "capEn": "Chittor",
+   "year": 1400
+  },
+  "bahmani": {
+   "zh": "巴赫曼尼",
+   "en": "Bahmani",
+   "cap": "阿萨纳巴德",
+   "capEn": "Ahsanabad",
+   "year": 1400
+  },
+  "vijayanagara": {
+   "zh": "毗奢耶那伽罗",
+   "en": "Vijayanagara",
+   "cap": "毗奢耶那伽罗",
+   "capEn": "Vijayanagara",
+   "year": 1400
+  },
+  "ahom": {
+   "zh": "阿豪姆",
+   "en": "Ahom",
+   "cap": "迦尔哈通",
+   "capEn": "Garhgaon",
+   "year": 1400
+  },
+  "mughal": {
+   "zh": "莫卧儿帝国",
+   "en": "Mughal Empire",
+   "cap": "阿格拉",
+   "capEn": "Agra",
+   "year": 1600
+  },
+  "bijapur": {
+   "zh": "比贾普尔",
+   "en": "Bijapur",
+   "cap": "比贾普尔",
+   "capEn": "Bijapur",
+   "year": 1600
+  },
+  "golconda": {
+   "zh": "戈尔孔达",
+   "en": "Golconda",
+   "cap": "戈尔孔达",
+   "capEn": "Golconda",
+   "year": 1600
+  },
+  "marwar": {
+   "zh": "马尔瓦尔",
+   "en": "Marwar",
+   "cap": "焦特布尔",
+   "capEn": "Jodhpur",
+   "year": 1600
+  },
+  "nepal_g": {
+   "zh": "尼泊尔",
+   "en": "Nepal",
+   "cap": "加德满都",
+   "capEn": "Kathmandu",
+   "year": 1600
+  },
+  "bhutan": {
+   "zh": "不丹",
+   "en": "Bhutan",
+   "cap": "普那卡",
+   "capEn": "Punakha",
+   "year": 1600
+  },
+  "sikkim": {
+   "zh": "锡金",
+   "en": "Sikkim",
+   "cap": "尤克索姆",
+   "capEn": "Yuksom",
+   "year": 1600
+  },
+  "maratha": {
+   "zh": "马拉塔",
+   "en": "Maratha",
+   "cap": "浦那",
+   "capEn": "Pune",
+   "year": 1700
+  },
+  "awadh_n": {
+   "zh": "阿瓦德",
+   "en": "Awadh",
+   "cap": "勒克瑙",
+   "capEn": "Lucknow",
+   "year": 1760
+  },
+  "british": {
+   "zh": "英属印度",
+   "en": "British India",
+   "cap": "加尔各答",
+   "capEn": "Calcutta",
+   "year": 1760
+  },
+  "hyderabad": {
+   "zh": "海得拉巴",
+   "en": "Hyderabad",
+   "cap": "海得拉巴",
+   "capEn": "Hyderabad",
+   "year": 1760
+  },
+  "mysore": {
+   "zh": "迈索尔",
+   "en": "Mysore",
+   "cap": "塞林伽巴丹",
+   "capEn": "Seringapatam",
+   "year": 1760
+  },
+  "sikh": {
+   "zh": "锡克帝国",
+   "en": "Sikh Empire",
+   "cap": "拉合尔",
+   "capEn": "Lahore",
+   "year": 1760
+  },
+  "rajput": {
+   "zh": "拉其普特",
+   "en": "Rajputana",
+   "cap": "乌代普尔",
+   "capEn": "Udaipur",
+   "year": 1760
+  },
+  "travancore": {
+   "zh": "特拉凡科",
+   "en": "Travancore",
+   "cap": "帕德马纳巴普兰",
+   "capEn": "Padmanabhapuram",
+   "year": 1760
+  },
+  "portuguese": {
+   "zh": "葡属印度",
+   "en": "Portuguese India",
+   "cap": "果阿",
+   "capEn": "Goa",
+   "year": 1800
+  },
+  "afghan": {
+   "zh": "阿富汗",
+   "en": "Afghanistan",
+   "cap": "喀布尔",
+   "capEn": "Kabul",
+   "year": 1880
+  },
+  "india": {
+   "zh": "印度联邦",
+   "en": "Union of India",
+   "cap": "新德里",
+   "capEn": "New Delhi",
+   "year": 1947
+  },
+  "pakistan": {
+   "zh": "巴基斯坦",
+   "en": "Pakistan",
+   "cap": "卡拉奇",
+   "capEn": "Karachi",
+   "year": 1947
+  },
+  "ceylon_b": {
+   "zh": "英属锡兰",
+   "en": "British Ceylon",
+   "cap": "科伦坡",
+   "capEn": "Colombo",
+   "year": 1947
+  }
+ }
+}
