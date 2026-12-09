@@ -126,7 +126,7 @@ ul { list-style: none; }
   background: #93a7b3; cursor: grab; touch-action: none;
 }
 #svg-stage-wrap.dragging { cursor: grabbing; }
-#atlas { display: block; width: 100%; height: 100%; overflow: visible; }
+#atlas { display: block; width: 100%; height: 100%; }
 #relief-img { filter: saturate(.62) brightness(1) contrast(.92); }
 #veil { pointer-events: none; }
 #ocean-tile { opacity: .86; }
@@ -372,6 +372,11 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
   color: var(--text-secondary); font-size: 11.4px; font-weight: 700; font-variant-numeric: tabular-nums;
 }
 #scrubber-rail-wrap { position: relative; min-width: 0; padding-top: 20px; }
+/* 断代切换时色块呼吸，接近原站的柔和过渡 */
+.polity path { transition: fill .32s ease, fill-opacity .32s ease; }
+#atlas.is-camera-moving .polity path { transition: none; }
+.tl-band { transition: opacity .25s ease, filter .25s ease; }
+
 #m-open-pane { display: none; }   /* 仅移动端出现，桌面端彻底收起 */
 #scrubber-viewport { overflow: hidden; }
 #scrubber-content { position: relative; }

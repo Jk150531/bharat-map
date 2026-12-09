@@ -317,6 +317,24 @@
     return DATA.stages.find(s => s.frames.some(f => f.id === fid));
   }
 
+  /* 空闲预取：让播放与翻帧不等网络 */
+  let prefetchTimer = 0;
+  function prefetchAround(fid, n) {
+    if (!DATA) return;
+    const ids = flatFrames();
+    const i = ids.indexOf(fid);
+    if (i < 0) return;
+    clearTimeout(prefetchTimer);
+    prefetchTimer = setTimeout(() => {
+      const want = [];
+      for (let d = 1; d <= (n || 3); d++) {
+        if (ids[i + d]) want.push(ids[i + d]);
+        if (ids[i - d]) want.push(ids[i - d]);
+      }
+      want.forEach(id => { if (!snapCache.has(id)) getSnap(id).catch(() => {}); });
+    }, 320);
+  }
+
   async function getSnap(fid) {
     if (snapCache.has(fid)) return snapCache.get(fid);
     const s = await fetch(`data/snap/${fid}.json?b=${BUILD}`).then(r => r.json());
@@ -361,6 +379,7 @@
     const snap = await getSnap(fid);
     if (curFrame !== fid) return;
     renderPolities(snap, frame);
+    prefetchAround(fid, 2);
     renderMilestones(st, frame);
     renderLegendDots(st, frame);
     updateSeat(snap, st);
@@ -1096,9 +1115,19 @@
   }
 
   /* ---------------- 缩放和平移 ---------------- */
+  function clampTransform() {
+    // 图面永远铺满画框：k=1 不能拖出空白，k>1 只能拖到边界
+    const { r } = vbBox();
+    const W = r.width || 1, H = r.height || 1;
+    const minX = W * (1 - transform.k), minY = H * (1 - transform.k);
+    transform.x = Math.min(0, Math.max(minX, transform.x));
+    transform.y = Math.min(0, Math.max(minY, transform.y));
+  }
+
   function applyTransform() {
     const stage = $("#atlas");
     if (!stage) return;
+    clampTransform();
     stage.style.transformOrigin = "0 0";
     stage.style.transform = `translate3d(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px, 0) scale(${transform.k.toFixed(3)})`;
   }
@@ -1357,7 +1386,14 @@
     // 侧栏收起 / 移动端抽屉
     const pane = $("#chronicle-pane");
     $("#act-toggle-pane").addEventListener("click", () => $("#workspace-body").classList.toggle("pane-closed"));
-    $("#act-mobile-chronicle").addEventListener("click", () => $("#workspace-body").classList.toggle("pane-open"));
+    const mChron = $("#act-mobile-chronicle");
+    if (mChron) mChron.addEventListener("click", () => {
+      const body = $("#workspace-body");
+      body.classList.toggle("pane-open");
+      const on = body.classList.contains("pane-open");
+      mChron.textContent = on ? (LANG === "en" ? "Collapse ▲" : "收起史志 ▲") : (LANG === "en" ? "Chronicle · Events ▼" : "史志 · 事件 ▼");
+      mChron.setAttribute("aria-expanded", String(on));
+    });
     const mOpen = $("#m-open-pane");
     if (mOpen) mOpen.addEventListener("click", () => $("#workspace-body").classList.add("pane-open"));
     $("#act-legend-collapse").addEventListener("click", () => $("#legend").classList.toggle("is-collapsed"));
@@ -1419,6 +1455,13 @@
     // 触屏：点击空白收起
     svg.addEventListener("click", e => {
       if (!e.target.closest(".polity") && !e.target.closest(".ms-dot")) highlightPolity(null);
+      // 手机端：点地图空白收起编年抽屉
+      if (window.innerWidth <= 900) {
+        const body = $("#workspace-body");
+        if (body && body.classList.contains("pane-open") && !document.body.classList.contains("is-gene-mode")) {
+          body.classList.remove("pane-open");
+        }
+      }
     });
 
     // 键盘：←/→ 逐帧、空格播放、+/- 缩放、0 复位
