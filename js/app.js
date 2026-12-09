@@ -1335,7 +1335,35 @@
     el.innerHTML = `<em>${LANG === "en" ? "vs. previous frame" : "较前帧"}</em>${bits.join("")}`;
   }
 
+  function renderPaneStages(curId) {
+    const box = $("#pane-stages");
+    if (!box || !DATA) return;
+    if (box.dataset.lang !== LANG) {
+      box.dataset.lang = LANG;
+      box.innerHTML = DATA.stages.map(s => {
+        const nm = LANG === "en" ? (STAGE_SHORT[s.id] || s.en) : s.zh;
+        return `<button type="button" data-stage="${s.id}">${nm}</button>`;
+      }).join("");
+      box.querySelectorAll("button").forEach(b => {
+        b.addEventListener("click", () => {
+          const st = DATA.stages.find(x => x.id === b.dataset.stage);
+          if (!st) return;
+          gotoFrame(st.frames[0].id);
+          const body = $("#workspace-body");
+          if (body && window.innerWidth <= 900) body.classList.remove("pane-open");
+        });
+      });
+    }
+    box.querySelectorAll("button").forEach(b => b.classList.toggle("is-now", b.dataset.stage === curId));
+    const now = box.querySelector("button.is-now");
+    if (now && box.scrollWidth > box.clientWidth) {
+      const off = now.offsetLeft - box.clientWidth / 2 + now.offsetWidth / 2;
+      box.scrollTo({ left: Math.max(0, off), behavior: "smooth" });
+    }
+  }
+
   function renderPanel(st, frame) {
+    renderPaneStages(st.id);
     $("#p-title").textContent = LANG === "en" ? st.en : st.zh;
     $("#p-years").textContent = fmtSpan(st.from, st.to);
     const desc = LANG === "en" ? st.desc_en : st.desc_zh;
@@ -2542,9 +2570,6 @@
     });
 
     // 顶栏「断代」：桌面弹出十四断代跳转表；手机仍开合编年抽屉
-    const STAGE_SHORT = { sindhu: "Indus", vedic: "Vedic", mahajanapada: "16 States", maurya: "Maurya",
-      shunga: "Shunga", kushan: "Kushan", gupta: "Gupta", harsha: "Harsha", tripartite: "Tripartite",
-      chola: "Chola", sultanate: "Delhi", mughal: "Mughal", maratha: "Maratha", raj: "British Raj" };
     function renderStageMenu() {
       const menu = $("#stage-menu");
       if (!menu || !DATA) return;
@@ -2661,6 +2686,10 @@
   /* ---------------- 时间轴 ---------------- */
   function buildTimelineStatic() {}
 
+  const STAGE_SHORT = { sindhu: "Indus", vedic: "Vedic", mahajanapada: "16 States", maurya: "Maurya",
+    shunga: "Shunga", kushan: "Kushan", gupta: "Gupta", harsha: "Harsha", tripartite: "Tripartite",
+    chola: "Chola", sultanate: "Delhi", mughal: "Mughal", maratha: "Maratha", raj: "British Raj" };
+
   const STAGE_COLORS = ["#b3ab7c", "#bda97e", "#c4a98b", "#bda08a", "#b39b8f",
     "#a89b93", "#a0a29b", "#98a7a3", "#8fa5a4", "#8a9fa6", "#8f9aa6", "#989aa6", "#8f93a0", "#878d9a"];
 
@@ -2746,7 +2775,7 @@
   function startPlayTimer() {
     clearInterval(playTimer);
     let y = focusYear;
-    if (y >= 1947) y = -2600;
+    if (y >= 1947) y = (DATA && DATA.stages[0] && DATA.stages[0].frames[0].year) || -3300;
     playTimer = setInterval(() => {
       y += 8 * playSpeed;
       if (y >= 1947) { y = 1947; setYear(y); stopPlay(); return; }
