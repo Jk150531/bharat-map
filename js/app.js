@@ -1215,14 +1215,29 @@
       const el = g && g.querySelector(`path[data-key="${k}"]`);
       if (el) { el.setAttribute("fill", color); el.setAttribute("fill-opacity", op); el.setAttribute("stroke", color); el.setAttribute("stroke-width", "1.4"); }
     };
-    mark(targetKey, ok ? "#3f6d3a" : "#2f6585", "0.42");
+    mark(targetKey, ok ? "#3f6d3a" : "#175d8c", ok ? "0.46" : "0.52");
+    if (!ok && g) {
+      // 答错时在正确处立一面小旗，别只靠一层淡蓝
+      const el = g.querySelector(`path[data-key="${targetKey}"]`);
+      if (el) el.setAttribute("stroke-width", "2.2");
+      const c = regionCentroid(quiz.target);
+      const tx = proj.x(c[0]), ty = proj.y(c[1]);
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", tx.toFixed(1)); t.setAttribute("y", ty.toFixed(1));
+      t.setAttribute("text-anchor", "middle"); t.setAttribute("dominant-baseline", "middle");
+      t.setAttribute("font-size", "12.5"); t.setAttribute("font-weight", "700");
+      t.setAttribute("fill", "#fffdf6");
+      t.setAttribute("stroke", "#123f60"); t.setAttribute("stroke-width", "3.2"); t.setAttribute("paint-order", "stroke");
+      t.textContent = LANG === "en" ? "ANSWER" : "此处";
+      g.appendChild(t);
+    }
     let verdict;
     if (ok) {
       verdict = LANG === "en" ? `Right — that is ${regionName(quiz.target)}.` : `答对了，这里是${regionName(quiz.target)}。`;
     } else {
       const picked = REGIONS.features.find(f => f.properties.key === key);
       const pickedName = picked ? regionName(picked) : (LANG === "en" ? "another region" : "另一处");
-      mark(key, "#a8402c", "0.32");
+      mark(key, "#a8402c", "0.36");
       const a = regionCentroid(picked || quiz.target), b = regionCentroid(quiz.target);
       const dx = b[0] - a[0], dy = b[1] - a[1];
       const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? (LANG === "en" ? "east" : "东边") : (LANG === "en" ? "west" : "西边"))
