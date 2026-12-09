@@ -114,44 +114,11 @@
           </filter>
           <clipPath id="landClip"><path id="land-clip" /></clipPath>
           <filter id="foamBlur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.1"></feGaussianBlur></filter>
-          <pattern id="ocean-weave" width="512" height="512" patternUnits="userSpaceOnUse" patternTransform="scale(0.42)">
-            <image href="assets/sea-tile.png" x="0" y="0" width="256" height="256"></image>
-            <image href="assets/sea-tile.png" x="0" y="0" width="256" height="256" transform="translate(512,0) scale(-1,1)"></image>
-            <image href="assets/sea-tile.png" x="0" y="0" width="256" height="256" transform="translate(0,512) scale(1,-1)"></image>
-            <image href="assets/sea-tile.png" x="0" y="0" width="256" height="256" transform="translate(512,512) scale(-1,-1)"></image>
-          </pattern>
           <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
             <line x1="0" y1="0" x2="0" y2="6" stroke="#8d7c5c" stroke-width="1" opacity="0.28"></line>
           </pattern>
-          <filter id="coastR33" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-            <feMorphology in="SourceAlpha" operator="dilate" radius="33" result="m"/>
-            <feGaussianBlur in="m" stdDeviation="6" result="b"/>
-            <feFlood flood-color="#5c7c86" result="c"/>
-            <feComposite in="c" in2="b" operator="in"/>
-          </filter>
-          <filter id="coastR3" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
-            <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="m"/>
-            <feFlood flood-color="#42606a" result="c"/>
-            <feComposite in="c" in2="m" operator="in"/>
-          </filter>
-          <filter id="coastR7" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
-            <feMorphology in="SourceAlpha" operator="dilate" radius="7" result="m"/>
-            <feFlood flood-color="#42606a" result="c"/>
-            <feComposite in="c" in2="m" operator="in"/>
-          </filter>
-          <filter id="coastR13" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
-            <feMorphology in="SourceAlpha" operator="dilate" radius="13" result="m"/>
-            <feFlood flood-color="#42606a" result="c"/>
-            <feComposite in="c" in2="m" operator="in"/>
-          </filter>
-          <filter id="coastR21" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
-            <feMorphology in="SourceAlpha" operator="dilate" radius="21" result="m"/>
-            <feFlood flood-color="#42606a" result="c"/>
-            <feComposite in="c" in2="m" operator="in"/>
-          </filter>
         </defs>
         <rect id="sea-rect" x="-2400" y="-2400" width="7200" height="7200" fill="none"></rect>
-        <rect id="ocean-tile" x="-2400" y="-2400" width="7200" height="7200" fill="url(#ocean-weave)" pointer-events="none"></rect>
         <g id="gl-sea-orn" pointer-events="none" aria-hidden="true"></g>
         <g id="viewport">
           <g id="gl-graticule" class="graticule"></g>
