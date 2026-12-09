@@ -1373,6 +1373,37 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     nbox = null;
   }
 
+  // 分享链接里的视图（v=k,lon,lat）：把该经纬度放回屏幕中心
+  let viewFromUrl = false;
+  function applyUrlView() {
+    const q = new URLSearchParams(location.search);
+    const raw = q.get("v");
+    if (!raw) return false;
+    const p = raw.split(",").map(Number);
+    if (p.length !== 3 || !(p[0] > 0) || isNaN(p[1]) || isNaN(p[2])) return false;
+    const g = vbBox();
+    if (!g || !g.r.width) return false;
+    const k = Math.max(1, Math.min(6, p[0]));
+    const mx = proj.x(p[1]), my = proj.y(p[2]);
+    const cx = g.r.left + g.r.width / 2, cy = g.r.top + g.r.height / 2;
+    const bx = g.ox + (mx - g.vb.x) * g.sc;
+    const by = g.oy + (my - g.vb.y) * g.sc;
+    transform = { k, x: cx - g.r.left - bx * k, y: cy - g.r.top - by * k };
+    applyTransform();
+    viewFromUrl = true;
+    return true;
+  }
+  function currentViewParam() {
+    const g = vbBox();
+    if (!g || !g.r.width) return "";
+    const cx = g.r.left + g.r.width / 2, cy = g.r.top + g.r.height / 2;
+    const mp = screenToMap(cx, cy);
+    if (!isFinite(mp[0]) || !isFinite(mp[1])) return "";
+    const [lon, lat] = proj.inv(mp[0], mp[1]);
+    if (!isFinite(lon) || !isFinite(lat)) return "";
+    return `${transform.k.toFixed(2)},${lon.toFixed(2)},${lat.toFixed(2)}`;
+  }
+
   function pathOf(geom, lineMode) {
     const out = [];
     const ring = r => {
@@ -1581,6 +1612,7 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     REGIONS = regions;
     CONTENT_BOX = computeContentBox(land.geometry);
     fitView();
+    applyUrlView();
     $("#land").setAttribute("d", pathOf(land.geometry));
     const sh = $("#land-shadow"); if (sh) sh.setAttribute("d", pathOf(land.geometry));
     $("#coast").setAttribute("d", pathOf(land.geometry));
@@ -3552,6 +3584,8 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
       if (curFrame) q.set("f", curFrame);
       q.delete("year");
       if (LANG === "en") q.set("lang", "en"); else q.delete("lang");
+      const vp = currentViewParam();
+      if (vp) q.set("v", vp); else q.delete("v");
       const url = location.origin + location.pathname + "?" + q.toString();
       const tip = $("#tooltip");
       let ok = false;
@@ -3571,7 +3605,7 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
       }
     });
 
-    const resetView = () => { transform = { k: 1, x: 0, y: 0 }; applyTransform(); };
+    const resetView = () => { viewFromUrl = false; transform = { k: 1, x: 0, y: 0 }; applyTransform(); };
     const btnReset = $("#act-reset-camera");
     if (btnReset) btnReset.addEventListener("click", resetView);
 
@@ -3784,6 +3818,7 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
       nbox = null; labelBoxes = [];
       // 聚焦飞行后 1s 内忽略 resize（手机抽屉开合会触发 body 滚动条变化，冲掉飞行结果）
       if (Date.now() < cameraLockUntil) return;
+      if (viewFromUrl) return;
       fitView();
     });
 
