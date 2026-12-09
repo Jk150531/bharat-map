@@ -1,4 +1,4 @@
-/* 五天竺図譜 · 引擎 */
+/* 五天竺图谱 · 引擎 */
 (function () {
   "use strict";
 
@@ -27,7 +27,7 @@
 
   const T = {
     zh: {
-      brand: "五天竺図譜",
+      brand: "五天竺图谱",
       sub: "天竺 · 前二六〇〇 — 一九四七",
       search: "搜索", stage: "断代", about: "凡例", aboutBtn: "凡例",
       events: "主要事件", year: "年", bce: "前",
@@ -155,12 +155,14 @@
     DATA = stages;
     LAND = land;
     $("#land").setAttribute("d", pathOf(land.geometry));
-    $("#land-shadow").setAttribute("d", pathOf(land.geometry));
+    const sh = $("#land-shadow"); if (sh) sh.setAttribute("d", pathOf(land.geometry));
     $("#coast").setAttribute("d", pathOf(land.geometry));
     $("#land-clip").setAttribute("d", pathOf(land.geometry));
     const ri = $("#relief-img");
-    const rx1 = proj.x(56.25), rx2 = proj.x(101.25);
-    const ry1 = proj.y(40.9799), ry2 = proj.y(0);
+    ri.removeAttribute("clip-path");
+    ri.setAttribute("opacity", "1");
+    const rx1 = proj.x(45.0), rx2 = proj.x(112.5);
+    const ry1 = proj.y(45.06), ry2 = proj.y(-5.57);
     ri.setAttribute("x", rx1.toFixed(1)); ri.setAttribute("y", ry1.toFixed(1));
     ri.setAttribute("width", (rx2 - rx1).toFixed(1)); ri.setAttribute("height", (ry2 - ry1).toFixed(1));
     buildGraticule();
@@ -256,7 +258,7 @@
 
   function setYear(y, silent) {
     if (!DATA) return;
-    y = Math.max(-2600, Math.min(1947, y));
+    y = Math.max(-3300, Math.min(1947, y));
     focusYear = y;
     $("#tl-range").value = y;
     $("#tl-year").textContent = fmtYearShort(y);
@@ -266,7 +268,7 @@
   }
 
   function positionPlayhead(y) {
-    const pct = (y + 2600) / (1947 + 2600) * 100;
+    const pct = (y + 3300) / (1947 + 3300) * 100;
     $("#tl-playhead").style.left = `calc(${pct}% )`;
   }
 
@@ -275,7 +277,7 @@
     const g = $("#gl-polities"), lg = $("#gl-labels"), gm = $("#gl-markers");
     g.innerHTML = ""; lg.innerHTML = ""; gm.innerHTML = "";
     labelBoxes = [];
-    if (snap.void) {
+    if (snap.void && location.search.includes("dbg")) {
       const v = document.createElementNS(NS, "path");
       v.setAttribute("d", pathOf(snap.void));
       v.setAttribute("fill", location.search.includes("dbg") ? "#ff2ea6" : "#ded0b0");
@@ -393,7 +395,7 @@
       li.dataset.id = p.id;
       const name = LANG === "en" ? p.en : p.zh;
       const cap = LANG === "en" ? p.capEn : p.cap;
-      li.innerHTML = `<span class="sw" style="background:${p.tint}"></span><span class="lg-name">${name}</span><span class="lg-cap">${cap}</span>`;
+      li.innerHTML = `<i style="background:${p.tint}"></i><b>${name}</b><em>${cap}</em>`;
       li.addEventListener("mouseenter", () => dimExcept(p.id));
       li.addEventListener("mouseleave", () => dimExcept(null));
       li.addEventListener("click", () => highlightPolity(p.id));
@@ -438,11 +440,11 @@
       const li = document.createElement("li");
       const etext = (LANG === "en" && e.text_en) ? e.text_en : e.text;
       const esite = (LANG === "en" && e.site_en) ? e.site_en : e.site;
-      li.innerHTML = `<b>${fmtYear(e.year)}</b>${etext}<em>${esite}</em>`;
-      if (e.year === frame.year) li.classList.add("is-active");
+      li.innerHTML = `<b>${fmtYear(e.year)}</b><span class="ev-txt">${etext}<em>${esite}</em></span>`;
+      if (e.year === frame.year) li.classList.add("is-now");
       li.addEventListener("click", () => {
-        document.querySelectorAll("#p-events li").forEach(x => x.classList.remove("is-active"));
-        li.classList.add("is-active");
+        document.querySelectorAll("#p-events li").forEach(x => x.classList.remove("is-now"));
+        li.classList.add("is-now");
         focusSite(e);
         // 若事件落在本断代其它帧，跳到该帧
         const target = frameForYear(e.year);
@@ -565,13 +567,13 @@
   /* ---------------- 时间轴 ---------------- */
   function buildTimelineStatic() {}
 
-  const STAGE_COLORS = ["#7c6a3f", "#8a6a3a", "#8f5b3d", "#9a6238", "#a86a3f", "#9a6b52",
-    "#8a6a5f", "#7f6a5a", "#6f6a5f", "#5f6a62", "#59685f", "#4f635c", "#46595a", "#3f4f56"];
+  const STAGE_COLORS = ["#b3ab7c", "#bda97e", "#c4a98b", "#bda08a", "#b39b8f",
+    "#a89b93", "#a0a29b", "#98a7a3", "#8fa5a4", "#8a9fa6", "#8f9aa6", "#989aa6", "#8f93a0", "#878d9a"];
 
   function buildTimeline() {
     const bands = $("#tl-bands");
     bands.innerHTML = "";
-    const total = 1947 + 2600;
+    const total = 1947 + 3300;
     DATA.stages.forEach((s, i) => {
       const span = s.to - s.from;
       const b = document.createElement("div");
@@ -602,8 +604,8 @@
 
     const ticks = $("#tl-ticks");
     ticks.innerHTML = "";
-    for (let y = -2500; y <= 1900; y += 500) {
-      const pct = (y + 2600) / total * 100;
+    for (let y = -3000; y <= 1900; y += 500) {
+      const pct = (y + 3300) / total * 100;
       const i = document.createElement("i");
       i.style.left = pct + "%";
       ticks.appendChild(i);
@@ -616,7 +618,7 @@
     const end = document.createElement("em");
     end.style.left = "100%"; end.textContent = LANG === "en" ? "1947" : "1947";
     ticks.appendChild(end);
-    positionPlayhead(-2600);
+    positionPlayhead(-3300);
   }
 
   function togglePlay() {
@@ -729,7 +731,7 @@
     $("#search-input").placeholder = t.ph;
     $("#about-body").innerHTML = t.about;
     $("#btn-lang").querySelector("span").textContent = LANG === "en" ? "中" : "EN";
-    document.title = LANG === "en" ? "Five Indias Atlas" : "五天竺図譜 · 天竺历史地图";
+    document.title = LANG === "en" ? "Five Indias Atlas" : "五天竺图谱 · 天竺历史地图";
 
     if (DATA) {
       buildTimeline();

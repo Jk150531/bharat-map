@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>五天竺図譜 · 天竺历史地图</title>
+<title>五天竺图谱 · 天竺历史地图</title>
 <meta name="description" content="印度次大陆历史地图时间轴：前2600年印度河文明至1947年印巴分治，十四断代二十八帧。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23a63f2e'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23f6ecd8' font-family='serif'%3E竺%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
@@ -13,7 +13,7 @@
   <div class="brand">
     <span class="seal">竺</span>
     <div class="brand-txt">
-      <h1 id="t-brand">五天竺図譜</h1>
+      <h1 id="t-brand">五天竺图谱</h1>
       <p id="t-sub">天竺 · 前二六〇〇 — 一九四七</p>
     </div>
   </div>
@@ -46,12 +46,13 @@
           <line x1="0" y1="0" x2="0" y2="6" stroke="#8d7c5c" stroke-width="1" opacity="0.28"></line>
         </pattern>
       </defs>
-      <rect id="sea-rect" x="0" y="0" width="100%" height="100%" fill="url(#sea)"></rect>
+      <rect id="sea-rect" x="0" y="0" width="100%" height="100%" fill="#dbe4e0"></rect>
       <g id="viewport">
         <g id="gl-graticule" class="graticule"></g>
         <g id="gl-land">
           <image id="relief-img" href="assets/relief.jpg" preserveAspectRatio="none" clip-path="url(#landClip)" opacity="0.95"></image>
-          <path id="land-shadow" fill="#12313a" opacity="0.55" transform="translate(0,7)"></path>
+          <rect id="veil" x="0" y="0" width="100%" height="100%" fill="#f3eee4" opacity="0.34" pointer-events="none"></rect>
+          
           <path id="land" fill="url(#landg)"></path>
           <path id="coast" fill="none" stroke="#6d5f45" stroke-width="1.1" opacity="0.85"></path>
         </g>
@@ -114,7 +115,7 @@
   <div class="tl-track" id="tl-track">
     <div class="tl-bands" id="tl-bands"></div>
     <div class="tl-ticks" id="tl-ticks"></div>
-    <input type="range" id="tl-range" min="-2600" max="1947" step="1" value="-2600" aria-label="年份">
+    <input type="range" id="tl-range" min="-3300" max="1947" step="1" value="-2600" aria-label="年份">
     <div class="tl-playhead" id="tl-playhead"></div>
   </div>
 </footer>

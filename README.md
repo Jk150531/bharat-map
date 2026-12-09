@@ -1,4 +1,4 @@
-# 五天竺図譜 · Five Indias Atlas
+# 五天竺图谱 · Five Indias Atlas
 
 印度次大陆历史地图年表（前 2600 — 1947），与「大和物語」日本令制国图同一套版式与引擎：
 顶部细字标 + 朱印、左上米砂图例卡、右侧断代说明与事件年表、底部整幅比例色带 + 年滑块、地形晕渲底图。
@@ -61,3 +61,14 @@ python3 build_site_data.py   # 大区 + 帧定义 → data/stages.json、data/sn
 - 小国（十六大国、德干诸邦）在默认缩放下只能显示都城点，需放大才见国名
 - 移动端图例卡占屏约 42%，地图视口已上移 10% 规避底部抽屉
 - 附属页（story / about 单页）尚未拆分，凡例目前是弹层
+
+## 上线
+
+本机 curl 到 github.com 已通（200），只差凭证。拿到个人令牌后：
+
+```bash
+cd bharat-site
+GITHUB_TOKEN=ghp_xxx python3 _tools/push_api.py Jk150531/bharat-site
+```
+
+脚本走 REST API 逐文件建 blob / tree / commit，并自动开启 Pages，绕开 git 协议被重置的问题。
