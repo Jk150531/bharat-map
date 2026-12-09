@@ -13,6 +13,7 @@
   let LANG = QL || localStorage.getItem("bharat-lang") || "zh";
   let DATA = null;              // stages.json
   let FIGURES = {};             // figures.json
+  let GENE = null;              // genealogy.json（大区沿革）
   let REGIONS = null;           // regions.json（含名）
   let LAND = null;
   let snapCache = new Map();
@@ -90,7 +91,12 @@
       W: VIEW_W, H: h * s,
       x: lon => (merc(lon, 0)[0] - x0 + (x1 - x0) * pad) * s,
       y: lat => (y1 - merc(0, lat)[1] + (y1 - y0) * pad) * s,
-      s
+      s,
+      inv: (px, py) => {
+        const mx = px / s + x0 - (x1 - x0) * pad;
+        const my = y1 + (y1 - y0) * pad - py / s;
+        return [mx * 180 / Math.PI, (2 * Math.atan(Math.exp(my)) - Math.PI / 2) * 180 / Math.PI];
+      }
     };
     fitView();
   }
@@ -167,16 +173,18 @@
     initProjection();
     buildTimelineStatic();
     applyLang();
-    const [stages, land, regions, rivers, figures] = await Promise.all([
+    const [stages, land, regions, rivers, figures, gene] = await Promise.all([
       fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
       fetch("data/land.json?b=" + BUILD).then(r => r.json()),
       fetch("data/regions.json?b=" + BUILD).then(r => r.json()).catch(() => null),
       fetch("data/rivers.json?b=" + BUILD).then(r => r.json()).catch(() => null),
-      fetch("data/figures.json?b=" + BUILD).then(r => r.json()).catch(() => null)
+      fetch("data/figures.json?b=" + BUILD).then(r => r.json()).catch(() => null),
+      fetch("data/genealogy.json?b=" + BUILD).then(r => r.json()).catch(() => null)
     ]);
     DATA = stages;
     LAND = land;
     FIGURES = figures || {};
+    GENE = gene || null;
     REGIONS = regions;
     $("#land").setAttribute("d", pathOf(land.geometry));
     const sh = $("#land-shadow"); if (sh) sh.setAttribute("d", pathOf(land.geometry));
@@ -197,6 +205,7 @@
     bindUI();
     bindSrcSheet();
     bindQuiz();
+    bindGenealogy();
     bindPromo();
     if (window.innerWidth < 900) { const lgEl = $("#legend"); if (lgEl) lgEl.classList.add("is-collapsed"); }
 
@@ -265,6 +274,7 @@
     if (!frame) return;
     curStage = st; curFrame = fid;
     focusYear = frame.year;
+    syncGeneCurrent();
 
     // 时间轴
     $("#tl-range").value = frame.year;
@@ -718,6 +728,163 @@
     window.bharatQuizState = quiz;
   }
 
+
+  /* ---------------- 点地溯源 · 大区沿革 ---------------- */
+  let geneKey = null;
+  let geneMode = false;
+
+  function clientToLonLat(clientX, clientY) {
+    const svg = $("#atlas");
+    const rect = svg.getBoundingClientRect();
+    const vb = svg.viewBox.baseVal;
+    const sc = Math.min(rect.width / vb.width, rect.height / vb.height);
+    const ox = (rect.width - vb.width * sc) / 2;
+    const oy = (rect.height - vb.height * sc) / 2;
+    const ux = vb.x + (clientX - rect.left - ox) / sc;
+    const uy = vb.y + (clientY - rect.top - oy) / sc;
+    return proj.inv((ux - transform.x) / transform.k, (uy - transform.y) / transform.k);
+  }
+
+  let REGION_SEEDS = null;
+  function regionSeeds() {
+    if (REGION_SEEDS) return REGION_SEEDS;
+    REGION_SEEDS = [];
+    (REGIONS.features || []).forEach(f => {
+      const g = f.geometry;
+      const ring = g.type === "Polygon" ? g.coordinates[0] : (g.coordinates[0] || [])[0] || [];
+      let sx = 0, sy = 0, n = 0;
+      for (let i = 0; i < ring.length; i += 1) { sx += ring[i][0]; sy += ring[i][1]; n++; }
+      if (n) REGION_SEEDS.push({ key: f.properties.key, x: sx / n, y: sy / n });
+    });
+    return REGION_SEEDS;
+  }
+
+  function regionAt(lon, lat) {
+    if (!REGIONS || !REGIONS.features) return null;
+    for (let i = 0; i < REGIONS.features.length; i++) {
+      const f = REGIONS.features[i];
+      if (pointInGeom(lon, lat, f.geometry)) return f.properties;
+    }
+    // 大区之间偶有极窄缝隙（GADM 归并所致）：落在陆地但未命中多边形时，取最近大区
+    if (LAND && pointInGeom(lon, lat, LAND.geometry)) {
+      let best = null, bd = 1e9;
+      regionSeeds().forEach(s => {
+        const d = (s.x - lon) * (s.x - lon) + (s.y - lat) * (s.y - lat) * 1.2;
+        if (d < bd) { bd = d; best = s; }
+      });
+      if (best) {
+        const f = REGIONS.features.find(x => x.properties.key === best.key);
+        return f ? f.properties : null;
+      }
+    }
+    return null;
+  }
+
+  function genePlaceholder() {
+    $("#gen-title").textContent = LANG === "en" ? "Trace a region" : "点地溯源";
+    $("#gen-sub").textContent = LANG === "en" ? "Click anywhere on the map" : "点地图上任一处，看它历代归谁";
+    $("#gen-list").innerHTML = "";
+    $("#gen-foot").textContent = LANG === "en" ? "The 51 regions are the units this atlas is built from" : "五十一大区为这张图的最小单元";
+  }
+
+  function yearSpan(a, b) {
+    const f = v => LANG === "en" ? (v < 0 ? `${-v} BCE` : `${v} CE`) : (v < 0 ? `前${-v}` : `${v}`);
+    return `${f(a)}–${f(b)}`;
+  }
+
+  function syncGeneCurrent() {
+    const ul = $("#gen-list");
+    if (!ul || !geneKey) return;
+    const cs = curStage && curStage.id;
+    ul.querySelectorAll("li").forEach(li => li.classList.toggle("is-current", li.dataset.stage === cs));
+  }
+
+  function renderGenealogy(key) {
+    if (!GENE || !GENE[key]) return;
+    geneKey = key;
+    const rec = GENE[key];
+    const card = $("#genealogy-card");
+    $("#gen-title").textContent = LANG === "en" ? (rec.en || rec.zh) : (rec.zh || rec.en);
+    const filled = rec.eras.filter(e => e.p && e.p.length).length;
+    $("#gen-sub").textContent = LANG === "en"
+      ? `${filled} of ${rec.eras.length} eras on record`
+      : `${rec.eras.length} 断代中 ${filled} 代有归属`;
+    const ul = $("#gen-list");
+    ul.innerHTML = "";
+    rec.eras.forEach(e => {
+      const li = document.createElement("li");
+      li.dataset.stage = e.id;
+      if (curStage && e.id === curStage.id) li.classList.add("is-current");
+      const has = e.p && e.p.length;
+      const val = has
+        ? e.p.map(x => (LANG === "en" ? (x.en || x.zh) : (x.zh || x.en))).join('<span class="chain">›</span>')
+        : (LANG === "en" ? "not on this map" : "未入图");
+      li.innerHTML = `<span class="t-era">${LANG === "en" ? e.en : e.zh}<span>${yearSpan(e.from, e.to)}</span></span>`
+        + `<span class="t-val${has ? "" : " is-empty"}">${val}</span>`;
+      li.addEventListener("click", () => {
+        const st = DATA.stages.find(x => x.id === e.id);
+        if (st && st.frames.length) gotoFrame(st.frames[0].id);
+      });
+      ul.appendChild(li);
+    });
+    $("#gen-foot").textContent = LANG === "en" ? "Click a row to jump to that era" : "点一行，跳到该断代的第一帧";
+    card.classList.remove("is-hidden");
+  }
+
+  function geneClose() {
+    geneMode = false;
+    document.body.classList.remove("is-gene-mode");
+    const card = $("#genealogy-card");
+    if (card) card.classList.add("is-hidden");
+  }
+
+  let geneDown = null;
+  function bindGenealogy() {
+    const card = $("#genealogy-card");
+    if (!card) return;
+    const openMode = () => {
+      geneMode = true;
+      const pop = $("#more-popover");
+      if (pop) pop.classList.add("is-hidden");
+      const btn = $("#btn-about");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+      card.classList.remove("is-hidden");
+      document.body.classList.add("is-gene-mode");
+      if (!geneKey) genePlaceholder();
+    };
+    document.querySelectorAll("[data-open-gene]").forEach(b => b.addEventListener("click", openMode));
+    const close = $("#gen-close");
+    if (close) close.addEventListener("click", geneClose);
+    document.addEventListener("pointerdown", e => { geneDown = [e.clientX, e.clientY]; }, true);
+    document.addEventListener("click", e => {
+      if (!geneMode) return;
+      if (!e.target.closest) return;
+      if (e.target.closest("#genealogy-card")) return;
+      if (e.target.closest("header") || e.target.closest("#legend") || e.target.closest("#map-search-box")
+        || e.target.closest("#challenge-card") || e.target.closest("#promo-pill") || e.target.closest(".sheet")) return;
+      if (geneDown && (Math.abs(e.clientX - geneDown[0]) > 6 || Math.abs(e.clientY - geneDown[1]) > 6)) return;
+      const ll = clientToLonLat(e.clientX, e.clientY);
+      const p = regionAt(ll[0], ll[1]);
+      if (!p) return;
+      renderGenealogy(p.key);
+    }, true);
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && geneMode) geneClose(); });
+    window.bharatGenealogy = renderGenealogy;
+    window.bharatLonLatToClient = (lon, lat) => {
+      const svg = $("#atlas");
+      const rect = svg.getBoundingClientRect();
+      const vb = svg.viewBox.baseVal;
+      const sc = Math.min(rect.width / vb.width, rect.height / vb.height);
+      const ox = (rect.width - vb.width * sc) / 2;
+      const oy = (rect.height - vb.height * sc) / 2;
+      const ux = proj.x(lon) * transform.k + transform.x;
+      const uy = proj.y(lat) * transform.k + transform.y;
+      return { x: rect.left + ox + (ux - vb.x) * sc, y: rect.top + oy + (uy - vb.y) * sc };
+    };
+    window.bharatGeneState = () => ({ on: geneMode, key: geneKey });
+    window.bharatGeneProbe = (x, y) => { const ll = clientToLonLat(x, y); const p = regionAt(ll[0], ll[1]); return { lon: ll[0], lat: ll[1], key: p && p.key }; };
+  }
+
   const SRC_DOC = {
     zh: `<h3>行政底图</h3>
       <p>GADM 4.1（印度到县，巴基斯坦、孟加拉、尼泊尔、不丹、斯里兰卡、缅甸到省），经 shapely 归并、简化后切成五十一历史大区。</p>
@@ -1165,6 +1332,8 @@
       if (!el.dataset.zh) el.dataset.zh = el.textContent;
       el.textContent = LANG === "en" ? el.dataset.en : el.dataset.zh;
     });
+
+    if (geneMode) { if (geneKey) renderGenealogy(geneKey); else genePlaceholder(); }
 
     if (DATA) {
       buildTimeline();
