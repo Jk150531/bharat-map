@@ -408,6 +408,20 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
   animation: chgPulse 2.3s cubic-bezier(.3, .7, .4, 1) forwards;
   pointer-events: none;
 }
+
+/* 同断代两帧之间：只闪边界，不铺色，免得整片发红 */
+.change-pulse.stroke-only {
+  fill: none;
+  stroke: #b5452f; stroke-width: 2.2; stroke-linejoin: round;
+  stroke-opacity: .55; vector-effect: non-scaling-stroke;
+  animation: chgStroke 1.9s ease-out forwards;
+}
+@keyframes chgStroke {
+  0% { stroke-opacity: .62; stroke-width: 2.6; }
+  55% { stroke-opacity: .3; stroke-width: 1.8; }
+  100% { stroke-opacity: 0; stroke-width: 1.2; }
+}
+
 @keyframes chgPulse {
   0% { opacity: 0; }
   10% { opacity: 1; }
@@ -491,6 +505,12 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
 .sheet-card p, .sheet-card li { font-size: 12.9px; line-height: 1.95; color: var(--text-secondary); }
 .sheet-card ul { margin: 6px 0; padding-left: 18px; }
 .sheet-close { position: absolute; right: 14px; top: 10px; font-size: 20px; color: var(--text-muted); line-height: 1; }
+/* 长文档 sheet：使用说明 / 制作笔记，原为独立页，单文件发布后并进这里 */
+.sheet-card.doc-card { width: min(780px, 100%); padding: 0; max-height: 86vh; }
+.sheet-card.doc-card .sheet-close { right: 18px; top: 12px; z-index: 2; padding: 4px 8px; }
+.sheet-card.doc-card #doc-body { padding: 34px 42px 48px; }
+.sheet-card.doc-card #doc-body h1 { font-size: 25px; }
+@media (max-width: 900px) { .sheet-card.doc-card #doc-body { padding: 26px 20px 40px; } }
 
 /* ================= 移动端 ================= */
 @media (max-width: 900px) {
@@ -735,14 +755,14 @@ body.is-gene-mode #atlas { cursor: crosshair; }
         <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="2.4" y="2.8" width="11.2" height="8.4" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.2 13.6h5.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M8 5.4v3.6M6.4 7.4 8 9l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="more-link-text"><span class="more-link-title" data-en="Save this frame as image">存下这一帧 · 图片</span><span class="more-link-sub" data-en="Export what you see as a PNG plate">把眼前这幅图存成一张图</span></span>
       </button>
-      <a class="more-pop-link" href="about.html">
+      <button class="more-pop-link" type="button" data-open-doc="guide">
         <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.2 2.2h8.2a1.4 1.4 0 0 1 1.4 1.4v10.2l-2.6-1.6-2.5 1.6-2.5-1.6-2 1.2V3.6a1.4 1.4 0 0 1 1.4-1.4z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
         <span class="more-link-text"><span class="more-link-title">使用说明 · 操作与图层</span><span class="more-link-sub">拖拽、缩放、快捷键、图层开关</span></span>
-      </a>
-      <a class="more-pop-link" href="story.html">
+      </button>
+      <button class="more-pop-link" type="button" data-open-doc="story">
         <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.6 3.4h10.8v9.2H2.6z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4.8 6h6M4.8 8.6h4.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
         <span class="more-link-text"><span class="more-link-title">制作笔记 · 方法与数据</span><span class="more-link-sub">为什么这样着色、边界怎么来的</span></span>
-      </a>
+      </button>
     </div>
   </div>
 
@@ -956,6 +976,13 @@ body.is-gene-mode #atlas { cursor: crosshair; }
     <button class="sheet-close" data-close>×</button>
     <h2 id="t-about-title">凡例</h2>
     <div id="about-body"></div>
+  </div>
+</div>
+
+<div class="sheet" id="doc-sheet">
+  <div class="sheet-card doc-card">
+    <button class="sheet-close" data-doc-close>×</button>
+    <div id="doc-body"></div>
   </div>
 </div>
 
@@ -1395,12 +1422,12 @@ body.is-gene-mode #atlas { cursor: crosshair; }
     const parts = [];
     (PALEO.shores || []).forEach(sh => {
       const d = sh.coords.map((c, i) => `${i ? "L" : "M"}${proj.x(c[0]).toFixed(1)} ${proj.y(c[1]).toFixed(1)}`).join("");
-      parts.push(`<path d="${d}" fill="none" stroke="rgba(120,138,132,.85)" stroke-width="1.4" stroke-dasharray="5 4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`);
+      parts.push(`<path class="paleo-shore" d="${d}" fill="none" stroke="rgba(120,138,132,.85)" stroke-width="1.4" stroke-dasharray="5 4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`);
     });
     (PALEO.sites || []).forEach(s => {
       const x = proj.x(s.lon), y = proj.y(s.lat);
       const name = LANG === "en" ? s.en : s.zh;
-      parts.push(`<g class="paleo-site" data-id="${s.en}">
+      parts.push(`<g class="paleo-site" data-id="${s.en}" data-era="${s.year}">
         <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="none" stroke="rgba(120,138,132,.9)" stroke-width="1.2"/>
         <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1" fill="rgba(120,138,132,.9)"/>
         <text x="${(x + 6).toFixed(1)}" y="${(y + 3.4).toFixed(1)}" font-size="9.5" font-style="italic" fill="rgba(74,92,86,.92)" stroke="rgba(248,243,232,.85)" stroke-width="2.4" paint-order="stroke">${name}</text>
@@ -1416,6 +1443,19 @@ body.is-gene-mode #atlas { cursor: crosshair; }
         toast(`${LANG === "en" ? s.en : s.zh} · ${fmtYear(s.year)} — ${note}`);
       });
     });
+  }
+
+  // 港口淤塞、岸线东移：越往后越淡，只留一点「曾在此」的痕
+  function fadePaleo(year) {
+    const g = $("#gl-paleo");
+    if (!g || !g.childNodes.length) return;
+    g.querySelectorAll(".paleo-site").forEach(el => {
+      const y0 = parseFloat(el.dataset.era) || -2000;
+      const k = Math.max(0, Math.min(1, 1 - (year - (y0 + 200)) / 2400));
+      el.style.opacity = (0.42 + k * 0.58).toFixed(3);
+    });
+    const shoreK = Math.max(0, Math.min(1, 1 - (year + 1400) / 3000));
+    g.querySelectorAll(".paleo-shore").forEach(el => el.style.opacity = (0.34 + shoreK * 0.66).toFixed(3));
   }
 
   function buildRegions(geo) {
@@ -1542,7 +1582,8 @@ body.is-gene-mode #atlas { cursor: crosshair; }
     const snap = await getSnap(fid);
     if (curFrame !== fid) return;
     renderPolities(snap, frame);
-    flashChanges(st.id);
+    flashChanges(st.id, fid, snap);
+    fadePaleo(frame.year || 0);
     prefetchAround(fid, 2);
     renderMilestones(st, frame);
     renderLegendDots(st, frame);
@@ -1695,7 +1736,16 @@ body.is-gene-mode #atlas { cursor: crosshair; }
 
   // 断代切换时，把「易主」的大区轻轻闪一下，提示这一代换了谁
   let prevStageId = null;
+  let prevFrameId = null;
+  let prevPolities = null;   // Map(id -> {area, geom})，用于同断代两帧之间比对
   let changeTimer = 0;
+  function polityIndex(snap) {
+    const m = new Map();
+    if (!snap || !snap.polities) return m;
+    snap.polities.forEach(p => m.set(p.id, { area: p.area || 0, geom: p.geom }));
+    return m;
+  }
+
   function ownerSet(gene, stageId) {
     if (!gene || !gene.eras) return null;
     const era = gene.eras.find(e => e.id === stageId);
@@ -1703,33 +1753,53 @@ body.is-gene-mode #atlas { cursor: crosshair; }
     return (era.p || []).map(x => x.zh || x.en || "").sort().join("|");
   }
 
-  function flashChanges(nextStageId) {
+  function flashChanges(nextStageId, frameId, snap) {
     const g = $("#gl-changes");
     if (!g) return;
     clearTimeout(changeTimer);
     g.innerHTML = "";
-    const from = prevStageId;
+    const from = prevStageId, fromFrame = prevFrameId, fromPol = prevPolities;
     prevStageId = nextStageId;
-    if (!from || from === nextStageId || !GENE || !REGIONS) return;
-
-    const changed = [];
-    const feats = (REGIONS.features || []);
-    feats.forEach(f => {
-      const key = f.properties && f.properties.key;
-      const gene = GENE[key];
-      if (!gene) return;
-      const a = ownerSet(gene, from), b = ownerSet(gene, nextStageId);
-      if (a === null || b === null) return;
-      if (a !== b) changed.push(f);
-    });
-    if (!changed.length) return;
+    prevFrameId = frameId;
+    prevPolities = polityIndex(snap);
+    if (!from) return;
 
     let d = "";
-    changed.forEach(f => { const p = pathOf(f.geometry); if (p) d += p; });
+    let sameStage = false;
+
+    if (from === nextStageId) {
+      sameStage = true;
+      // 同一断代的两帧：按政区面积涨落找「这一帧谁改了边界」
+      if (!fromPol || fromFrame === frameId) return;
+      const cur = prevPolities;
+      const total = Array.from(cur.values()).reduce((n, v) => n + v.area, 0) || 1;
+      cur.forEach((v, id) => {
+        const o = fromPol.get(id);
+        const share = v.area / total;
+        const big = share > 0.012;
+        if (!o) { if (big) d += pathOf(v.geom) || ""; return; }
+        const change = Math.abs(v.area - o.area) / Math.max(o.area, 1e-6);
+        if (big && change > 0.3) d += pathOf(v.geom) || "";
+      });
+    } else {
+      // 跨断代：按谱系归属比较，整片易主的区域一起点亮
+      if (!GENE || !REGIONS) return;
+      const changed = [];
+      const feats = (REGIONS.features || []);
+      feats.forEach(f => {
+        const key = f.properties && f.properties.key;
+        const gene = GENE[key];
+        if (!gene) return;
+        const a = ownerSet(gene, from), b = ownerSet(gene, nextStageId);
+        if (a === null || b === null) return;
+        if (a !== b) changed.push(f);
+      });
+      changed.forEach(f => { const p = pathOf(f.geometry); if (p) d += p; });
+    }
     if (!d) return;
     const path = document.createElementNS(NS, "path");
     path.setAttribute("d", d);
-    path.setAttribute("class", "change-pulse");
+    path.setAttribute("class", "change-pulse" + (sameStage ? " stroke-only" : ""));
     g.appendChild(path);
     changeTimer = setTimeout(() => { g.innerHTML = ""; }, 1900);
   }
@@ -2866,6 +2936,24 @@ body.is-gene-mode #atlas { cursor: crosshair; }
       const hidden = pop.classList.toggle("is-hidden");
       btnMore.setAttribute("aria-expanded", String(!hidden));
     });
+
+    // 长文档 sheet（使用说明 / 制作笔记）
+    const docSheet = $("#doc-sheet"), docBody = $("#doc-body");
+    function openDoc(kind) {
+      if (!docSheet || !docBody) return;
+      const page = DOC_PAGES[kind];
+      if (!page) return;
+      docBody.innerHTML = page[LANG === "en" ? "en" : "zh"] || page.zh;
+      docSheet.classList.add("on");
+      docSheet.scrollTop = 0;
+      $("#more-popover").classList.add("is-hidden");
+      btnMore.setAttribute("aria-expanded", "false");
+    }
+    document.querySelectorAll("[data-open-doc]").forEach(b => b.addEventListener("click", () => openDoc(b.dataset.openDoc)));
+    const docClose = $("[data-doc-close]");
+    if (docClose) docClose.addEventListener("click", () => docSheet.classList.remove("on"));
+    if (docSheet) docSheet.addEventListener("click", e => { if (e.target.id === "doc-sheet") docSheet.classList.remove("on"); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && docSheet && docSheet.classList.contains("on")) docSheet.classList.remove("on"); });
     $("[data-open-sheet='about']").addEventListener("click", () => {
       $("#more-popover").classList.add("is-hidden");
       btnMore.setAttribute("aria-expanded", "false");
@@ -2927,7 +3015,11 @@ body.is-gene-mode #atlas { cursor: crosshair; }
     bindLayer("#chk-events", () => { const st = curStage, fr = curFrame ? stageOfFrame(curFrame).frames.find(f => f.id === curFrame) : null; if (st && fr) renderMilestones(st, fr); });
     bindLayer("#chk-terrain", v => { $("#relief-img").style.display = v ? "" : "none"; $("#veil").style.display = v ? "" : "none"; });
     bindLayer("#chk-graticule", v => { $("#gl-graticule").style.display = v ? "" : "none"; });
-    bindLayer("#chk-paleo", v => { const g = $("#gl-paleo"); if (g) g.style.display = v ? "" : "none"; });
+    bindLayer("#chk-paleo", v => {
+      const g = $("#gl-paleo"); if (g) g.style.display = v ? "" : "none";
+      const st = stageOfFrame(curFrame), fr = st ? st.frames.find(f => f.id === curFrame) : null;
+      fadePaleo(fr ? fr.year : 0);
+    });
     bindLayer("#chk-sea-orn", v => { const g = $("#gl-sea-orn"); if (g) g.style.display = v ? "" : "none"; });
     bindLayer("#chk-regions", v => { const el = $("#gl-regions"); if (el) el.style.display = v ? "" : "none"; });
     bindLayer("#chk-rivers", v => { const el = $("#gl-rivers"); if (el) el.style.display = v ? "" : "none"; });
@@ -3212,7 +3304,12 @@ body.is-gene-mode #atlas { cursor: crosshair; }
       if ((p.zh + p.en).toLowerCase().includes(q))
         hits.push({ label: LANG === "en" ? p.en : p.zh, sub: LANG === "en" ? p.capEn : p.cap, kind: "polity", id: p.id });
     });
-    const PRI = { polityjump: 0, stage: 1, frame: 2, polity: 3, event: 4 };
+    // 旧岸古港
+    if (PALEO && PALEO.sites) PALEO.sites.forEach(pt => {
+      if (((pt.zh || "") + (pt.en || "") + " " + (pt.zh_note || "")).toLowerCase().includes(q))
+        hits.push({ label: LANG === "en" ? pt.en : pt.zh, sub: `${LANG === "en" ? "Old port" : "古港"} · ${fmtYear(pt.year)}`, kind: "paleo", pt });
+    });
+    const PRI = { polityjump: 0, stage: 1, frame: 2, polity: 3, paleo: 4, event: 5 };
     hits.sort((a, b) => (PRI[a.kind] ?? 9) - (PRI[b.kind] ?? 9));
     if (!hits.length) { ul.innerHTML = `<li class="empty">${T[LANG].empty}</li>`; return; }
     hits.slice(0, 30).forEach(h => {
@@ -3224,6 +3321,13 @@ body.is-gene-mode #atlas { cursor: crosshair; }
         else if (h.kind === "stage") gotoFrame(h.s.frames[0].id);
         else if (h.kind === "event") { gotoFrame(h.fid); focusSite(h.ev); }
         else if (h.kind === "polity") highlightPolity(h.id);
+        else if (h.kind === "paleo") {
+          const cb = $("#chk-paleo"); if (cb && !cb.checked) { cb.checked = true; $("#gl-paleo").style.display = ""; fadePaleo(0); }
+          const st = stageOfFrame(curFrame), fr = st ? st.frames.find(x => x.id === curFrame) : null;
+          fadePaleo(fr ? fr.year : 0);
+          focusSite({ lon: h.pt.lon, lat: h.pt.lat, site: LANG === "en" ? h.pt.en : h.pt.zh });
+          toast(`${LANG === "en" ? h.pt.en : h.pt.zh} — ${LANG === "en" ? h.pt.en_note : h.pt.zh_note}`);
+        }
         else if (h.kind === "polityjump") { gotoFrame(h.fid).then(() => highlightPolity(h.id)); }
       });
       ul.appendChild(li);
@@ -3231,6 +3335,18 @@ body.is-gene-mode #atlas { cursor: crosshair; }
   }
 
   /* ---------------- 语言 ---------------- */
+  /* ---------------- 长文档（原 about.html / story.html，收进单文件） ---------------- */
+  const DOC_PAGES = {
+ "guide": {
+  "zh": "<div class=\"doc-body\">\n  <div class=\"doc-kicker\" style=\"margin-top:22px\">五天竺图谱 · FIVE INDIAS ATLAS</div>\n  <h1>使用说明与凡例</h1>\n  <p class=\"doc-lead\">一张可拖动、可按年推进的印度次大陆历史地图。五十一历史大区为最小着色单元，二十八帧覆盖前 3300 年至 1947 年。</p>\n  <h2>一 · 怎么操作</h2>\n  <ul>\n    <li>拖动地图平移，滚轮或双指缩放，双击放大，松手带一点惯性；右下角「复位视图」回到全图，比例尺随缩放换算。</li>\n    <li>拖动底部色带、点击某一段断代，或在右侧输入年份，都可切换帧。</li>\n    <li>播放钮从当前年份连续推进，点击倍速可在 0.5× / 1× / 2× / 4× 间切换。</li>\n    <li>键盘：<code>←</code> <code>→</code> 逐节点跳转，<code>空格</code> 播放或暂停，<code>+</code> <code>-</code> 缩放，<code>0</code> 复位，<code>/</code> 聚焦搜索；搜索结果用 <code>↑</code> <code>↓</code> 选、<code>回车</code> 跳、<code>Esc</code> 收起。</li>\n    <li>点击地图上的势力色块或图例条目可高亮；点击右栏事件会定位到该地点。</li>\n    <li>右上「图层」可开关势力疆域、国名、都城古地名、地形晕渲与经纬网。</li>\n    <li>地图右缘「全图」标签收起右栏；手机上点地图空白处可收起史志抽屉。</li>\n    <li>右上 <code>⋯</code>：「复制此刻的链接」把当前帧做成可分享的地址，「存下这一帧 · 图片」把眼前这幅图连同题签导出为 PNG。</li>\n  </ul>\n  <h2>二 · 什么是「大区」</h2>\n  <p>以摩揭陀、憍萨罗、羯陵伽、哲罗、朱罗、潘地亚等五十一个大区为最小单元，把每个断代的势力归属折算为整块色块。同一帧内一个大区只归一个势力，因此不会出现叠色、飞地或界线穿插。大区边界取现代行政单元的归并，不是历史疆界。</p>\n  <h2>三 · 断代与帧</h2>\n  <p>十四断代、二十八帧。首段自前 3300 年始，1947 年终。年表为线性刻度，近世断代在幅度上被压缩，这是刻度的代价，不是史实的比例。</p>\n  <h2>四 · 边界性质</h2>\n  <p>古代王朝没有现代国界。色块表示「势力所及」，河间、丛林、边地往往只是羁縻或朝贡；着色深浅与面积都不表示控制强度。近现代帧的土邦与英属省亦按大区归并，仅作示意。</p>\n  <h2>五 · 数据与许可</h2>\n  <ul>\n    <li>行政底图：GADM 4.1（印度到县，邻国到一级），经合并、简化后归并为五十一大区。</li>\n    <li>地形：AWS Open Data Terrain Tiles（SRTM / GMTED2010 / ETOPO 合成），hillshade 315°/45°。</li>\n    <li>年代与事件：《政事论》《大唐西域记》、各家印度史及维基百科年表校订。</li>\n    <li>本项目为独立的历史地图习作，版式与引擎参考「大和物语」日本令制国图。</li>\n  </ul>\n  <p class=\"doc-note\">所有边界均为据史籍的示意性复原，不可用作权威或测绘依据。若发现年代或归属有误，请以史料为据指出，图上可改。</p>\n</div>",
+  "en": "<div class=\"doc-body\">\n<p class=\"doc-kicker\">FIVE INDIAS ATLAS</p>\n<h1>How to read this map</h1>\n<p class=\"doc-lead\">A draggable, year-by-year historical atlas of the Indian subcontinent. Fifty-one historical regions are the smallest unit of colour; twenty-eight frames run from 3300 BCE to 1947.</p>\n<h2>1 · Moving about</h2>\n<ul>\n<li>Drag to pan, scroll or pinch to zoom, double-click to zoom in. <em>Reset view</em> returns to the whole map; the scale bar follows the zoom.</li>\n<li>Drag the bottom band, click a period, or type a year to change frame.</li>\n<li>Play advances year by year; the speed button cycles 0.5× / 1× / 2× / 4×.</li>\n<li>Keys: <code>←</code> <code>→</code> step frames, <code>space</code> plays, <code>+</code> <code>-</code> zoom, <code>0</code> resets, <code>/</code> focuses search.</li>\n<li>Click a coloured region, a legend entry or an event to highlight or locate it.</li>\n<li><em>Layers</em> turns polity fills, names, old place-names, terrain and graticule on or off; <em>Old shores</em> adds drowned harbours and former coastlines.</li>\n<li>In <em>⋯</em>: copy the link to this frame, or save the frame as a PNG plate.</li>\n</ul>\n<h2>2 · What a “region” is</h2>\n<p>Magadha, Koshala, Kalinga, Chera, Chola, Pandya and their neighbours: fifty-one blocks with stable geographic meaning. Every frame assigns each block to one power, so one colour means one ruler. The lines follow modern administrative unions, not historical frontiers.</p>\n<h2>3 · Periods and frames</h2>\n<p>Fourteen periods, twenty-eight frames, on a linear scale. Later centuries are compressed by the scale itself — a cost of the ruler, not a claim about history.</p>\n<h2>4 · What the borders mean</h2>\n<p>Ancient states had no borders in the modern sense. A colour means “influence reached here”; riverine, forested and frontier tracts were often tributary at most. Depth of colour and size of area say nothing about how tightly a place was held.</p>\n<h2>5 · Data</h2>\n<ul>\n<li>Base: GADM 4.1, merged and simplified into fifty-one regions.</li>\n<li>Terrain: AWS Open Data Terrain Tiles, hillshade 315°/45°.</li>\n<li>Dates and events: Arthashastra, the Great Tang Records, standard histories and Wikipedia chronologies, cross-checked.</li>\n<li>An independent exercise in historical cartography; layout and engine follow the Nihon map of “Yamato Monogatari”.</li>\n</ul>\n<p class=\"doc-note\">All boundaries are schematic reconstructions, not survey data. Point out a wrong date or owner and it can be fixed: one frame lives in one line of the data pipeline.</p>\n</div>"
+ },
+ "story": {
+  "zh": "<div class=\"doc-body\">\n  <div class=\"doc-kicker\" style=\"margin-top:22px\">制作笔记 · MAKING OF</div>\n  <h1>为什么按「大区」着色</h1>\n  <p class=\"doc-lead\">做印度历史地图，绕不开一个麻烦：孔雀、笈多、莫卧儿这类帝国，从来没有现代意义上的边界。史书给的是「某王征服某地」，考古给的是文化分布，行政档案只有近两百年。三条线对不上。</p>\n  <h2>一 · 放弃画边界线</h2>\n  <p>最早试过按史料逐段手绘，结果同一位王在不同书里疆域差出一倍，图上一层一层的套色也读不出信息。于是改成：先把次大陆切成五十一片有稳定地理含义的大区，再判断每一帧里这块地归谁。色块只有归属，没有强弱，读者不会把推定的边界误当成测绘结果。</p>\n  <h2>二 · 一区一主</h2>\n  <p>同一帧内一个大区只能归一个势力。这条硬约束在生成脚本里校验，冲突直接报错。好处是图上永远不会出现叠色、飞地、界线互相穿插；代价是藩属、羁縻、双主之地只能择一。取舍写在每一帧的旁注里。</p>\n  <h2>三 · 地形不是装饰</h2>\n  <p>底图用 AWS 公开高程瓦片拼成，重投影到墨卡托后做 315°/45° 晕渲，再按高程分层配色。开伯尔山口、波伦山口、德干高原的雨影带、恒河与印度河的冲积平原，这些决定了军队和商队怎么走，比任何一条国界线都稳定。</p>\n  <h2>四 · 与「大和物语」的关系</h2>\n  <p>版式取自日本令制国那张图：米纸底、朱砂、细字标、右栏编年、底部比例色带。同一套视觉语言换一片大陆，读者不必重新学怎么读图。引擎与数据结构重写，只保留设计约定。</p>\n  <h2>五 · 还没做完的</h2>\n  <ul>\n    <li>海岸线在 GADM 县级单元并集处留有五到十公里的缝隙，现以地形本色呈现。</li>\n    <li>小国在默认缩放下只显示都城点，需放大才见国名。</li>\n    <li>二十八帧的势力归属仍在逐帧复核，尤其德干与东北部。</li>\n  </ul>\n  <p class=\"doc-note\">发现错误请直接指出具体帧与区块，改起来很快：一帧的归属写在数据管线里，重跑一次即可重建全站。</p>\n</div>",
+  "en": "<div class=\"doc-body\">\n<p class=\"doc-kicker\">MAKING OF</p>\n<h1>Why colour by region</h1>\n<p class=\"doc-lead\">Any map of Indian history runs into the same trouble: Mauryas, Guptas and Mughals never had borders in the modern sense. Texts give conquests, archaeology gives culture areas, archives cover two centuries. The three do not agree.</p>\n<h2>1 · Give up on drawing frontiers</h2>\n<p>The first attempt traced frontiers from the sources. The same king's realm came out twice as large in a different book, and stacked tints told the reader nothing. So the map was rebuilt the other way round: cut the subcontinent into fifty-one regions with stable geographic meaning, then decide, frame by frame, who held each one.</p>\n<h2>2 · One region, one ruler</h2>\n<p>A region can belong to only one power in a frame. The build script enforces it and fails on conflict. The map therefore never shows overlapping colour, enclaves or interleaved lines; the price is that tributaries and condominiums must be assigned to one side, and each frame's note says which.</p>\n<h2>3 · Terrain is not decoration</h2>\n<p>The relief is assembled from public elevation tiles, reprojected and shaded at 315°/45°. The Khyber and Bolan passes, the rain shadow of the Deccan, the alluvium of the Ganges and Indus decide how armies and caravans move — steadier facts than any frontier line.</p>\n<h2>4 · Under the aegis of “Yamato”</h2>\n<p>The layout comes from the Japanese province map: rice-paper ground, vermilion, small type, a chronicle column on the right, a proportional band below. One visual language across a second continent, so nothing has to be relearned. The engine and data structures are new.</p>\n<h2>5 · Still to do</h2>\n<ul>\n<li>Coastlines leave five-to-ten-kilometre gaps where county unions meet; terrain shows through.</li>\n<li>Small states appear only as capital dots until you zoom in.</li>\n<li>Ownership of all twenty-eight frames is still being rechecked, the Deccan and the north-east above all.</li>\n</ul>\n<p class=\"doc-note\">If something is wrong, name the frame and the block: an assignment is one line in the pipeline, and the whole atlas rebuilds in a minute.</p>\n</div>"
+ }
+};
+
   function applyLang() {
     document.documentElement.lang = LANG === "en" ? "en" : "zh";
     const t = T[LANG];
@@ -3276,10 +3392,17 @@ body.is-gene-mode #atlas { cursor: crosshair; }
     }
   }
 
+  function syncLangInUrl() {
+    const q = new URLSearchParams(location.search);
+    if (LANG === "en") q.set("lang", "en"); else q.delete("lang");
+    history.replaceState(null, "", "?" + q.toString());
+  }
+
   function toggleLang() {
     LANG = LANG === "en" ? "zh" : "en";
     localStorage.setItem("bharat-lang", LANG);
     applyLang();
+    syncLangInUrl();
   }
 
   function openPanel() { if (window.innerWidth <= 900) $("#workspace-body").classList.add("pane-open"); }

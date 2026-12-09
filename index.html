@@ -72,14 +72,14 @@
         <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="2.4" y="2.8" width="11.2" height="8.4" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.2 13.6h5.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M8 5.4v3.6M6.4 7.4 8 9l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="more-link-text"><span class="more-link-title" data-en="Save this frame as image">存下这一帧 · 图片</span><span class="more-link-sub" data-en="Export what you see as a PNG plate">把眼前这幅图存成一张图</span></span>
       </button>
-      <a class="more-pop-link" href="about.html">
+      <button class="more-pop-link" type="button" data-open-doc="guide">
         <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.2 2.2h8.2a1.4 1.4 0 0 1 1.4 1.4v10.2l-2.6-1.6-2.5 1.6-2.5-1.6-2 1.2V3.6a1.4 1.4 0 0 1 1.4-1.4z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
         <span class="more-link-text"><span class="more-link-title">使用说明 · 操作与图层</span><span class="more-link-sub">拖拽、缩放、快捷键、图层开关</span></span>
-      </a>
-      <a class="more-pop-link" href="story.html">
+      </button>
+      <button class="more-pop-link" type="button" data-open-doc="story">
         <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.6 3.4h10.8v9.2H2.6z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4.8 6h6M4.8 8.6h4.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
         <span class="more-link-text"><span class="more-link-title">制作笔记 · 方法与数据</span><span class="more-link-sub">为什么这样着色、边界怎么来的</span></span>
-      </a>
+      </button>
     </div>
   </div>
 
@@ -293,6 +293,13 @@
     <button class="sheet-close" data-close>×</button>
     <h2 id="t-about-title">凡例</h2>
     <div id="about-body"></div>
+  </div>
+</div>
+
+<div class="sheet" id="doc-sheet">
+  <div class="sheet-card doc-card">
+    <button class="sheet-close" data-doc-close>×</button>
+    <div id="doc-body"></div>
   </div>
 </div>
 
