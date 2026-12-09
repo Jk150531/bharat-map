@@ -176,6 +176,19 @@ ul { list-style: none; }
 .search-results-list li.empty { color: var(--text-muted); justify-content: center; cursor: default; }
 
 /* ---------- 图例卡 ---------- */
+.promo-pill {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 7px; z-index: 6;
+  padding: 5px 26px 5px 14px; border-radius: 999px;
+  background: rgba(247, 242, 231, .93); box-shadow: 0 4px 14px rgba(43, 38, 34, .1);
+  backdrop-filter: blur(6px); font-size: 12.4px; color: var(--text-secondary); white-space: nowrap;
+}
+.promo-pill.is-gone { display: none; }
+.promo-link { color: var(--vermilion); font-size: 12.4px; border-bottom: 1px dotted rgba(181, 69, 47, .5); padding: 0; }
+.promo-link:hover { border-bottom-style: solid; }
+.promo-dot { color: var(--text-muted); }
+.promo-close { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--text-muted); line-height: 1; padding: 2px 4px; }
+@media (max-width: 900px) { .promo-pill { display: none; } }
 #legend {
   position: absolute; left: 14px; top: 60px; width: 252px; z-index: 11;
   display: flex; flex-direction: column; max-height: calc(100% - 110px);
@@ -279,6 +292,20 @@ html[lang="en"] .dynasty-desc { text-align: left; hyphens: auto; }
 html[lang="en"] .dynasty-title-row h2 { font-size: 19px; letter-spacing: .01em; }
 html[lang="en"] .legend-head p#lg-caption { font-size: 14px; }
 html[lang="en"] #lg-caption { letter-spacing: 0; }
+.figure-section { margin-top: 22px; }
+.figure-list { display: grid; gap: 0; }
+.figure-list li {
+  display: grid; grid-template-columns: 58px 1fr; gap: 2px 10px; align-items: baseline;
+  padding: 7px 0; border-top: 1px dashed var(--hairline);
+}
+.figure-list li b {
+  font-family: var(--serif-stack); font-weight: 400; font-size: 12px; color: var(--vermilion);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.figure-list .fig-name { font-family: var(--serif-stack); font-size: 13px; font-weight: 600; color: var(--text-main); letter-spacing: .02em; }
+.figure-list em { display: block; margin-top: 2px; font-style: normal; font-size: 11.6px; line-height: 1.72; color: var(--text-secondary); }
+html[lang="en"] .figure-list li { grid-template-columns: 66px 1fr; }
+html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.4px; }
 .milestone-section h3 { font-size: 11.4px; font-weight: 600; letter-spacing: .12em; color: var(--text-muted); margin-bottom: 9px; }
 .event-list li {
   display: flex; align-items: flex-start; gap: 9px;

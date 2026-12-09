@@ -1,0 +1,75 @@
+{
+  "sindhu": [
+    {"y": -2600, "name": "无名匠师", "en": "Anonymous master builders", "note": "砖砌城垣、大浴池与暗渠，尺度精确到毫米", "note_en": "Brick walls, the Great Bath and covered drains, laid to the millimetre."},
+    {"y": -2400, "name": "罗塔尔港守", "en": "Harbour keeper of Lothal", "note": "经营波斯湾海路，印章与砝码远抵两河", "note_en": "Ran the Gulf trade; seals and weights reached Mesopotamia."},
+    {"y": -1900, "name": "萨拉斯瓦蒂祭司", "en": "Priest of the Sarasvati", "note": "河系断流后主持末次火祭，城邑渐废", "note_en": "Said the last fire rites as the river failed and the cities emptied."}
+  ],
+  "vedic": [
+    {"y": -1500, "name": "梨俱吠陀诗人", "en": "Rigvedic poets", "note": "口传十卷曼陀罗，颂火神与苏摩", "note_en": "Sang the ten mandalas to Agni and Soma, learned by heart."},
+    {"y": -1200, "name": "婆罗门祭司", "en": "Brahmin priests", "note": "立火祭仪轨，四姓之分由此成型", "note_en": "Fixed the fire ritual; the fourfold order took shape."},
+    {"y": -900, "name": "毗耶娑（传说）", "en": "Vyasa (traditional)", "note": "总纂《吠陀》与《摩诃婆罗多》", "note_en": "Credited with arranging the Vedas and the Mahabharata."}
+  ],
+  "mahajanapada": [
+    {"y": -600, "name": "频毗娑罗", "en": "Bimbisara", "note": "摩揭陀王，都王舍城，开兼并之端", "note_en": "King of Magadha at Rajagriha; began the swallowing of the sixteen states."},
+    {"y": -563, "name": "乔达摩·悉达多", "en": "Siddhartha Gautama", "note": "迦毗罗卫出家，菩提树下成道", "note_en": "Left Kapilavastu and awoke under the bodhi tree."},
+    {"y": -540, "name": "大雄", "en": "Mahavira", "note": "耆那教二十四祖，立不害之戒", "note_en": "Twenty-fourth Tirthankara; set the vow of non-harm."}
+  ],
+  "maurya": [
+    {"y": -321, "name": "旃陀罗笈多", "en": "Chandragupta Maurya", "note": "逐希腊驻军，都华氏城，建孔雀王朝", "note_en": "Expelled the Greek garrisons and founded the empire at Pataliputra."},
+    {"y": -300, "name": "憍底利耶", "en": "Kautilya", "note": "《政事论》作者，理财、间术、邦交皆备", "note_en": "Author of the Arthashastra on revenue, spies and diplomacy."},
+    {"y": -268, "name": "阿育王", "en": "Ashoka", "note": "羯陵伽战后归佛，立石柱敕令", "note_en": "Turned to the dharma after Kalinga; rock and pillar edicts."}
+  ],
+  "shunga": [
+    {"y": -185, "name": "普士亚密多罗", "en": "Pushyamitra Shunga", "note": "弑君建巽伽，复兴婆罗门祭祀", "note_en": "Killed his king, founded Shunga, restored Vedic sacrifice."},
+    {"y": -150, "name": "帕坦伽利", "en": "Patanjali", "note": "集《瑜伽经》，亦注波你尼文法", "note_en": "Compiled the Yoga Sutras; commented on Panini."},
+    {"y": -100, "name": "巴尔胡特匠师", "en": "Bharhut carvers", "note": "塔栏楯浮雕，本生故事自此定型", "note_en": "Carved the Bharhut railing; the Jataka scenes took form."}
+  ],
+  "kushan": [
+    {"y": 30, "name": "丘就却", "en": "Kujula Kadphises", "note": "并大月氏五部，越兴都库什入印", "note_en": "United the Yuezhi clans and crossed the Hindu Kush."},
+    {"y": 127, "name": "迦腻色伽", "en": "Kanishka", "note": "都布路沙布逻，金币通丝路，结集经藏", "note_en": "Capital at Purushapura; gold coinage and a Buddhist council."},
+    {"y": 150, "name": "马鸣", "en": "Ashvaghosha", "note": "《佛所行赞》，梵语佛教文学之始", "note_en": "Buddhacharita, the first Sanskrit Buddhist epic."}
+  ],
+  "gupta": [
+    {"y": 320, "name": "旃陀罗笈多一世", "en": "Chandragupta I", "note": "联离车，立笈多纪元", "note_en": "Allied with the Lichchhavis and founded the Gupta era."},
+    {"y": 335, "name": "沙摩陀罗笈多", "en": "Samudragupta", "note": "南征十二国，铸马祭金币", "note_en": "Campaign of the south; horse-sacrifice coins."},
+    {"y": 400, "name": "迦梨陀娑", "en": "Kalidasa", "note": "《沙恭达罗》《云使》，梵语诗剧之巅", "note_en": "Shakuntala and Meghaduta, the height of Sanskrit poetry."},
+    {"y": 476, "name": "阿耶波多", "en": "Aryabhata", "note": "《阿耶波多历数书》，言地自转", "note_en": "The Aryabhatiya; the earth turns on its axis."}
+  ],
+  "harsha": [
+    {"y": 606, "name": "戒日王", "en": "Harsha", "note": "曲女城大会，护玄奘，统北印三十年", "note_en": "Held the Kanauj assembly and protected Xuanzang."},
+    {"y": 630, "name": "玄奘", "en": "Xuanzang", "note": "那烂陀求学五年，撰《大唐西域记》", "note_en": "Five years at Nalanda; wrote the Great Tang Records."},
+    {"y": 640, "name": "波那", "en": "Bana", "note": "《戒日王传》《迦丹波利》", "note_en": "Harshacharita and Kadambari."}
+  ],
+  "tripartite": [
+    {"y": 810, "name": "提婆波罗", "en": "Devapala", "note": "波罗王朝极盛，建欧丹多补梨寺", "note_en": "Pala power at its height; founded Odantapuri."},
+    {"y": 836, "name": "米希拉·波阇", "en": "Mihira Bhoja", "note": "波罗提诃罗中兴，北印屏藩", "note_en": "Revived Pratihara power, the shield of the north."},
+    {"y": 850, "name": "阿莫伽伐尔沙", "en": "Amoghavarsha", "note": "罗湿陀罗拘陀王，撰《诗学镜》", "note_en": "Rashtrakuta king; wrote the Kavirajamarga."}
+  ],
+  "chola": [
+    {"y": 985, "name": "罗阇罗阇一世", "en": "Rajaraja I", "note": "建布里哈迪斯瓦拉大庙，设海上商团", "note_en": "Built the Brihadisvara temple and chartered sea guilds."},
+    {"y": 1014, "name": "罗阇因陀罗", "en": "Rajendra I", "note": "远征室利佛逝，引恒河水至朱罗", "note_en": "Raided Srivijaya; brought Ganges water to the Chola capital."},
+    {"y": 1050, "name": "罗阇迪拉阇", "en": "Rajadhiraja", "note": "护朱罗霸权，战死于科帕姆", "note_en": "Died at Koppam defending Chola overlordship."}
+  ],
+  "sultanate": [
+    {"y": 1206, "name": "顾特卜丁·艾伯克", "en": "Qutb al-Din Aibak", "note": "建奴隶王朝，起顾特卜塔", "note_en": "Founded the Slave dynasty and began the Qutb Minar."},
+    {"y": 1290, "name": "阿拉乌丁·卡尔吉", "en": "Alauddin Khalji", "note": "市价管制，北却蒙古，南征德干", "note_en": "Price controls, repelled the Mongols, raided the Deccan."},
+    {"y": 1398, "name": "帖木儿", "en": "Timur", "note": "掠德里，苏丹国元气尽丧", "note_en": "Sacked Delhi; the sultanate never recovered."}
+  ],
+  "mughal": [
+    {"y": 1526, "name": "巴布尔", "en": "Babur", "note": "帕尼帕特之战，火器破象阵", "note_en": "Panipat: matchlocks against elephants."},
+    {"y": 1556, "name": "阿克巴", "en": "Akbar", "note": "迪恩-伊-伊拉希，宗教宽和，丈量田亩", "note_en": "Din-i Ilahi, toleration, and a great land survey."},
+    {"y": 1631, "name": "沙贾汗", "en": "Shah Jahan", "note": "建泰姬陵与德里红堡", "note_en": "The Taj Mahal and the Red Fort."},
+    {"y": 1658, "name": "奥朗则布", "en": "Aurangzeb", "note": "南征德干廿五年，帝国疲于奔命", "note_en": "Twenty-five years in the Deccan drained the empire."}
+  ],
+  "maratha": [
+    {"y": 1674, "name": "希瓦吉", "en": "Shivaji", "note": "拉杰加尔加冕，建马拉塔国", "note_en": "Crowned at Raigad and founded the Maratha state."},
+    {"y": 1761, "name": "萨达希夫拉奥", "en": "Sadashivrao Bhau", "note": "帕尼帕特败于艾哈迈德沙，马拉塔受挫", "note_en": "Panipat against Ahmad Shah Durrani."},
+    {"y": 1818, "name": "巴吉拉奥二世", "en": "Baji Rao II", "note": "英军入浦那，佩什瓦政权终", "note_en": "The British entered Pune; the Peshwa's rule ended."}
+  ],
+  "raj": [
+    {"y": 1858, "name": "维多利亚", "en": "Victoria", "note": "女王兼印度女皇，东印度公司终", "note_en": "Empress of India; the Company's rule ended."},
+    {"y": 1885, "name": "瑙罗吉", "en": "Dadabhai Naoroji", "note": "国大党首任主席，倡「财富外流」说", "note_en": "First Congress president; the drain theory."},
+    {"y": 1930, "name": "甘地", "en": "Gandhi", "note": "食盐长征，非暴力不合作", "note_en": "The Salt March and civil disobedience."},
+    {"y": 1947, "name": "尼赫鲁", "en": "Nehru", "note": "《与命运的约会》演说，印度独立", "note_en": "'Tryst with destiny'; independence."}
+  ]
+}

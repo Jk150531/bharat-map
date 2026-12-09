@@ -12,6 +12,7 @@
   const QL = new URLSearchParams(location.search).get("lang");
   let LANG = QL || localStorage.getItem("bharat-lang") || "zh";
   let DATA = null;              // stages.json
+  let FIGURES = {};             // figures.json
   let LAND = null;
   let snapCache = new Map();
   let curFrame = null;          // frame id
@@ -165,14 +166,16 @@
     initProjection();
     buildTimelineStatic();
     applyLang();
-    const [stages, land, regions, rivers] = await Promise.all([
+    const [stages, land, regions, rivers, figures] = await Promise.all([
       fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
       fetch("data/land.json?b=" + BUILD).then(r => r.json()),
       fetch("data/regions.json?b=" + BUILD).then(r => r.json()).catch(() => null),
-      fetch("data/rivers.json?b=" + BUILD).then(r => r.json()).catch(() => null)
+      fetch("data/rivers.json?b=" + BUILD).then(r => r.json()).catch(() => null),
+      fetch("data/figures.json?b=" + BUILD).then(r => r.json()).catch(() => null)
     ]);
     DATA = stages;
     LAND = land;
+    FIGURES = figures || {};
     $("#land").setAttribute("d", pathOf(land.geometry));
     const sh = $("#land-shadow"); if (sh) sh.setAttribute("d", pathOf(land.geometry));
     $("#coast").setAttribute("d", pathOf(land.geometry));
@@ -190,6 +193,7 @@
     if (rivers) buildRivers(rivers);
     buildTimeline();
     bindUI();
+    bindPromo();
     if (window.innerWidth < 900) { const lgEl = $("#legend"); if (lgEl) lgEl.classList.add("is-collapsed"); }
 
     const params = new URLSearchParams(location.search);
@@ -534,7 +538,42 @@
       });
       ul.appendChild(li);
     });
+    renderFigures(st);
     $("#p-src").textContent = T[LANG].src;
+  }
+
+  function bindPromo() {
+    const pill = $("#promo-pill");
+    if (!pill) return;
+    if (localStorage.getItem("bharat_promo_off") === "1") pill.classList.add("is-gone");
+    const close = $("#promo-close");
+    if (close) close.addEventListener("click", () => { pill.classList.add("is-gone"); localStorage.setItem("bharat_promo_off", "1"); });
+    document.querySelectorAll("[data-promo]").forEach(btn => btn.addEventListener("click", () => {
+      const k = btn.dataset.promo;
+      if (k === "first") gotoFrame("f_harappa_2600");
+      else if (k === "find") { const si = $("#search-input"); if (si) { si.focus(); si.select(); } }
+      else if (k === "random") {
+        const ids = [];
+        (DATA ? DATA.stages : []).forEach(st => st.frames.forEach(f => ids.push(f.id)));
+        if (ids.length) gotoFrame(ids[Math.floor(Math.random() * ids.length)]);
+      }
+    }));
+  }
+
+  function renderFigures(st) {
+    const ul = $("#p-figures");
+    if (!ul) return;
+    const list = (FIGURES && FIGURES[st.id]) || [];
+    ul.innerHTML = "";
+    list.forEach(f => {
+      const li = document.createElement("li");
+      const nm = LANG === "en" ? (f.en || f.name) : f.name;
+      const nt = LANG === "en" ? (f.note_en || f.note) : f.note;
+      li.innerHTML = `<b>${fmtYear(f.y)}</b><span class="fig-txt"><span class="fig-name">${nm}</span><em>${nt}</em></span>`;
+      ul.appendChild(li);
+    });
+    const sec = $("#figure-section");
+    if (sec) sec.style.display = list.length ? "" : "none";
   }
 
   function focusSite(e) {
@@ -888,15 +927,24 @@
     const elLayers = $("#t-layers"); if (elLayers) elLayers.textContent = t.layers;
     $("#t-stage").textContent = t.stage;
     $("#t-events").textContent = t.events;
+    const elFig = $("#t-figures"); if (elFig) elFig.textContent = t.figures || (LANG === "en" ? "Figures" : "人物 · 略传");
     const elSeat = $("#t-seat-label"); if (elSeat) elSeat.textContent = t.seatLabel;
     const elTp = $("#t-toggle-pane"); if (elTp) elTp.textContent = t.togglePane;
     const elReset = $("#act-reset-camera span"); if (elReset) elReset.textContent = t.reset;
     const elUnit = $("#inp-year"); if (elUnit) elUnit.setAttribute("aria-label", LANG === "en" ? "Year" : "年份");
     $("#t-year").textContent = t.year;
     $("#search-input").placeholder = t.ph;
+    const pr = $("#promo-text");
+    if (pr) pr.textContent = LANG === "en" ? "New here?" : "初来？";
+    const pb = { first: LANG === "en" ? "Start at Harappa" : "从哈拉帕看起", find: LANG === "en" ? "Find a place" : "找一处地名", random: LANG === "en" ? "Another frame" : "换一帧" };
+    document.querySelectorAll("[data-promo]").forEach(b => { const v = pb[b.dataset.promo]; if (v) b.textContent = v; });
     $("#about-body").innerHTML = t.about;
     $("#btn-lang").querySelector("span").textContent = LANG === "en" ? "中" : "EN";
     document.title = LANG === "en" ? "Five Indias Atlas" : "五天竺图谱 · 天竺历史地图";
+    document.querySelectorAll("[data-en]").forEach(el => {
+      if (!el.dataset.zh) el.dataset.zh = el.textContent;
+      el.textContent = LANG === "en" ? el.dataset.en : el.dataset.zh;
+    });
 
     if (DATA) {
       buildTimeline();

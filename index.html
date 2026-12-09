@@ -71,17 +71,17 @@
     </div>
   </div>
 
-  <div id="layers-popover" class="layers-popover is-hidden" role="dialog" aria-label="地图图层开关">
+  <div id="layers-popover" class="layers-popover is-hidden" role="dialog" aria-label="地图图层开关" data-en-label="Map layers">
     <div class="layers-pop-section">
-      <div class="layers-pop-heading">历史舆图要素</div>
+      <div class="layers-pop-heading" data-en="Map layers">历史舆图要素</div>
       <div class="layers-pop-grid">
-        <label class="layer-chip"><input type="checkbox" id="chk-polities" checked><span>势力疆域</span></label>
-        <label class="layer-chip"><input type="checkbox" id="chk-labels" checked><span>国名</span></label>
-        <label class="layer-chip"><input type="checkbox" id="chk-regions" checked><span>大区界线</span></label>
-        <label class="layer-chip"><input type="checkbox" id="chk-rivers" checked><span>河川</span></label>
-        <label class="layer-chip"><input type="checkbox" id="chk-sites" checked><span>都城古地名</span></label>
-        <label class="layer-chip"><input type="checkbox" id="chk-terrain" checked><span>地形晕渲</span></label>
-        <label class="layer-chip"><input type="checkbox" id="chk-graticule"><span>经纬网</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-polities" checked><span data-en="Polities">势力疆域</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-labels" checked><span data-en="Names">国名</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-regions" checked><span data-en="Regions">大区界线</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-rivers" checked><span data-en="Rivers">河川</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-sites" checked><span data-en="Capitals">都城古地名</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-terrain" checked><span data-en="Terrain">地形晕渲</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-graticule"><span data-en="Graticule">经纬网</span></label>
       </div>
     </div>
   </div>
@@ -125,6 +125,16 @@
           <g id="gl-markers"></g>
         </g>
       </svg>
+
+      <div id="promo-pill" class="promo-pill" role="note">
+        <span id="promo-text">初来？</span>
+        <button class="promo-link" data-promo="first" type="button">从哈拉帕看起</button>
+        <span class="promo-dot">·</span>
+        <button class="promo-link" data-promo="find" type="button">找一处地名</button>
+        <span class="promo-dot">·</span>
+        <button class="promo-link" data-promo="random" type="button">换一帧</button>
+        <button class="promo-close" id="promo-close" type="button" aria-label="关闭提示">×</button>
+      </div>
 
       <div id="map-search-box" role="search">
         <div class="search-input-wrap">
@@ -181,6 +191,10 @@
       <div class="milestone-section">
         <h3 id="t-events">主要事件</h3>
         <ul id="p-events" class="event-list"></ul>
+      </div>
+      <div class="milestone-section figure-section" id="figure-section">
+        <h3 id="t-figures">人物 · 略传</h3>
+        <ul id="p-figures" class="figure-list"></ul>
       </div>
       <div class="disclaimer-box" id="p-src"></div>
     </aside>
