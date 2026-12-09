@@ -1383,7 +1383,8 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     if (p.length !== 3 || !(p[0] > 0) || isNaN(p[1]) || isNaN(p[2])) return false;
     const g = vbBox();
     if (!g || !g.r.width) return false;
-    const k = Math.max(1, Math.min(6, p[0]));
+    const kMax = (window.innerWidth < 700 || Math.min(innerWidth, innerHeight) < 560) ? 2.2 : 6;
+    const k = Math.max(1, Math.min(kMax, p[0]));
     const mx = proj.x(p[1]), my = proj.y(p[2]);
     const cx = g.r.left + g.r.width / 2, cy = g.r.top + g.r.height / 2;
     const bx = g.ox + (mx - g.vb.x) * g.sc;
@@ -1392,6 +1393,24 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     applyTransform();
     viewFromUrl = true;
     return true;
+  }
+  function viewIsMoved() {
+    return transform.k > 1.015;
+  }
+  let urlSyncTimer = 0;
+  function syncViewUrl() {
+    clearTimeout(urlSyncTimer);
+    urlSyncTimer = setTimeout(() => {
+      try {
+        const q = new URLSearchParams(location.search);
+        if (curFrame) q.set("f", curFrame); else q.delete("f");
+        if (LANG === "en") q.set("lang", "en"); else q.delete("lang");
+        const vp = viewIsMoved() ? currentViewParam() : "";
+        if (vp) q.set("v", vp); else q.delete("v");
+        const next = "?" + q.toString();
+        if (next !== location.search) history.replaceState(null, "", next);
+      } catch (e) {}
+    }, 420);
   }
   function currentViewParam() {
     const g = vbBox();
@@ -3390,6 +3409,7 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     stage.style.transform = `translate3d(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px, 0) scale(${transform.k.toFixed(3)})`;
     applyLabelScale(false);
     updateScaleBar(false);
+    if (typeof syncViewUrl === "function") syncViewUrl();
     if (labelDensity) {
       const dens = transform.k >= 2.6 ? 3 : transform.k >= 1.6 ? 2 : 1;
       if (dens !== labelDensity) {
@@ -3584,7 +3604,7 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
       if (curFrame) q.set("f", curFrame);
       q.delete("year");
       if (LANG === "en") q.set("lang", "en"); else q.delete("lang");
-      const vp = currentViewParam();
+      const vp = viewIsMoved() ? currentViewParam() : "";
       if (vp) q.set("v", vp); else q.delete("v");
       const url = location.origin + location.pathname + "?" + q.toString();
       const tip = $("#tooltip");
@@ -3606,6 +3626,14 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     });
 
     const resetView = () => { viewFromUrl = false; transform = { k: 1, x: 0, y: 0 }; applyTransform(); };
+    // 浏览器前进/后退：帧与视图跟着 URL 走
+    window.addEventListener("popstate", () => {
+      const q = new URLSearchParams(location.search);
+      const f = q.get("f");
+      if (f && f !== curFrame && stageOfFrame(f)) gotoFrame(f, {});
+      if (q.get("v")) applyUrlView();
+      else { viewFromUrl = false; transform = { k: 1, x: 0, y: 0 }; applyTransform(); }
+    });
     const btnReset = $("#act-reset-camera");
     if (btnReset) btnReset.addEventListener("click", resetView);
 

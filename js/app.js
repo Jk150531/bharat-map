@@ -196,10 +196,28 @@
         if (LANG === "en") q.set("lang", "en"); else q.delete("lang");
         const vp = viewIsMoved() ? currentViewParam() : "";
         if (vp) q.set("v", vp); else q.delete("v");
+        if (CUR_PIN) {
+          q.set("p", `${CUR_PIN.lon.toFixed(2)},${CUR_PIN.lat.toFixed(2)}`);
+          if (CUR_PIN.name) q.set("pn", CUR_PIN.name); else q.delete("pn");
+        } else { q.delete("p"); q.delete("pn"); }
         const next = "?" + q.toString();
         if (next !== location.search) history.replaceState(null, "", next);
       } catch (e) {}
     }, 420);
+  }
+  function applyPinFromUrl() {
+    const q = new URLSearchParams(location.search);
+    const raw = q.get("p");
+    if (!raw) return false;
+    const p = raw.split(",").map(Number);
+    if (p.length !== 2 || isNaN(p[0]) || isNaN(p[1])) return false;
+    const g = vbBox();
+    if (!g || !g.r.width) return false;
+    const vr = (q.get("v") || "").split(",").map(Number);
+    if (vr.length === 3 && vr[0] > 1) transform.k = Math.min(vr[0], 6);
+    focusSite({ lon: p[0], lat: p[1], site: q.get("pn") || "" }, { instant: true });
+    viewFromUrl = true;
+    return true;
   }
   function currentViewParam() {
     const g = vbBox();
@@ -420,7 +438,7 @@
     REGIONS = regions;
     CONTENT_BOX = computeContentBox(land.geometry);
     fitView();
-    applyUrlView();
+    if (!applyPinFromUrl()) applyUrlView();
     $("#land").setAttribute("d", pathOf(land.geometry));
     const sh = $("#land-shadow"); if (sh) sh.setAttribute("d", pathOf(land.geometry));
     $("#coast").setAttribute("d", pathOf(land.geometry));
@@ -608,8 +626,8 @@
       const col = KIND_COLOR[s.kind] || "#3f3428";
       const node = document.createElementNS(NS, "g");
       node.setAttribute("class", "site " + s.kind);
-      node.innerHTML = `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="${s.kind === "temple" ? 2.4 : 2.1}" fill="${col}" fill-opacity=".8" stroke="#f7f0e0" stroke-width=".9" style="pointer-events:auto;cursor:help"/>`
-        + `<text data-lx="${(x + 5).toFixed(1)}" data-ly="${(yy + 3.1).toFixed(1)}" transform="translate(${(x + 5).toFixed(1)} ${(yy + 3.1).toFixed(1)})" font-size="${fs}" fill="${col}" fill-opacity=".88" stroke="#f8f2e4" stroke-width="2.9" paint-order="stroke">${label}</text>`;
+      node.innerHTML = `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="${s.kind === "temple" ? 2.4 : 2.1}" fill="${col}" fill-opacity=".8" stroke="#f7f0e0" stroke-width=".9" style="pointer-events:auto;cursor:pointer"/>`
+        + `<text style="pointer-events:none" data-lx="${(x + 5).toFixed(1)}" data-ly="${(yy + 3.1).toFixed(1)}" transform="translate(${(x + 5).toFixed(1)} ${(yy + 3.1).toFixed(1)})" font-size="${fs}" fill="${col}" fill-opacity=".88" stroke="#f8f2e4" stroke-width="2.9" paint-order="stroke">${label}</text>`;
       node.querySelector("text").dataset.base = box.x.toFixed(1);
       const KIND_ZH = { temple: "圣迹", city: "名城", port: "海港" };
       const KIND_EN = { temple: "Shrine", city: "City", port: "Port" };
@@ -626,6 +644,15 @@
       });
       node.addEventListener("mousemove", moveTip);
       node.addEventListener("mouseleave", hideTip);
+      node.style.cursor = "pointer";
+      // 地图在 pointerdown 时会 setPointerCapture 到 svg，click 就永远到不了站点；
+      // 先在站点上截住 pointerdown，保证「点一下就能定位」。
+      node.addEventListener("pointerdown", ev => { ev.stopPropagation(); });
+      node.addEventListener("click", ev => {
+        ev.stopPropagation();
+        hideTip();
+        focusSite({ lon: s.lon, lat: s.lat, site: LANG === "en" ? s.en : s.zh });
+      });
       g.appendChild(node);
     });
   }
@@ -1924,15 +1951,23 @@
     };
     step();
   }
-  function focusSite(e) {
+  let CUR_PIN = null;
+  function focusSite(e, opt) {
     if (!e) return;
-    const g = $("#gl-markers");
+    opt = opt || {};
+    CUR_PIN = { lon: e.lon, lat: e.lat, name: e.site || "" };
+    const g = $("#gl-pin") || $("#gl-markers");
     if (marker) marker.remove();
+    g.innerHTML = "";
     marker = document.createElementNS(NS, "g");
     const cx = proj.x(e.lon), cy = proj.y(e.lat);
-    marker.innerHTML = `<circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#f7e6c3" stroke-width="1.2" opacity=".55"><animate attributeName="r" values="8;22;8" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0;.8" dur="2.4s" repeatCount="indefinite"/></circle>
-      <circle cx="${cx}" cy="${cy}" r="3.2" fill="#a63f2e" stroke="#fdf4e0" stroke-width="1.2"/>
-      <text x="${cx}" y="${cy - 10}" font-size="11" text-anchor="middle" fill="#241c12" stroke="#f3e9d2" stroke-width="2.6" paint-order="stroke">${e.site}</text>`;
+    const nm = e.site || "";
+    const lw = nm ? Math.max(36, nm.length * (LANG === "en" ? 6.6 : 11.6) + 16) : 0;
+    marker.innerHTML = `<circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#fdf6e6" stroke-width="3.6" opacity=".0"><animate attributeName="r" values="6;24;6" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".55;0;.55" dur="2.4s" repeatCount="indefinite"/></circle>
+      <circle cx="${cx}" cy="${cy}" r="7.6" fill="#fdf6e6" fill-opacity=".92" stroke="#a63f2e" stroke-width="1.1" stroke-opacity=".75"/>
+      <circle cx="${cx}" cy="${cy}" r="4.2" fill="#a63f2e"/>` +
+      (nm ? `<g><rect x="${cx + 10}" y="${cy - 11}" width="${lw}" height="21" rx="4" fill="#fdf8ec" fill-opacity=".95" stroke="#a63f2e" stroke-opacity=".5" stroke-width=".8"/>
+      <text x="${cx + 10 + lw / 2}" y="${cy + 4.4}" font-size="11.5" text-anchor="middle" fill="#7a2e20" font-weight="600" style="pointer-events:none">${nm}</text></g>` : "");
     g.appendChild(marker);
     // 平移使点居中：必须用「布局尺寸」clientWidth/Height，
     // 不能用 getBoundingClientRect —— #svg-stage-wrap 自身带 transform，rect 会随缩放漂移
@@ -1940,22 +1975,30 @@
     const k = Math.max(transform.k, 1.6);
     const stage = geo.svg;
     // 竖屏抽屉盖住下半屏时，把点放到「露出的那块地图」的中心，而不是整屏中心
-    let visH = geo.H;
+    let visH = geo.H, visW = geo.W;
     const paneEl = $("#chronicle-pane");
-    if (geo.W < 760 && paneEl) {
+    if (paneEl) {
       const pr = paneEl.getBoundingClientRect();
       const openTop = pr.top - geo.r.top;
-      if (openTop > 160 && openTop < geo.H - 40) visH = openTop;
+      const paneLeft = pr.left - geo.r.left;
+      if (geo.W < 760) {
+        // 竖屏：抽屉从底部升起，点放到露出的那块地图中心
+        if (openTop > 160 && openTop < geo.H - 40) visH = openTop;
+      } else if (pr.width > 120 && paneLeft > geo.W * 0.5 && paneLeft < geo.W - 40) {
+        // 桌面：右栏常驻，点要落在「地图可见区」的中心，而不是整窗中心
+        visW = paneLeft;
+      }
     }
     transform = {
       k,
-      x: geo.W / 2 - (geo.ox + (cx - geo.vb.x) * geo.s) * k,
+      x: visW / 2 - (geo.ox + (cx - geo.vb.x) * geo.s) * k,
       y: visH / 2 - (geo.oy + (cy - geo.vb.y) * geo.s) * k
     };
     cameraLockUntil = Date.now() + 1000;
     // Chrome 对 SVG 根元素的 CSS transform transition 不稳（此处实测完全不生效），
     // 改为 rAF 逐帧插值，配合 applyTransform 直写内联样式，任何浏览器都能看到推进过程。
-    animateCamera(transform, 460);
+    if (opt.instant) { applyTransform(); } else animateCamera(transform, 460);
+    syncViewUrl();
     // 落点处若属某政权，闪一下它的边界
     highlightPolityAt(e.lon, e.lat);
   }
@@ -2414,7 +2457,11 @@
       }
     });
 
-    const resetView = () => { viewFromUrl = false; transform = { k: 1, x: 0, y: 0 }; applyTransform(); };
+    const resetView = () => {
+      viewFromUrl = false; CUR_PIN = null;
+      if (marker) { marker.remove(); marker = null; }
+      transform = { k: 1, x: 0, y: 0 }; applyTransform();
+    };
     // 浏览器前进/后退：帧与视图跟着 URL 走
     window.addEventListener("popstate", () => {
       const q = new URLSearchParams(location.search);
