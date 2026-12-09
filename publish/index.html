@@ -790,7 +790,7 @@ body.is-gene-mode #atlas { cursor: crosshair; }
 
 /* 断代跳转菜单（顶栏「断代」按钮） */
 .stage-menu {
-  position: absolute; right: 210px; top: calc(100% - 2px); width: 246px; z-index: 41;
+  position: fixed; left: 0; top: 0; width: 246px; z-index: 60;
   background: rgba(250, 245, 235, .98); border: 1px solid var(--hairline-strong);
   border-radius: 10px; box-shadow: var(--card-shadow); padding: 6px;
   max-height: min(70vh, 560px); overflow-y: auto; scrollbar-width: thin;
@@ -867,6 +867,12 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 @media (max-width: 380px) {
   html[lang="en"] .seal-mark { font-size: 16.5px; line-height: 1.14; letter-spacing: 0; max-width: 132px; display: block; }
   html[lang="en"] #site-heading { gap: 9px; }
+}
+
+/* 「断代」按钮打开态 */
+#btn-panel[aria-expanded="true"] {
+  background: rgba(181, 69, 47, .12); color: var(--vermilion);
+  border-color: rgba(181, 69, 47, .32);
 }
 
 </style>
@@ -3816,7 +3822,20 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     function setStageMenu(open) {
       const menu = $("#stage-menu");
       if (!menu) return;
-      if (open) renderStageMenu();
+      if (open) {
+        renderStageMenu();
+        // 锚在「断代」按钮下方，右缘对齐按钮右缘，向左展开；越界时夹回视口
+        const btn = $("#btn-panel");
+        const b = btn.getBoundingClientRect();
+        const w = menu.offsetWidth || 260;
+        const h = menu.offsetHeight || 420;
+        let left = b.right - w;
+        left = Math.max(10, Math.min(left, window.innerWidth - w - 10));
+        let top = b.bottom + 6;
+        if (top + h > window.innerHeight - 8) top = Math.max(10, window.innerHeight - h - 8);
+        menu.style.left = Math.round(left) + "px";
+        menu.style.top = Math.round(top) + "px";
+      }
       menu.classList.toggle("is-hidden", !open);
       $("#btn-panel").setAttribute("aria-expanded", String(open));
     }

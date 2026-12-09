@@ -3024,6 +3024,10 @@
     document.querySelectorAll("[data-en]").forEach(el => {
       if (!el.dataset.zh) el.dataset.zh = el.textContent;
       el.textContent = LANG === "en" ? el.dataset.en : el.dataset.zh;
+      if (el.dataset.ariaEn) {
+        if (!el.dataset.ariaZh) el.dataset.ariaZh = el.getAttribute("aria-label") || "";
+        el.setAttribute("aria-label", LANG === "en" ? el.dataset.ariaEn : el.dataset.ariaZh);
+      }
     });
 
     if (geneMode) { if (geneKey) renderGenealogy(geneKey); else genePlaceholder(); }
@@ -3046,9 +3050,19 @@
   }
 
   function toggleLang() {
+    const svg = $("#atlas");
+    const pane = $("#chronicle-pane");
+    const keepPane = pane ? pane.scrollTop : 0;
+    if (svg) svg.classList.add("is-lang-switch");
     LANG = LANG === "en" ? "zh" : "en";
     localStorage.setItem("bharat-lang", LANG);
     applyLang();
+    if (pane && keepPane) {
+      // 重排后把右栏滚回原处，别让读一半的段落跳回顶部
+      pane.scrollTop = keepPane;
+      requestAnimationFrame(() => { if (pane.scrollTop !== keepPane) pane.scrollTop = keepPane; });
+    }
+    if (svg) requestAnimationFrame(() => requestAnimationFrame(() => svg.classList.remove("is-lang-switch")));
     syncLangInUrl();
   }
 

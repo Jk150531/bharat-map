@@ -860,3 +860,7 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
   background: rgba(181, 69, 47, .12); color: var(--vermilion);
   border-color: rgba(181, 69, 47, .32);
 }
+
+/* 中英切换：整图轻淡过渡，避免重排时的硬跳 */
+#atlas { transition: opacity .16s ease; }
+#atlas.is-lang-switch { opacity: .6; }
