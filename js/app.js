@@ -140,20 +140,21 @@
     const padX = 0.02, padY = portrait0 ? 0.045 : 0.03;
     let H = ch * (1 + padY * 2);
     let W = H * aspect;
-    if (!portrait0 && W < cw * (1 + padX * 2)) { W = cw * (1 + padX * 2); H = W / aspect; }
+    if (portrait0) {
+      // 竖屏：取 68–96°E 这条主带，既不把信德、阿萨姆切到界外，也不留大片空海
+      const coreW = proj.x(96.6) - proj.x(67.4);
+      W = Math.min(cw * (1 + padX * 2), coreW);
+      H = W / aspect;
+    } else if (W < cw * (1 + padX * 2)) { W = cw * (1 + padX * 2); H = W / aspect; }
 
     // 竖屏保持完整图幅，只把图往上提，给底部控件留白
     // 桌面端左侧被图例卡压住，取景中心右移，避免右侧留大片空海
     const bias = r.width > 1100 ? -0.105 : 0;
     const portrait = r.width < 700;
     let x0 = ccx - W * (0.5 - bias);
-    // 竖屏裁切时以印度主体为中心，别把信德和阿萨姆一起切掉
-    if (portrait) {
-      const coreC = (proj.x(70.2) + proj.x(92.4)) / 2;
-      x0 = coreC - W / 2;
-    }
+    if (portrait) x0 = (proj.x(67.4) + proj.x(96.6)) / 2 - W / 2;
     let y0 = Math.max(-proj.H * .1, ccy - H / 2);
-    if (portrait) y0 = Math.max(-proj.H * .1, ccy - H * 0.52);
+    if (portrait) y0 = Math.max(-proj.H * .1, ccy - H * 0.545);
     svg.setAttribute("viewBox", `${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
     viewScale = (r.width || W) / W;
     nbox = null;
@@ -1374,7 +1375,7 @@
   }
 
   function genePlaceholder() {
-    $("#gen-title").textContent = LANG === "en" ? "Trace a region" : "点地溯源";
+    $("#gen-title").textContent = LANG === "en" ? "Click the map" : "点地图任一地";
     $("#gen-sub").textContent = LANG === "en" ? "Click anywhere on the map" : "点地图上任一处，看它历代归谁";
     $("#gen-list").innerHTML = "";
     $("#gen-foot").textContent = LANG === "en" ? "The 51 regions are the units this atlas is built from" : "五十一大区为这张图的最小单元";
