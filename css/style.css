@@ -841,3 +841,16 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
   }
   .m-frame-nav:active { background: rgba(181, 69, 47, .13); color: var(--vermilion); }
 }
+
+/* 英文窄屏：品牌名与折叠图例的长段名不硬截断 */
+@media (max-width: 900px) {
+  html[lang="en"] #lg-stage {
+    white-space: normal; overflow: visible; text-overflow: clip;
+    line-height: 1.2; font-size: 10.6px; letter-spacing: .06em;
+  }
+  html[lang="en"] .tl-cur { font-size: 10px; }
+}
+@media (max-width: 380px) {
+  html[lang="en"] .seal-mark { font-size: 16.5px; line-height: 1.14; letter-spacing: 0; max-width: 132px; display: block; }
+  html[lang="en"] #site-heading { gap: 9px; }
+}
