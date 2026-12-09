@@ -123,10 +123,10 @@ ul { list-style: none; }
 #viewport-frame { position: relative; flex: 1 1 auto; display: flex; min-width: 0; }
 #svg-stage-wrap {
   position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden;
-  background: #dfe6e2; cursor: grab; touch-action: none;
+  background: #93a7b3; cursor: grab; touch-action: none;
 }
 #svg-stage-wrap.dragging { cursor: grabbing; }
-#atlas { display: block; width: 100%; height: 100%; }
+#atlas { display: block; width: 100%; height: 100%; overflow: visible; }
 #relief-img { filter: saturate(.62) brightness(1) contrast(.92); }
 #veil { pointer-events: none; }
 #ocean-tile { opacity: .86; }
@@ -584,3 +584,19 @@ body.is-gene-mode #atlas { cursor: crosshair; }
   .corridor-lbl { display: none; }
   .corridor.road, .corridor.silk, .corridor.sea { stroke-width: 1.5; }
 }
+
+/* ---------- 移动视图时卸载重绘层，保证拖动跟手 ---------- */
+#atlas.is-camera-moving #gl-labels,
+#atlas.is-camera-moving #gl-events,
+#atlas.is-camera-moving #coast-foam,
+#atlas.is-camera-moving .corridor-lbl,
+#atlas.is-camera-moving #veil { display: none; }
+#atlas.is-camera-moving #viewport { pointer-events: none; }
+#atlas.is-camera-moving #gl-ghost { shape-rendering: optimizeSpeed; }
+#atlas.is-camera-moving .polity path,
+#atlas.is-camera-moving #gl-rivers path,
+#atlas.is-camera-moving #gl-regions path { shape-rendering: optimizeSpeed; }
+
+/* 位移缩放在合成层完成，拖动不再逐帧重绘整幅 SVG */
+#atlas { will-change: transform; backface-visibility: hidden; }
+#atlas.dragging { cursor: grabbing; }

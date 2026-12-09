@@ -24,6 +24,7 @@
   let playing = false;
   let playTimer = null;
   let transform = { k: 1, x: 0, y: 0 };
+  let viewScale = 1;           // 屏幕像素 / 图面单位（供 CSS 合成位移换算）
   let proj = null;
   let labelBoxes = [];
   let activePolity = null;
@@ -104,8 +105,7 @@
 
   function fitView() {
     const svg = $("#atlas");
-    const wrap = $("#svg-stage-wrap");
-    const r = wrap.getBoundingClientRect();
+    const r = ($("#viewport-frame") || $("#svg-stage-wrap")).getBoundingClientRect();
     const aspect = (r.width || 1.6) / (r.height || 0.72);
     let H = proj.H, W = H * aspect;
     if (W < proj.W) { W = proj.W; H = W / aspect; }
@@ -117,6 +117,7 @@
       y0 = proj.y(21.0) - H / 2;
     }
     svg.setAttribute("viewBox", `${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
+    viewScale = (r.width || W) / W;
   }
 
   function pathOf(geom, lineMode) {
@@ -801,20 +802,36 @@
   }
 
 
+  /* ---------------- 坐标换算（transform.x/y 为 CSS 像素，k 为缩放） ---------------- */
+  function vbBox() {
+    const svg = $("#atlas");
+    // 用未变换的容器取布局盒：变换只作用在 #svg-stage-wrap 上
+    const r = ($("#viewport-frame") || svg).getBoundingClientRect();
+    const vb = svg.viewBox.baseVal;
+    const sc = (svg.clientWidth || r.width) / (vb.width || 1);
+    return { r, vb, sc };
+  }
+  function screenToMap(clientX, clientY) {
+    const { r, vb, sc } = vbBox();
+    const px = ((clientX - r.left) - transform.x) / (transform.k * sc);
+    const py = ((clientY - r.top) - transform.y) / (transform.k * sc);
+    return [px + vb.x, py + vb.y];
+  }
+  function mapToScreen(mx, my) {
+    const { r, vb, sc } = vbBox();
+    return {
+      x: r.left + (mx - vb.x) * sc * transform.k + transform.x,
+      y: r.top + (my - vb.y) * sc * transform.k + transform.y
+    };
+  }
+
   /* ---------------- 点地溯源 · 大区沿革 ---------------- */
   let geneKey = null;
   let geneMode = false;
 
   function clientToLonLat(clientX, clientY) {
-    const svg = $("#atlas");
-    const rect = svg.getBoundingClientRect();
-    const vb = svg.viewBox.baseVal;
-    const sc = Math.min(rect.width / vb.width, rect.height / vb.height);
-    const ox = (rect.width - vb.width * sc) / 2;
-    const oy = (rect.height - vb.height * sc) / 2;
-    const ux = vb.x + (clientX - rect.left - ox) / sc;
-    const uy = vb.y + (clientY - rect.top - oy) / sc;
-    return proj.inv((ux - transform.x) / transform.k, (uy - transform.y) / transform.k);
+    const m = screenToMap(clientX, clientY);
+    return proj.inv(m[0], m[1]);
   }
 
   let REGION_SEEDS = null;
@@ -942,17 +959,7 @@
     }, true);
     document.addEventListener("keydown", e => { if (e.key === "Escape" && geneMode) geneClose(); });
     window.bharatGenealogy = renderGenealogy;
-    window.bharatLonLatToClient = (lon, lat) => {
-      const svg = $("#atlas");
-      const rect = svg.getBoundingClientRect();
-      const vb = svg.viewBox.baseVal;
-      const sc = Math.min(rect.width / vb.width, rect.height / vb.height);
-      const ox = (rect.width - vb.width * sc) / 2;
-      const oy = (rect.height - vb.height * sc) / 2;
-      const ux = proj.x(lon) * transform.k + transform.x;
-      const uy = proj.y(lat) * transform.k + transform.y;
-      return { x: rect.left + ox + (ux - vb.x) * sc, y: rect.top + oy + (uy - vb.y) * sc };
-    };
+    window.bharatLonLatToClient = (lon, lat) => mapToScreen(proj.x(lon), proj.y(lat));
     window.bharatGeneState = () => ({ on: geneMode, key: geneKey });
     window.bharatGeneProbe = (x, y) => { const ll = clientToLonLat(x, y); const p = regionAt(ll[0], ll[1]); return { lon: ll[0], lat: ll[1], key: p && p.key }; };
   }
@@ -1042,47 +1049,76 @@
       <circle cx="${cx}" cy="${cy}" r="3.2" fill="#a63f2e" stroke="#fdf4e0" stroke-width="1.2"/>
       <text x="${cx}" y="${cy - 10}" font-size="11" text-anchor="middle" fill="#241c12" stroke="#f3e9d2" stroke-width="2.6" paint-order="stroke">${e.site}</text>`;
     g.appendChild(marker);
-    const t = { k: Math.max(transform.k, 1.25), x: 0, y: 0 };
-    // 平移使点居中
-    const svg = $("#atlas");
-    const rect = svg.getBoundingClientRect();
-    const sx = rect.width / proj.W, sy = rect.height / proj.H;
-    const scale = Math.max(sx, sy);
-    const px = proj.W / 2, py = proj.H / 2;
-    t.x = px - cx; t.y = py - cy;
-    transform = t;
+    // 平移使点居中（以当前视口中心为准，竖屏也正确）
+    const { r, vb, sc } = vbBox();
+    const k = Math.max(transform.k, 1.25);
+    transform = {
+      k,
+      x: r.width / 2 - (cx - vb.x) * sc * k,
+      y: r.height / 2 - (cy - vb.y) * sc * k
+    };
     applyTransform();
   }
 
   /* ---------------- 缩放和平移 ---------------- */
   function applyTransform() {
-    $("#viewport").setAttribute("transform", `translate(${transform.x.toFixed(2)} ${transform.y.toFixed(2)}) scale(${transform.k.toFixed(3)})`);
+    const stage = $("#atlas");
+    if (!stage) return;
+    stage.style.transformOrigin = "0 0";
+    stage.style.transform = `translate3d(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px, 0) scale(${transform.k.toFixed(3)})`;
   }
 
   function bindUI() {
     const svg = $("#atlas");
-    let drag = null;
+    let drag = null, svgRect = null, rafId = 0, pending = null, idleTimer = 0;
+
+    // 移动视图时卸掉最贵的绘制层（国名、史迹、前代、海岸模糊、线路标注），停手再挂回
+    function markMoving() {
+      svg.classList.add("is-camera-moving");
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => { svg.classList.remove("is-camera-moving"); }, 160);
+    }
+
     svg.addEventListener("pointerdown", e => {
-      if (e.target.closest(".polity")) drag = { x: e.clientX, y: e.clientY, tx: transform.x, ty: transform.y, moved: 0 };
-      else drag = { x: e.clientX, y: e.clientY, tx: transform.x, ty: transform.y, moved: 0, pan: true };
+      svgRect = svg.getBoundingClientRect();
+      const base = { x: e.clientX, y: e.clientY, tx: transform.x, ty: transform.y, moved: 0 };
+      if (e.target.closest(".polity") || e.target.closest(".ms-dot")) drag = base;
+      else drag = Object.assign(base, { pan: true });
       svg.setPointerCapture(e.pointerId);
       svg.classList.add("dragging");
     });
+
     svg.addEventListener("pointermove", e => {
       if (!drag) return;
-      const rect = svg.getBoundingClientRect();
-      const scale = Math.max(rect.width / proj.W, rect.height / proj.H);
-      const dx = (e.clientX - drag.x) / scale, dy = (e.clientY - drag.y) / scale;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
-      if (drag.moved > 4 || drag.pan) {
-        transform.x = drag.tx + dx; transform.y = drag.ty + dy;
+      if (drag.moved <= 4 && !drag.pan) return;
+      pending = { x: drag.tx + dx, y: drag.ty + dy, k: transform.k };
+      if (rafId) return;
+      markMoving();
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        if (!pending) return;
+        transform.x = pending.x; transform.y = pending.y; transform.k = pending.k;
         applyTransform();
-      }
+      });
     });
-    svg.addEventListener("pointerup", () => { drag = null; svg.classList.remove("dragging"); });
+
+    const endDrag = () => {
+      drag = null; svgRect = null;
+      svg.classList.remove("dragging");
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      if (pending) { transform.x = pending.x; transform.y = pending.y; transform.k = pending.k; pending = null; applyTransform(); }
+      clearTimeout(idleTimer);
+      svg.classList.remove("is-camera-moving");
+    };
+    svg.addEventListener("pointerup", endDrag);
+    svg.addEventListener("pointercancel", endDrag);
+
     svg.addEventListener("wheel", e => {
       e.preventDefault();
-      zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.15 : 0.87);
+      markMoving();
+      zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.15 : 0.87, svgRect || svg.getBoundingClientRect());
     }, { passive: false });
 
     const resetView = () => { transform = { k: 1, x: 0, y: 0 }; applyTransform(); };
@@ -1212,15 +1248,14 @@
     });
   }
 
-  function zoomAt(clientX, clientY, factor) {
+  function zoomAt(clientX, clientY, factor, rect) {
     const svg = $("#atlas");
-    const rect = svg.getBoundingClientRect();
-    const scale = Math.max(rect.width / proj.W, rect.height / proj.H);
-    const px = (clientX - rect.left) / scale, py = (clientY - rect.top) / scale;
+    rect = rect || svg.getBoundingClientRect();
+    const u = clientX - rect.left, v = clientY - rect.top;
     const k2 = Math.max(1, Math.min(6, transform.k * factor));
-    const f = k2 / transform.k;
-    transform.x = px - (px - transform.x) * f;
-    transform.y = py - (py - transform.y) * f;
+    // 保持指针下的内容点不动
+    transform.x = u - (u - transform.x) * (k2 / transform.k);
+    transform.y = v - (v - transform.y) * (k2 / transform.k);
     transform.k = k2;
     applyTransform();
   }
