@@ -86,6 +86,7 @@
         <label class="layer-chip"><input type="checkbox" id="chk-ghost"><span data-en="Ghost of previous era">前代轮廓</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-sites" checked><span data-en="Capitals">都城古地名</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-events"><span data-en="Milestones">史迹</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-corridors"><span data-en="Routes">商道</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-terrain" checked><span data-en="Terrain">地形晕渲</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-graticule"><span data-en="Graticule">经纬网</span></label>
       </div>
@@ -102,6 +103,7 @@
             <feDropShadow dx="0" dy="1.4" stdDeviation="2.2" flood-color="#0d2228" flood-opacity="0.32"></feDropShadow>
           </filter>
           <clipPath id="landClip"><path id="land-clip" /></clipPath>
+          <filter id="foamBlur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.1"></feGaussianBlur></filter>
           <pattern id="ocean-weave" width="168" height="84" patternUnits="userSpaceOnUse">
             <g fill="none" stroke="#f2f8f6" stroke-opacity="0.12" stroke-width="1.1">
               <circle cx="84" cy="84" r="24"></circle><circle cx="84" cy="84" r="46"></circle>
@@ -122,11 +124,13 @@
             <image id="relief-img" href="assets/relief.jpg" preserveAspectRatio="none" clip-path="url(#landClip)" opacity="0.95"></image>
             <rect id="veil" x="0" y="0" width="100%" height="100%" fill="#f3eee4" opacity="0.14" clip-path="url(#landClip)" pointer-events="none"></rect>
             <path id="land" fill="none"></path>
+            <path id="coast-foam" fill="none" stroke="#cfdce2" stroke-width="9" opacity=".62" filter="url(#foamBlur)"></path>
             <path id="coast" fill="none" stroke="#61543c" stroke-width="1.2" opacity="0.9"></path>
           </g>
           <g id="gl-polities"></g>
           <g id="gl-regions" pointer-events="none"></g>
           <g id="gl-rivers" pointer-events="none" clip-path="url(#landClip)"></g>
+          <g id="gl-corridors"></g>
           <g id="gl-ghost" pointer-events="none" clip-path="url(#landClip)"></g>
           <g id="gl-quiz" pointer-events="none" clip-path="url(#landClip)"></g>
           <g id="gl-events" clip-path="url(#landClip)"></g>

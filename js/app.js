@@ -14,6 +14,7 @@
   let DATA = null;              // stages.json
   let FIGURES = {};             // figures.json
   let GENE = null;              // genealogy.json（大区沿革）
+  let CORR = null;              // corridors.json（商道）
   let REGIONS = null;           // regions.json（含名）
   let LAND = null;
   let snapCache = new Map();
@@ -173,22 +174,25 @@
     initProjection();
     buildTimelineStatic();
     applyLang();
-    const [stages, land, regions, rivers, figures, gene] = await Promise.all([
+    const [stages, land, regions, rivers, figures, gene, corridors] = await Promise.all([
       fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
       fetch("data/land.json?b=" + BUILD).then(r => r.json()),
       fetch("data/regions.json?b=" + BUILD).then(r => r.json()).catch(() => null),
       fetch("data/rivers.json?b=" + BUILD).then(r => r.json()).catch(() => null),
       fetch("data/figures.json?b=" + BUILD).then(r => r.json()).catch(() => null),
-      fetch("data/genealogy.json?b=" + BUILD).then(r => r.json()).catch(() => null)
+      fetch("data/genealogy.json?b=" + BUILD).then(r => r.json()).catch(() => null),
+      fetch("data/corridors.json?b=" + BUILD).then(r => r.json()).catch(() => null)
     ]);
     DATA = stages;
     LAND = land;
     FIGURES = figures || {};
     GENE = gene || null;
+    CORR = corridors || null;
     REGIONS = regions;
     $("#land").setAttribute("d", pathOf(land.geometry));
     const sh = $("#land-shadow"); if (sh) sh.setAttribute("d", pathOf(land.geometry));
     $("#coast").setAttribute("d", pathOf(land.geometry));
+    const cf = $("#coast-foam"); if (cf) cf.setAttribute("d", pathOf(land.geometry));
     $("#land-clip").setAttribute("d", pathOf(land.geometry));
     const ri = $("#relief-img");
     ri.setAttribute("href", "assets/relief.jpg?b=" + BUILD);
@@ -201,6 +205,7 @@
     buildGraticule();
     if (regions) buildRegions(regions);
     if (rivers) buildRivers(rivers);
+    if (corridors) buildCorridors(corridors);
     buildTimeline();
     bindUI();
     bindSrcSheet();
@@ -240,6 +245,23 @@
       out += `<path d="${d}" fill="none" stroke="#6e93a4" stroke-width="${w}" stroke-opacity="0.62" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
     });
     g.innerHTML = out;
+  }
+
+
+  function buildCorridors(data) {
+    const g = $("#gl-corridors");
+    if (!g) return;
+    let out = "";
+    (data.routes || []).forEach(r => {
+      let d = "";
+      r.pts.forEach((p, i) => { d += (i ? "L" : "M") + proj.x(p[0]).toFixed(1) + " " + proj.y(p[1]).toFixed(1); });
+      const nm = LANG === "en" ? r.en : r.zh;
+      out += `<path class="corridor-case" d="${d}"></path>`;
+      out += `<path class="corridor ${r.type}" d="${d}"><title>${nm}</title></path>`;
+      out += `<text class="corridor-lbl ${r.type}" x="${proj.x(r.lab[0]).toFixed(1)}" y="${proj.y(r.lab[1]).toFixed(1)}">${nm}</text>`;
+    });
+    g.innerHTML = out;
+    g.style.display = ($("#chk-corridors") && $("#chk-corridors").checked) ? "" : "none";
   }
 
   function buildGraticule() {
@@ -1114,6 +1136,7 @@
     bindLayer("#chk-polities", v => { $("#gl-polities").style.display = v ? "" : "none"; });
     bindLayer("#chk-labels", v => { $("#gl-labels").style.display = v ? "" : "none"; });
     bindLayer("#chk-sites", v => { document.querySelectorAll("#gl-markers .site").forEach(n => n.style.display = v ? "" : "none"); });
+    bindLayer("#chk-corridors", v => { const el = $("#gl-corridors"); if (el) el.style.display = v ? "" : "none"; });
     bindLayer("#chk-events", () => { const st = curStage, fr = curFrame ? stageOfFrame(curFrame).frames.find(f => f.id === curFrame) : null; if (st && fr) renderMilestones(st, fr); });
     bindLayer("#chk-terrain", v => { $("#relief-img").style.display = v ? "" : "none"; $("#veil").style.display = v ? "" : "none"; });
     bindLayer("#chk-graticule", v => { $("#gl-graticule").style.display = v ? "" : "none"; });
@@ -1387,6 +1410,7 @@
     });
 
     if (geneMode) { if (geneKey) renderGenealogy(geneKey); else genePlaceholder(); }
+    if (CORR) buildCorridors(CORR);
 
     if (DATA) {
       buildTimeline();

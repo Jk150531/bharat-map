@@ -143,7 +143,7 @@ ul { list-style: none; }
 #atlas { display: block; width: 100%; height: 100%; }
 #relief-img { filter: saturate(.62) brightness(1) contrast(.92); }
 #veil { pointer-events: none; }
-#ocean-tile { opacity: .8; }
+#ocean-tile { opacity: .86; }
 .graticule { opacity: .15; }
 .graticule line { stroke: #5d554c; stroke-width: .7; stroke-dasharray: 3 5; }
 #coast { fill: none; stroke: rgba(72, 62, 46, .5); stroke-width: .9; }
@@ -562,6 +562,24 @@ html[lang="en"] .gen-list .t-era { font-size: 11.6px; }
 }
 body.is-gene-mode #atlas { cursor: crosshair; }
 
+/* ---------- 史迹图层 ---------- */
+#gl-events { pointer-events: none; }
+.ms-dot { pointer-events: auto; cursor: pointer; }
+.ms-dot .ms-ring { fill: none; stroke: #7d3220; stroke-opacity: .5; stroke-width: .9; vector-effect: non-scaling-stroke; }
+.ms-dot.is-recent .ms-ring { fill: #f9f2e2; fill-opacity: .9; stroke-opacity: .95; stroke-width: 1.1; }
+.ms-dot:hover .ms-ring { fill-opacity: .95; stroke-opacity: 1; }
+.ms-dot:hover .ms-lbl { opacity: 1; }
+.ms-dot .ms-core { fill: #8c3a28; pointer-events: none; }
+.ms-dot .ms-lbl { font-size: 12.4px; fill: #3a2c1d; stroke: #f6efdf; stroke-width: 3; paint-order: stroke; opacity: 0; transition: opacity .12s; }
+.ms-dot.is-recent .ms-lbl { opacity: .95; }
+.ms-dot:hover .ms-lbl { opacity: 1; }
+
+/* ---------- 图例帧位点 ---------- */
+.lg-dots { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
+.lg-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(43,38,34,.3); cursor: pointer; transition: background .12s, transform .12s; }
+.lg-dots i:hover { background: rgba(181,69,47,.55); }
+.lg-dots i.is-cur { background: var(--vermilion); transform: scale(1.25); }
+
 </style>
 </head>
 <body>
@@ -636,6 +654,7 @@ body.is-gene-mode #atlas { cursor: crosshair; }
         <label class="layer-chip"><input type="checkbox" id="chk-rivers" checked><span data-en="Rivers">河川</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-ghost"><span data-en="Ghost of previous era">前代轮廓</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-sites" checked><span data-en="Capitals">都城古地名</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-events"><span data-en="Milestones">史迹</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-terrain" checked><span data-en="Terrain">地形晕渲</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-graticule"><span data-en="Graticule">经纬网</span></label>
       </div>
@@ -664,7 +683,7 @@ body.is-gene-mode #atlas { cursor: crosshair; }
             <line x1="0" y1="0" x2="0" y2="6" stroke="#8d7c5c" stroke-width="1" opacity="0.28"></line>
           </pattern>
         </defs>
-        <rect id="sea-rect" x="-2400" y="-2400" width="7200" height="7200" fill="#9db7c1"></rect>
+        <rect id="sea-rect" x="-2400" y="-2400" width="7200" height="7200" fill="#93a7b3"></rect>
         <rect id="ocean-tile" x="-2400" y="-2400" width="7200" height="7200" fill="url(#ocean-weave)" pointer-events="none"></rect>
         <g id="viewport">
           <g id="gl-graticule" class="graticule"></g>
@@ -679,6 +698,7 @@ body.is-gene-mode #atlas { cursor: crosshair; }
           <g id="gl-rivers" pointer-events="none" clip-path="url(#landClip)"></g>
           <g id="gl-ghost" pointer-events="none" clip-path="url(#landClip)"></g>
           <g id="gl-quiz" pointer-events="none" clip-path="url(#landClip)"></g>
+          <g id="gl-events" clip-path="url(#landClip)"></g>
           <g id="gl-labels" pointer-events="none"></g>
           <g id="gl-markers"></g>
         </g>
@@ -737,6 +757,7 @@ body.is-gene-mode #atlas { cursor: crosshair; }
           <div class="lh-kicker"><span id="lg-stage">印度河文明</span><span id="lg-idx" class="lg-idx">1 / 28</span></div>
           <p id="lg-caption">哈拉帕成熟期</p>
           <p id="lg-years" class="lg-years">前 3300 — 前 1300</p>
+          <div class="lg-dots" id="lg-dots"></div>
         </div>
         <ul class="legend-list" id="lg-list"></ul>
         <p class="legend-note" id="lg-note"></p>
@@ -1165,6 +1186,8 @@ body.is-gene-mode #atlas { cursor: crosshair; }
     const snap = await getSnap(fid);
     if (curFrame !== fid) return;
     renderPolities(snap, frame);
+    renderMilestones(st, frame);
+    renderLegendDots(st, frame);
     updateSeat(snap, st);
     if (!opt.silent) {
       const q = new URLSearchParams(location.search);
@@ -1365,6 +1388,54 @@ body.is-gene-mode #atlas { cursor: crosshair; }
       li.addEventListener("mouseleave", () => dimExcept(null));
       li.addEventListener("click", () => highlightPolity(p.id));
       ul.appendChild(li);
+    });
+  }
+
+
+  /* ---------------- 史迹层（当前断代事件） ---------------- */
+  function renderMilestones(st, frame) {
+    const g = $("#gl-events");
+    if (!g) return;
+    const on = $("#chk-events") && $("#chk-events").checked;
+    g.innerHTML = "";
+    if (!on || !st) return;
+    const list = (st.events || []).filter(e => e.year <= frame.year + 30
+      && e.lon > BBOX[0] - 1 && e.lon < BBOX[2] + 1 && e.lat > BBOX[1] - 1 && e.lat < BBOX[3] + 1);
+    list.forEach(e => {
+      const recent = Math.abs(e.year - frame.year) <= 30;
+      const nm = LANG === "en" ? (e.site_en || e.site) : e.site;
+      const node = document.createElementNS(NS, "g");
+      node.setAttribute("class", "ms-dot" + (recent ? " is-recent" : ""));
+      node.setAttribute("transform", `translate(${proj.x(e.lon).toFixed(1)} ${proj.y(e.lat).toFixed(1)})`);
+      node.innerHTML = `<circle class="ms-ring" r="${recent ? 8 : 5}"></circle>`
+        + (recent ? `<circle class="ms-core" r="3.2"></circle>` : "");
+      node.addEventListener("mouseenter", ev => showEventTip(ev, e));
+      node.addEventListener("mousemove", moveTip);
+      node.addEventListener("mouseleave", hideTip);
+      node.addEventListener("click", () => focusSite(e));
+      g.appendChild(node);
+    });
+  }
+
+  function showEventTip(ev, e) {
+    const tip = $("#tooltip");
+    const nm = LANG === "en" ? (e.site_en || e.site) : e.site;
+    const txt = LANG === "en" ? (e.text_en || e.text) : e.text;
+    tip.innerHTML = `${fmtYear(e.year)} · ${nm}<small>${txt}</small>`;
+    tip.classList.add("on");
+    moveTip(ev);
+  }
+
+  function renderLegendDots(st, frame) {
+    const box = $("#lg-dots");
+    if (!box || !st) return;
+    box.innerHTML = "";
+    st.frames.forEach(f => {
+      const i = document.createElement("i");
+      if (f.id === frame.id) i.classList.add("is-cur");
+      i.title = `${fmtYear(f.year)} · ${(LANG === "en" && f.caption_en) ? f.caption_en : f.caption}`;
+      i.addEventListener("click", () => gotoFrame(f.id));
+      box.appendChild(i);
     });
   }
 
@@ -1926,6 +1997,7 @@ body.is-gene-mode #atlas { cursor: crosshair; }
     bindLayer("#chk-polities", v => { $("#gl-polities").style.display = v ? "" : "none"; });
     bindLayer("#chk-labels", v => { $("#gl-labels").style.display = v ? "" : "none"; });
     bindLayer("#chk-sites", v => { document.querySelectorAll("#gl-markers .site").forEach(n => n.style.display = v ? "" : "none"); });
+    bindLayer("#chk-events", () => { const st = curStage, fr = curFrame ? stageOfFrame(curFrame).frames.find(f => f.id === curFrame) : null; if (st && fr) renderMilestones(st, fr); });
     bindLayer("#chk-terrain", v => { $("#relief-img").style.display = v ? "" : "none"; $("#veil").style.display = v ? "" : "none"; });
     bindLayer("#chk-graticule", v => { $("#gl-graticule").style.display = v ? "" : "none"; });
     bindLayer("#chk-regions", v => { const el = $("#gl-regions"); if (el) el.style.display = v ? "" : "none"; });
@@ -1995,7 +2067,9 @@ body.is-gene-mode #atlas { cursor: crosshair; }
     });
 
     // 触屏：点击空白收起
-    svg.addEventListener("click", e => { if (!e.target.closest(".polity")) highlightPolity(null); });
+    svg.addEventListener("click", e => {
+      if (!e.target.closest(".polity") && !e.target.closest(".ms-dot")) highlightPolity(null);
+    });
   }
 
   function zoomAt(clientX, clientY, factor) {
