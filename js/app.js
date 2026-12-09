@@ -308,9 +308,10 @@
       return `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot}) scale(${fx} 1) translate(${(-w / 2).toFixed(1)} ${(-h / 2).toFixed(1)})" opacity="${op}">`
         + `<image href="assets/wave.png" width="${w.toFixed(0)}" height="${h.toFixed(0)}" preserveAspectRatio="none"/></g>`;
     };
-    parts.push(wavePlate(60.4, 12.6, 1360, -8, false, 0.8));
-    parts.push(wavePlate(91.8, 7.6, 1180, 7, true, 0.72));
-    parts.push(wavePlate(77.0, -0.6, 1250, 2, false, 0.62));
+    const wOp = window.innerWidth < 900 ? 0.62 : 1;
+    parts.push(wavePlate(60.4, 12.6, 1360, -8, false, 0.8 * wOp));
+    parts.push(wavePlate(91.8, 7.6, 1180, 7, true, 0.72 * wOp));
+    parts.push(wavePlate(77.0, -0.6, 1250, 2, false, 0.62 * wOp));
 
     // 海纹簇：经度、纬度、长度、振幅、倾角、行数、不透明度
     const CLUSTERS = [
@@ -492,7 +493,7 @@
       }));
       return { f, a: (x1 - x0) * (y1 - y0) };
     }).sort((p, q) => q.a - p.a);
-    const list = wide ? pick : pick.slice(0, 8);
+    const list = wide ? pick : pick.slice(0, 6);
     const boxes = [];
     list.forEach(({ f }) => {
       const nm = LANG === "en" ? (f.properties.en || f.properties.zh) : f.properties.zh;
@@ -532,14 +533,17 @@
     const maxR = transform.k >= 2.6 ? 3 : transform.k >= 1.6 ? 2 : 2;
     const used = [];
     siteBoxes = used;
+    let shown = 0;
+    const MAXS = transform.k >= 2 ? 24 : 12;
     const KIND_COLOR = { temple: "#7d3a22", city: "#3f3428", port: "#265a70" };
     SITES.slice().sort((a, b) => a.r - b.r).forEach(s => {
+      if (shown >= MAXS) return;
       if (y < s.from || y > s.to) return;
       if (s.r > maxR) return;
       if (s.lon < BBOX[0] || s.lon > BBOX[2] || s.lat < BBOX[1] || s.lat > BBOX[3]) return;
       const x = proj.x(s.lon), yy = proj.y(s.lat);
       const label = LANG === "en" ? s.en : s.zh;
-      const fs = 10.1;
+      const fs = 9.7;
       const lw = label.length * fs * (LANG === "en" ? 0.56 : 1.02);
       const box = { x: x + 5, y: yy - fs * 0.62, w: lw, h: fs * 1.1 };
       const pad = 2.4;
@@ -549,6 +553,7 @@
       const hitSite = used.some(b => !(box.x - 3 > b.x + b.w || box.x + box.w + 3 < b.x || box.y - 2 > b.y + b.h || box.y + box.h + 2 < b.y));
       if (hitSite) return;
       used.push(box);
+      shown++;
       const col = KIND_COLOR[s.kind] || "#3f3428";
       const node = document.createElementNS(NS, "g");
       node.setAttribute("class", "site " + s.kind);
@@ -1100,7 +1105,7 @@
       const lx = t.dataset.lx, ly = t.dataset.ly;
       if (lx == null) return;
       t.setAttribute("transform", `translate(${lx} ${ly}) scale(${s.toFixed(4)})`);
-      t.setAttribute("font-size", (10.1 * 0.98).toFixed(2));
+      t.setAttribute("font-size", (9.7 * 0.98).toFixed(2));
     });
     document.querySelectorAll("#gl-markers text").forEach(t => {
       const lx = t.dataset.lx, ly = t.dataset.ly;
