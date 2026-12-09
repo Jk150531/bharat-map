@@ -14,6 +14,7 @@
   let DATA = null;              // stages.json
   let FIGURES = {};             // figures.json
   let PALEO = null;             // paleo.json：旧岸线与没入海中的港口
+  let SITES = null;             // sites.json，历史地标
   let RIVERS_GEO = null;        // rivers.json，河名每帧按避让重排
   let GENE = null;              // genealogy.json（大区沿革）
   let CORR = null;              // corridors.json（商道）
@@ -346,7 +347,7 @@
     initProjection();
     buildTimelineStatic();
     applyLang();
-    const [stages, land, regions, rivers, figures, gene, corridors, paleo] = await Promise.all([
+    const [stages, land, regions, rivers, figures, gene, corridors, paleo, sites] = await Promise.all([
       fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
       fetch("data/land.json?b=" + BUILD).then(r => r.json()),
       fetch("data/regions.json?b=" + BUILD).then(r => r.json()).catch(() => null),
@@ -354,7 +355,8 @@
       fetch("data/figures.json?b=" + BUILD).then(r => r.json()).catch(() => null),
       fetch("data/genealogy.json?b=" + BUILD).then(r => r.json()).catch(() => null),
       fetch("data/corridors.json?b=" + BUILD).then(r => r.json()).catch(() => null),
-      fetch("data/paleo.json?b=" + BUILD).then(r => r.json()).catch(() => null)
+      fetch("data/paleo.json?b=" + BUILD).then(r => r.json()).catch(() => null),
+      fetch("data/sites.json?b=" + BUILD).then(r => r.json()).catch(() => null)
     ]);
     DATA = stages;
     LAND = land;
@@ -362,6 +364,7 @@
     GENE = gene || null;
     CORR = corridors || null;
     PALEO = paleo || null;
+    SITES = (sites && sites.sites) || [];
     REGIONS = regions;
     CONTENT_BOX = computeContentBox(land.geometry);
     fitView();
@@ -467,6 +470,108 @@
     "Mahäna Nadï": "默哈讷迪河", "Chambal": "昌巴尔河", "Amu  Darya": "阿姆河", "Helmand": "赫尔曼德河",
     "Tarim": "塔里木河", "Yarlung": "雅鲁藏布江", "Salween": "萨尔温江", "Ayeyarwady": "伊洛瓦底江"
   };
+
+  /* 历史大区名：缩小时只放最大的十几个，放大后全出（与国名不同层，补历史地理细节） */
+  let lastRegionWide = null;
+  let siteBoxes = [];
+  function renderRegionNames() {
+    const g = $("#gl-region-labels");
+    if (!g || !REGIONS || !REGIONS.features) return;
+    g.innerHTML = "";
+    const wide = transform.k >= 1.8;
+    lastRegionWide = wide;
+    const pick = REGIONS.features.map(f => {
+      const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+      let x0 = 999, x1 = -999, y0 = 999, y1 = -999;
+      polys.forEach(poly => poly[0].forEach(pt => {
+        if (pt[0] < x0) x0 = pt[0];
+        if (pt[0] > x1) x1 = pt[0];
+        if (pt[1] < y0) y0 = pt[1];
+        if (pt[1] > y1) y1 = pt[1];
+      }));
+      return { f, a: (x1 - x0) * (y1 - y0) };
+    }).sort((p, q) => q.a - p.a);
+    const list = wide ? pick : pick.slice(0, 8);
+    const boxes = [];
+    list.forEach(({ f }) => {
+      const nm = LANG === "en" ? (f.properties.en || f.properties.zh) : f.properties.zh;
+      if (!nm) return;
+      const c = regionCentroid(f);
+      const x = proj.x(c[0]), y = proj.y(c[1]);
+      const fs = 10.0;
+      const lw = nm.length * fs * (LANG === "en" ? 0.56 : 1.02);
+      const box = { x: x - lw / 2, y: y - fs * 0.6, w: lw, h: fs * 1.1 };
+      const pad = 3;
+      const hitBig = (labelBoxes || []).some(b => b.h > 16 && !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
+      if (hitBig) return;
+      const hitSite = (siteBoxes || []).some(b => !(box.x - 3 > b.x + b.w || box.x + box.w + 3 < b.x || box.y - 2 > b.y + b.h || box.y + box.h + 2 < b.y));
+      if (hitSite) return;
+      const hitSelf = boxes.some(b => !(box.x - 4 > b.x + b.w || box.x + box.w + 4 < b.x || box.y - 3 > b.y + b.h || box.y + box.h + 3 < b.y));
+      if (hitSelf) return;
+      boxes.push(box);
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("class", "region-lbl");
+      t.dataset.lx = x.toFixed(1); t.dataset.ly = y.toFixed(1);
+      t.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      t.setAttribute("font-size", fs.toFixed(1));
+      t.setAttribute("text-anchor", "middle");
+      t.textContent = nm;
+      g.appendChild(t);
+    });
+  }
+
+  /* 历史地标：圣迹 / 商城 / 港口，按断代年份区间出现 */
+  function renderSites(frame) {
+    const g = $("#gl-sites");
+    if (!g) return;
+    g.innerHTML = "";
+    const on = $("#chk-sites") && $("#chk-sites").checked;
+    if (!on || !SITES || !SITES.length || !frame) return;
+    const y = frame.year;
+    const maxR = transform.k >= 2.6 ? 3 : transform.k >= 1.6 ? 2 : 2;
+    const used = [];
+    siteBoxes = used;
+    const KIND_COLOR = { temple: "#7d3a22", city: "#3f3428", port: "#265a70" };
+    SITES.slice().sort((a, b) => a.r - b.r).forEach(s => {
+      if (y < s.from || y > s.to) return;
+      if (s.r > maxR) return;
+      if (s.lon < BBOX[0] || s.lon > BBOX[2] || s.lat < BBOX[1] || s.lat > BBOX[3]) return;
+      const x = proj.x(s.lon), yy = proj.y(s.lat);
+      const label = LANG === "en" ? s.en : s.zh;
+      const fs = 10.1;
+      const lw = label.length * fs * (LANG === "en" ? 0.56 : 1.02);
+      const box = { x: x + 5, y: yy - fs * 0.62, w: lw, h: fs * 1.1 };
+      const pad = 2.4;
+      // 只避让大号国名（小国名压得住，不至于把地名全挤跑）
+      const hitLbl = (labelBoxes || []).some(b => b.h > 16 && !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
+      if (hitLbl) return;
+      const hitSite = used.some(b => !(box.x - 3 > b.x + b.w || box.x + box.w + 3 < b.x || box.y - 2 > b.y + b.h || box.y + box.h + 2 < b.y));
+      if (hitSite) return;
+      used.push(box);
+      const col = KIND_COLOR[s.kind] || "#3f3428";
+      const node = document.createElementNS(NS, "g");
+      node.setAttribute("class", "site " + s.kind);
+      node.innerHTML = `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="${s.kind === "temple" ? 2.4 : 2.1}" fill="${col}" fill-opacity=".8" stroke="#f7f0e0" stroke-width=".9" style="pointer-events:auto;cursor:help"/>`
+        + `<text data-lx="${(x + 5).toFixed(1)}" data-ly="${(yy + 3.1).toFixed(1)}" transform="translate(${(x + 5).toFixed(1)} ${(yy + 3.1).toFixed(1)})" font-size="${fs}" fill="${col}" fill-opacity=".88" stroke="#f8f2e4" stroke-width="2.9" paint-order="stroke">${label}</text>`;
+      node.querySelector("text").dataset.base = box.x.toFixed(1);
+      const KIND_ZH = { temple: "圣迹", city: "名城", port: "海港" };
+      const KIND_EN = { temple: "Shrine", city: "City", port: "Port" };
+      const kin = LANG === "en" ? KIND_EN[s.kind] : KIND_ZH[s.kind];
+      const span = LANG === "en"
+        ? `${s.from < 0 ? -s.from + " BCE" : s.from + " CE"} — ${s.to} CE`
+        : `${s.from < 0 ? "前" + (-s.from) : s.from} — ${s.to}`;
+      node.addEventListener("mouseenter", ev => {
+        const tip = $("#tooltip");
+        if (!tip) return;
+        tip.innerHTML = `${LANG === "en" ? s.en : s.zh}<small>${kin} · ${span}</small>`;
+        tip.classList.add("on");
+        moveTip(ev);
+      });
+      node.addEventListener("mousemove", moveTip);
+      node.addEventListener("mouseleave", hideTip);
+      g.appendChild(node);
+    });
+  }
 
   function renderRiverLabels() {
     const g = $("#gl-rivers");
@@ -957,6 +1062,8 @@
     });
 
     renderLabels(snap, totalArea);
+    renderSites(curFrameObj());
+    renderRegionNames();
     renderRiverLabels();
     applyLabelScale(true);
     updateScaleBar(true);
@@ -981,11 +1088,21 @@
       if (lx == null) return;
       t.setAttribute("transform", `translate(${lx} ${ly}) scale(${s.toFixed(4)})`);
     });
+    document.querySelectorAll("#gl-sites text").forEach(t => {
+      const lx = t.dataset.lx, ly = t.dataset.ly;
+      if (lx == null) return;
+      t.setAttribute("transform", `translate(${lx} ${ly}) scale(${s.toFixed(4)})`);
+      t.setAttribute("font-size", (10.1 * 0.98).toFixed(2));
+    });
     document.querySelectorAll("#gl-markers text").forEach(t => {
       const lx = t.dataset.lx, ly = t.dataset.ly;
       if (lx == null) return;
       t.setAttribute("transform", `translate(${lx} ${ly}) scale(${s.toFixed(4)})`);
     });
+    if (lastRegionWide !== null && (k >= 1.8) !== lastRegionWide) {
+      clearTimeout(renderRegionNames._t);
+      renderRegionNames._t = setTimeout(() => renderRegionNames(), 170);
+    }
     const sd = Math.pow(k, -0.8);
     document.querySelectorAll("#gl-markers circle").forEach(c => {
       if (c.dataset.br) c.setAttribute("r", (parseFloat(c.dataset.br) * sd).toFixed(2));
@@ -1846,7 +1963,7 @@
         clearTimeout(renderLabels._t);
         renderLabels._t = setTimeout(() => {
           const snap = snapCache.get(curFrame);
-          if (snap) renderLabels(snap);
+          if (snap) { renderLabels(snap); applyLabelScale(true); renderSites(curFrameObj()); renderRegionNames(); }
         }, 180);
       }
     }
@@ -2145,7 +2262,7 @@
     const bindLayer = (id, fn) => { const el = $(id); if (el) el.addEventListener("change", () => fn(el.checked)); };
     bindLayer("#chk-polities", v => { $("#gl-polities").style.display = v ? "" : "none"; });
     bindLayer("#chk-labels", v => { $("#gl-labels").style.display = v ? "" : "none"; });
-    bindLayer("#chk-sites", v => { document.querySelectorAll("#gl-markers .site").forEach(n => n.style.display = v ? "" : "none"); });
+    bindLayer("#chk-sites", () => renderSites(curFrameObj()));
     bindLayer("#chk-corridors", v => { const el = $("#gl-corridors"); if (el) el.style.display = v ? "" : "none"; });
     bindLayer("#chk-events", () => { const st = curStage, fr = curFrame ? stageOfFrame(curFrame).frames.find(f => f.id === curFrame) : null; if (st && fr) renderMilestones(st, fr); });
     bindLayer("#chk-terrain", v => { $("#relief-img").style.display = v ? "" : "none"; $("#veil").style.display = v ? "" : "none"; });
