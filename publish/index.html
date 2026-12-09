@@ -152,6 +152,13 @@ ul { list-style: none; }
   background: radial-gradient(125% 95% at 50% 44%, rgba(255,251,240,0) 52%, rgba(58,48,34,.13) 100%);
 }
 #atlas { display: block; width: 100%; height: 100%; will-change: transform; backface-visibility: hidden; }
+#atlas.is-fly { transition: transform .46s cubic-bezier(.22, .68, .25, 1); }
+.polity.is-flash path { stroke: #a63f2e; stroke-width: 2.4; stroke-opacity: .9; animation: atFlash 2.4s ease-out forwards; }
+@keyframes atFlash {
+  0% { stroke-opacity: .95; }
+  60% { stroke-opacity: .55; }
+  100% { stroke-opacity: 0; }
+}
 #relief-img { filter: saturate(.8) hue-rotate(-8deg) brightness(1.04) contrast(1.12); }
 #veil { pointer-events: none; }
 .graticule { opacity: .15; }
@@ -364,6 +371,7 @@ html[lang="en"] #lg-caption { letter-spacing: 0; }
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .figure-list .fig-name { font-family: var(--serif-stack); font-size: 13px; font-weight: 600; color: var(--text-main); letter-spacing: .02em; }
+.figure-list li { cursor: pointer; }
 .figure-list li.is-now { background: rgba(181, 69, 47, .07); box-shadow: inset 2px 0 0 var(--vermilion); }
 .figure-list li.is-now .fig-name { color: var(--vermilion); }
 .figure-list em { display: block; margin-top: 2px; font-style: normal; font-size: 11.6px; line-height: 1.72; color: var(--text-secondary); }
@@ -2763,6 +2771,7 @@ body.is-gene-mode #atlas { cursor: crosshair; }
     }));
   }
 
+  let pendingFigure = null;
   function renderFigures(st) {
     const ul = $("#p-figures");
     if (!ul) return;
@@ -2773,10 +2782,55 @@ body.is-gene-mode #atlas { cursor: crosshair; }
       const nm = LANG === "en" ? (f.en || f.name) : f.name;
       const nt = LANG === "en" ? (f.note_en || f.en_note || f.note) : f.note;
       li.innerHTML = `<b>${fmtYear(f.y)}</b><span class="fig-txt"><span class="fig-name">${nm}</span><em>${nt}</em></span>`;
+      li.dataset.y = f.y;
+      li.title = LANG === "en" ? "Jump to this year" : "跳到这一年";
+      li.addEventListener("click", () => {
+        ul.querySelectorAll("li.is-now").forEach(x => x.classList.remove("is-now"));
+        li.classList.add("is-now");
+        pendingFigure = f.name;
+        // 人物取「年份最近」的帧，比「不晚于该年」更贴近直觉
+        if (!frameOrder.length) computeFrameOrder();
+        let t = frameOrder[0];
+        frameOrder.forEach(it => {
+          if (Math.abs(it.frame.year - f.y) < Math.abs(t.frame.year - f.y)) t = it;
+        });
+        if (t && t.frame.id !== curFrame) gotoFrame(t.frame.id);
+      });
       ul.appendChild(li);
     });
+    if (pendingFigure) {
+      const hit = Array.from(ul.querySelectorAll("li")).find(li => {
+        const n = li.querySelector(".fig-name");
+        return n && n.textContent === (LANG === "en" ? (list.find(x => x.name === pendingFigure) || {}).en || pendingFigure : pendingFigure)
+          || (n && n.textContent === pendingFigure);
+      });
+      if (hit) {
+        hit.classList.add("is-now");
+        hit.scrollIntoView({ block: "nearest" });
+        pendingFigure = null;
+      }
+    }
     const sec = $("#figure-section");
     if (sec) sec.style.display = list.length ? "" : "none";
+  }
+
+  let atFlashTimer = null;
+  function highlightPolityAt(lon, lat) {
+    const g = $("#gl-polities");
+    if (!g) return;
+    g.querySelectorAll(".polity.is-flash").forEach(n => n.classList.remove("is-flash"));
+    const nodes = g.querySelectorAll(".polity");
+    let hit = null;
+    nodes.forEach(n => {
+      const p = (snapCache.get(curFrame) || {}).polities || [];
+      const item = p.find(x => x.id === n.dataset.id);
+      if (!item) return;
+      if (pointInGeom(lon, lat, item.geom)) hit = n;
+    });
+    if (!hit) return;
+    hit.classList.add("is-flash");
+    clearTimeout(atFlashTimer);
+    atFlashTimer = setTimeout(() => hit.classList.remove("is-flash"), 2400);
   }
 
   function focusSite(e) {
@@ -2789,15 +2843,23 @@ body.is-gene-mode #atlas { cursor: crosshair; }
       <circle cx="${cx}" cy="${cy}" r="3.2" fill="#a63f2e" stroke="#fdf4e0" stroke-width="1.2"/>
       <text x="${cx}" y="${cy - 10}" font-size="11" text-anchor="middle" fill="#241c12" stroke="#f3e9d2" stroke-width="2.6" paint-order="stroke">${e.site}</text>`;
     g.appendChild(marker);
-    // 平移使点居中（以当前视口中心为准，竖屏也正确）
+    // 平移使点居中（以当前视口中心为准，竖屏也正确），带缓动推过去
     const { r, vb, sc } = vbBox();
-    const k = Math.max(transform.k, 1.25);
+    const k = Math.max(transform.k, 1.6);
+    const stage = $("#atlas");
     transform = {
       k,
       x: r.width / 2 - (cx - vb.x) * sc * k,
       y: r.height / 2 - (cy - vb.y) * sc * k
     };
+    if (stage) {
+      stage.classList.add("is-fly");
+      clearTimeout(focusSite._t);
+      focusSite._t = setTimeout(() => stage.classList.remove("is-fly"), 520);
+    }
     applyTransform();
+    // 落点处若属某政权，闪一下它的边界
+    highlightPolityAt(e.lon, e.lat);
   }
 
   /* ---------------- 缩放和平移 ---------------- */

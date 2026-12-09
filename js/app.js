@@ -1477,25 +1477,32 @@
 
 
   /* ---------------- 坐标换算（transform.x/y 为 CSS 像素，k 为缩放） ---------------- */
-  function vbBox() {
+  // #atlas 用 preserveAspectRatio="xMidYMid meet"，viewBox 比与元素比不一致时内容居中留白。
+  // 所有「图坐标 → 屏幕」换算必须按 meet 规则算 s 与 ox/oy，否则竖屏会整体偏。
+  function viewGeom() {
     const svg = $("#atlas");
-    // 用未变换的容器取布局盒：变换只作用在 #svg-stage-wrap 上
-    const r = ($("#svg-stage-wrap") || svg).getBoundingClientRect();
     const vb = svg.viewBox.baseVal;
-    const sc = (svg.clientWidth || r.width) / (vb.width || 1);
-    return { r, vb, sc };
+    const W = svg.clientWidth || 1, H = svg.clientHeight || 1;
+    const s = Math.min(W / (vb.width || 1), H / (vb.height || 1));
+    const ox = (W - vb.width * s) / 2, oy = (H - vb.height * s) / 2;
+    const r = ($("#svg-stage-wrap") || svg).getBoundingClientRect();
+    return { svg, vb, W, H, s, ox, oy, r };
+  }
+  function vbBox() {
+    const g = viewGeom();
+    return { r: g.r, vb: g.vb, sc: g.s, ox: g.ox, oy: g.oy, W: g.W, H: g.H };
   }
   function screenToMap(clientX, clientY) {
-    const { r, vb, sc } = vbBox();
-    const px = ((clientX - r.left) - transform.x) / (transform.k * sc);
-    const py = ((clientY - r.top) - transform.y) / (transform.k * sc);
+    const { r, vb, sc, ox, oy } = vbBox();
+    const px = ((clientX - r.left) - transform.x) / (transform.k * sc) - ox / sc;
+    const py = ((clientY - r.top) - transform.y) / (transform.k * sc) - oy / sc;
     return [px + vb.x, py + vb.y];
   }
   function mapToScreen(mx, my) {
-    const { r, vb, sc } = vbBox();
+    const { r, vb, sc, ox, oy } = vbBox();
     return {
-      x: r.left + (mx - vb.x) * sc * transform.k + transform.x,
-      y: r.top + (my - vb.y) * sc * transform.k + transform.y
+      x: r.left + (ox + (mx - vb.x) * sc) * transform.k + transform.x,
+      y: r.top + (oy + (my - vb.y) * sc) * transform.k + transform.y
     };
   }
 
@@ -1759,6 +1766,23 @@
     atFlashTimer = setTimeout(() => hit.classList.remove("is-flash"), 2400);
   }
 
+  let cameraLockUntil = 0;
+  function animateCamera(target, dur) {
+    cancelAnimationFrame(animateCamera._raf || 0);
+    const from = { k: transform.k, x: transform.x, y: transform.y };
+    const t0 = performance.now();
+    const ease = p => (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+    const step = () => {
+      const p = Math.min(1, (performance.now() - t0) / Math.max(1, dur));
+      const e = ease(p);
+      transform.k = from.k + (target.k - from.k) * e;
+      transform.x = from.x + (target.x - from.x) * e;
+      transform.y = from.y + (target.y - from.y) * e;
+      applyTransform();
+      if (p < 1) animateCamera._raf = requestAnimationFrame(step);
+    };
+    step();
+  }
   function focusSite(e) {
     if (!e) return;
     const g = $("#gl-markers");
@@ -1769,21 +1793,28 @@
       <circle cx="${cx}" cy="${cy}" r="3.2" fill="#a63f2e" stroke="#fdf4e0" stroke-width="1.2"/>
       <text x="${cx}" y="${cy - 10}" font-size="11" text-anchor="middle" fill="#241c12" stroke="#f3e9d2" stroke-width="2.6" paint-order="stroke">${e.site}</text>`;
     g.appendChild(marker);
-    // 平移使点居中（以当前视口中心为准，竖屏也正确），带缓动推过去
-    const { r, vb, sc } = vbBox();
+    // 平移使点居中：必须用「布局尺寸」clientWidth/Height，
+    // 不能用 getBoundingClientRect —— #svg-stage-wrap 自身带 transform，rect 会随缩放漂移
+    const geo = viewGeom();
     const k = Math.max(transform.k, 1.6);
-    const stage = $("#atlas");
+    const stage = geo.svg;
+    // 竖屏抽屉盖住下半屏时，把点放到「露出的那块地图」的中心，而不是整屏中心
+    let visH = geo.H;
+    const paneEl = $("#chronicle-pane");
+    if (geo.W < 760 && paneEl) {
+      const pr = paneEl.getBoundingClientRect();
+      const openTop = pr.top - geo.r.top;
+      if (openTop > 160 && openTop < geo.H - 40) visH = openTop;
+    }
     transform = {
       k,
-      x: r.width / 2 - (cx - vb.x) * sc * k,
-      y: r.height / 2 - (cy - vb.y) * sc * k
+      x: geo.W / 2 - (geo.ox + (cx - geo.vb.x) * geo.s) * k,
+      y: visH / 2 - (geo.oy + (cy - geo.vb.y) * geo.s) * k
     };
-    if (stage) {
-      stage.classList.add("is-fly");
-      clearTimeout(focusSite._t);
-      focusSite._t = setTimeout(() => stage.classList.remove("is-fly"), 520);
-    }
-    applyTransform();
+    cameraLockUntil = Date.now() + 1000;
+    // Chrome 对 SVG 根元素的 CSS transform transition 不稳（此处实测完全不生效），
+    // 改为 rAF 逐帧插值，配合 applyTransform 直写内联样式，任何浏览器都能看到推进过程。
+    animateCamera(transform, 460);
     // 落点处若属某政权，闪一下它的边界
     highlightPolityAt(e.lon, e.lat);
   }
@@ -1857,7 +1888,7 @@
     const k = transform.k;
 
     // 当前可见范围（viewBox 坐标）
-    const vx = vb.x + (0 - transform.x) / (sc * k);
+    const vx = vb.x - ox / sc + (0 - transform.x) / (sc * k);
     const vy = vb.y + (0 - transform.y) / (sc * k);
     const vw = rect.width / (sc * k);
     const vh = rect.height / (sc * k);
@@ -1970,9 +2001,11 @@
     return nbox;
   }
 
+  let camRect = null;
   function clampTransform() {
     // 以「真实图面」为界：k=1 居中不动，k>1 只能拖到图边，绝不拖出图外
-    const f = $("#svg-stage-wrap").getBoundingClientRect();
+    // 拖动/捏合期间复用缓存尺寸，避免每帧强制同步布局（layout thrash）
+    const f = camRect || $("#svg-stage-wrap").getBoundingClientRect();
     const W = f.width || 1, H = f.height || 1;
     const b = naturalBox();
     const k = transform.k;
@@ -2090,15 +2123,16 @@
       const pts = [...pointers.values()];
       const a = pts[0], b = pts[1];
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      const { r, vb, sc } = vbBox();
+      const { r, vb, sc, ox, oy } = vbBox();
       pinch = {
         d0: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
         k0: transform.k,
-        cx: (mx - r.left - transform.x) / (transform.k * sc) + vb.x,
-        cy: (my - r.top - transform.y) / (transform.k * sc) + vb.y
+        cx: (mx - r.left - transform.x) / (transform.k * sc) - ox / sc + vb.x,
+        cy: (my - r.top - transform.y) / (transform.k * sc) - oy / sc + vb.y
       };
       drag = null; pending = null;
       if (glide) { cancelAnimationFrame(glide); glide = 0; }
+      cancelAnimationFrame(animateCamera._raf || 0);
       markMoving();
     }
 
@@ -2109,6 +2143,7 @@
       if (pointers.size === 2) { pinchStart(); svg.classList.add("dragging"); return; }
       if (pointers.size > 2) return;
       svgRect = svg.getBoundingClientRect();
+      camRect = $("#svg-stage-wrap").getBoundingClientRect();
       if (glide) { cancelAnimationFrame(glide); glide = 0; }
       const base = { x: e.clientX, y: e.clientY, tx: transform.x, ty: transform.y, moved: 0, t: performance.now(), vx: 0, vy: 0 };
       if (e.target.closest(".polity") || e.target.closest(".ms-dot")) drag = base;
@@ -2125,11 +2160,11 @@
         const a = pts[0], b = pts[1];
         const d = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
         const k = Math.max(1, Math.min(6, pinch.k0 * (d / pinch.d0)));
-        const { r, vb, sc } = vbBox();
+        const { r, vb, sc, ox, oy } = vbBox();
         const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
         pending = {
-          x: (mx - r.left) - (pinch.cx - vb.x) * sc * k,
-          y: (my - r.top) - (pinch.cy - vb.y) * sc * k,
+          x: (mx - r.left) - (ox + (pinch.cx - vb.x) * sc) * k,
+          y: (my - r.top) - (oy + (pinch.cy - vb.y) * sc) * k,
           k
         };
         markMoving();
@@ -2155,7 +2190,7 @@
       if (pointers.size < 2) pinch = null;
       if (pointers.size > 0) return;             // 还有手指按着，继续
       const wasDrag = drag;
-      drag = null; svgRect = null;
+      drag = null; svgRect = null; camRect = null;
       if (pointers.size === 1) {
         const p = [...pointers.values()][0];
         drag = { x: p.x, y: p.y, tx: transform.x, ty: transform.y, moved: 0, pan: true, lastX: p.x, lastY: p.y, t: performance.now(), vx: 0, vy: 0 };
@@ -2416,7 +2451,12 @@
     });
     railWrap.addEventListener("pointerleave", () => $("#scrubber-Bubble").classList.remove("is-on"));
 
-    window.addEventListener("resize", () => { nbox = null; fitView(); labelBoxes = []; });
+    window.addEventListener("resize", () => {
+      nbox = null; labelBoxes = [];
+      // 聚焦飞行后 1s 内忽略 resize（手机抽屉开合会触发 body 滚动条变化，冲掉飞行结果）
+      if (Date.now() < cameraLockUntil) return;
+      fitView();
+    });
 
     $("#btn-panel").addEventListener("click", () => {
       if (window.matchMedia("(max-width: 900px)").matches) $("#workspace-body").classList.toggle("pane-open");

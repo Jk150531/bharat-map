@@ -31,6 +31,13 @@
    "en_note": "Rival sage of the Rigveda, credited with the Gayatri verse"
   },
   {
+   "y": -1200,
+   "name": "婆私吒",
+   "en": "Vasishtha",
+   "note": "《梨俱吠陀》第七卷的家族诗人，与众友仙争胜，传为祭火之主",
+   "en_note": "Family poet of Rigveda VII, rival of Vishvamitra and master of the sacred fire"
+  },
+  {
    "y": -1000,
    "name": "祭皮衣仙",
    "en": "Yajnavalkya",
@@ -241,6 +248,13 @@
  ],
  "tripartite": [
   {
+   "y": 756,
+   "name": "克里希那一世",
+   "en": "Krishna I",
+   "note": "拉施特拉库塔之王，于埃洛拉凿凯拉萨神庙，整山开龛",
+   "en_note": "Rashtrakuta king who carved the Kailasa temple out of a single rock at Ellora"
+  },
+  {
    "y": 770,
    "name": "达摩波罗",
    "en": "Dharmapala",
@@ -431,6 +445,13 @@
    "en": "Bahadur Shah Zafar",
    "note": "末代莫卧儿，被推为起义共主，流放仰光",
    "en_note": "Last Mughal, acclaimed by the rebels, exiled to Rangoon"
+  },
+  {
+   "y": 1881,
+   "name": "提拉克",
+   "en": "Bal Gangadhar Tilak",
+   "note": "办《狮报》《马拉塔报》，倡「自治即我权」，开民衆动员之风",
+   "en_note": "Editor and agitator who made 'Swaraj is my birthright' a mass slogan"
   },
   {
    "y": 1885,
