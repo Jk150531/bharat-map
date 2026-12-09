@@ -2325,7 +2325,9 @@ body.is-gene-mode #atlas { cursor: crosshair; }
     const t = $("#bubble-text");
     const stageName = st ? (LANG === "en" ? st.en : st.zh) : "";
     const ys = LANG === "en" ? (y < 0 ? `${-y} BCE` : `${y} CE`) : fmtYear(y);
-    if (t) t.textContent = stageName ? `${ys} · ${stageName}` : ys;
+    const sh = v => (LANG === "en" ? (v < 0 ? `${-v} BCE` : `${v} CE`) : (v < 0 ? `前${-v}` : `${v}`));
+    const span = st ? `${sh(st.from)}—${sh(st.to)}` : "";
+    if (t) t.textContent = stageName ? `${ys} · ${stageName}（${span}）` : ys;
   }
 
   function curFrameObj() {
@@ -3308,7 +3310,7 @@ body.is-gene-mode #atlas { cursor: crosshair; }
     svg.addEventListener("wheel", e => {
       e.preventDefault();
       markMoving();
-      zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.15 : 0.87, svgRect || svg.getBoundingClientRect());
+      zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.15 : 0.87, $("#svg-stage-wrap").getBoundingClientRect());
     }, { passive: false });
 
     // ---- 存图：把当前视野连同题签导出成 PNG ----
@@ -3579,8 +3581,7 @@ body.is-gene-mode #atlas { cursor: crosshair; }
   }
 
   function zoomAt(clientX, clientY, factor, rect) {
-    const svg = $("#atlas");
-    rect = rect || svg.getBoundingClientRect();
+    rect = rect || ($("#svg-stage-wrap") || $("#atlas")).getBoundingClientRect();
     const u = clientX - rect.left, v = clientY - rect.top;
     const k2 = Math.max(1, Math.min(6, transform.k * factor));
     // 保持指针下的内容点不动
@@ -3724,6 +3725,19 @@ body.is-gene-mode #atlas { cursor: crosshair; }
     return idx;
   }
 
+  function curYear() {
+    const st = stageOfFrame(curFrame);
+    const fr = st ? st.frames.find(x => x.id === curFrame) : null;
+    return fr ? fr.year : 0;
+  }
+  function midPointOfLine(geom) {
+    if (!geom) return null;
+    const line = geom.type === "LineString" ? geom.coordinates
+      : geom.type === "MultiLineString" ? geom.coordinates[0] : null;
+    if (!line || !line.length) return null;
+    const m = line[Math.floor(line.length / 2)];
+    return [m[0], m[1]];
+  }
   async function doSearch(e) {
     const q = e.target.value.trim().toLowerCase();
     const ul = $("#search-results");
@@ -3772,12 +3786,29 @@ body.is-gene-mode #atlas { cursor: crosshair; }
         hits.push({ label: LANG === "en" ? (f.en || f.name) : f.name, sub: `${fmtYear(f.y)} · ${LANG === "en" ? "figure" : "人物"}`, kind: "figure", f, fid: tf ? tf.frame.id : null });
       });
     });
+    // 圣迹地名
+    (SITES || []).forEach(st => {
+      if (((st.zh || "") + " " + (st.en || "")).toLowerCase().includes(q)) {
+        const tf = frameForYear(st.from);
+        hits.push({ label: LANG === "en" ? st.en : st.zh, sub: `${fmtYear(st.from)} — ${fmtYear(st.to)} · ${LANG === "en" ? "site" : "圣迹"}`, kind: "site", st, fid: tf ? tf.frame.id : null });
+      }
+    });
+    // 河川
+    ((RIVERS_GEO && RIVERS_GEO.features) || []).forEach(r => {
+      const en = (r.properties && r.properties.name) || "";
+      const zh = (RIVER_ZH && RIVER_ZH[en]) || "";
+      if (!en && !zh) return;
+      if (!(en + " " + zh).toLowerCase().includes(q)) return;
+      const mid = midPointOfLine(r.geometry);
+      if (!mid) return;
+      hits.push({ label: LANG === "en" ? en : (zh || en), sub: `${LANG === "en" ? "river" : "河川"} · ${fmtYear(curYear())}`, kind: "river", name: LANG === "en" ? en : (zh || en), lon: mid[0], lat: mid[1] });
+    });
     // 旧岸古港
     if (PALEO && PALEO.sites) PALEO.sites.forEach(pt => {
       if (((pt.zh || "") + (pt.en || "") + " " + (pt.zh_note || "")).toLowerCase().includes(q))
         hits.push({ label: LANG === "en" ? pt.en : pt.zh, sub: `${LANG === "en" ? "Old port" : "古港"} · ${fmtYear(pt.year)}`, kind: "paleo", pt });
     });
-    const PRI = { year: -1, polityjump: 0, stage: 1, frame: 2, figure: 3, polity: 4, paleo: 5, event: 6 };
+    const PRI = { year: -1, polityjump: 0, stage: 1, frame: 2, figure: 3, site: 4, river: 5, polity: 6, paleo: 7, event: 8 };
     hits.sort((a, b) => (PRI[a.kind] ?? 9) - (PRI[b.kind] ?? 9));
     if (!hits.length) { ul.innerHTML = `<li class="empty">${T[LANG].empty}</li>`; return; }
     hits.slice(0, 30).forEach(h => {
@@ -3790,6 +3821,13 @@ body.is-gene-mode #atlas { cursor: crosshair; }
         else if (h.kind === "stage") gotoFrame(h.s.frames[0].id);
         else if (h.kind === "event") { gotoFrame(h.fid); focusSite(h.ev); }
         else if (h.kind === "polity") highlightPolity(h.id);
+        else if (h.kind === "site") {
+          const go = h.fid ? gotoFrame(h.fid) : Promise.resolve();
+          go.then(() => focusSite({ lon: h.st.lon, lat: h.st.lat, site: LANG === "en" ? h.st.en : h.st.zh }));
+        }
+        else if (h.kind === "river") {
+          focusSite({ lon: h.lon, lat: h.lat, site: h.name });
+        }
         else if (h.kind === "paleo") {
           const cb = $("#chk-paleo"); if (cb && !cb.checked) { cb.checked = true; $("#gl-paleo").style.display = ""; fadePaleo(0); }
           const st = stageOfFrame(curFrame), fr = st ? st.frames.find(x => x.id === curFrame) : null;

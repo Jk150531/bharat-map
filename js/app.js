@@ -145,7 +145,7 @@
     if (portrait0) {
       // 竖屏：取 68–96°E 这条主带，既不把信德、阿萨姆切到界外，也不留大片空海
       const coreW = proj.x(96.6) - proj.x(67.4);
-      W = Math.min(cw * (1 + padX * 2), coreW);
+      W = Math.min(cw * (1 + padX * 2), coreW * 1.06);
       H = W / aspect;
     } else if (W < cw * (1 + padX * 2)) { W = cw * (1 + padX * 2); H = W / aspect; }
 
@@ -156,7 +156,7 @@
     let x0 = ccx - W * (0.5 - bias);
     if (portrait) x0 = (proj.x(67.4) + proj.x(96.6)) / 2 - W / 2;
     let y0 = Math.max(-proj.H * .1, ccy - H / 2);
-    if (portrait) y0 = Math.max(-proj.H * .1, ccy - H * 0.545);
+    if (portrait) y0 = Math.max(-proj.H * .1, ccy - H * 0.50);
     svg.setAttribute("viewBox", `${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
     viewScale = (r.width || W) / W;
     nbox = null;
@@ -780,6 +780,14 @@
     updateSeat(snap, st);
     renderStats(st, snap);
     if (!opt.silent) {
+      // 换帧时地图各层很轻地浮上来，和右栏一起呼吸，避免硬切
+      ["#gl-polities", "#gl-labels", "#gl-region-labels", "#gl-sites"].forEach(sel => {
+        const el = $(sel);
+        if (!el) return;
+        el.classList.remove("frame-in");
+        void el.getBoundingClientRect();
+        el.classList.add("frame-in");
+      });
       const q = new URLSearchParams(location.search);
       q.set("f", fid); q.delete("year");
       history.replaceState(null, "", "?" + q.toString());

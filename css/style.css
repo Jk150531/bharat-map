@@ -734,3 +734,8 @@ body.is-gene-mode #atlas { cursor: crosshair; }
 /* 位移缩放在合成层完成，拖动不再逐帧重绘整幅 SVG */
 #atlas { will-change: transform; backface-visibility: hidden; }
 #atlas.dragging { cursor: grabbing; }
+
+/* 换帧：地图图层轻微浮起（只在不播放时触发） */
+@keyframes frameIn { from { opacity: .18; } to { opacity: 1; } }
+#gl-polities.frame-in, #gl-labels.frame-in,
+#gl-region-labels.frame-in, #gl-sites.frame-in { animation: frameIn .30s ease both; }
