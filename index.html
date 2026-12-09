@@ -79,6 +79,7 @@
         <label class="layer-chip"><input type="checkbox" id="chk-labels" checked><span data-en="Names">国名</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-regions" checked><span data-en="Regions">大区界线</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-rivers" checked><span data-en="Rivers">河川</span></label>
+        <label class="layer-chip"><input type="checkbox" id="chk-ghost"><span data-en="Ghost of previous era">前代轮廓</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-sites" checked><span data-en="Capitals">都城古地名</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-terrain" checked><span data-en="Terrain">地形晕渲</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-graticule"><span data-en="Graticule">经纬网</span></label>
@@ -121,6 +122,7 @@
           <g id="gl-polities"></g>
           <g id="gl-regions" pointer-events="none"></g>
           <g id="gl-rivers" pointer-events="none" clip-path="url(#landClip)"></g>
+          <g id="gl-ghost" pointer-events="none" clip-path="url(#landClip)"></g>
           <g id="gl-labels" pointer-events="none"></g>
           <g id="gl-markers"></g>
         </g>
@@ -230,6 +232,14 @@
     <button id="step-next" class="step-nav-btn" type="button" title="下一历史阶段（→）" aria-label="下一历史阶段">›</button>
   </div>
 </footer>
+
+<div class="sheet" id="src-sheet">
+  <div class="sheet-card">
+    <button class="sheet-close" data-src-close>×</button>
+    <h2 id="src-title">资料来源</h2>
+    <div id="src-body"></div>
+  </div>
+</div>
 
 <div class="sheet" id="about-sheet">
   <div class="sheet-card">

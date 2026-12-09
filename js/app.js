@@ -193,12 +193,13 @@
     if (rivers) buildRivers(rivers);
     buildTimeline();
     bindUI();
+    bindSrcSheet();
     bindPromo();
     if (window.innerWidth < 900) { const lgEl = $("#legend"); if (lgEl) lgEl.classList.add("is-collapsed"); }
 
     const params = new URLSearchParams(location.search);
     let f = params.get("f");
-    if (!f) f = DATA.stages[0].frames[0].id;
+    if (!f || !stageOfFrame(f)) f = DATA.stages[0].frames[0].id;
     gotoFrame(f, { silent: true });
     if (params.get("year")) setYear(parseInt(params.get("year"), 10), true);
     requestAnimationFrame(() => {
@@ -334,6 +335,32 @@
   }
 
   /* ---------------- 绘制势力 ---------------- */
+  function flatFrames() {
+    const out = [];
+    (DATA ? DATA.stages : []).forEach(st => st.frames.forEach(f => out.push(f.id)));
+    return out;
+  }
+
+  async function renderGhost() {
+    const g = $("#gl-ghost");
+    if (!g) return;
+    const on = $("#chk-ghost") && $("#chk-ghost").checked;
+    if (!on || !DATA || !curFrame) { g.innerHTML = ""; return; }
+    const ids = flatFrames();
+    const i = ids.indexOf(curFrame);
+    const pid = i > 0 ? ids[i - 1] : null;
+    if (!pid) { g.innerHTML = ""; return; }
+    const snap = await getSnap(pid);
+    if (!$("#chk-ghost") || !$("#chk-ghost").checked || curFrame === pid) { if (!$("#chk-ghost").checked) g.innerHTML = ""; }
+    let out = "";
+    (snap.polities || []).forEach(p => {
+      const d = pathOf(p.geom);
+      if (!d) return;
+      out += `<path d="${d}" fill="${p.tint}" fill-opacity="0.26" stroke="#4d412c" stroke-width="1" stroke-opacity="0.5" stroke-dasharray="3.5 3.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+    });
+    g.innerHTML = out;
+  }
+
   function renderPolities(snap, frame) {
     const g = $("#gl-polities"), lg = $("#gl-labels"), gm = $("#gl-markers");
     g.innerHTML = ""; lg.innerHTML = ""; gm.innerHTML = "";
@@ -540,6 +567,47 @@
     });
     renderFigures(st);
     $("#p-src").textContent = T[LANG].src;
+    if (typeof renderGhost === "function") renderGhost();
+  }
+
+  const SRC_DOC = {
+    zh: `<h3>行政底图</h3>
+      <p>GADM 4.1（印度到县，巴基斯坦、孟加拉、尼泊尔、不丹、斯里兰卡、缅甸到省），经 shapely 归并、简化后切成五十一历史大区。</p>
+      <h3>地形</h3>
+      <p>Mapzen Terrarium 高程瓦片，北大西洋公约组织竖直基准；晕渲按 315° 方位、45° 高度角重算。</p>
+      <h3>河川与海岸</h3>
+      <p>Natural Earth 1:10m 河流中心线，按干流／支流分级取粗细；海岸线取自大区并集。</p>
+      <h3>年代与事件</h3>
+      <p>《政事论》《大唐西域记》《摩奴法论》、剑桥印度史各卷，以及维基百科各国年表交叉校订；有争议的年代取通行说法。</p>
+      <h3>须留意</h3>
+      <p>古代王朝无现代国界，色块表示势力所及，不表示控制强度；河间、丛林、边地多为羁縻或朝贡。近现代帧的土邦与英属省亦按大区归并，仅作示意。</p>`,
+    en: `<h3>Base boundaries</h3>
+      <p>GADM 4.1 (India to district level; Pakistan, Bangladesh, Nepal, Bhutan, Sri Lanka and Myanmar to province), merged and simplified, then cut into 51 historical regions.</p>
+      <h3>Terrain</h3>
+      <p>Mapzen Terrarium elevation tiles; hillshade recomputed at azimuth 315° and altitude 45°.</p>
+      <h3>Rivers and coast</h3>
+      <p>Natural Earth 1:10m river centrelines, weighted by stream order; coastline taken from the merged regions.</p>
+      <h3>Dates and events</h3>
+      <p>Arthashastra, the Great Tang Records, the Laws of Manu, the Cambridge History of India and Wikipedia chronologies, cross-checked; contested dates follow the common reading.</p>
+      <h3>Caveat</h3>
+      <p>Premodern realms had no modern borders. Colours show spheres of power, not the strength of control; riverine, forest and frontier tracts were often tributary at best. Princely states and British provinces in the modern frames are merged by region and shown for indication only.</p>`
+  };
+
+  function bindSrcSheet() {
+    const sheet = $("#src-sheet");
+    const trigger = $("#p-src");
+    if (!sheet || !trigger) return;
+    const fill = () => {
+      const ttl = $("#src-title"), body = $("#src-body");
+      if (ttl) ttl.textContent = LANG === "en" ? "Sources" : "资料来源";
+      if (body) body.innerHTML = SRC_DOC[LANG] || SRC_DOC.zh;
+    };
+    trigger.style.cursor = "pointer";
+    trigger.addEventListener("click", () => { fill(); sheet.classList.add("on"); });
+    sheet.addEventListener("click", e => {
+      if (e.target === sheet || e.target.closest("[data-src-close]")) sheet.classList.remove("on");
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") sheet.classList.remove("on"); });
   }
 
   function bindPromo() {
@@ -684,6 +752,7 @@
     bindLayer("#chk-graticule", v => { $("#gl-graticule").style.display = v ? "" : "none"; });
     bindLayer("#chk-regions", v => { const el = $("#gl-regions"); if (el) el.style.display = v ? "" : "none"; });
     bindLayer("#chk-rivers", v => { const el = $("#gl-rivers"); if (el) el.style.display = v ? "" : "none"; });
+    const gc = $("#chk-ghost"); if (gc) gc.addEventListener("change", () => renderGhost());
 
     // 侧栏收起 / 移动端抽屉
     const pane = $("#chronicle-pane");
@@ -941,6 +1010,8 @@
     $("#about-body").innerHTML = t.about;
     $("#btn-lang").querySelector("span").textContent = LANG === "en" ? "中" : "EN";
     document.title = LANG === "en" ? "Five Indias Atlas" : "五天竺图谱 · 天竺历史地图";
+    const sBody = $("#src-body");
+    if (sBody && sBody.innerHTML) { sBody.innerHTML = SRC_DOC[LANG] || SRC_DOC.zh; const st2 = $("#src-title"); if (st2) st2.textContent = LANG === "en" ? "Sources" : "资料来源"; }
     document.querySelectorAll("[data-en]").forEach(el => {
       if (!el.dataset.zh) el.dataset.zh = el.textContent;
       el.textContent = LANG === "en" ? el.dataset.en : el.dataset.zh;
