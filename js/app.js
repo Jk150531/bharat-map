@@ -13,6 +13,7 @@
   let LANG = QL || localStorage.getItem("bharat-lang") || "zh";
   let DATA = null;              // stages.json
   let FIGURES = {};             // figures.json
+  let PALEO = null;             // paleo.json：旧岸线与没入海中的港口
   let GENE = null;              // genealogy.json（大区沿革）
   let CORR = null;              // corridors.json（商道）
   let REGIONS = null;           // regions.json（含名）
@@ -338,20 +339,22 @@
     initProjection();
     buildTimelineStatic();
     applyLang();
-    const [stages, land, regions, rivers, figures, gene, corridors] = await Promise.all([
+    const [stages, land, regions, rivers, figures, gene, corridors, paleo] = await Promise.all([
       fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
       fetch("data/land.json?b=" + BUILD).then(r => r.json()),
       fetch("data/regions.json?b=" + BUILD).then(r => r.json()).catch(() => null),
       fetch("data/rivers.json?b=" + BUILD).then(r => r.json()).catch(() => null),
       fetch("data/figures.json?b=" + BUILD).then(r => r.json()).catch(() => null),
       fetch("data/genealogy.json?b=" + BUILD).then(r => r.json()).catch(() => null),
-      fetch("data/corridors.json?b=" + BUILD).then(r => r.json()).catch(() => null)
+      fetch("data/corridors.json?b=" + BUILD).then(r => r.json()).catch(() => null),
+      fetch("data/paleo.json?b=" + BUILD).then(r => r.json()).catch(() => null)
     ]);
     DATA = stages;
     LAND = land;
     FIGURES = figures || {};
     GENE = gene || null;
     CORR = corridors || null;
+    PALEO = paleo || null;
     REGIONS = regions;
     CONTENT_BOX = computeContentBox(land.geometry);
     fitView();
@@ -371,6 +374,7 @@
     buildGraticule();
     buildSeaOrnament();
     buildCoastHatch();
+    buildPaleo();
     if (regions) buildRegions(regions);
     if (rivers) buildRivers(rivers);
     if (corridors) buildCorridors(corridors);
@@ -390,6 +394,39 @@
     requestAnimationFrame(() => {
       const bs = $("#boot-screen");
       if (bs) { bs.classList.add("is-done"); setTimeout(() => bs.remove(), 700); }
+    });
+  }
+
+  // 旧岸线与没入海中的港口：虚线岸、小圆标、斜体小字
+  function buildPaleo() {
+    const g = $("#gl-paleo");
+    if (!g) return;
+    if (!PALEO) { g.innerHTML = ""; return; }
+    const on = $("#chk-paleo");
+    g.style.display = (on && on.checked) ? "" : "none";
+    const parts = [];
+    (PALEO.shores || []).forEach(sh => {
+      const d = sh.coords.map((c, i) => `${i ? "L" : "M"}${proj.x(c[0]).toFixed(1)} ${proj.y(c[1]).toFixed(1)}`).join("");
+      parts.push(`<path d="${d}" fill="none" stroke="rgba(120,138,132,.85)" stroke-width="1.4" stroke-dasharray="5 4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`);
+    });
+    (PALEO.sites || []).forEach(s => {
+      const x = proj.x(s.lon), y = proj.y(s.lat);
+      const name = LANG === "en" ? s.en : s.zh;
+      parts.push(`<g class="paleo-site" data-id="${s.en}">
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="none" stroke="rgba(120,138,132,.9)" stroke-width="1.2"/>
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1" fill="rgba(120,138,132,.9)"/>
+        <text x="${(x + 6).toFixed(1)}" y="${(y + 3.4).toFixed(1)}" font-size="9.5" font-style="italic" fill="rgba(74,92,86,.92)" stroke="rgba(248,243,232,.85)" stroke-width="2.4" paint-order="stroke">${name}</text>
+      </g>`);
+    });
+    g.innerHTML = parts.join("");
+    g.querySelectorAll(".paleo-site").forEach(el => {
+      el.style.cursor = "help";
+      el.addEventListener("click", () => {
+        const s = (PALEO.sites || []).find(x => x.en === el.dataset.id);
+        if (!s) return;
+        const note = LANG === "en" ? s.en_note : s.zh_note;
+        toast(`${LANG === "en" ? s.en : s.zh} · ${fmtYear(s.year)} — ${note}`);
+      });
     });
   }
 
@@ -587,7 +624,7 @@
     (snap.polities || []).forEach(p => {
       const d = pathOf(p.geom);
       if (!d) return;
-      out += `<path d="${d}" fill="${p.tint}" fill-opacity="0.26" stroke="#4d412c" stroke-width="1" stroke-opacity="0.5" stroke-dasharray="3.5 3.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+      out += `<path d="${d}" fill="${softenTint(p.tint)}" fill-opacity="0.26" stroke="#4d412c" stroke-width="1" stroke-opacity="0.5" stroke-dasharray="3.5 3.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
     });
     g.innerHTML = out;
   }
@@ -709,6 +746,43 @@
     changeTimer = setTimeout(() => { g.innerHTML = ""; }, 1900);
   }
 
+  /* 政区着色统一降饱和：贴近原站「地形为主、色仅示意」的灰调 */
+  const TINT_CACHE = new Map();
+  function softenTint(hex) {
+    if (!hex || hex[0] !== "#") return hex;
+    if (TINT_CACHE.has(hex)) return TINT_CACHE.get(hex);
+    const n = parseInt(hex.slice(1), 16);
+    let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    r /= 255; g /= 255; b /= 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    let h = 0, sat = 0; const l = (mx + mn) / 2;
+    if (mx !== mn) {
+      const d = mx - mn;
+      sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0));
+      else if (mx === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h /= 6;
+    }
+    sat *= 0.46;
+    const L2 = Math.min(0.88, l * 0.8 + 0.17);
+    const hue2 = (p2, q2, t) => {
+      if (t < 0) t += 1; if (t > 1) t -= 1;
+      if (t < 1 / 6) return p2 + (q2 - p2) * 6 * t;
+      if (t < 1 / 2) return q2;
+      if (t < 2 / 3) return p2 + (q2 - p2) * (2 / 3 - t) * 6;
+      return p2;
+    };
+    const q = L2 < 0.5 ? L2 * (1 + sat) : L2 + sat - L2 * sat;
+    const p1 = 2 * L2 - q;
+    const rr = Math.round(hue2(p1, q, h + 1 / 3) * 255);
+    const gg = Math.round(hue2(p1, q, h) * 255);
+    const bb = Math.round(hue2(p1, q, h - 1 / 3) * 255);
+    const out = "#" + ((1 << 24) + (rr << 16) + (gg << 8) + bb).toString(16).slice(1);
+    TINT_CACHE.set(hex, out);
+    return out;
+  }
+
   function renderPolities(snap, frame) {
     const g = $("#gl-polities"), lg = $("#gl-labels"), gm = $("#gl-markers");
     g.innerHTML = ""; lg.innerHTML = ""; gm.innerHTML = "";
@@ -733,8 +807,8 @@
       grp.style.animationDelay = Math.min(i * 35, 420) + "ms";
       const path = document.createElementNS(NS, "path");
       path.setAttribute("d", d);
-      path.setAttribute("fill", p.tint);
-      path.setAttribute("fill-opacity", "0.78");
+      path.setAttribute("fill", softenTint(p.tint));
+      path.setAttribute("fill-opacity", "0.62");
       grp.appendChild(path);
       grp.addEventListener("mouseenter", e => showTip(e, p));
       grp.addEventListener("mousemove", moveTip);
@@ -800,7 +874,7 @@
       li.dataset.id = p.id;
       const name = LANG === "en" ? p.en : p.zh;
       const cap = LANG === "en" ? p.capEn : p.cap;
-      li.innerHTML = `<i style="background:${p.tint}"></i><b>${name}</b><em>${cap}</em>`;
+      li.innerHTML = `<i style="background:${softenTint(p.tint)}"></i><b>${name}</b><em>${cap}</em>`;
       li.addEventListener("mouseenter", () => dimExcept(p.id));
       li.addEventListener("mouseleave", () => dimExcept(null));
       li.addEventListener("click", () => highlightPolity(p.id));
@@ -1865,6 +1939,7 @@
     bindLayer("#chk-events", () => { const st = curStage, fr = curFrame ? stageOfFrame(curFrame).frames.find(f => f.id === curFrame) : null; if (st && fr) renderMilestones(st, fr); });
     bindLayer("#chk-terrain", v => { $("#relief-img").style.display = v ? "" : "none"; $("#veil").style.display = v ? "" : "none"; });
     bindLayer("#chk-graticule", v => { $("#gl-graticule").style.display = v ? "" : "none"; });
+    bindLayer("#chk-paleo", v => { const g = $("#gl-paleo"); if (g) g.style.display = v ? "" : "none"; });
     bindLayer("#chk-sea-orn", v => { const g = $("#gl-sea-orn"); if (g) g.style.display = v ? "" : "none"; });
     bindLayer("#chk-regions", v => { const el = $("#gl-regions"); if (el) el.style.display = v ? "" : "none"; });
     bindLayer("#chk-rivers", v => { const el = $("#gl-rivers"); if (el) el.style.display = v ? "" : "none"; });
@@ -2203,6 +2278,7 @@
 
     if (geneMode) { if (geneKey) renderGenealogy(geneKey); else genePlaceholder(); }
     if (CORR) buildCorridors(CORR);
+    buildPaleo();
 
     if (DATA) {
       buildTimeline();

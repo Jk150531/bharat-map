@@ -1,0 +1,145 @@
+{
+ "note": "旧岸线与没入海底的港口，据考古与海平面研究做的示意复原，不指现代海岸。",
+ "note_en": "Former shorelines and drowned harbours, a schematic reconstruction from archaeological and sea-level studies.",
+ "shores": [
+  {
+   "id": "khambhat",
+   "zh": "坎贝湾古岸",
+   "en": "Gulf of Khambhat, former shore",
+   "coords": [
+    [
+     72.35,
+     21.9
+    ],
+    [
+     72.15,
+     22.15
+    ],
+    [
+     71.9,
+     22.42
+    ],
+    [
+     71.62,
+     22.6
+    ],
+    [
+     71.35,
+     22.72
+    ],
+    [
+     71.0,
+     22.85
+    ]
+   ]
+  },
+  {
+   "id": "kutch",
+   "zh": "卡奇古潟湖",
+   "en": "Kutch, former lagoon",
+   "coords": [
+    [
+     69.1,
+     22.7
+    ],
+    [
+     69.55,
+     22.95
+    ],
+    [
+     70.0,
+     23.2
+    ],
+    [
+     70.4,
+     23.45
+    ]
+   ]
+  },
+  {
+   "id": "kaveri",
+   "zh": "高韦里古河口",
+   "en": "Kaveri delta, former mouth",
+   "coords": [
+    [
+     79.92,
+     10.95
+    ],
+    [
+     79.88,
+     11.12
+    ],
+    [
+     79.82,
+     11.28
+    ]
+   ]
+  },
+  {
+   "id": "saurashtra",
+   "zh": "索拉什特拉南岸",
+   "en": "Saurashtra, former south shore",
+   "coords": [
+    [
+     70.6,
+     20.85
+    ],
+    [
+     71.0,
+     20.9
+    ],
+    [
+     71.4,
+     21.0
+    ]
+   ]
+  }
+ ],
+ "sites": [
+  {
+   "zh": "洛塔尔",
+   "en": "Lothal",
+   "lon": 72.25,
+   "lat": 22.52,
+   "zh_note": "哈拉帕人的船坞，当年临海，如今离岸二十里",
+   "en_note": "Harappan dockyard, then on the sea, now inland",
+   "year": -2400
+  },
+  {
+   "zh": "托拉维拉",
+   "en": "Dholavira",
+   "lon": 70.22,
+   "lat": 23.89,
+   "zh_note": "卡奇盐漠中的水城，靠潮汐通道通海",
+   "en_note": "A water city in the Rann, linked to the sea by tidal creeks",
+   "year": -2500
+  },
+  {
+   "zh": "贝特德瓦尔卡",
+   "en": "Bet Dwarka",
+   "lon": 69.08,
+   "lat": 22.45,
+   "zh_note": "传说中的克里希纳旧城，遗址没入海中",
+   "en_note": "Legendary Krishna's city, its ruins under water",
+   "year": -1500
+  },
+  {
+   "zh": "波姆普哈尔",
+   "en": "Poompuhar",
+   "lon": 79.85,
+   "lat": 11.14,
+   "zh_note": "朱罗的海港，河口淤积、城址入海",
+   "en_note": "Chola port, silted and partly swallowed by the sea",
+   "year": -300
+  },
+  {
+   "zh": "科尔卡伊",
+   "en": "Korkai",
+   "lon": 78.15,
+   "lat": 8.75,
+   "zh_note": "班迪亚的采珠港，如今离海十余里",
+   "en_note": "Pandya pearl port, now well inland",
+   "year": -200
+  }
+ ]
+}
