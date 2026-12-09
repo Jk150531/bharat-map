@@ -176,6 +176,28 @@ ul { list-style: none; }
 .search-results-list li.empty { color: var(--text-muted); justify-content: center; cursor: default; }
 
 /* ---------- 图例卡 ---------- */
+.challenge-card {
+  position: absolute; left: 14px; top: 54px; width: min(340px, calc(100% - 28px));
+  background: rgba(250, 246, 237, .96); border: 1px solid rgba(181, 69, 47, .35);
+  border-radius: var(--corner-radius); padding: 10px 13px 12px;
+  box-shadow: var(--card-shadow); backdrop-filter: blur(8px); z-index: 8;
+}
+.challenge-card.is-hidden { display: none; }
+.challenge-top { display: flex; align-items: center; gap: 8px; }
+.mode-pill {
+  font-size: 10.6px; letter-spacing: .1em; color: #fbf5e6; background: var(--vermilion);
+  border-radius: 999px; padding: 2px 9px;
+}
+.pill-badge { font-size: 11px; color: var(--text-secondary); }
+.score-readout { margin-left: auto; font-size: 11.4px; color: var(--vermilion); font-variant-numeric: tabular-nums; }
+.icon-close { font-size: 16px; line-height: 1; color: var(--text-muted); padding: 0 2px; }
+.challenge-prompt { margin-top: 10px; font-family: var(--serif-stack); font-size: 16.5px; font-weight: 700; letter-spacing: .02em; color: var(--text-main); }
+.challenge-prompt em { font-style: normal; color: var(--vermilion); }
+.challenge-feedback { margin-top: 9px; display: flex; align-items: center; gap: 10px; }
+.challenge-feedback.is-hidden { display: none; }
+.challenge-feedback > span { flex: 1 1 auto; font-size: 12.2px; line-height: 1.7; color: var(--text-secondary); }
+.action-btn.sm { padding: 4px 12px; font-size: 11.6px; border-radius: 999px; }
+.action-btn.accent { background: var(--vermilion); color: #fdf6e6; border-color: transparent; }
 .promo-pill {
   position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
   display: flex; align-items: center; gap: 7px; z-index: 6;
@@ -443,6 +465,7 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
   .dynasty-title-row h2 { font-size: 18px; }
   .mobile-chronicle-btn { display: block; margin-top: 8px; font-size: 11px; color: var(--vermilion); }
   #map-search-box { left: 8px; top: 8px; width: calc(100% - 16px); }
+  .challenge-card { left: 8px; right: 8px; top: 52px; width: auto; }
   #legend { left: 8px; top: 50px; width: min(196px, 54vw); max-height: 30vh; }
   #lg-caption { font-size: 13.4px; }
   .legend-list li { font-size: 10.2px; padding: 2px 3px; }

@@ -123,6 +123,7 @@
           <g id="gl-regions" pointer-events="none"></g>
           <g id="gl-rivers" pointer-events="none" clip-path="url(#landClip)"></g>
           <g id="gl-ghost" pointer-events="none" clip-path="url(#landClip)"></g>
+          <g id="gl-quiz" pointer-events="none" clip-path="url(#landClip)"></g>
           <g id="gl-labels" pointer-events="none"></g>
           <g id="gl-markers"></g>
         </g>
@@ -135,6 +136,8 @@
         <button class="promo-link" data-promo="find" type="button">找一处地名</button>
         <span class="promo-dot">·</span>
         <button class="promo-link" data-promo="random" type="button">换一帧</button>
+        <span class="promo-dot">·</span>
+        <button class="promo-link" data-promo="quiz" type="button">寻址小测</button>
         <button class="promo-close" id="promo-close" type="button" aria-label="关闭提示">×</button>
       </div>
 
@@ -144,6 +147,20 @@
           <input id="search-input" type="search" autocomplete="off" placeholder="国名 / 事件 / 年号" aria-label="搜索历史事件、国名与年号">
         </div>
         <ul id="search-results" class="search-results-list is-hidden" role="listbox"></ul>
+      </div>
+
+      <div id="challenge-card" class="challenge-card is-hidden" role="region" aria-label="舆图寻址小测">
+        <div class="challenge-top">
+          <span class="mode-pill">舆图寻址</span>
+          <span class="pill-badge" id="quiz-step">第 1 / 8 题</span>
+          <span class="score-readout" id="quiz-score">得分 0</span>
+          <button class="icon-close" id="quiz-close" type="button" title="退出小测" aria-label="退出小测">×</button>
+        </div>
+        <div class="challenge-prompt" id="quiz-prompt"></div>
+        <div class="challenge-feedback is-hidden" id="quiz-result">
+          <span id="quiz-verdict"></span>
+          <button class="action-btn accent sm" id="quiz-next" type="button">下一题</button>
+        </div>
       </div>
 
       <div id="legend">

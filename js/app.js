@@ -13,6 +13,7 @@
   let LANG = QL || localStorage.getItem("bharat-lang") || "zh";
   let DATA = null;              // stages.json
   let FIGURES = {};             // figures.json
+  let REGIONS = null;           // regions.json（含名）
   let LAND = null;
   let snapCache = new Map();
   let curFrame = null;          // frame id
@@ -176,6 +177,7 @@
     DATA = stages;
     LAND = land;
     FIGURES = figures || {};
+    REGIONS = regions;
     $("#land").setAttribute("d", pathOf(land.geometry));
     const sh = $("#land-shadow"); if (sh) sh.setAttribute("d", pathOf(land.geometry));
     $("#coast").setAttribute("d", pathOf(land.geometry));
@@ -194,6 +196,7 @@
     buildTimeline();
     bindUI();
     bindSrcSheet();
+    bindQuiz();
     bindPromo();
     if (window.innerWidth < 900) { const lgEl = $("#legend"); if (lgEl) lgEl.classList.add("is-collapsed"); }
 
@@ -570,6 +573,151 @@
     if (typeof renderGhost === "function") renderGhost();
   }
 
+  /* ---------------- 舆图寻址小测 ---------------- */
+  const QUIZ_N = 8;
+  const quiz = { on: false, order: [], i: 0, score: 0, target: null, answered: false };
+
+  function regionName(f) {
+    return LANG === "en" ? (f.properties.en || f.properties.zh) : f.properties.zh;
+  }
+  function regionCentroid(f) {
+    const g = f.geometry;
+    let ring = g.type === "Polygon" ? g.coordinates[0] : g.coordinates[0][0];
+    let sx = 0, sy = 0;
+    ring.forEach(p => { sx += p[0]; sy += p[1]; });
+    return [sx / ring.length, sy / ring.length];
+  }
+
+  function quizBuild() {
+    const g = $("#gl-quiz");
+    if (!g || !REGIONS) return;
+    g.style.pointerEvents = "auto";
+    g.innerHTML = "";
+    REGIONS.features.forEach(f => {
+      const d = pathOf(f.geometry);
+      if (!d) return;
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", d);
+      p.setAttribute("fill", "#a8402c");
+      p.setAttribute("fill-opacity", "0");
+      p.setAttribute("stroke", "none");
+      p.setAttribute("data-key", f.properties.key);
+      p.style.cursor = "crosshair";
+      p.addEventListener("mouseenter", () => { if (!quiz.answered) p.setAttribute("fill-opacity", "0.1"); });
+      p.addEventListener("mouseleave", () => { if (!quiz.answered) p.setAttribute("fill-opacity", "0"); });
+      g.appendChild(p);
+    });
+  }
+
+  function quizStart() {
+    if (!REGIONS) return;
+    quiz.on = true; quiz.i = 0; quiz.score = 0; quiz.answered = false;
+    const pool = REGIONS.features.filter(f => (f.properties.zh || f.properties.en));
+    quiz.order = pool.sort(() => Math.random() - 0.5).slice(0, QUIZ_N);
+    $("#challenge-card").classList.remove("is-hidden");
+    const lg = $("#legend"); if (lg) { lg.classList.add("is-collapsed"); lg.style.display = "none"; }
+    quizBuild();
+    quizRound();
+  }
+
+  function quizRound() {
+    quiz.answered = false;
+    const f = quiz.order[quiz.i];
+    quiz.target = f;
+    $("#quiz-step").textContent = LANG === "en" ? `Q ${quiz.i + 1} / ${QUIZ_N}` : `第 ${quiz.i + 1} / ${QUIZ_N} 题`;
+    $("#quiz-score").textContent = LANG === "en" ? `Score ${quiz.score}` : `得分 ${quiz.score}`;
+    $("#quiz-prompt").innerHTML = (LANG === "en" ? "Find on the map: " : "在地图上找出：") + `<em>${regionName(f)}</em>`;
+    const res = $("#quiz-result"); if (res) res.classList.add("is-hidden");
+    const g = $("#gl-quiz");
+    if (g) g.querySelectorAll("path").forEach(p => { p.setAttribute("fill-opacity", "0"); p.setAttribute("stroke", "none"); });
+  }
+
+  function quizAnswer(key) {
+    if (!quiz.on || quiz.answered) return;
+    quiz.answered = true;
+    const g = $("#gl-quiz");
+    const targetKey = quiz.target.properties.key;
+    const ok = key === targetKey;
+    if (ok) quiz.score += 1;
+    const mark = (k, color, op) => {
+      const el = g && g.querySelector(`path[data-key="${k}"]`);
+      if (el) { el.setAttribute("fill", color); el.setAttribute("fill-opacity", op); el.setAttribute("stroke", color); el.setAttribute("stroke-width", "1.4"); }
+    };
+    mark(targetKey, ok ? "#3f6d3a" : "#2f6585", "0.42");
+    let verdict;
+    if (ok) {
+      verdict = LANG === "en" ? `Right — that is ${regionName(quiz.target)}.` : `答对了，这里是${regionName(quiz.target)}。`;
+    } else {
+      const picked = REGIONS.features.find(f => f.properties.key === key);
+      const pickedName = picked ? regionName(picked) : (LANG === "en" ? "another region" : "另一处");
+      mark(key, "#a8402c", "0.32");
+      const a = regionCentroid(picked || quiz.target), b = regionCentroid(quiz.target);
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? (LANG === "en" ? "east" : "东边") : (LANG === "en" ? "west" : "西边"))
+                                            : (dy > 0 ? (LANG === "en" ? "north" : "北边") : (LANG === "en" ? "south" : "南边"));
+      verdict = LANG === "en"
+        ? `That is ${pickedName}. ${regionName(quiz.target)} lies to the ${dir}, marked in blue.`
+        : `这里是${pickedName}。${regionName(quiz.target)}在${dir}，已用蓝色标出。`;
+    }
+    $("#quiz-verdict").textContent = verdict;
+    $("#quiz-result").classList.remove("is-hidden");
+    $("#quiz-score").textContent = LANG === "en" ? `Score ${quiz.score}` : `得分 ${quiz.score}`;
+    const btn = $("#quiz-next");
+    btn.textContent = quiz.i + 1 >= QUIZ_N ? (LANG === "en" ? "Finish" : "看结果") : (LANG === "en" ? "Next" : "下一题");
+  }
+
+  function quizNext() {
+    if (!quiz.answered) return;
+    if (quiz.i + 1 >= QUIZ_N) { quizFinish(); return; }
+    quiz.i += 1;
+    quizRound();
+  }
+
+  function quizFinish() {
+    const n = quiz.score;
+    const txt = LANG === "en"
+      ? (n >= 7 ? "Excellent — you read this map well." : n >= 4 ? "Not bad. Try another round?" : "Keep going; the regions will settle in.")
+      : (n >= 7 ? "很准，这张图你已经读熟了。" : n >= 4 ? "还不错，再来一轮？" : "多看两轮就熟了。");
+    $("#quiz-prompt").innerHTML = (LANG === "en" ? `Score ${n} / ${QUIZ_N}. ` : `得分 ${n} / ${QUIZ_N}。`) + txt;
+    const res = $("#quiz-result");
+    res.classList.remove("is-hidden");
+    $("#quiz-verdict").textContent = "";
+    const btn = $("#quiz-next");
+    btn.textContent = LANG === "en" ? "Play again" : "再来一轮";
+    btn.dataset.again = "1";
+  }
+
+  function quizClose() {
+    quiz.on = false;
+    $("#challenge-card").classList.add("is-hidden");
+    const g = $("#gl-quiz"); if (g) { g.innerHTML = ""; g.style.pointerEvents = "none"; }
+    const lg = $("#legend"); if (lg) { lg.classList.remove("is-collapsed"); lg.style.display = ""; }
+  }
+
+  let quizDown = null;
+  function bindQuiz() {
+    const card = $("#challenge-card");
+    if (!card) return;
+    document.addEventListener("pointerdown", e => { quizDown = [e.clientX, e.clientY]; }, true);
+    document.addEventListener("click", e => {
+      if (!quiz.on || quiz.answered) return;
+      if (e.target.closest && e.target.closest("#challenge-card")) return;
+      if (quizDown && (Math.abs(e.clientX - quizDown[0]) > 6 || Math.abs(e.clientY - quizDown[1]) > 6)) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const p = el && el.closest && el.closest("[data-key]");
+      if (p) quizAnswer(p.getAttribute("data-key"));
+    }, true);
+    $("#quiz-close").addEventListener("click", quizClose);
+    $("#quiz-next").addEventListener("click", () => {
+      const btn = $("#quiz-next");
+      if (btn.dataset.again === "1") { btn.dataset.again = ""; quizStart(); return; }
+      quizNext();
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && quiz.on) quizClose(); });
+    window.bharatQuiz = quizStart;
+    window.bharatQuizState = quiz;
+  }
+
   const SRC_DOC = {
     zh: `<h3>行政底图</h3>
       <p>GADM 4.1（印度到县，巴基斯坦、孟加拉、尼泊尔、不丹、斯里兰卡、缅甸到省），经 shapely 归并、简化后切成五十一历史大区。</p>
@@ -620,6 +768,7 @@
       const k = btn.dataset.promo;
       if (k === "first") gotoFrame("f_harappa_2600");
       else if (k === "find") { const si = $("#search-input"); if (si) { si.focus(); si.select(); } }
+      else if (k === "quiz") quizStart();
       else if (k === "random") {
         const ids = [];
         (DATA ? DATA.stages : []).forEach(st => st.frames.forEach(f => ids.push(f.id)));
@@ -1005,7 +1154,7 @@
     $("#search-input").placeholder = t.ph;
     const pr = $("#promo-text");
     if (pr) pr.textContent = LANG === "en" ? "New here?" : "初来？";
-    const pb = { first: LANG === "en" ? "Start at Harappa" : "从哈拉帕看起", find: LANG === "en" ? "Find a place" : "找一处地名", random: LANG === "en" ? "Another frame" : "换一帧" };
+    const pb = { first: LANG === "en" ? "Start at Harappa" : "从哈拉帕看起", find: LANG === "en" ? "Find a place" : "找一处地名", random: LANG === "en" ? "Another frame" : "换一帧", quiz: LANG === "en" ? "Region quiz" : "寻址小测" };
     document.querySelectorAll("[data-promo]").forEach(b => { const v = pb[b.dataset.promo]; if (v) b.textContent = v; });
     $("#about-body").innerHTML = t.about;
     $("#btn-lang").querySelector("span").textContent = LANG === "en" ? "中" : "EN";
