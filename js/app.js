@@ -451,6 +451,42 @@
     g.innerHTML = `<path d="${d}" fill="none" stroke="#5f4c31" stroke-width="0.45" stroke-opacity="0.3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
   }
 
+  // 主要河流的中文名，其余不标（原图也只标大水）
+  const RIVER_ZH = {
+    "Ganges": "恒河", "Indus": "印度河", "Brahmaputra": "布拉马普特拉河", "Yamuna": "亚穆纳河",
+    "Jhelum": "杰赫勒姆河", "Chenab": "奇纳布河", "Sutlej": "萨特莱杰河", "Narmada": "纳尔默达河",
+    "Tapi": "塔普蒂河", "Godävari": "哥达瓦里河", "Krishna": "克里希纳河", "Cauvery": "高韦里河",
+    "Mahäna Nadï": "默哈讷迪河", "Chambal": "昌巴尔河", "Amu  Darya": "阿姆河", "Helmand": "赫尔曼德河",
+    "Tarim": "塔里木河", "Yarlung": "雅鲁藏布江", "Salween": "萨尔温江", "Ayeyarwady": "伊洛瓦底江"
+  };
+
+  function buildRiverLabels(geo) {
+    const g = $("#gl-rivers");
+    if (!g) return;
+    const parts = [];
+    (geo.features || []).forEach(f => {
+      const nm = f.properties.name;
+      if (!nm || !RIVER_ZH[nm]) return;
+      const polys = f.geometry.type === "LineString" ? [f.geometry.coordinates] : f.geometry.coordinates;
+      let best = null, bestLen = 0;
+      polys.forEach(line => {
+        for (let i = 1; i < line.length; i++) {
+          const a = line[i - 1], b = line[i];
+          const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          if (len > bestLen) { bestLen = len; best = [a, b]; }
+        }
+      });
+      if (!best || bestLen < 1.2) return;
+      const lon = (best[0][0] + best[1][0]) / 2, lat = (best[0][1] + best[1][1]) / 2;
+      if (lon < BBOX[0] || lon > BBOX[2] || lat < BBOX[1] || lat > BBOX[3]) return;
+      const x = proj.x(lon), y = proj.y(lat);
+      let label = LANG === "en" ? nm.replace(/\s+/g, " ").trim() : RIVER_ZH[nm];
+      if (LANG === "en" && label.length > 16) label = label.split(" ")[0];
+      parts.push(`<text class="river-lbl" data-lx="${x.toFixed(1)}" data-ly="${y.toFixed(1)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" font-size="8.6" font-style="italic" fill="#54798c" fill-opacity=".92" stroke="rgba(248,243,232,.8)" stroke-width="2.2" paint-order="stroke" text-anchor="middle">${label}</text>`);
+    });
+    g.insertAdjacentHTML("beforeend", parts.join(""));
+  }
+
   function buildRivers(geo) {
     const g = $("#gl-rivers");
     if (!g) return;
@@ -463,6 +499,7 @@
       out += `<path d="${d}" fill="none" stroke="#6e93a4" stroke-width="${w}" stroke-opacity="0.62" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
     });
     g.innerHTML = out;
+    buildRiverLabels(geo);
   }
 
 
@@ -875,6 +912,11 @@
     lastLabelK = k;
     const s = Math.pow(k, -0.66);
     document.querySelectorAll("#gl-labels text").forEach(t => {
+      const lx = t.dataset.lx, ly = t.dataset.ly;
+      if (lx == null) return;
+      t.setAttribute("transform", `translate(${lx} ${ly}) scale(${s.toFixed(4)})`);
+    });
+    document.querySelectorAll("#gl-rivers .river-lbl").forEach(t => {
       const lx = t.dataset.lx, ly = t.dataset.ly;
       if (lx == null) return;
       t.setAttribute("transform", `translate(${lx} ${ly}) scale(${s.toFixed(4)})`);
@@ -2264,6 +2306,13 @@
     if (!q) return;
     ul.classList.remove("is-hidden");
     const hits = [];
+    // 年份：输入 1600 / 前300 / -300 直接跳
+    const ym = q.match(/^(?:前|bce\s*)?(\d{1,4})$/) || q.match(/^-(\d{1,4})$/);
+    if (ym) {
+      let y = parseInt(ym[1], 10);
+      if (/^(前|bce)/.test(q) || q.startsWith("-")) y = -y;
+      if (y >= -3300 && y <= 1947) hits.push({ label: fmtYear(y), sub: T[LANG].year + " · " + (LANG === "en" ? "jump to this year" : "跳到该年"), kind: "year", y });
+    }
     // 断代 / 帧
     DATA.stages.forEach(s => {
       if ((s.zh + s.en).toLowerCase().includes(q)) hits.push({ label: s.zh, sub: "断代", kind: "stage", s });
@@ -2279,7 +2328,7 @@
     const pi = DATA.polity_index || {}, pm = DATA.polity_meta || {};
     Object.keys(pi).forEach(pid => {
       const m = pm[pid] || {};
-      if (((m.zh || "") + (m.en || "")).toLowerCase().includes(q)) {
+      if (((m.zh || "") + (m.en || "") + (m.cap || "") + (m.capEn || "")).toLowerCase().includes(q)) {
         hits.push({ label: LANG === "en" ? m.en : m.zh, sub: `${(LANG === "en" ? m.capEn : m.cap) || ""} · ${fmtYear(m.year || 0)}`, kind: "polityjump", fid: pi[pid][0], id: pid });
       }
     });
@@ -2294,7 +2343,7 @@
       if (((pt.zh || "") + (pt.en || "") + " " + (pt.zh_note || "")).toLowerCase().includes(q))
         hits.push({ label: LANG === "en" ? pt.en : pt.zh, sub: `${LANG === "en" ? "Old port" : "古港"} · ${fmtYear(pt.year)}`, kind: "paleo", pt });
     });
-    const PRI = { polityjump: 0, stage: 1, frame: 2, polity: 3, paleo: 4, event: 5 };
+    const PRI = { year: -1, polityjump: 0, stage: 1, frame: 2, polity: 3, paleo: 4, event: 5 };
     hits.sort((a, b) => (PRI[a.kind] ?? 9) - (PRI[b.kind] ?? 9));
     if (!hits.length) { ul.innerHTML = `<li class="empty">${T[LANG].empty}</li>`; return; }
     hits.slice(0, 30).forEach(h => {
@@ -2302,7 +2351,8 @@
       li.innerHTML = `<b>${h.label}</b><em>${h.sub}</em>`;
       li.addEventListener("click", () => {
         $("#search-results").classList.add("is-hidden");
-        if (h.kind === "frame") gotoFrame(h.fid);
+        if (h.kind === "year") { setYear(h.y); $("#inp-year").value = fmtYear(h.y); }
+        else if (h.kind === "frame") gotoFrame(h.fid);
         else if (h.kind === "stage") gotoFrame(h.s.frames[0].id);
         else if (h.kind === "event") { gotoFrame(h.fid); focusSite(h.ev); }
         else if (h.kind === "polity") highlightPolity(h.id);
