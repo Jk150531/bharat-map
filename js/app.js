@@ -26,6 +26,7 @@
   let transform = { k: 1, x: 0, y: 0 };
   let viewScale = 1;           // 屏幕像素 / 图面单位（供 CSS 合成位移换算）
   let proj = null;
+  var nbox = null;   // fitView 会清空，需在初始化前已声明
   let labelBoxes = [];
   let activePolity = null;
   let marker = null;
@@ -103,21 +104,37 @@
     fitView();
   }
 
+  // 图面内容框（经纬度）：用作取景基准，比投影框更贴合印度本体
+  const FIT_BOX = [61.6, 6.2, 97.0, 36.4];
+
   function fitView() {
     const svg = $("#atlas");
     const r = ($("#viewport-frame") || $("#svg-stage-wrap")).getBoundingClientRect();
     const aspect = (r.width || 1.6) / (r.height || 0.72);
-    let H = proj.H, W = H * aspect;
-    if (W < proj.W) { W = proj.W; H = W / aspect; }
-    let x0 = proj.W / 2 - W / 2, y0 = proj.H / 2 - H / 2;
+
+    const cx0 = proj.x(FIT_BOX[0]), cx1 = proj.x(FIT_BOX[2]);
+    const cy0 = proj.y(FIT_BOX[3]), cy1 = proj.y(FIT_BOX[1]);
+    const cw = cx1 - cx0, ch = cy1 - cy0;
+    const ccx = (cx0 + cx1) / 2, ccy = (cy0 + cy1) / 2;
+
+    // 纵向留一点天头地脚，横向略收紧
+    const padX = 0.05, padY = 0.045;
+    let H = ch * (1 + padY * 2);
+    let W = H * aspect;
+    if (W < cw * (1 + padX * 2)) { W = cw * (1 + padX * 2); H = W / aspect; }
+
     if (r.width < 700) {
-      const z = 1.34;                    // 竖屏放大，减少空海
-      W /= z; H /= z;
-      x0 = proj.x(80.5) - W / 2;
-      y0 = proj.y(21.0) - H / 2;
+      // 竖屏：再放大一档，减少上下空海
+      W /= 1.18; H /= 1.18;
+      H = Math.max(H, ch * 1.02);
+      W = H * aspect;
     }
+    // 桌面端左侧被图例卡压住，取景中心右移，避免右侧留大片空海
+    const bias = r.width > 1100 ? -0.105 : 0;
+    const x0 = ccx - W * (0.5 - bias), y0 = Math.max(-proj.H * .1, ccy - H / 2);
     svg.setAttribute("viewBox", `${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
     viewScale = (r.width || W) / W;
+    nbox = null;
   }
 
   function pathOf(geom, lineMode) {
@@ -200,6 +217,42 @@
     parts.push(star(R * 0.62, R * 0.1, 8, -Math.PI / 2 + Math.PI / 8, "#3f5560", 0.2));
     parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${R.toFixed(1)}" fill="none" stroke="#4f6570" stroke-width="1.2" opacity="0.16"/>`);
     parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(R * 1.06).toFixed(1)}" fill="none" stroke="#4f6570" stroke-width="0.8" opacity="0.1"/>`);
+    // —— 海面版画波纹：几片海域的横向细浪 + 卷浪 ——
+    const wave = (lon, lat, len, amp, wl, rot, op) => {
+      const x0 = proj.x(lon), y0 = proj.y(lat);
+      let d = "";
+      const steps = Math.max(16, Math.round(len / 6));
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const u = len * 0.5 - len * t;
+        const v = Math.sin((u / wl) * Math.PI * 2) * amp;
+        const x = x0 + u * Math.cos(rot) - v * Math.sin(rot);
+        const y = y0 + u * Math.sin(rot) + v * Math.cos(rot);
+        d += `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
+      return `<path d="${d}" fill="none" stroke="#eef6f8" stroke-width="1.25" opacity="${op}" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
+    };
+    const curls = (lon, lat, r, op) => {
+      const x0 = proj.x(lon), y0 = proj.y(lat);
+      let out = "";
+      for (let i = 1; i <= 4; i++) {
+        const rr = r * i * 0.34;
+        out += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} a${rr.toFixed(1)} ${rr.toFixed(1)} 0 1 1 ${(rr * 1.15).toFixed(1)} ${(rr * .35).toFixed(1)}" fill="none" stroke="#e8f1f4" stroke-width="1" opacity="${op}" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
+      }
+      return out;
+    };
+    const SEA_FIELDS = [
+      // 阿拉伯海
+      [65.0, 18.2, 250, 6.5, 46, -0.12], [63.8, 15.2, 280, 7.0, 52, -0.1],
+      [65.4, 12.2, 270, 6.2, 44, -0.08], [63.4, 9.0, 240, 6.6, 48, -0.06],
+      [62.0, 6.2, 210, 5.4, 40, -0.04],
+      // 孟加拉湾
+      [89.6, 15.6, 260, 6.4, 46, 0.1], [90.8, 12.4, 280, 7.0, 50, 0.08],
+      [91.6, 9.2, 250, 6.0, 44, 0.06], [90.0, 6.2, 220, 5.4, 40, 0.04],
+      // 南部印度洋
+      [79.0, 3.4, 380, 6.8, 54, 0.02], [70.6, 2.8, 320, 6.2, 48, 0.0]
+    ];
+    SEA_FIELDS.forEach((f, i) => parts.push(wave(f[0], f[1], f[2], f[3], f[4], f[5], i % 2 ? 0.16 : 0.2)));
     g.innerHTML = parts.join("");
     const cb = $("#chk-sea-orn");
     g.style.display = (cb && !cb.checked) ? "none" : "";
@@ -506,8 +559,10 @@
       boxes.push(box);
       const t = document.createElementNS(NS, "text");
       t.textContent = name;
-      t.setAttribute("x", anchor[0].toFixed(1));
-      t.setAttribute("y", anchor[1].toFixed(1));
+      t.dataset.lx = anchor[0].toFixed(1);
+      t.dataset.ly = anchor[1].toFixed(1);
+      t.setAttribute("x", "0");
+      t.setAttribute("y", "0");
       t.setAttribute("font-size", fs);
       t.setAttribute("text-anchor", "middle");
       t.setAttribute("dominant-baseline", "middle");
@@ -521,6 +576,7 @@
       const dot = document.createElementNS(NS, "circle");
       dot.setAttribute("cx", cx.toFixed(1)); dot.setAttribute("cy", cy.toFixed(1));
       dot.setAttribute("r", 2.6);
+      dot.dataset.br = "2.6";
       dot.setAttribute("fill", "#fdf5e2");
       dot.setAttribute("stroke", "#3a2f22");
       dot.setAttribute("stroke-width", 1);
@@ -534,7 +590,8 @@
         boxes.push(box);
         const ct = document.createElementNS(NS, "text");
         ct.textContent = capName;
-        ct.setAttribute("x", cx.toFixed(1)); ct.setAttribute("y", (cy - 8).toFixed(1));
+        ct.dataset.lx = cx.toFixed(1); ct.dataset.ly = (cy - 8).toFixed(1);
+        ct.setAttribute("x", "0"); ct.setAttribute("y", "0");
         ct.setAttribute("font-size", "12.5");
         ct.setAttribute("text-anchor", "middle");
         ct.setAttribute("fill", "#2c2318");
@@ -546,8 +603,32 @@
       }
     });
 
+    applyLabelScale(true);
     renderLegend(snap);
     $("#lg-note").textContent = (LANG === "en" && snap.note_en) ? snap.note_en : (snap.note || "");
+  }
+
+  // 缩放时让字号/圆点保持在屏幕上的稳定大小（0.66 次幂，既收敛又不至于太小）
+  let lastLabelK = -1;
+  function applyLabelScale(force) {
+    const k = transform.k;
+    if (!force && Math.abs(k - lastLabelK) / Math.max(0.001, lastLabelK) < 0.02) return;
+    lastLabelK = k;
+    const s = Math.pow(k, -0.66);
+    document.querySelectorAll("#gl-labels text").forEach(t => {
+      const lx = t.dataset.lx, ly = t.dataset.ly;
+      if (lx == null) return;
+      t.setAttribute("transform", `translate(${lx} ${ly}) scale(${s.toFixed(4)})`);
+    });
+    document.querySelectorAll("#gl-markers text").forEach(t => {
+      const lx = t.dataset.lx, ly = t.dataset.ly;
+      if (lx == null) return;
+      t.setAttribute("transform", `translate(${lx} ${ly}) scale(${s.toFixed(4)})`);
+    });
+    const sd = Math.pow(k, -0.8);
+    document.querySelectorAll("#gl-markers circle").forEach(c => {
+      if (c.dataset.br) c.setAttribute("r", (parseFloat(c.dataset.br) * sd).toFixed(2));
+    });
   }
 
   function labelAnchor(p) {
@@ -1115,13 +1196,32 @@
   }
 
   /* ---------------- 缩放和平移 ---------------- */
+  // 地图在画框内的自然布局盒（未变换状态），用于精确钳制
+  function naturalBox() {
+    if (nbox) return nbox;
+    const f = $("#viewport-frame").getBoundingClientRect();
+    const s = $("#atlas").getBoundingClientRect();
+    const k = transform.k || 1;
+    nbox = {
+      x: (s.left - f.left - transform.x) / k,
+      y: (s.top - f.top - transform.y) / k,
+      w: s.width / k,
+      h: s.height / k
+    };
+    return nbox;
+  }
+
   function clampTransform() {
-    // 图面永远铺满画框：k=1 不能拖出空白，k>1 只能拖到边界
-    const { r } = vbBox();
-    const W = r.width || 1, H = r.height || 1;
-    const minX = W * (1 - transform.k), minY = H * (1 - transform.k);
-    transform.x = Math.min(0, Math.max(minX, transform.x));
-    transform.y = Math.min(0, Math.max(minY, transform.y));
+    // 以「真实图面」为界：k=1 居中不动，k>1 只能拖到图边，绝不拖出图外
+    const f = $("#viewport-frame").getBoundingClientRect();
+    const W = f.width || 1, H = f.height || 1;
+    const b = naturalBox();
+    const k = transform.k;
+    const cw = b.w * k, ch = b.h * k;
+    if (cw <= W) transform.x = (W - cw) / 2 - b.x * k;
+    else transform.x = Math.min(-b.x * k, Math.max(W - (b.x + b.w) * k, transform.x));
+    if (ch <= H) transform.y = (H - ch) / 2 - b.y * k;
+    else transform.y = Math.min(-b.y * k, Math.max(H - (b.y + b.h) * k, transform.y));
   }
 
   function applyTransform() {
@@ -1130,6 +1230,7 @@
     clampTransform();
     stage.style.transformOrigin = "0 0";
     stage.style.transform = `translate3d(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px, 0) scale(${transform.k.toFixed(3)})`;
+    applyLabelScale(false);
   }
 
   /* 平滑缩放补间：200ms 缓动，锚点保持在指针下 */
@@ -1352,6 +1453,32 @@
     $("#about-sheet").addEventListener("click", e => { if (e.target.id === "about-sheet") e.currentTarget.classList.remove("on"); });
 
     $("#search-input").addEventListener("input", doSearch);
+
+    // 搜索键盘操作：↑↓ 选、回车跳、Esc 收
+    let searchIdx = -1;
+    function searchItems() { return [...document.querySelectorAll("#search-results li:not(.empty)")]; }
+    function setSearchActive(i) {
+      const items = searchItems();
+      if (!items.length) return;
+      searchIdx = (i + items.length) % items.length;
+      items.forEach((li, k) => li.classList.toggle("is-active", k === searchIdx));
+      const el = items[searchIdx];
+      if (el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+    }
+    const sInput = $("#search-input");
+    sInput.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown") { e.preventDefault(); setSearchActive(searchIdx + 1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); setSearchActive(searchIdx - 1); }
+      else if (e.key === "Enter") {
+        const items = searchItems();
+        const el = items[searchIdx] || items[0];
+        if (el) { e.preventDefault(); el.click(); sInput.blur(); searchIdx = -1; }
+      } else if (e.key === "Escape") {
+        $("#search-results").classList.add("is-hidden");
+        sInput.blur();
+      }
+    });
+    sInput.addEventListener("input", () => { searchIdx = -1; });
     $("#search-input").addEventListener("focus", () => {
       if ($("#search-input").value.trim()) $("#search-results").classList.remove("is-hidden");
     });
@@ -1427,7 +1554,10 @@
     let speedIdx = 0;
     speedBtn.addEventListener("click", () => {
       speedIdx = (speedIdx + 1) % SPEEDS.length;
-      speedBtn.querySelector("span").textContent = SPEEDS[speedIdx] + "×";
+      playSpeed = SPEEDS[speedIdx];
+      speedBtn.querySelector("span").textContent = playSpeed + "×";
+      speedBtn.setAttribute("aria-label", LANG === "en" ? `Playback speed ${playSpeed}x` : `播放倍速 ${playSpeed} 倍`);
+      if (playing) startPlayTimer();   // 播放中即时换挡
     });
 
     // 悬停年份气泡
@@ -1445,7 +1575,7 @@
     });
     railWrap.addEventListener("pointerleave", () => $("#scrubber-Bubble").classList.remove("is-on"));
 
-    window.addEventListener("resize", () => { fitView(); labelBoxes = []; });
+    window.addEventListener("resize", () => { nbox = null; fitView(); labelBoxes = []; });
 
     $("#btn-panel").addEventListener("click", () => {
       if (window.matchMedia("(max-width: 900px)").matches) $("#workspace-body").classList.toggle("pane-open");
@@ -1563,19 +1693,24 @@
     positionPlayhead(-3300);
   }
 
-  function togglePlay() {
-    if (playing) { stopPlay(); return; }
-    playing = true;
-    $("#btn-play").textContent = "❚❚";
+  let playSpeed = 1;
+  function startPlayTimer() {
+    clearInterval(playTimer);
     let y = focusYear;
     if (y >= 1947) y = -2600;
     playTimer = setInterval(() => {
-      y += 8;
+      y += 8 * playSpeed;
       if (y >= 1947) { y = 1947; setYear(y); stopPlay(); return; }
       setYear(y, true);
       const pick = frameForYear(y);
       if (pick.frame.id !== curFrame) gotoFrame(pick.frame.id, { silent: true });
-    }, 90);
+    }, 90 / Math.max(0.25, playSpeed));
+  }
+  function togglePlay() {
+    if (playing) { stopPlay(); return; }
+    playing = true;
+    $("#btn-play").textContent = "❚❚";
+    startPlayTimer();
   }
   function stopPlay() {
     playing = false;
@@ -1615,6 +1750,7 @@
     const ul = $("#search-results");
     ul.innerHTML = "";
     if (!q) return;
+    ul.classList.remove("is-hidden");
     const hits = [];
     // 断代 / 帧
     DATA.stages.forEach(s => {

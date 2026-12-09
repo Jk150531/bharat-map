@@ -298,7 +298,8 @@ ul { list-style: none; }
 }
 .dynasty-banner { position: relative; }
 .dynasty-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border-bottom: 2px solid var(--dynasty-accent); padding-bottom: 8px; }
-.dynasty-title-row h2 { font-family: var(--serif-stack); font-size: 22px; font-weight: 700; letter-spacing: .03em; line-height: 1.3; }
+.dynasty-title-row h2 { font-family: var(--serif-stack); font-size: 22px; font-weight: 700; letter-spacing: .03em; line-height: 1.3; flex: 1 1 auto; min-width: 0; }
+.dynasty-title-row .span-label { flex: 0 0 auto; }
 .span-label { font-family: var(--serif-stack); font-size: 13.4px; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .seat-row { margin-top: 8px; display: flex; align-items: baseline; gap: 8px; font-size: 13.6px; }
 .seat-tag {
@@ -376,6 +377,8 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
 .polity path { transition: fill .32s ease, fill-opacity .32s ease; }
 #atlas.is-camera-moving .polity path { transition: none; }
 .tl-band { transition: opacity .25s ease, filter .25s ease; }
+
+#search-results li.is-active { background: rgba(168, 64, 44, .1); }
 
 #m-open-pane { display: none; }   /* 仅移动端出现，桌面端彻底收起 */
 #scrubber-viewport { overflow: hidden; }
@@ -473,6 +476,8 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
   #map-search-box { left: 8px; top: 8px; width: calc(100% - 16px); }
   .challenge-card { left: 8px; right: 8px; top: 52px; width: auto; }
   #legend { left: 8px; top: 50px; width: min(196px, 54vw); max-height: 30vh; }
+  .tl-ticks em:not(.is-major) { display: none; }
+  .tl-ticks em.is-major { font-size: 9.3px; }
   #lg-caption { font-size: 13.4px; }
   .legend-list li { font-size: 10.2px; padding: 2px 3px; }
   .legend-note { display: none; }
