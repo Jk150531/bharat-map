@@ -1,0 +1,751 @@
+/* 五天竺図譜 · 引擎 */
+(function () {
+  "use strict";
+
+  const $ = (s, el) => (el || document).querySelector(s);
+  const NS = "http://www.w3.org/2000/svg";
+
+  const BBOX = [60.0, 4.6, 98.2, 38.8]; // lon0, lat0, lon1, lat1
+  const VIEW_W = 1400;
+
+  const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date.now()) : "v1";
+  const QL = new URLSearchParams(location.search).get("lang");
+  let LANG = QL || localStorage.getItem("bharat-lang") || "zh";
+  let DATA = null;              // stages.json
+  let LAND = null;
+  let snapCache = new Map();
+  let curFrame = null;          // frame id
+  let curStage = null;
+  let focusYear = -2600;
+  let playing = false;
+  let playTimer = null;
+  let transform = { k: 1, x: 0, y: 0 };
+  let proj = null;
+  let labelBoxes = [];
+  let activePolity = null;
+  let marker = null;
+
+  const T = {
+    zh: {
+      brand: "五天竺図譜",
+      sub: "天竺 · 前二六〇〇 — 一九四七",
+      search: "搜索", stage: "断代", about: "凡例", aboutBtn: "凡例",
+      events: "主要事件", year: "年", bce: "前",
+      src: "底图：GADM 4.1 行政边界归并为五十一历史大区；着色为势力示意，非实测疆界。",
+      ph: "国名 / 事件 / 年代",
+      empty: "无匹配结果",
+      about: `<h3>这是一张什么图</h3>
+        <p>以五十一历史大区（摩揭陀、憍萨罗、羯陵伽、哲罗、朱罗、潘地亚等）为最小单元，把每个断代的势力归属折算为色块。同一帧内一个大区只归一个势力，因此不会出现叠色、飞地或界线穿插。</p>
+        <h3>断代与帧</h3>
+        <p>十四断代、二十八帧。拖动底部年表或点按断代可切换；播放键自前二六〇〇年连续走到一九四七年。</p>
+        <h3>边界性质</h3>
+        <p>古代王朝无现代国界，本图以大区整块着色表示「势力所及」，河间、丛林、边地往往只是羁縻或朝贡。着色深浅与面积不表示控制强度。近现代帧的土邦、英属省亦按大区归并，仅示意。</p>
+        <h3>数据</h3>
+        <p>行政底图：GADM 4.1（印度到县，邻国到省），经 shapely 归并、简化。年代与事件据《政事论》《大唐西域记》《印度史》诸书及维基百科年表校订。</p>`
+    },
+    en: {
+      brand: "Five Indias Atlas",
+      sub: "Bhārata · 2600 BCE — 1947 CE",
+      search: "Search", stage: "Eras", about: "Notes", aboutBtn: "Notes",
+      events: "Key events", year: "", bce: " BCE",
+      src: "Base: GADM 4.1 boundaries merged into 51 historical regions. Colours show spheres of power, not surveyed borders.",
+      ph: "state / event / year",
+      empty: "No match",
+      about: `<h3>What this is</h3>
+        <p>The subcontinent is divided into 51 historical regions (Magadha, Kosala, Kalinga, Chera, Chola, Pandya…). Each frame assigns every region to a single power, so no overlaps, enclaves or crossing borders appear.</p>
+        <h3>Frames</h3>
+        <p>Fourteen eras, twenty-eight frames. Drag the band or click an era; the play button runs from 2600 BCE to 1947 CE.</p>
+        <h3>On borders</h3>
+        <p>Premodern states had no surveyed frontiers. A coloured region means influence, often loose or tributary; depth of colour does not measure control. Princely states and British provinces are likewise generalised.</p>
+        <h3>Data</h3>
+        <p>Base boundaries: GADM 4.1 (Indian districts, neighbouring provinces), merged and simplified with shapely. Chronology from the Arthashastra, Xuanzang, standard histories and Wikipedia timelines.</p>`
+    }
+  };
+
+  /* ---------------- 投影 ---------------- */
+  function merc(lon, lat) {
+    return [lon * Math.PI / 180, Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360))];
+  }
+
+  function initProjection() {
+    const [x0, y0] = merc(BBOX[0], BBOX[1]);
+    const [x1, y1] = merc(BBOX[2], BBOX[3]);
+    const pad = 0.035;
+    const w = (x1 - x0) * (1 + pad * 2);
+    const h = (y1 - y0) * (1 + pad * 2);
+    const s = VIEW_W / w;
+    proj = {
+      W: VIEW_W, H: h * s,
+      x: lon => (merc(lon, 0)[0] - x0 + (x1 - x0) * pad) * s,
+      y: lat => (y1 - merc(0, lat)[1] + (y1 - y0) * pad) * s,
+      s
+    };
+    fitView();
+  }
+
+  function fitView() {
+    const svg = $("#atlas");
+    const wrap = $("#map-wrap");
+    const r = wrap.getBoundingClientRect();
+    const aspect = (r.width || 1.6) / (r.height || 0.72);
+    let H = proj.H, W = H * aspect;
+    if (W < proj.W) { W = proj.W; H = W / aspect; }
+    let x0 = proj.W / 2 - W / 2, y0 = proj.H / 2 - H / 2;
+    if (r.width < 700) y0 -= H * 0.10;   // 移动端上移，避开底部抽屉
+    svg.setAttribute("viewBox", `${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
+  }
+
+  function pathOf(geom) {
+    const out = [];
+    const ring = r => {
+      let d = "";
+      for (let i = 0; i < r.length; i++) {
+        const p = r[i];
+        const x = proj.x(p[0]).toFixed(1), y = proj.y(p[1]).toFixed(1);
+        d += (i ? "L" : "M") + x + " " + y;
+      }
+      return d + "Z";
+    };
+    if (geom.type === "Polygon") geom.coordinates.forEach(r => out.push(ring(r)));
+    else if (geom.type === "MultiPolygon") geom.coordinates.forEach(poly => poly.forEach(r => out.push(ring(r))));
+    return out.join("");
+  }
+
+  function pointInGeom(lon, lat, geom) {
+    let inside = false;
+    const test = ring => {
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+        if (((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / (yj - yi) + xi)) inside = !inside;
+      }
+    };
+    if (geom.type === "Polygon") test(geom.coordinates[0]);
+    else if (geom.type === "MultiPolygon") geom.coordinates.forEach(p => test(p[0]));
+    return inside;
+  }
+
+  /* ---------------- 年号格式 ---------------- */
+  function fmtYear(y, lang) {
+    lang = lang || LANG;
+    if (y < 0) return lang === "en" ? `${-y} BCE` : `前 ${-y}`;
+    return lang === "en" ? `${y} CE` : `${y}`;
+  }
+  function fmtYearShort(y) {
+    if (y < 0) return (LANG === "en" ? "" : "前") + (-y);
+    return String(y);
+  }
+  function fmtSpan(a, b) {
+    if (LANG === "en") {
+      const f = v => v < 0 ? `${-v} BCE` : `${v} CE`;
+      return `${f(a)} — ${f(b)}`;
+    }
+    const f = v => v < 0 ? `前 ${-v}` : `${v}`;
+    return `${f(a)} — ${f(b)}`;
+  }
+
+  /* ---------------- 加载 ---------------- */
+  async function boot() {
+    initProjection();
+    buildTimelineStatic();
+    applyLang();
+    const [stages, land] = await Promise.all([
+      fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
+      fetch("data/land.json?b=" + BUILD).then(r => r.json())
+    ]);
+    DATA = stages;
+    LAND = land;
+    $("#land").setAttribute("d", pathOf(land.geometry));
+    $("#land-shadow").setAttribute("d", pathOf(land.geometry));
+    $("#coast").setAttribute("d", pathOf(land.geometry));
+    $("#land-clip").setAttribute("d", pathOf(land.geometry));
+    const ri = $("#relief-img");
+    const rx1 = proj.x(56.25), rx2 = proj.x(101.25);
+    const ry1 = proj.y(40.9799), ry2 = proj.y(0);
+    ri.setAttribute("x", rx1.toFixed(1)); ri.setAttribute("y", ry1.toFixed(1));
+    ri.setAttribute("width", (rx2 - rx1).toFixed(1)); ri.setAttribute("height", (ry2 - ry1).toFixed(1));
+    buildGraticule();
+    buildTimeline();
+    bindUI();
+
+    const params = new URLSearchParams(location.search);
+    let f = params.get("f");
+    if (!f) f = DATA.stages[0].frames[0].id;
+    gotoFrame(f, { silent: true });
+    if (params.get("year")) setYear(parseInt(params.get("year"), 10), true);
+  }
+
+  function buildGraticule() {
+    const g = $("#gl-graticule");
+    let s = "";
+    for (let lon = 60; lon <= 98; lon += 5) {
+      s += `<line x1="${proj.x(lon).toFixed(1)}" y1="${proj.y(38.8)}" x2="${proj.x(lon).toFixed(1)}" y2="${proj.y(4.6)}"/>`;
+    }
+    for (let lat = 5; lat <= 38; lat += 5) {
+      s += `<line x1="${proj.x(60)}" y1="${proj.y(lat).toFixed(1)}" x2="${proj.x(98.2)}" y2="${proj.y(lat).toFixed(1)}"/>`;
+    }
+    g.innerHTML = s;
+  }
+
+  /* ---------------- 帧切换 ---------------- */
+  function stageOfFrame(fid) {
+    return DATA.stages.find(s => s.frames.some(f => f.id === fid));
+  }
+
+  async function getSnap(fid) {
+    if (snapCache.has(fid)) return snapCache.get(fid);
+    const s = await fetch(`data/snap/${fid}.json?b=${BUILD}`).then(r => r.json());
+    snapCache.set(fid, s);
+    return s;
+  }
+
+  async function gotoFrame(fid, opt) {
+    opt = opt || {};
+    const st = stageOfFrame(fid);
+    if (!st) return;
+    const frame = st.frames.find(f => f.id === fid);
+    if (!frame) return;
+    curStage = st; curFrame = fid;
+    focusYear = frame.year;
+
+    // 时间轴
+    $("#tl-range").value = frame.year;
+    $("#tl-year").textContent = fmtYearShort(frame.year);
+    positionPlayhead(frame.year);
+    document.querySelectorAll(".tl-band").forEach(b => {
+      b.classList.toggle("is-cur", b.dataset.stage === st.id);
+      b.classList.toggle("is-off", b.dataset.stage !== st.id);
+    });
+
+    // 左卡
+    const li = st.frames.findIndex(f => f.id === fid);
+    $("#lg-stage").textContent = LANG === "en" ? st.en : st.zh;
+    $("#lg-idx").textContent = `${st.frames[li].id === fid ? li + 1 : li + 1} / ${totalFrames()}`;
+    $("#lg-caption").textContent = (LANG === "en" && frame.caption_en) ? frame.caption_en : frame.caption;
+    $("#lg-years").textContent = fmtYear(frame.year);
+
+    // 右面板
+    renderPanel(st, frame);
+
+    // 地图
+    const snap = await getSnap(fid);
+    if (curFrame !== fid) return;
+    renderPolities(snap, frame);
+    if (!opt.silent) {
+      const q = new URLSearchParams(location.search);
+      q.set("f", fid); q.delete("year");
+      history.replaceState(null, "", "?" + q.toString());
+    }
+  }
+
+  function totalFrames() { return DATA.stages.reduce((n, s) => n + s.frames.length, 0); }
+
+  let frameOrder = [];
+  function computeFrameOrder() {
+    frameOrder = [];
+    DATA.stages.forEach(s => s.frames.forEach(f => frameOrder.push({ frame: f, stage: s })));
+  }
+
+  function frameForYear(y) {
+    if (!frameOrder.length) computeFrameOrder();
+    let pick = frameOrder[0];
+    for (const it of frameOrder) {
+      if (it.frame.year <= y) pick = it; else break;
+    }
+    return pick;
+  }
+
+  function setYear(y, silent) {
+    if (!DATA) return;
+    y = Math.max(-2600, Math.min(1947, y));
+    focusYear = y;
+    $("#tl-range").value = y;
+    $("#tl-year").textContent = fmtYearShort(y);
+    positionPlayhead(y);
+    const pick = frameForYear(y);
+    if (pick.frame.id !== curFrame) gotoFrame(pick.frame.id, { silent });
+  }
+
+  function positionPlayhead(y) {
+    const pct = (y + 2600) / (1947 + 2600) * 100;
+    $("#tl-playhead").style.left = `calc(${pct}% )`;
+  }
+
+  /* ---------------- 绘制势力 ---------------- */
+  function renderPolities(snap, frame) {
+    const g = $("#gl-polities"), lg = $("#gl-labels"), gm = $("#gl-markers");
+    g.innerHTML = ""; lg.innerHTML = ""; gm.innerHTML = "";
+    labelBoxes = [];
+    if (snap.void) {
+      const v = document.createElementNS(NS, "path");
+      v.setAttribute("d", pathOf(snap.void));
+      v.setAttribute("fill", location.search.includes("dbg") ? "#ff2ea6" : "#ded0b0");
+      v.setAttribute("fill-opacity", location.search.includes("dbg") ? "0.8" : "0.62");
+      v.setAttribute("pointer-events", "none");
+      g.appendChild(v);
+    }
+    const totalArea = snap.polities.reduce((n, p) => n + p.area, 0) || 1;
+
+    // 1) 面
+    snap.polities.forEach((p, i) => {
+      const d = pathOf(p.geom);
+      if (!d) return;
+      const grp = document.createElementNS(NS, "g");
+      grp.setAttribute("class", "polity fade-in");
+      grp.dataset.id = p.id;
+      grp.style.animationDelay = Math.min(i * 35, 420) + "ms";
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", p.tint);
+      path.setAttribute("fill-opacity", "0.74");
+      grp.appendChild(path);
+      grp.addEventListener("mouseenter", e => showTip(e, p));
+      grp.addEventListener("mousemove", moveTip);
+      grp.addEventListener("mouseleave", hideTip);
+      grp.addEventListener("click", () => { highlightPolity(p.id); openPanel(); });
+      g.appendChild(grp);
+    });
+
+    // 2) 国名（按面积从大到小贪心避让）
+    const boxes = [];
+    const ordered = snap.polities.slice().sort((a, b) => b.area - a.area);
+    ordered.forEach(p => {
+      const share = p.area / totalArea;
+      if (share < 0.004 && transform.k < 1.6) return;
+      const name = LANG === "en" ? p.en : p.zh;
+      const anchor = labelAnchor(p);
+      const fs = share > 0.13 ? 27 : share > 0.06 ? 23 : share > 0.025 ? 19 : 15;
+      const w = name.length * fs * (LANG === "en" ? 0.56 : 1.02);
+      const h = fs * 1.15;
+      const box = { x: anchor[0] - w / 2, y: anchor[1] - h / 2, w, h };
+      const hit = boxes.some(b => !(box.x > b.x + b.w || box.x + box.w < b.x || box.y > b.y + b.h || box.y + box.h < b.y));
+      if (hit && share < 0.02) return;
+      if (!hit) boxes.push(box);
+      const t = document.createElementNS(NS, "text");
+      t.textContent = name;
+      t.setAttribute("x", anchor[0].toFixed(1));
+      t.setAttribute("y", anchor[1].toFixed(1));
+      t.setAttribute("font-size", fs);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("dominant-baseline", "middle");
+      t.setAttribute("letter-spacing", LANG === "en" ? "0.02em" : "0.08em");
+      lg.appendChild(t);
+    });
+
+    // 3) 都城：只给最大的四个，且不压字
+    ordered.slice(0, 4).forEach(p => {
+      const cx = proj.x(p.lon), cy = proj.y(p.lat);
+      const dot = document.createElementNS(NS, "circle");
+      dot.setAttribute("cx", cx.toFixed(1)); dot.setAttribute("cy", cy.toFixed(1));
+      dot.setAttribute("r", 2.6);
+      dot.setAttribute("fill", "#fdf5e2");
+      dot.setAttribute("stroke", "#3a2f22");
+      dot.setAttribute("stroke-width", 1);
+      dot.setAttribute("opacity", "0.9");
+      gm.appendChild(dot);
+      const capName = LANG === "en" ? p.capEn : p.cap;
+      const w = capName.length * 12.5 * (LANG === "en" ? 0.55 : 1.0);
+      const box = { x: cx - w / 2, y: cy - 26, w, h: 15 };
+      const hit = boxes.some(b => !(box.x > b.x + b.w || box.x + box.w < b.x || box.y > b.y + b.h || box.y + box.h < b.y));
+      if (!hit) {
+        boxes.push(box);
+        const ct = document.createElementNS(NS, "text");
+        ct.textContent = capName;
+        ct.setAttribute("x", cx.toFixed(1)); ct.setAttribute("y", (cy - 8).toFixed(1));
+        ct.setAttribute("font-size", "12.5");
+        ct.setAttribute("text-anchor", "middle");
+        ct.setAttribute("fill", "#2c2318");
+        ct.setAttribute("stroke", "#f3e9d2");
+        ct.setAttribute("stroke-width", "3");
+        ct.setAttribute("paint-order", "stroke");
+        ct.setAttribute("opacity", "0.92");
+        gm.appendChild(ct);
+      }
+    });
+
+    renderLegend(snap);
+    $("#lg-note").textContent = (LANG === "en" && snap.note_en) ? snap.note_en : (snap.note || "");
+  }
+
+  function labelAnchor(p) {
+    if (p.lp) return [proj.x(p.lp[0]), proj.y(p.lp[1]) + 4];
+    if (pointInGeom(p.lon, p.lat, p.geom)) return [proj.x(p.lon), proj.y(p.lat) + 12];
+    // 取最大多边形外环的平均点
+    let best = null, bestN = -1;
+    const polys = p.geom.type === "Polygon" ? [p.geom.coordinates] : p.geom.coordinates;
+    polys.forEach(poly => {
+      const ring = poly[0];
+      if (ring.length > bestN) { bestN = ring.length; best = ring; }
+    });
+    if (!best) return [proj.x(p.lon), proj.y(p.lat)];
+    let sx = 0, sy = 0;
+    // 取环上均匀 8 点的均值，避免密集顶点偏斜
+    const step = Math.max(1, Math.floor(best.length / 8));
+    let n = 0;
+    for (let i = 0; i < best.length; i += step) { sx += best[i][0]; sy += best[i][1]; n++; }
+    return [proj.x(sx / n), proj.y(sy / n)];
+  }
+
+  function renderLegend(snap) {
+    const ul = $("#lg-list");
+    ul.innerHTML = "";
+    snap.polities.forEach(p => {
+      const li = document.createElement("li");
+      li.dataset.id = p.id;
+      const name = LANG === "en" ? p.en : p.zh;
+      const cap = LANG === "en" ? p.capEn : p.cap;
+      li.innerHTML = `<span class="sw" style="background:${p.tint}"></span><span class="lg-name">${name}</span><span class="lg-cap">${cap}</span>`;
+      li.addEventListener("mouseenter", () => dimExcept(p.id));
+      li.addEventListener("mouseleave", () => dimExcept(null));
+      li.addEventListener("click", () => highlightPolity(p.id));
+      ul.appendChild(li);
+    });
+  }
+
+  function renderLegendNote(snap) {
+    const el = $("#lg-note");
+    el.textContent = snap.note || "";
+  }
+
+  function dimExcept(id) {
+    document.querySelectorAll(".polity").forEach(g => {
+      g.classList.toggle("is-dim", !!id && g.dataset.id !== id);
+    });
+    document.querySelectorAll("#lg-list li").forEach(li => {
+      li.classList.toggle("is-dim", !!id && li.dataset.id !== id);
+    });
+  }
+
+  function highlightPolity(id) {
+    activePolity = activePolity === id ? null : id;
+    document.querySelectorAll(".polity").forEach(g => {
+      g.classList.toggle("is-hi", g.dataset.id === activePolity);
+      g.classList.toggle("is-dim", !!activePolity && g.dataset.id !== activePolity);
+    });
+    document.querySelectorAll("#lg-list li").forEach(li => {
+      li.classList.toggle("is-dim", !!activePolity && li.dataset.id !== activePolity);
+    });
+  }
+
+  /* ---------------- 右面板 ---------------- */
+  function renderPanel(st, frame) {
+    $("#p-title").textContent = LANG === "en" ? st.en : st.zh;
+    $("#p-years").textContent = fmtSpan(st.from, st.to);
+    const desc = LANG === "en" ? st.desc_en : st.desc_zh;
+    $("#p-desc").innerHTML = `<p>${desc}</p>`;
+    const ul = $("#p-events");
+    ul.innerHTML = "";
+    st.events.forEach(e => {
+      const li = document.createElement("li");
+      const etext = (LANG === "en" && e.text_en) ? e.text_en : e.text;
+      const esite = (LANG === "en" && e.site_en) ? e.site_en : e.site;
+      li.innerHTML = `<b>${fmtYear(e.year)}</b>${etext}<em>${esite}</em>`;
+      if (e.year === frame.year) li.classList.add("is-active");
+      li.addEventListener("click", () => {
+        document.querySelectorAll("#p-events li").forEach(x => x.classList.remove("is-active"));
+        li.classList.add("is-active");
+        focusSite(e);
+        // 若事件落在本断代其它帧，跳到该帧
+        const target = frameForYear(e.year);
+        if (target.stage.id === st.id && target.frame.id !== curFrame) gotoFrame(target.frame.id);
+      });
+      ul.appendChild(li);
+    });
+    $("#p-src").textContent = T[LANG].src;
+  }
+
+  function focusSite(e) {
+    if (!e) return;
+    const g = $("#gl-markers");
+    if (marker) marker.remove();
+    marker = document.createElementNS(NS, "g");
+    const cx = proj.x(e.lon), cy = proj.y(e.lat);
+    marker.innerHTML = `<circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#f7e6c3" stroke-width="1.2" opacity=".55"><animate attributeName="r" values="8;22;8" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0;.8" dur="2.4s" repeatCount="indefinite"/></circle>
+      <circle cx="${cx}" cy="${cy}" r="3.2" fill="#a63f2e" stroke="#fdf4e0" stroke-width="1.2"/>
+      <text x="${cx}" y="${cy - 10}" font-size="11" text-anchor="middle" fill="#241c12" stroke="#f3e9d2" stroke-width="2.6" paint-order="stroke">${e.site}</text>`;
+    g.appendChild(marker);
+    const t = { k: Math.max(transform.k, 1.25), x: 0, y: 0 };
+    // 平移使点居中
+    const svg = $("#atlas");
+    const rect = svg.getBoundingClientRect();
+    const sx = rect.width / proj.W, sy = rect.height / proj.H;
+    const scale = Math.max(sx, sy);
+    const px = proj.W / 2, py = proj.H / 2;
+    t.x = px - cx; t.y = py - cy;
+    transform = t;
+    applyTransform();
+  }
+
+  /* ---------------- 缩放和平移 ---------------- */
+  function applyTransform() {
+    $("#viewport").setAttribute("transform", `translate(${transform.x.toFixed(2)} ${transform.y.toFixed(2)}) scale(${transform.k.toFixed(3)})`);
+  }
+
+  function bindUI() {
+    const svg = $("#atlas");
+    let drag = null;
+    svg.addEventListener("pointerdown", e => {
+      if (e.target.closest(".polity")) drag = { x: e.clientX, y: e.clientY, tx: transform.x, ty: transform.y, moved: 0 };
+      else drag = { x: e.clientX, y: e.clientY, tx: transform.x, ty: transform.y, moved: 0, pan: true };
+      svg.setPointerCapture(e.pointerId);
+      svg.classList.add("dragging");
+    });
+    svg.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const rect = svg.getBoundingClientRect();
+      const scale = Math.max(rect.width / proj.W, rect.height / proj.H);
+      const dx = (e.clientX - drag.x) / scale, dy = (e.clientY - drag.y) / scale;
+      drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
+      if (drag.moved > 4 || drag.pan) {
+        transform.x = drag.tx + dx; transform.y = drag.ty + dy;
+        applyTransform();
+      }
+    });
+    svg.addEventListener("pointerup", () => { drag = null; svg.classList.remove("dragging"); });
+    svg.addEventListener("wheel", e => {
+      e.preventDefault();
+      zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.15 : 0.87);
+    }, { passive: false });
+
+    document.querySelectorAll(".map-ctrl button").forEach(b => {
+      b.addEventListener("click", () => {
+        const act = b.dataset.act;
+        const r = svg.getBoundingClientRect();
+        if (act === "in") zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1.3);
+        if (act === "out") zoomAt(r.left + r.width / 2, r.top + r.height / 2, 0.77);
+        if (act === "reset") { transform = { k: 1, x: 0, y: 0 }; applyTransform(); }
+      });
+    });
+
+    $("#tl-range").addEventListener("input", e => {
+      stopPlay();
+      const y = parseInt(e.target.value, 10);
+      setYear(y, true);
+      const pick = frameForYear(y);
+      if (pick.frame.id !== curFrame) gotoFrame(pick.frame.id, { silent: true });
+    });
+
+    $("#btn-play").addEventListener("click", togglePlay);
+    $("#btn-lang").addEventListener("click", toggleLang);
+    $("#btn-about").addEventListener("click", () => $("#about-sheet").classList.add("on"));
+    $("[data-close]").addEventListener("click", () => $("#about-sheet").classList.remove("on"));
+    $("#about-sheet").addEventListener("click", e => { if (e.target.id === "about-sheet") e.currentTarget.classList.remove("on"); });
+
+    $("#btn-search").addEventListener("click", () => {
+      const p = $("#search-pop");
+      p.classList.toggle("on");
+      if (p.classList.contains("on")) $("#search-input").focus();
+    });
+    $("#search-input").addEventListener("input", doSearch);
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") { $("#search-pop").classList.remove("on"); $("#about-sheet").classList.remove("on"); }
+      if (e.key === "/" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); $("#search-pop").classList.add("on"); $("#search-input").focus(); }
+    });
+
+    window.addEventListener("resize", () => { fitView(); labelBoxes = []; });
+
+    $("#btn-panel").addEventListener("click", () => $("#panel").classList.toggle("on"));
+
+    // 触屏：点击空白收起
+    svg.addEventListener("click", e => { if (!e.target.closest(".polity")) highlightPolity(null); });
+  }
+
+  function zoomAt(clientX, clientY, factor) {
+    const svg = $("#atlas");
+    const rect = svg.getBoundingClientRect();
+    const scale = Math.max(rect.width / proj.W, rect.height / proj.H);
+    const px = (clientX - rect.left) / scale, py = (clientY - rect.top) / scale;
+    const k2 = Math.max(1, Math.min(6, transform.k * factor));
+    const f = k2 / transform.k;
+    transform.x = px - (px - transform.x) * f;
+    transform.y = py - (py - transform.y) * f;
+    transform.k = k2;
+    applyTransform();
+  }
+
+  /* ---------------- 时间轴 ---------------- */
+  function buildTimelineStatic() {}
+
+  const STAGE_COLORS = ["#7c6a3f", "#8a6a3a", "#8f5b3d", "#9a6238", "#a86a3f", "#9a6b52",
+    "#8a6a5f", "#7f6a5a", "#6f6a5f", "#5f6a62", "#59685f", "#4f635c", "#46595a", "#3f4f56"];
+
+  function buildTimeline() {
+    const bands = $("#tl-bands");
+    bands.innerHTML = "";
+    const total = 1947 + 2600;
+    DATA.stages.forEach((s, i) => {
+      const span = s.to - s.from;
+      const b = document.createElement("div");
+      b.className = "tl-band";
+      b.dataset.stage = s.id;
+      b.style.flex = `0 0 ${(span / total * 100).toFixed(3)}%`;
+      b.style.background = STAGE_COLORS[i % STAGE_COLORS.length];
+      b.title = `${s.zh} ${fmtSpan(s.from, s.to)}`;
+      const label = LANG === "en" ? s.en : s.zh;
+      b.innerHTML = `<span>${label}</span>`;
+      b.addEventListener("click", () => gotoFrame(s.frames[0].id));
+      bands.appendChild(b);
+    });
+    // 窄带隐藏文字
+    requestAnimationFrame(() => {
+      document.querySelectorAll(".tl-band").forEach(b => {
+        const w = b.getBoundingClientRect().width;
+        const sp = b.querySelector("span");
+        sp.style.whiteSpace = "nowrap";
+        if (!sp.scrollWidth || w < 40) { sp.style.display = "none"; return; }
+        if (sp.scrollWidth > w - 10) {
+          sp.style.fontSize = LANG === "en" ? "8.5px" : "9.5px";
+          sp.style.letterSpacing = "0";
+          if (sp.scrollWidth > w - 8) sp.style.display = "none";
+        }
+      });
+    });
+
+    const ticks = $("#tl-ticks");
+    ticks.innerHTML = "";
+    for (let y = -2500; y <= 1900; y += 500) {
+      const pct = (y + 2600) / total * 100;
+      const i = document.createElement("i");
+      i.style.left = pct + "%";
+      ticks.appendChild(i);
+      const e = document.createElement("em");
+      e.style.left = pct + "%";
+      e.textContent = y < 0 ? `${-y} BC` : y === 0 ? "0" : `${y}`;
+      if (y % 1000 === 0) e.classList.add("is-major");
+      ticks.appendChild(e);
+    }
+    const end = document.createElement("em");
+    end.style.left = "100%"; end.textContent = LANG === "en" ? "1947" : "1947";
+    ticks.appendChild(end);
+    positionPlayhead(-2600);
+  }
+
+  function togglePlay() {
+    if (playing) { stopPlay(); return; }
+    playing = true;
+    $("#btn-play").textContent = "❚❚";
+    let y = focusYear;
+    if (y >= 1947) y = -2600;
+    playTimer = setInterval(() => {
+      y += 8;
+      if (y >= 1947) { y = 1947; setYear(y); stopPlay(); return; }
+      setYear(y, true);
+      const pick = frameForYear(y);
+      if (pick.frame.id !== curFrame) gotoFrame(pick.frame.id, { silent: true });
+    }, 90);
+  }
+  function stopPlay() {
+    playing = false;
+    clearInterval(playTimer);
+    $("#btn-play").textContent = "▶";
+  }
+
+  /* ---------------- 提示 ---------------- */
+  function showTip(e, p) {
+    const tip = $("#tooltip");
+    const name = LANG === "en" ? p.en : p.zh;
+    const cap = LANG === "en" ? p.capEn : p.cap;
+    tip.innerHTML = `${name}<small>${LANG === "en" ? "capital" : "都"} · ${cap}</small>`;
+    tip.classList.add("on");
+    moveTip(e);
+  }
+  function moveTip(e) {
+    const wrap = $("#map-wrap").getBoundingClientRect();
+    const tip = $("#tooltip");
+    tip.style.left = (e.clientX - wrap.left) + "px";
+    tip.style.top = (e.clientY - wrap.top) + "px";
+  }
+  function hideTip() { $("#tooltip").classList.remove("on"); }
+
+  /* ---------------- 搜索 ---------------- */
+  function buildIndex() {
+    const idx = [];
+    DATA.stages.forEach(s => {
+      s.events.forEach(e => idx.push({ type: "event", stage: s, year: e.year, label: e.text, sub: `${fmtYear(e.year)} · ${e.site}`, e }));
+    });
+    Object.entries(snapCache).forEach(() => {});
+    return idx;
+  }
+
+  async function doSearch(e) {
+    const q = e.target.value.trim().toLowerCase();
+    const ul = $("#search-results");
+    ul.innerHTML = "";
+    if (!q) return;
+    const hits = [];
+    // 断代 / 帧
+    DATA.stages.forEach(s => {
+      if ((s.zh + s.en).toLowerCase().includes(q)) hits.push({ label: s.zh, sub: "断代", kind: "stage", s });
+      s.frames.forEach(f => {
+        if (f.caption.toLowerCase().includes(q)) hits.push({ label: f.caption, sub: fmtYear(f.year), kind: "frame", fid: f.id });
+      });
+      s.events.forEach(ev => {
+        if ((ev.text + ev.site + " " + (ev.text_en || "") + " " + (ev.site_en || "")).toLowerCase().includes(q))
+          hits.push({ label: ev.text, sub: `${fmtYear(ev.year)} · ${ev.site}`, kind: "event", fid: s.frames[0].id, ev });
+      });
+    });
+    // 势力：全时段索引
+    const pi = DATA.polity_index || {}, pm = DATA.polity_meta || {};
+    Object.keys(pi).forEach(pid => {
+      const m = pm[pid] || {};
+      if (((m.zh || "") + (m.en || "")).toLowerCase().includes(q)) {
+        hits.push({ label: LANG === "en" ? m.en : m.zh, sub: `${(LANG === "en" ? m.capEn : m.cap) || ""} · ${fmtYear(m.year || 0)}`, kind: "polityjump", fid: pi[pid][0], id: pid });
+      }
+    });
+    // 势力：仅当前帧
+    const snap = snapCache.get(curFrame);
+    if (snap) snap.polities.forEach(p => {
+      if ((p.zh + p.en).toLowerCase().includes(q))
+        hits.push({ label: LANG === "en" ? p.en : p.zh, sub: LANG === "en" ? p.capEn : p.cap, kind: "polity", id: p.id });
+    });
+    const PRI = { polityjump: 0, stage: 1, frame: 2, polity: 3, event: 4 };
+    hits.sort((a, b) => (PRI[a.kind] ?? 9) - (PRI[b.kind] ?? 9));
+    if (!hits.length) { ul.innerHTML = `<li class="empty">${T[LANG].empty}</li>`; return; }
+    hits.slice(0, 30).forEach(h => {
+      const li = document.createElement("li");
+      li.innerHTML = `<b>${h.label}</b><em>${h.sub}</em>`;
+      li.addEventListener("click", () => {
+        $("#search-pop").classList.remove("on");
+        if (h.kind === "frame") gotoFrame(h.fid);
+        else if (h.kind === "stage") gotoFrame(h.s.frames[0].id);
+        else if (h.kind === "event") { gotoFrame(h.fid); focusSite(h.ev); }
+        else if (h.kind === "polity") highlightPolity(h.id);
+        else if (h.kind === "polityjump") { gotoFrame(h.fid).then(() => highlightPolity(h.id)); }
+      });
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---------------- 语言 ---------------- */
+  function applyLang() {
+    document.documentElement.lang = LANG === "en" ? "en" : "zh";
+    const t = T[LANG];
+    $("#t-brand").textContent = t.brand;
+    $("#t-sub").textContent = t.sub;
+    $("#t-search").textContent = t.search;
+    $("#t-stage").textContent = t.stage;
+    $("#t-about").textContent = t.aboutBtn;
+    $("#t-events").textContent = t.events;
+    $("#t-year").textContent = t.year;
+    $("#search-input").placeholder = t.ph;
+    $("#about-body").innerHTML = t.about;
+    $("#btn-lang").querySelector("span").textContent = LANG === "en" ? "中" : "EN";
+    document.title = LANG === "en" ? "Five Indias Atlas" : "五天竺図譜 · 天竺历史地图";
+
+    if (DATA) {
+      buildTimeline();
+      const st = curStage || DATA.stages[0];
+      const fid = curFrame || st.frames[0].id;
+      gotoFrame(fid, { silent: true });
+    }
+  }
+
+  function toggleLang() {
+    LANG = LANG === "en" ? "zh" : "en";
+    localStorage.setItem("bharat-lang", LANG);
+    applyLang();
+  }
+
+  function openPanel() { if (window.innerWidth <= 900) $("#panel").classList.add("on"); }
+
+  boot();
+})();
