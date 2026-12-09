@@ -497,6 +497,9 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
   #btn-play { width: 34px; height: 34px; }
   .tl-ticks em:not(.is-major) { display: none; }
   .tl-band span { font-size: 8.6px; }
+  /* 抽屉展开时，左上图例卡让位，避免与史志标题重复 */
+  #workspace-body.pane-open #legend { opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+
 }
 
 /* ================= 文档页 ================= */

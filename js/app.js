@@ -1227,6 +1227,156 @@
   }
 
   /* ---------------- 缩放和平移 ---------------- */
+  // 当前帧的基础信息（供存图题签使用）
+  function frameInfo() {
+    const stages = (DATA && DATA.stages) || [];
+    for (const st of stages) {
+      for (const f of st.frames || []) {
+        if (f.id === curFrame) {
+          return { stageId: st.id, stageZh: st.zh, stageEn: st.en, frameId: f.id, caption: f.caption, caption_en: f.caption_en, from: st.from, to: st.to };
+        }
+      }
+    }
+    return { stageId: "map", frameId: "map", caption: "", caption_en: "", from: -3300, to: 1947 };
+  }
+
+  function toast(msg) {
+    const tip = $("#tooltip");
+    if (!tip) return;
+    tip.textContent = msg;
+    tip.classList.add("is-on", "is-toast");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => tip.classList.remove("is-on", "is-toast"), 2000);
+  }
+
+  const PNG_STYLE_KEYS = ["fill", "fill-opacity", "fill-rule", "stroke", "stroke-width", "stroke-opacity",
+    "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "opacity", "font-family", "font-size",
+    "font-weight", "font-style", "letter-spacing", "text-anchor", "dominant-baseline", "paint-order",
+    "display", "visibility", "stop-color", "stop-opacity", "shape-rendering"];
+
+  function copyComputedStyles(src, dst) {
+    const a = [src], b = [dst];
+    while (a.length) {
+      const s0 = a.pop(), d0 = b.pop();
+      if (s0.nodeType === 1 && d0.nodeType === 1) {
+        const cs = getComputedStyle(s0);
+        let decl = "";
+        PNG_STYLE_KEYS.forEach(k => {
+          const v = cs.getPropertyValue(k);
+          if (v && v !== "none" || k === "fill" || k === "stroke") {
+            if (v) decl += `${k}:${v};`;
+          }
+        });
+        d0.setAttribute("style", decl);
+      }
+      const sc = s0.children || [], dc = d0.children || [];
+      for (let i = sc.length - 1; i >= 0; i--) { a.push(sc[i]); b.push(dc[i]); }
+    }
+  }
+
+  async function reliefDataURL() {
+    const img = document.querySelector("#relief-img");
+    if (!img) return null;
+    const href = img.getAttribute("href") || img.getAttributeNS("http://www.w3.org/1999/xlink", "href") || "";
+    if (href.startsWith("data:")) return href;
+    try {
+      const res = await fetch(href, { cache: "force-cache" });
+      const blob = await res.blob();
+      return await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+    } catch (e) { return null; }
+  }
+
+  async function exportFrameImage() {
+    const stage = $("#svg-stage-wrap");
+    const svg = $("#atlas");
+    const rect = stage.getBoundingClientRect();
+    const vb = svg.viewBox.baseVal;
+    const sc = svg.clientWidth / (vb.width || 1);
+    const k = transform.k;
+
+    // 当前可见范围（viewBox 坐标）
+    const vx = vb.x + (0 - transform.x) / (sc * k);
+    const vy = vb.y + (0 - transform.y) / (sc * k);
+    const vw = rect.width / (sc * k);
+    const vh = rect.height / (sc * k);
+
+    const clone = svg.cloneNode(true);
+    copyComputedStyles(svg, clone);
+    const dataURL = await reliefDataURL();
+    if (dataURL) {
+      const ri = clone.querySelector("#relief-img");
+      if (ri) { ri.setAttribute("href", dataURL); ri.removeAttribute("style"); }
+    }
+    // 国名加纸色描边，脱离样式表也能读
+    clone.querySelectorAll("#gl-labels text, #gl-markers text").forEach(t => {
+      t.setAttribute("stroke", "#f4efe4");
+      t.setAttribute("stroke-width", "2.6");
+      t.setAttribute("stroke-linejoin", "round");
+      t.setAttribute("paint-order", "stroke");
+    });
+    // 去掉只在交互时用的图层
+    clone.querySelectorAll("#gl-ghost, #gl-quiz").forEach(n => n.remove());
+
+    const S = 2;                              // 2 倍图
+    const W = Math.round(rect.width * S), H = Math.round(rect.height * S);
+    clone.setAttribute("viewBox", `${vx.toFixed(2)} ${vy.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}`);
+    clone.setAttribute("width", W);
+    clone.setAttribute("height", H);
+    clone.setAttribute("preserveAspectRatio", "none");
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+
+    const xml = new XMLSerializer().serializeToString(clone);
+    const svgURL = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
+    const im = await new Promise((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = rej;
+      i.src = svgURL;
+    });
+
+    const strip = Math.round(96 * S);
+    const canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H + strip;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#93a7b3"; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(im, 0, 0, W, H);
+    URL.revokeObjectURL(svgURL);
+
+    // 题签条
+    const st = DATA.stages.find(x => x.id === (frameInfo().stageId)) || null;
+    const fr = frameInfo();
+    ctx.fillStyle = "#f4efe4"; ctx.fillRect(0, H, W, strip);
+    ctx.fillStyle = "rgba(120,100,72,.42)"; ctx.fillRect(0, H, W, 1.6 * S);
+    const serif = '"Noto Serif SC","Source Han Serif SC","Songti SC",serif';
+    const title = (LANG === "en" ? (fr.caption_en || fr.caption) : fr.caption) || "";
+    const stageName = st ? (LANG === "en" ? st.en : st.zh) : "";
+    const years = fmtSpan(fr.from, fr.to);
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#2b2622";
+    ctx.font = `600 ${20 * S}px ${serif}`;
+    const head = (stageName && title && !title.toLowerCase().startsWith(stageName.toLowerCase()))
+      ? `${stageName} · ${title}` : (title || stageName);
+    ctx.fillText(head, 26 * S, H + strip * 0.44);
+    ctx.fillStyle = "rgba(70,60,48,.62)";
+    ctx.font = `${13 * S}px ${serif}`;
+    ctx.fillText(years, 26 * S, H + strip * 0.74);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "rgba(150,52,36,.78)";
+    ctx.font = `600 ${13 * S}px ${serif}`;
+    ctx.fillText(LANG === "en" ? "FIVE INDIAS ATLAS" : "五天竺图谱", W - 26 * S, H + strip * 0.44);
+    ctx.fillStyle = "rgba(70,60,48,.5)";
+    ctx.font = `${11.5 * S}px ${serif}`;
+    ctx.fillText(LANG === "en" ? "Schematic reconstruction, areas only" : "示意性复原 · 以大区归并着色", W - 26 * S, H + strip * 0.72);
+
+    const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${frameInfo().stageId}-${frameInfo().frameId}.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(LANG === "en" ? "Saved · check your downloads" : "已存图 · 看下载目录");
+  }
+
   // 地图在画框内的自然布局盒（未变换状态），用于精确钳制
   function naturalBox() {
     if (nbox) return nbox;
@@ -1474,6 +1624,14 @@
       zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.15 : 0.87, svgRect || svg.getBoundingClientRect());
     }, { passive: false });
 
+    // ---- 存图：把当前视野连同题签导出成 PNG ----
+    const saveBtn = $("#btn-save-img");
+    if (saveBtn) saveBtn.addEventListener("click", async () => {
+      const pop = $("#more-popover"); if (pop) pop.classList.add("is-hidden");
+      try { await exportFrameImage(); }
+      catch (err) { console.warn("export failed", err); toast(LANG === "en" ? "Export failed, try again" : "存图失败，再试一次"); }
+    });
+
     const shareBtn = $("#btn-share-link");
     if (shareBtn) shareBtn.addEventListener("click", async () => {
       const q = new URLSearchParams(location.search);
@@ -1589,16 +1747,23 @@
     const pane = $("#chronicle-pane");
     $("#act-toggle-pane").addEventListener("click", () => $("#workspace-body").classList.toggle("pane-closed"));
     const mChron = $("#act-mobile-chronicle");
-    if (mChron) mChron.addEventListener("click", () => {
-      const body = $("#workspace-body");
-      body.classList.toggle("pane-open");
-      const on = body.classList.contains("pane-open");
+    const syncChronLabel = () => {
+      if (!mChron) return;
+      const on = $("#workspace-body").classList.contains("pane-open");
       mChron.textContent = on ? (LANG === "en" ? "Collapse ▲" : "收起史志 ▲") : (LANG === "en" ? "Chronicle · Events ▼" : "史志 · 事件 ▼");
       mChron.setAttribute("aria-expanded", String(on));
+    };
+    if (mChron) mChron.addEventListener("click", () => {
+      $("#workspace-body").classList.toggle("pane-open");
+      syncChronLabel();
     });
     const mOpen = $("#m-open-pane");
-    if (mOpen) mOpen.addEventListener("click", () => $("#workspace-body").classList.add("pane-open"));
+    if (mOpen) mOpen.addEventListener("click", () => { $("#workspace-body").classList.add("pane-open"); syncChronLabel(); });
+    // 抽屉的开关不止一条路径（点空白、切语言），统一跟随
+    new MutationObserver(syncChronLabel).observe($("#workspace-body"), { attributes: true, attributeFilter: ["class"] });
     $("#act-legend-collapse").addEventListener("click", () => $("#legend").classList.toggle("is-collapsed"));
+    const grip = document.querySelector(".pane-grip");
+    if (grip) grip.addEventListener("click", () => { $("#workspace-body").classList.remove("pane-open"); });
     const fs = $("#btn-fs");
     if (fs) fs.addEventListener("click", () => {
       if (document.fullscreenElement) document.exitFullscreen();
