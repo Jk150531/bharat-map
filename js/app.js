@@ -493,31 +493,46 @@
         if (L > total) { total = L; pts = line; }
       });
       if (!pts || total < 2.5) return;
-      // 取总长一半处的点，比「最长单段」更居中
-      let acc = 0, mid = pts[0];
-      for (let i = 1; i < pts.length; i++) {
-        const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-        if (acc + d >= total / 2) { mid = pts[i]; break; }
-        acc += d;
-      }
-      const lon = mid[0], lat = mid[1];
-      if (lon < BBOX[0] || lon > BBOX[2] || lat < BBOX[1] || lat > BBOX[3]) return;
-      const x = proj.x(lon), y = proj.y(lat) - (isMajor ? 5 : 0);
+      // 沿路径取多个候选位置（两三成、五成、七八成），命中碰撞就换下一个
+      const fracs = isMajor ? [0.5, 0.4, 0.6] : [0.5, 0.35, 0.65, 0.24, 0.76];
+      const cands = [];
+      fracs.forEach(fr => {
+        let acc = 0, pt = pts[0];
+        const goal = total * fr;
+        for (let i = 1; i < pts.length; i++) {
+          const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+          if (acc + d >= goal) { pt = pts[i]; break; }
+          acc += d;
+        }
+        if (pt[0] >= BBOX[0] && pt[0] <= BBOX[2] && pt[1] >= BBOX[1] && pt[1] <= BBOX[3]) cands.push(pt);
+      });
+      if (!cands.length) return;
       let label = LANG === "en" ? nm.replace(/\s+/g, " ").trim() : RIVER_ZH[nm];
       if (LANG === "en" && label.length > 16) label = label.split(" ")[0];
-      const lw = label.length * 8.6 * (LANG === "en" ? 0.56 : 1.0);
-      const box = { x: x - lw / 2, y: y - 5.5, w: lw, h: 11 };
-      const pad = 3;
-      // 主要大河即便贴着国名也照标；支流一律避让
-      // 国名照避；支流之间只做轻量互斥，避免全被国名挤掉
-      const hitsLabel = !isMajor && (labelBoxes || []).some(b => !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
-      if (hitsLabel) return;
-      if (!isMajor) {
-        const tooNear = taken.some(b => Math.abs((b.x + b.w / 2) - (box.x + box.w / 2)) < 26 && Math.abs((b.y + b.h / 2) - (box.y + box.h / 2)) < 11);
-        if (tooNear) return;
+      const fs = isMajor ? 9.2 : 8.8;
+      const lw = label.length * fs * (LANG === "en" ? 0.56 : 1.0);
+      const pad = isMajor ? 0 : 2;
+      let box = null, x = 0, y = 0;
+      // 两轮：先找完全不压国名的位置；找不到就退回允许与国名轻微重叠的位置（河名在下层，国名有描边压得住）
+      for (const strict of [true, false]) {
+        for (const pt of cands) {
+          const cx = proj.x(pt[0]), cy = proj.y(pt[1]) - (isMajor ? 5 : 0);
+          const bx = { x: cx - lw / 2, y: cy - 5.5, w: lw, h: 11 };
+          if (strict) {
+            const hit = (labelBoxes || []).some(b => !(bx.x - pad > b.x + b.w || bx.x + bx.w + pad < b.x || bx.y - pad > b.y + b.h || bx.y + bx.h + pad < b.y));
+            if (hit) continue;
+          }
+          if (!isMajor) {
+            const near = taken.some(b => Math.abs((b.x + b.w / 2) - (bx.x + bx.w / 2)) < 18 && Math.abs((b.y + b.h / 2) - (bx.y + bx.h / 2)) < 10);
+            if (near) continue;
+          }
+          box = bx; x = cx; y = cy; break;
+        }
+        if (box) break;
       }
+      if (!box) return;
       taken.push(box);
-      parts.push(`<text class="river-lbl" data-lx="${x.toFixed(1)}" data-ly="${y.toFixed(1)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" font-size="9.2" font-style="italic" fill="#3d6274" fill-opacity=".95" stroke="rgba(250,246,236,.95)" stroke-width="2.8" paint-order="stroke" text-anchor="middle">${label}</text>`);
+      parts.push(`<text class="river-lbl" data-lx="${x.toFixed(1)}" data-ly="${y.toFixed(1)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" font-size="${fs}" font-style="italic" fill="#3d6274" fill-opacity=".95" stroke="rgba(250,246,236,.95)" stroke-width="2.8" paint-order="stroke" text-anchor="middle">${label}</text>`);
     });
     g.insertAdjacentHTML("beforeend", parts.join(""));
   }
@@ -525,13 +540,13 @@
   function buildRivers(geo) {
     const g = $("#gl-rivers");
     if (!g) return;
-    const tiers = [[3, 1.05], [5, 0.8], [9, 0.6]];
+    const tiers = [[3, 1.25], [5, 0.9], [9, 0.66]];
     let out = "";
     tiers.forEach(([max, w]) => {
       let d = "";
       geo.features.forEach(f => { if (f.properties.sr <= max) d += pathOf(f.geometry, 1); });
       if (!d) return;
-      out += `<path d="${d}" fill="none" stroke="#6e93a4" stroke-width="${w}" stroke-opacity="0.62" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+      out += `<path d="${d}" fill="none" stroke="#6e93a4" stroke-width="${w}" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
     });
     g.innerHTML = out;
     RIVERS_GEO = geo;
@@ -652,6 +667,7 @@
     renderMilestones(st, frame);
     renderLegendDots(st, frame);
     updateSeat(snap, st);
+    renderStats(st, snap);
     if (!opt.silent) {
       const q = new URLSearchParams(location.search);
       q.set("f", fid); q.delete("year");
@@ -1106,6 +1122,29 @@
     const stageName = st ? (LANG === "en" ? st.en : st.zh) : "";
     const ys = LANG === "en" ? (y < 0 ? `${-y} BCE` : `${y} CE`) : fmtYear(y);
     if (t) t.textContent = stageName ? `${ys} · ${stageName}` : ys;
+  }
+
+  function curFrameObj() {
+    if (!DATA || !curFrame) return null;
+    for (const st of DATA.stages) { const f = st.frames.find(x => x.id === curFrame); if (f) return f; }
+    return null;
+  }
+
+  function renderStats(st, snapOrFrame) {
+    const el = $("#p-stats");
+    if (!el) return;
+    const frame = (snapOrFrame && snapOrFrame.year !== undefined) ? snapOrFrame : curFrameObj();
+    const pol = (snapOrFrame && snapOrFrame.polities) || [];
+    if (!frame) { el.innerHTML = ""; return; }
+    if (!pol.length) { el.innerHTML = ""; return; }
+    const tot = pol.reduce((a, p) => a + (p.area || 0), 0) || 1;
+    const top = pol.slice().sort((a, b) => (b.area || 0) - (a.area || 0))[0];
+    const nm = LANG === "en" ? (top.en || top.zh) : top.zh;
+    const pc = Math.round((top.area || 0) / tot * 100);
+    const chips = LANG === "en"
+      ? [`${pol.length} polities`, `largest · ${nm} ${pc}%`, `frame · ${frame.year < 0 ? -frame.year + " BCE" : frame.year + " CE"}`]
+      : [`政权 ${pol.length} 区`, `最广 · ${nm} ${pc}%`, `此帧 · ${frame.year < 0 ? "前" + (-frame.year) : frame.year} 年`];
+    el.innerHTML = chips.map(c => `<span>${c}</span>`).join("");
   }
 
   function renderPanel(st, frame) {
@@ -2128,7 +2167,7 @@
     const syncChronLabel = () => {
       if (!mChron) return;
       const on = $("#workspace-body").classList.contains("pane-open");
-      mChron.textContent = on ? (LANG === "en" ? "Collapse ▲" : "收起史志 ▲") : (LANG === "en" ? "Chronicle · Events ▼" : "史志 · 事件 ▼");
+      mChron.textContent = on ? (LANG === "en" ? "Collapse ▲" : "收起史志 ▲") : (LANG === "en" ? "Chronicle ▼" : "史志 · 事件 ▼");
       mChron.setAttribute("aria-expanded", String(on));
     };
     if (mChron) mChron.addEventListener("click", () => {

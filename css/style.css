@@ -371,6 +371,15 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
 }
 .event-list li .ev-txt { flex: 1 1 auto; font-family: var(--serif-stack); }
 .event-list li em { display: block; font-style: normal; font-size: 10.4px; color: var(--text-muted); margin-top: 2px; }
+.frame-stats {
+  display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 9px 0 10px;
+  padding-bottom: 9px; border-bottom: 1px solid var(--hairline);
+}
+.frame-stats span {
+  font-size: 10.4px; letter-spacing: .02em; color: var(--text-secondary);
+  padding: 2px 7px; border-radius: 3px; background: rgba(43, 38, 34, .05);
+  font-variant-numeric: tabular-nums;
+}
 .disclaimer-box { font-size: 10.6px; line-height: 1.72; color: var(--text-muted); border-top: 1px solid var(--hairline); padding-top: 10px; }
 .mobile-chronicle-btn { display: none; }
 
@@ -458,6 +467,13 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
 .tl-band { overflow: hidden; }
 .tl-band span { display: block; }
 .tl-band.is-cur { overflow: visible; z-index: 3; }
+.tl-band:hover { overflow: visible; z-index: 5; }
+.tl-band:hover span {
+  display: block !important; overflow: visible; white-space: nowrap;
+  font-size: 9.4px !important; letter-spacing: 0 !important; padding: 0 5px !important;
+  color: #2f2820; background: rgba(252, 248, 239, .96); border-radius: 2px;
+  box-shadow: 0 1px 4px rgba(43, 38, 34, .18);
+}
 .tl-band span { padding-left: 6px; font-size: 10.6px; color: rgba(38, 33, 27, .8); letter-spacing: .03em; padding: 0 3px; pointer-events: none; white-space: nowrap; }
 .tl-band.is-on { box-shadow: inset 0 -3px 0 var(--vermilion); }
 .tl-bands::after {
@@ -538,7 +554,8 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
   }
   #workspace-body.pane-open #m-open-pane { display: none; }
   .dynasty-title-row h2 { font-size: 18px; }
-  .mobile-chronicle-btn { display: block; margin-top: 8px; font-size: 11px; color: var(--vermilion); }
+  .mobile-chronicle-btn { display: none; }
+  #chronicle-pane { padding-top: 18px; }
   #map-search-box { left: 8px; top: 8px; width: calc(100% - 16px); }
   .challenge-card { left: 8px; right: 8px; top: 52px; width: auto; }
   #legend { left: 8px; top: 50px; width: min(196px, 54vw); max-height: 30vh; }
