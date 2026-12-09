@@ -753,3 +753,18 @@ body.is-gene-mode #atlas { cursor: crosshair; }
   margin-top: -3px; border-radius: 50%; background: var(--vermilion);
   box-shadow: 0 0 0 2px rgba(250, 246, 237, .95);
 }
+
+/* 较前帧的疆域增减 */
+.frame-delta {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px;
+  margin-top: 6px; font-size: 11px; line-height: 1.5;
+}
+.frame-delta:empty { display: none; }
+.frame-delta em { font-style: normal; font-size: 10px; letter-spacing: .08em; color: var(--text-muted); }
+.frame-delta .dl-add { color: #2f6b4f; }
+.frame-delta .dl-gone { color: #9a4a3a; }
+
+/* 播放：连续快进时只留最必要的层，省掉大区底纹与岸带影线的重复重绘 */
+#atlas.is-play #gl-regions,
+#atlas.is-play #gl-coast-hatch,
+#atlas.is-play #veil { visibility: hidden; }

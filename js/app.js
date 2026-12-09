@@ -772,13 +772,26 @@
     const snap = await getSnap(fid);
     if (curFrame !== fid) return;
     renderPolities(snap, frame);
-    flashChanges(st.id, fid, snap);
+    flashChanges(st.id, fid, snap, !!opt.silent);
     fadePaleo(frame.year || 0);
     prefetchAround(fid, 2);
     renderMilestones(st, frame);
     renderLegendDots(st, frame);
     updateSeat(snap, st);
     renderStats(st, snap);
+    if (!opt.silent) {
+      const i = st.frames.findIndex(f => f.id === fid);
+      if (i > 0) {
+        const prev = await getSnap(st.frames[i - 1].id);
+        if (prev && curFrame === fid) {
+          const byId = new Map((snap.polities || []).map(p => [p.id, p]));
+          const prevById = new Map((prev.polities || []).map(p => [p.id, p]));
+          const added = [...byId.keys()].filter(k => !prevById.has(k)).map(k => byId.get(k));
+          const gone = [...prevById.keys()].filter(k => !byId.has(k)).map(k => prevById.get(k));
+          renderDelta(added, gone);
+        }
+      } else renderDelta([], []);
+    }
     if (!opt.silent) {
       // 换帧时地图各层很轻地浮上来，和右栏一起呼吸，避免硬切
       ["#gl-polities", "#gl-labels", "#gl-region-labels", "#gl-sites"].forEach(sel => {
@@ -953,9 +966,10 @@
     return (era.p || []).map(x => x.zh || x.en || "").sort().join("|");
   }
 
-  function flashChanges(nextStageId, frameId, snap) {
+  function flashChanges(nextStageId, frameId, snap, quiet) {
     const g = $("#gl-changes");
     if (!g) return;
+    if (quiet) { prevStageId = nextStageId; prevFrameId = frameId; prevPolities = (snap && snap.polities) || []; g.innerHTML = ""; return; }
     clearTimeout(changeTimer);
     g.innerHTML = "";
     const from = prevStageId, fromFrame = prevFrameId, fromPol = prevPolities;
@@ -1285,6 +1299,18 @@
       ? [`${pol.length} polities`, `largest · ${nm} ${pc}%`, `frame · ${frame.year < 0 ? -frame.year + " BCE" : frame.year + " CE"}`]
       : [`政权 ${pol.length} 区`, `最广 · ${nm} ${pc}%`, `此帧 · ${frame.year < 0 ? "前" + (-frame.year) : frame.year} 年`];
     el.innerHTML = chips.map(c => `<span>${c}</span>`).join("");
+  }
+
+  // 与同断代前一帧相比，新增/消失的政权（小块变动也提示，避免漏看）
+  function renderDelta(added, gone) {
+    const el = $("#p-delta");
+    if (!el) return;
+    if ((!added || !added.length) && (!gone || !gone.length)) { el.innerHTML = ""; return; }
+    const nm = p => (LANG === "en" ? (p.en || p.zh) : p.zh);
+    const bits = [];
+    if (added && added.length) bits.push(`<span class="dl-add">+ ${added.map(nm).join("、")}</span>`);
+    if (gone && gone.length) bits.push(`<span class="dl-gone">− ${gone.map(nm).join("、")}</span>`);
+    el.innerHTML = `<em>${LANG === "en" ? "vs. previous frame" : "较前帧"}</em>${bits.join("")}`;
   }
 
   function renderPanel(st, frame) {
@@ -2618,18 +2644,28 @@
       setYear(y, true);
       const pick = frameForYear(y);
       if (pick.frame.id !== curFrame) gotoFrame(pick.frame.id, { silent: true });
-    }, 90 / Math.max(0.25, playSpeed));
+    }, Math.max(42, 90 / Math.max(0.25, playSpeed)));
   }
   function togglePlay() {
     if (playing) { stopPlay(); return; }
     playing = true;
+    $("#atlas").classList.add("is-play");
     $("#btn-play").textContent = "❚❚";
     startPlayTimer();
   }
   function stopPlay() {
     playing = false;
+    $("#atlas").classList.remove("is-play");
     clearInterval(playTimer);
     $("#btn-play").textContent = "▶";
+    // 停下来时把年份对齐到当前帧，别让滑块和年份框停在一个空档年份上
+    const fr = curFrameObj();
+    if (fr && fr.year !== focusYear) {
+      focusYear = fr.year;
+      setYear(fr.year, true);
+      const tn = $("#tl-range"); if (tn) tn.value = fr.year;
+      if ($("#inp-year")) $("#inp-year").value = fmtYear(fr.year);
+    }
   }
 
   /* ---------------- 提示 ---------------- */
