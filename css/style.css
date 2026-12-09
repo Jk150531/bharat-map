@@ -471,7 +471,7 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
 #tl-track { position: relative; height: 31px; }
 .tl-cur { display: none; font-size: 10.5px; color: rgba(43, 38, 34, .72); letter-spacing: .02em; text-align: center; margin-top: 2px; }
 .tl-bands {
-  position: absolute; inset: 0; display: block; border-radius: 3px; overflow: hidden;
+  position: absolute; inset: 0; display: block; border-radius: 3px; overflow: hidden; cursor: ew-resize;
   box-shadow: inset 0 0 0 1px rgba(43, 38, 34, .12), inset 0 1px 1px rgba(255, 255, 255, .42), inset 0 -2px 4px rgba(43, 38, 34, .09);
 }
 .tl-band {
@@ -496,7 +496,7 @@ html[lang="en"] .figure-list em { font-family: var(--sans-stack); font-size: 11.
   background-image: radial-gradient(circle, rgba(255, 252, 242, .5) 0.7px, transparent 1px);
   background-size: 8px 100%; opacity: .5;
 }
-#tl-range { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+#tl-range { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .tl-playhead {
   position: absolute; top: -3px; width: 2px; height: 34px; background: var(--vermilion);
   pointer-events: none; box-shadow: 0 0 0 2px rgba(181, 69, 47, .14); border-radius: 1px;
@@ -779,13 +779,27 @@ body.is-gene-mode #atlas { cursor: crosshair; }
 .stage-menu.is-hidden { display: none; }
 html[lang="en"] .stage-menu { width: 300px; }
 html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
-.stage-menu button {
+.stage-menu .sm-item { border-radius: 7px; }
+.stage-menu .sm-row {
   display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 8px;
-  width: 100%; padding: 6px 8px; border-radius: 7px; text-align: left; color: inherit;
+  width: 100%; padding: 5px 8px 4px; border-radius: 7px; text-align: left; color: inherit;
 }
-.stage-menu button:hover { background: rgba(180, 150, 100, .16); }
-.stage-menu button.is-now { background: rgba(181, 69, 47, .09); }
-.stage-menu button.is-now .sm-name { color: var(--vermilion); }
+.stage-menu .sm-item:hover { background: rgba(180, 150, 100, .13); }
+.stage-menu .sm-item.is-now { background: rgba(181, 69, 47, .08); }
+.stage-menu .sm-item.is-now .sm-name { color: var(--vermilion); }
+.stage-menu .sm-frames {
+  display: flex; gap: 6px; padding: 0 8px 5px 28px;
+  max-height: 0; overflow: hidden; opacity: 0; transition: max-height .16s, opacity .16s;
+}
+.stage-menu .sm-item:hover .sm-frames,
+.stage-menu .sm-item.is-now .sm-frames { max-height: 26px; opacity: 1; }
+.stage-menu .sm-fr {
+  padding: 1px 7px; border: 1px solid var(--hairline); border-radius: 20px;
+  font-size: 10.4px; color: var(--text-muted); font-variant-numeric: tabular-nums;
+  background: rgba(255, 253, 248, .7);
+}
+.stage-menu .sm-fr:hover { border-color: var(--vermilion); color: var(--vermilion); }
+.stage-menu .sm-fr.is-cur { background: var(--vermilion); border-color: var(--vermilion); color: #fff; }
 .stage-menu .sm-dot { width: 7px; height: 7px; border-radius: 50%; justify-self: center; }
 .stage-menu .sm-name { font-size: 12.6px; font-family: var(--serif-stack); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stage-menu .sm-years { font-size: 10px; color: var(--text-muted); font-variant-numeric: tabular-nums; }

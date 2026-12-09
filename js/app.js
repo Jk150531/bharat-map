@@ -734,7 +734,7 @@
     syncGeneCurrent();
 
     // 时间轴
-    $("#tl-range").value = frame.year;
+    $("#tl-range").value = Math.round(posOfYear(frame.year) * 1000);
     if ($("#tl-year")) $("#tl-year").textContent = fmtYearShort(frame.year);
     if ($("#inp-year")) $("#inp-year").value = fmtYear(frame.year);
     setBubble(frame.year, st);
@@ -828,7 +828,7 @@
     if (!DATA) return;
     y = Math.max(-3300, Math.min(1947, y));
     focusYear = y;
-    $("#tl-range").value = y;
+    $("#tl-range").value = Math.round(posOfYear(y) * 1000);
     if ($("#tl-year")) $("#tl-year").textContent = fmtYearShort(y);
     if ($("#inp-year")) $("#inp-year").value = fmtYear(y);
     const stForBubble = stageOfFrame(curFrame);
@@ -838,9 +838,31 @@
     if (pick.frame.id !== curFrame) gotoFrame(pick.frame.id, { silent });
   }
 
+  // 时间轴坐标：断代等宽，段内按年份线性（否则近代断代被压成几十像素）
+  function posOfYear(y) {
+    const sts = (DATA && DATA.stages) || [], n = sts.length;
+    if (!n) return 0;
+    if (y <= sts[0].from) return 0;
+    if (y >= sts[n - 1].to) return 1;
+    for (let i = 0; i < n; i++) {
+      const s = sts[i];
+      if (y <= s.to) {
+        const r = Math.max(0, Math.min(1, (y - s.from) / Math.max(1, s.to - s.from)));
+        return (i + r) / n;
+      }
+    }
+    return 1;
+  }
+  function yearOfPos(p) {
+    const sts = (DATA && DATA.stages) || [], n = sts.length;
+    if (!n) return 0;
+    p = Math.max(0, Math.min(0.99999, p));
+    const i = Math.min(n - 1, Math.floor(p * n));
+    const s = sts[i], r = p * n - i;
+    return Math.round(s.from + r * (s.to - s.from));
+  }
   function positionPlayhead(y) {
-    const pct = (y + 3300) / (1947 + 3300) * 100;
-    $("#tl-playhead").style.left = `calc(${pct}% )`;
+    $("#tl-playhead").style.left = `${(posOfYear(y) * 100).toFixed(3)}%`;
   }
 
   /* ---------------- 绘制势力 ---------------- */
@@ -2310,9 +2332,34 @@
     const btnReset = $("#act-reset-camera");
     if (btnReset) btnReset.addEventListener("click", resetView);
 
+    // 轨道直接拖拽（range 已不吃指针）：点击/拖动按等宽坐标换算年份
+    const tlTrack = $("#tl-track");
+    let tlDrag = false;
+    const tlFromX = clientX => {
+      const vis = $("#tl-bands") || tlTrack;
+      const r = vis.getBoundingClientRect();
+      const pct = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+      setYear(yearOfPos(pct), true);
+    };
+    if (tlTrack) {
+      tlTrack.addEventListener("pointerdown", e => {
+        e.preventDefault(); stopPlay(); tlDrag = true;
+        try { tlTrack.setPointerCapture(e.pointerId); } catch (_) {}
+        tlFromX(e.clientX);
+      });
+      tlTrack.addEventListener("pointermove", e => { if (tlDrag) tlFromX(e.clientX); });
+      const endDrag = e => {
+        if (!tlDrag) return;
+        tlDrag = false;
+        try { tlTrack.releasePointerCapture(e.pointerId); } catch (_) {}
+      };
+      tlTrack.addEventListener("pointerup", endDrag);
+      tlTrack.addEventListener("pointercancel", endDrag);
+    }
+
     $("#tl-range").addEventListener("input", e => {
       stopPlay();
-      const y = parseInt(e.target.value, 10);
+      const y = yearOfPos(parseInt(e.target.value, 10) / 1000);
       setYear(y, true);
       const pick = frameForYear(y);
       if (pick.frame.id !== curFrame) gotoFrame(pick.frame.id, { silent: true });
@@ -2475,10 +2522,10 @@
     // 悬停年份气泡
     const railWrap = $("#scrubber-rail-wrap");
     railWrap.addEventListener("pointermove", e => {
-      const r = $("#tl-track").getBoundingClientRect();
+      const r = ($("#tl-bands") || $("#tl-track")).getBoundingClientRect();
       if (e.clientX < r.left - 4 || e.clientX > r.right + 4) return;
       const pct = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-      const y = Math.round(-3300 + pct * (1947 + 3300));
+      const y = yearOfPos(pct);
       const pick = frameForYear(y);
       setBubble(y, pick.stage);
       const b = $("#scrubber-Bubble");
@@ -2504,18 +2551,32 @@
       menu.innerHTML = DATA.stages.map((st, i) => {
         const color = STAGE_COLORS[i % STAGE_COLORS.length];
         const nm = LANG === "en" ? (STAGE_SHORT[st.id] || st.en) : st.zh;
-        return `<button type="button" data-stage="${st.id}" class="${st.id === (curStage && curStage.id) ? "is-now" : ""}">
-          <i class="sm-dot" style="background:${color}"></i>
-          <span class="sm-name">${nm}</span>
-          <span class="sm-years">${fmtSpan(st.from, st.to)}</span>
-        </button>`;
+        const now = st.id === (curStage && curStage.id);
+        const fns = st.frames.map(f => {
+          const cap = LANG === "en" ? (f.caption_en || "") : (f.caption || "");
+          return `<button type="button" class="sm-fr${f.id === curFrame ? " is-cur" : ""}" data-frame="${f.id}" title="${cap}">${f.year}</button>`;
+        }).join("");
+        return `<div class="sm-item${now ? " is-now" : ""}">
+          <button type="button" class="sm-row" data-stage="${st.id}">
+            <i class="sm-dot" style="background:${color}"></i>
+            <span class="sm-name">${nm}</span>
+            <span class="sm-years">${fmtSpan(st.from, st.to)}</span>
+          </button>
+          <div class="sm-frames">${fns}</div>
+        </div>`;
       }).join("");
-      menu.querySelectorAll("button").forEach(b => {
+      menu.querySelectorAll(".sm-row").forEach(b => {
         b.addEventListener("click", () => {
           const st = DATA.stages.find(x => x.id === b.dataset.stage);
           if (!st) return;
-          menu.classList.add("is-hidden");
+          setStageMenu(false);
           gotoFrame(st.frames[0].id);
+        });
+      });
+      menu.querySelectorAll(".sm-fr").forEach(b => {
+        b.addEventListener("click", () => {
+          setStageMenu(false);
+          gotoFrame(b.dataset.frame);
         });
       });
     }
@@ -2606,18 +2667,13 @@
   function buildTimeline() {
     const bands = $("#tl-bands");
     bands.innerHTML = "";
-    const total = 1947 + 3300;
+    const nStage = DATA.stages.length || 14;
     DATA.stages.forEach((s, i) => {
-      const span = s.to - s.from;
       const b = document.createElement("div");
       b.className = "tl-band";
       b.dataset.stage = s.id;
-      b.style.left = `${((s.from + 3300) / total * 100).toFixed(3)}%`;
-      // 断代在史料上偶有交叠，色带按「下一段起点」修剪，避免两块颜色压在一起
-      const nextFrom = DATA.stages[i + 1] ? DATA.stages[i + 1].from : s.to;
-      const visTo = Math.min(s.to, nextFrom);
-      const visSpan = Math.max(6, visTo - s.from);
-      b.style.width = `${(visSpan / total * 100).toFixed(3)}%`;
+      b.style.left = `${(i / nStage * 100).toFixed(4)}%`;
+      b.style.width = `${(100 / nStage).toFixed(4)}%`;
       b.style.background = STAGE_COLORS[i % STAGE_COLORS.length];
       b.title = `${s.zh} ${fmtSpan(s.from, s.to)}`;
       const EN_SHORT = { sindhu: "Indus", vedic: "Vedic", mahajanapada: "16 States", maurya: "Maurya",
@@ -2626,7 +2682,6 @@
       const label = LANG === "en" ? (EN_SHORT[s.id] || s.en) : s.zh;
       b.dataset.label = label;
       b.innerHTML = `<span>${label}</span>`;
-      b.addEventListener("click", () => gotoFrame(s.frames[0].id));
       bands.appendChild(b);
     });
     // 窄带隐藏文字
@@ -2661,22 +2716,30 @@
 
     const ticks = $("#tl-ticks");
     ticks.innerHTML = "";
-    for (let y = -3000; y <= 1500; y += 500) {
-      const pct = (y + 3300) / total * 100;
-      const i = document.createElement("i");
-      i.style.left = pct + "%";
-      ticks.appendChild(i);
+    const tickEm = [];
+    DATA.stages.forEach((s, i) => {
+      const pct = i / nStage * 100;
+      const bar = document.createElement("i");
+      bar.style.left = pct + "%";
+      ticks.appendChild(bar);
       const e = document.createElement("em");
       e.style.left = pct + "%";
-      e.textContent = LANG === "en" ? (y < 0 ? `${-y} BC` : y === 0 ? "0" : `${y}`) : (y < 0 ? `前${-y}` : `${y}`);
-      if (y % 1000 === 0) e.classList.add("is-major");
+      e.textContent = fmtYearShort(s.from);
+      e.style.transform = i === 0 ? "translateX(0)" : "translateX(-50%)";
       ticks.appendChild(e);
-    }
+      tickEm.push(e);
+    });
     const end = document.createElement("em");
-    end.style.left = "100%"; end.textContent = "1947"; end.classList.add("is-major");
+    end.style.left = "100%"; end.textContent = fmtYearShort(1947); end.classList.add("is-major");
     end.style.transform = "translateX(-100%)";
     ticks.appendChild(end);
-    positionPlayhead(-3300);
+    // 窄屏按可用宽度抽稀刻度
+    requestAnimationFrame(() => {
+      const w = ticks.getBoundingClientRect().width || 900;
+      const step = w / nStage < 42 ? 2 : 1;
+      tickEm.forEach((e, i) => { if (step > 1 && i % step !== 0) e.style.display = "none"; });
+    });
+    positionPlayhead(focusYear);
   }
 
   let playSpeed = 1;
@@ -2709,7 +2772,7 @@
     if (fr && fr.year !== focusYear) {
       focusYear = fr.year;
       setYear(fr.year, true);
-      const tn = $("#tl-range"); if (tn) tn.value = fr.year;
+      const tn = $("#tl-range"); if (tn) tn.value = Math.round(posOfYear(fr.year) * 1000);
       if ($("#inp-year")) $("#inp-year").value = fmtYear(fr.year);
     }
   }

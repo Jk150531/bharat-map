@@ -783,6 +783,27 @@ body.is-gene-mode #atlas { cursor: crosshair; }
 #atlas.is-play #gl-coast-hatch,
 #atlas.is-play #veil { visibility: hidden; }
 
+/* 断代跳转菜单（顶栏「断代」按钮） */
+.stage-menu {
+  position: absolute; right: 210px; top: calc(100% - 2px); width: 246px; z-index: 41;
+  background: rgba(250, 245, 235, .98); border: 1px solid var(--hairline-strong);
+  border-radius: 10px; box-shadow: var(--card-shadow); padding: 6px;
+  max-height: min(70vh, 560px); overflow-y: auto; scrollbar-width: thin;
+}
+.stage-menu.is-hidden { display: none; }
+html[lang="en"] .stage-menu { width: 300px; }
+html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
+.stage-menu button {
+  display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 8px;
+  width: 100%; padding: 6px 8px; border-radius: 7px; text-align: left; color: inherit;
+}
+.stage-menu button:hover { background: rgba(180, 150, 100, .16); }
+.stage-menu button.is-now { background: rgba(181, 69, 47, .09); }
+.stage-menu button.is-now .sm-name { color: var(--vermilion); }
+.stage-menu .sm-dot { width: 7px; height: 7px; border-radius: 50%; justify-self: center; }
+.stage-menu .sm-name { font-size: 12.6px; font-family: var(--serif-stack); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-menu .sm-years { font-size: 10px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
 </style>
 </head>
 <body>
@@ -818,6 +839,7 @@ body.is-gene-mode #atlas { cursor: crosshair; }
       <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.6 3.4h10.8M2.6 8h10.8M2.6 12.6h7" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>
       <span id="t-stage">断代</span>
     </button>
+    <div id="stage-menu" class="stage-menu is-hidden" role="menu" aria-label="断代跳转"></div>
     <div class="locale-pill-group" role="group" aria-label="切换语言 / Switch language">
       <button id="btn-lang" class="action-btn subtle locale-switch" title="切换语言 / Switch language">
         <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.3"/><ellipse cx="8" cy="8" rx="2.8" ry="6.2" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.2"/></svg>
@@ -3603,9 +3625,55 @@ body.is-gene-mode #atlas { cursor: crosshair; }
       fitView();
     });
 
-    $("#btn-panel").addEventListener("click", () => {
-      if (window.matchMedia("(max-width: 900px)").matches) $("#workspace-body").classList.toggle("pane-open");
-      else $("#workspace-body").classList.toggle("pane-closed");
+    // 顶栏「断代」：桌面弹出十四断代跳转表；手机仍开合编年抽屉
+    const STAGE_SHORT = { sindhu: "Indus", vedic: "Vedic", mahajanapada: "16 States", maurya: "Maurya",
+      shunga: "Shunga", kushan: "Kushan", gupta: "Gupta", harsha: "Harsha", tripartite: "Tripartite",
+      chola: "Chola", sultanate: "Delhi", mughal: "Mughal", maratha: "Maratha", raj: "British Raj" };
+    function renderStageMenu() {
+      const menu = $("#stage-menu");
+      if (!menu || !DATA) return;
+      menu.innerHTML = DATA.stages.map((st, i) => {
+        const color = STAGE_COLORS[i % STAGE_COLORS.length];
+        const nm = LANG === "en" ? (STAGE_SHORT[st.id] || st.en) : st.zh;
+        return `<button type="button" data-stage="${st.id}" class="${st.id === (curStage && curStage.id) ? "is-now" : ""}">
+          <i class="sm-dot" style="background:${color}"></i>
+          <span class="sm-name">${nm}</span>
+          <span class="sm-years">${fmtSpan(st.from, st.to)}</span>
+        </button>`;
+      }).join("");
+      menu.querySelectorAll("button").forEach(b => {
+        b.addEventListener("click", () => {
+          const st = DATA.stages.find(x => x.id === b.dataset.stage);
+          if (!st) return;
+          menu.classList.add("is-hidden");
+          gotoFrame(st.frames[0].id);
+        });
+      });
+    }
+    function setStageMenu(open) {
+      const menu = $("#stage-menu");
+      if (!menu) return;
+      if (open) renderStageMenu();
+      menu.classList.toggle("is-hidden", !open);
+      $("#btn-panel").setAttribute("aria-expanded", String(open));
+    }
+    $("#btn-panel").addEventListener("click", e => {
+      e.stopPropagation();
+      if (window.matchMedia("(max-width: 900px)").matches) {
+        $("#workspace-body").classList.toggle("pane-open");
+        return;
+      }
+      renderStageMenu();
+      setStageMenu($("#stage-menu").classList.contains("is-hidden"));
+    });
+    document.addEventListener("click", e => {
+      const menu = $("#stage-menu");
+      if (!menu || menu.classList.contains("is-hidden")) return;
+      if (e.target.closest("#stage-menu") || e.target.closest("#btn-panel")) return;
+      setStageMenu(false);
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") setStageMenu(false);
     });
 
     // 触屏：点击空白收起
