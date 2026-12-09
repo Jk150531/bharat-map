@@ -1952,6 +1952,7 @@
     step();
   }
   let CUR_PIN = null;
+  let lastMoved = 0;
   function focusSite(e, opt) {
     if (!e) return;
     opt = opt || {};
@@ -2330,7 +2331,7 @@
       svgRect = svg.getBoundingClientRect();
       camRect = $("#svg-stage-wrap").getBoundingClientRect();
       if (glide) { cancelAnimationFrame(glide); glide = 0; }
-      const base = { x: e.clientX, y: e.clientY, tx: transform.x, ty: transform.y, moved: 0, t: performance.now(), vx: 0, vy: 0 };
+      const base = { x: e.clientX, y: e.clientY, tx: transform.x, ty: transform.y, moved: 0, t: performance.now(), vx: 0, vy: 0, target: e.target };
       if (e.target.closest(".polity") || e.target.closest(".ms-dot")) drag = base;
       else drag = Object.assign(base, { pan: true });
       svg.classList.add("dragging");
@@ -2376,6 +2377,7 @@
       if (pointers.size > 0) return;             // 还有手指按着，继续
       const wasDrag = drag;
       drag = null; svgRect = null; camRect = null;
+      lastMoved = wasDrag ? (wasDrag.moved || 0) : 0;
       if (pointers.size === 1) {
         const p = [...pointers.values()][0];
         drag = { x: p.x, y: p.y, tx: transform.x, ty: transform.y, moved: 0, pan: true, lastX: p.x, lastY: p.y, t: performance.now(), vx: 0, vy: 0 };
@@ -2407,6 +2409,15 @@
     }
     svg.addEventListener("pointerup", endDrag);
     svg.addEventListener("pointercancel", endDrag);
+    // 点地图空白（不是站点、也不是刚拖过）时收起落点标记
+    svg.addEventListener("click", e => {
+      if (!CUR_PIN || lastMoved > 5) return;
+      const t = e.target;
+      if (t && t.closest && (t.closest(".site") || t.closest("#gl-pin"))) return;
+      CUR_PIN = null;
+      if (marker) { marker.remove(); marker = null; }
+      syncViewUrl();
+    });
 
     // 双击 / 双触：放大到 1.9 倍，已在 2.6 倍以上则复位
     svg.addEventListener("dblclick", e => {
