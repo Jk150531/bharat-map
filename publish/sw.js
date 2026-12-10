@@ -1,5 +1,5 @@
 /* 缓存哨兵：只缓存外壳与地形，帧数据走网络（体积大、按需取） */
-const CACHE = "bharat-v57";
+const CACHE = "bharat-v58";
 const SHELL = ["./", "index.html", "css/style.css", "js/app.js", "assets/relief.jpg", "data/stages.json", "data/land.json", "data/land-far.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
