@@ -932,7 +932,8 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 #lg-list li .lg-lore:hover { background: rgba(150,110,70,.14); }
 #p-quotes li.q-more { border-top: 1px dashed rgba(140,110,80,.35); }
 #p-quotes li.q-more .q-txt { color: #8a6a44; font-size: 12px; }
-.lore-list.lore-quotes li b { display: block; margin-bottom: 2px; }
+.lore-list.lore-quotes li { display: block; padding: 10px 0; }
+.lore-list.lore-quotes li b { display: block; margin-bottom: 3px; font-size: 11.4px; letter-spacing: .02em; }
 .fig-role { white-space: nowrap; }
 
 /* 人物行迹 */
@@ -995,3 +996,7 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 
 /* —— 帧记（右栏描述首段，随帧更换） —— */
 #p-desc p.frame-note { font-family: var(--serif-stack); font-size: 12.6px; line-height: 1.85; color: #5b4632; margin: 0 0 9px; padding: 0 0 9px; border-bottom: 1px dotted rgba(150,110,70,.3); }
+
+/* —— 文献段末「读全部」 —— */
+#p-quotes li.q-more { padding: 7px 0 2px; border-bottom: none; }
+#p-quotes li.q-more .tr-site { font-size: 11px; }
