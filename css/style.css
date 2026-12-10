@@ -878,3 +878,59 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 /* 中英切换：整图轻淡过渡，避免重排时的硬跳 */
 #atlas { transition: opacity .16s ease; }
 #atlas.is-lang-switch { opacity: .6; }
+
+/* ---------- 人物志 / 文献 / 志书浮层 ---------- */
+.figure-list li.fig-rich { align-items: flex-start; }
+.figure-list li.fig-rich .fig-name { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.figure-list li.fig-rich .fig-role {
+  font-style: normal; font-size: 10.5px; letter-spacing: .04em; color: var(--vermilion);
+  border: 1px solid rgba(166,63,46,.32); border-radius: 2px; padding: 0 4px; opacity: .9;
+}
+.figure-list li.fig-rich .fig-note {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-style: normal; opacity: .86;
+}
+.quote-section { margin-top: 20px; }
+.quote-list { list-style: none; margin: 0; padding: 0; }
+.quote-list li {
+  position: relative; margin: 0 0 12px; padding: 2px 0 2px 12px; cursor: pointer;
+  border-left: 2px solid rgba(166,63,46,.35);
+}
+.quote-list li:hover { border-left-color: var(--vermilion); }
+.quote-list .q-txt { display: block; font-family: var(--serif-stack); font-size: 12.6px; line-height: 1.85; color: var(--text-main); }
+.quote-list .q-src { display: block; margin-top: 3px; font-style: normal; font-size: 10.8px; color: var(--text-muted); letter-spacing: .02em; }
+
+.sheet-card.lore-card { width: min(560px, 100%); max-height: 84vh; overflow: auto; padding: 30px 34px 34px; }
+.lore-card .lore-kicker { font-size: 10.6px; letter-spacing: .18em; text-transform: uppercase; color: var(--vermilion); }
+.lore-card h2 { margin: 8px 0 6px; font-size: 22px; letter-spacing: .06em; }
+.lore-card h2.lore-quote { font-size: 18px; line-height: 1.85; letter-spacing: .02em; }
+.lore-card .lore-meta { font-size: 11.2px; color: var(--text-muted); letter-spacing: .03em; }
+.lore-card .lore-lead { margin-top: 14px; font-size: 13.4px; line-height: 2.05; color: var(--text-secondary); }
+.lore-card .lore-note { font-size: 12px; opacity: .8; }
+.lore-card .lore-acts { margin-top: 18px; }
+.lore-card .lore-acts button {
+  font-size: 11.6px; letter-spacing: .08em; padding: 6px 12px; border-radius: 2px;
+  border: 1px solid rgba(166,63,46,.5); color: var(--vermilion); background: transparent;
+}
+.lore-card .lore-acts button:hover { background: rgba(166,63,46,.08); }
+.lore-card .lore-sub { margin: 20px 0 8px; font-size: 11px; letter-spacing: .14em; color: var(--vermilion); font-weight: 600; }
+.lore-card .lore-list { list-style: none; margin: 0; padding: 0; }
+.lore-card .lore-list li { display: grid; grid-template-columns: 54px 1fr; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--hairline); font-size: 12.4px; line-height: 1.8; color: var(--text-secondary); }
+.lore-card .lore-list li b { font-family: var(--serif-stack); font-weight: 400; color: var(--vermilion); font-variant-numeric: tabular-nums; }
+.lore-card .lore-list li i { display: block; font-style: normal; font-size: 10.6px; color: var(--text-muted); }
+.lore-card .lore-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lore-card .lore-chip { font-size: 11.6px; padding: 4px 9px; border: 1px solid var(--hairline-strong); border-radius: 2px; color: var(--text-secondary); }
+.lore-card .lore-chip:hover { border-color: var(--vermilion); color: var(--vermilion); }
+
+/* 图例内的政权志入口 */
+#lg-list li .lg-lore {
+  margin-left: 6px; font-style: normal; font-size: 10px; line-height: 1;
+  padding: 1px 4px; border: 1px solid rgba(150,110,70,.42); border-radius: 2px;
+  color: #8a6a44; text-decoration: none; opacity: .78; cursor: pointer;
+}
+#lg-list li:hover .lg-lore { opacity: 1; border-color: rgba(150,110,70,.7); }
+#lg-list li .lg-lore:hover { background: rgba(150,110,70,.14); }
+#p-quotes li.q-more { border-top: 1px dashed rgba(140,110,80,.35); }
+#p-quotes li.q-more .q-txt { color: #8a6a44; font-size: 12px; }
+.lore-list.lore-quotes li b { display: block; margin-bottom: 2px; }
+.fig-role { white-space: nowrap; }

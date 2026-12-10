@@ -13,6 +13,10 @@
   let LANG = QL || localStorage.getItem("bharat-lang") || "zh";
   let DATA = null;              // stages.json
   let FIGURES = {};             // figures.json
+  let PERSONS = [];             // 人物志
+  let GAZ = [];                 // 地名志
+  let POLNOTES = {};            // 政权志
+  let QUOTES = [];              // 文献引文
   let PALEO = null;             // paleo.json：旧岸线与没入海中的港口
   let SITES = null;
   const BIG_H = 21;   // 只避让这一档以上的大字国名，小国名压得住             // sites.json，历史地标
@@ -42,7 +46,7 @@
       search: "搜索", stage: "断代", about: "凡例", aboutBtn: "凡例", layers: "图层", seatLabel: "都", togglePane: "全图", speed: "1×", reset: "复位视图",
       events: "主要事件", year: "年", bce: "前",
       src: "底图：GADM 4.1 行政边界归并为五十一历史大区；着色为势力示意，非实测疆界。",
-      ph: "国名 / 事件 / 年代",
+      ph: "人名 / 地名 / 政权 / 事件",
       empty: "无匹配结果",
       about: `<h3>这是一张什么图</h3>
         <p>以五十一历史大区（摩揭陀、憍萨罗、羯陵伽、哲罗、朱罗、潘地亚等）为最小单元，把每个断代的势力归属折算为色块。同一帧内一个大区只归一个势力，因此不会出现叠色、飞地或界线穿插。</p>
@@ -59,7 +63,7 @@
       search: "Search", stage: "Eras", about: "Notes", aboutBtn: "Notes", layers: "Layers", seatLabel: "Seat", togglePane: "Full", speed: "1×", reset: "Reset",
       events: "Key events", year: "", bce: " BCE",
       src: "Base: GADM 4.1 boundaries merged into 51 historical regions. Colours show spheres of power, not surveyed borders.",
-      ph: "state / event / year",
+      ph: "person / place / polity / event",
       empty: "No match",
       about: `<h3>What this is</h3>
         <p>The subcontinent is divided into 51 historical regions (Magadha, Kosala, Kalinga, Chera, Chola, Pandya…). Each frame assigns every region to a single power, so no overlaps, enclaves or crossing borders appear.</p>
@@ -418,7 +422,8 @@
     initProjection();
     buildTimelineStatic();
     applyLang();
-    const [stages, land, regions, rivers, figures, gene, corridors, paleo, sites, landFar] = await Promise.all([
+    const [stages, land, regions, rivers, figures, gene, corridors, paleo, sites, landFar,
+      persons, gaz, polnotes, quotes, evExtra] = await Promise.all([
       fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
       fetch("data/land.json?b=" + BUILD).then(r => r.json()),
       fetch("data/regions.json?b=" + BUILD).then(r => r.json()).catch(() => null),
@@ -428,11 +433,35 @@
       fetch("data/corridors.json?b=" + BUILD).then(r => r.json()).catch(() => null),
       fetch("data/paleo.json?b=" + BUILD).then(r => r.json()).catch(() => null),
       fetch("data/sites.json?b=" + BUILD).then(r => r.json()).catch(() => null),
-      fetch("data/land-far.json?b=" + BUILD).then(r => r.json()).catch(() => null)
+      fetch("data/land-far.json?b=" + BUILD).then(r => r.json()).catch(() => null),
+      fetch("data/persons.json?b=" + BUILD).then(r => r.json()).catch(() => []),
+      fetch("data/gazetteer.json?b=" + BUILD).then(r => r.json()).catch(() => []),
+      fetch("data/polity-notes.json?b=" + BUILD).then(r => r.json()).catch(() => ({})),
+      fetch("data/quotations.json?b=" + BUILD).then(r => r.json()).catch(() => []),
+      fetch("data/events-extra.json?b=" + BUILD).then(r => r.json()).catch(() => ({}))
     ]);
     DATA = stages;
     LAND = land;
     FIGURES = figures || {};
+    PERSONS = persons || [];
+    GAZ = gaz || [];
+    POLNOTES = polnotes || {};
+    QUOTES = quotes || [];
+    // 合并增补史事（去重：同断代同年代同地点）
+    if (evExtra) {
+      Object.keys(evExtra).forEach(sid => {
+        const st = (stages.stages || []).find(x => x.id === sid);
+        if (!st) return;
+        st.events = st.events || [];
+        const seen = new Set(st.events.map(e => e.year + "|" + (e.site || "")));
+        evExtra[sid].forEach(e => {
+          const k = e.year + "|" + (e.site || "");
+          if (seen.has(k)) return;
+          seen.add(k); st.events.push(e);
+        });
+        st.events.sort((a, b) => a.year - b.year);
+      });
+    }
     GENE = gene || null;
     CORR = corridors || null;
     PALEO = paleo || null;
@@ -467,6 +496,7 @@
     buildTimeline();
     bindUI();
     bindSrcSheet();
+    bindLoreSheet();
     bindQuiz();
     bindGenealogy();
     bindPromo();
@@ -1201,6 +1231,7 @@
       grp.addEventListener("mousemove", moveTip);
       grp.addEventListener("mouseleave", hideTip);
       grp.addEventListener("click", () => { highlightPolity(p.id); openPanel(); });
+      grp.addEventListener("dblclick", ev => { ev.preventDefault(); openLore("polity", p); });
       g.appendChild(grp);
     });
 
@@ -1279,10 +1310,17 @@
       li.dataset.id = p.id;
       const name = LANG === "en" ? p.en : p.zh;
       const cap = LANG === "en" ? p.capEn : p.cap;
-      li.innerHTML = `<i style="background:${softenTint(p.tint)}"></i><b>${name}</b><em>${cap}</em>`;
+      const hasLore = !!POLNOTES[p.id];
+      li.innerHTML = `<i style="background:${softenTint(p.tint)}"></i><b>${name}</b><em>${cap}</em>`
+        + (hasLore ? `<u class="lg-lore" role="button" tabindex="0">${LANG === "en" ? "note" : "志"}</u>` : "");
       li.addEventListener("mouseenter", () => dimExcept(p.id));
       li.addEventListener("mouseleave", () => dimExcept(null));
-      li.addEventListener("click", () => highlightPolity(p.id));
+      li.addEventListener("click", ev => {
+        const t = ev.target.closest(".lg-lore");
+        if (t) { ev.stopPropagation(); openLore("polity", p); return; }
+        highlightPolity(p.id);
+      });
+      li.addEventListener("dblclick", ev => { if (!ev.target.closest(".lg-lore")) openLore("polity", p); });
       ul.appendChild(li);
     });
   }
@@ -1483,6 +1521,7 @@
       (pick || ul.querySelector("li"))?.classList.add("is-now");
     }
     renderFigures(st);
+    renderQuotes(st);
     $("#p-src").textContent = T[LANG].src;
     if (typeof renderGhost === "function") renderGhost();
   }
@@ -1840,6 +1879,15 @@
       <p>Premodern realms had no modern borders. Colours show spheres of power, not the strength of control; riverine, forest and frontier tracts were often tributary at best. Princely states and British provinces in the modern frames are merged by region and shown for indication only.</p>`
   };
 
+  function bindLoreSheet() {
+    const sh = $("#lore-sheet");
+    if (!sh) return;
+    const c = sh.querySelector("[data-lore-close]");
+    if (c) c.addEventListener("click", loreClose);
+    sh.addEventListener("click", e => { if (e.target === sh) loreClose(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && sh.classList.contains("on")) loreClose(); });
+  }
+
   function bindSrcSheet() {
     const sheet = $("#src-sheet");
     const trigger = $("#p-src");
@@ -1880,44 +1928,172 @@
   function renderFigures(st) {
     const ul = $("#p-figures");
     if (!ul) return;
-    const list = (FIGURES && FIGURES[st.id]) || [];
     ul.innerHTML = "";
-    list.forEach(f => {
+    const list = PERSONS.filter(p => p.s === st.id);
+    if (list.length) {
+      list.slice().sort((a, b) => (a.y[0] || 0) - (b.y[0] || 0)).forEach(p => {
+        const li = document.createElement("li");
+        li.className = "fig-rich";
+        const nm = LANG === "en" ? (p.en || p.zh) : p.zh;
+        const role = (p.role || "") + (p.anon ? (LANG === "en" ? " · unnamed" : " · 佚名") : "");
+        const note = (LANG === "en" ? (p.note_en || p.en_note || "") : p.note) || "";
+        const span = p.y && p.y[0] != null ? `${fmtYear(p.y[0])}` : "";
+        li.innerHTML = `<b>${span}</b><span class="fig-txt"><span class="fig-name">${nm}<i class="fig-role">${role}</i></span><em class="fig-note">${note}</em></span>`;
+        li.title = LANG === "en" ? "Open the full notice" : "展开小传";
+        li.addEventListener("click", () => openLore("person", p));
+        ul.appendChild(li);
+      });
+      const sec0 = $("#figure-section");
+      if (sec0) sec0.style.display = "";
+      return;
+    }
+    // 无人物志时的旧数据兜底
+    const legacy = (FIGURES && FIGURES[st.id]) || [];
+    legacy.forEach(f => {
       const li = document.createElement("li");
       const nm = LANG === "en" ? (f.en || f.name) : f.name;
       const nt = LANG === "en" ? (f.note_en || f.en_note || f.note) : f.note;
       li.innerHTML = `<b>${fmtYear(f.y)}</b><span class="fig-txt"><span class="fig-name">${nm}</span><em>${nt}</em></span>`;
-      li.dataset.y = f.y;
-      li.title = LANG === "en" ? "Jump to this year" : "跳到这一年";
-      li.addEventListener("click", () => {
-        ul.querySelectorAll("li.is-now").forEach(x => x.classList.remove("is-now"));
-        li.classList.add("is-now");
-        pendingFigure = f.name;
-        // 人物取「年份最近」的帧，比「不晚于该年」更贴近直觉
-        if (!frameOrder.length) computeFrameOrder();
-        let t = frameOrder[0];
-        frameOrder.forEach(it => {
-          if (Math.abs(it.frame.year - f.y) < Math.abs(t.frame.year - f.y)) t = it;
-        });
-        if (t && t.frame.id !== curFrame) gotoFrame(t.frame.id);
-      });
+      li.addEventListener("click", () => jumpToYear(f.y));
       ul.appendChild(li);
     });
-    if (pendingFigure) {
-      const hit = Array.from(ul.querySelectorAll("li")).find(li => {
-        const n = li.querySelector(".fig-name");
-        return n && n.textContent === (LANG === "en" ? (list.find(x => x.name === pendingFigure) || {}).en || pendingFigure : pendingFigure)
-          || (n && n.textContent === pendingFigure);
-      });
-      if (hit) {
-        hit.classList.add("is-now");
-        hit.scrollIntoView({ block: "nearest" });
-        pendingFigure = null;
-      }
-    }
     const sec = $("#figure-section");
-    if (sec) sec.style.display = list.length ? "" : "none";
+    if (sec) sec.style.display = legacy.length ? "" : "none";
   }
+
+  function jumpToYear(y) {
+    if (!frameOrder.length) computeFrameOrder();
+    let t = frameOrder[0];
+    frameOrder.forEach(it => { if (Math.abs(it.frame.year - y) < Math.abs(t.frame.year - y)) t = it; });
+    if (t && t.frame.id !== curFrame) gotoFrame(t.frame.id);
+  }
+
+  /* ---------------- 文献引文 ---------------- */
+  function renderQuotes(st) {
+    const ul = $("#p-quotes");
+    if (!ul) return;
+    ul.innerHTML = "";
+    const list = QUOTES.filter(q => q.s === st.id);
+    const sec = $("#quote-section");
+    if (sec) sec.style.display = list.length ? "" : "none";
+    list.slice(0, 4).forEach(q => {
+      const li = document.createElement("li");
+      const txt = LANG === "en" ? q.en : q.zh;
+      li.innerHTML = `<span class="q-txt">${txt}</span><em class="q-src">${q.src}</em>`;
+      li.addEventListener("click", () => openLore("quote", q));
+      ul.appendChild(li);
+    });
+    if (list.length > 4) {
+      const more = document.createElement("li");
+      more.className = "q-more";
+      more.innerHTML = `<span class="q-txt">${LANG === "en" ? "More from this period" : "另见本代文献"} · ${list.length - 4}</span>`;
+      more.addEventListener("click", () => openLore("quotelist", { list: list.slice(4), st }));
+      ul.appendChild(more);
+    }
+  }
+
+  /* ---------------- 志书浮层 ---------------- */
+  function loreClose() {
+    const sh = $("#lore-sheet");
+    if (sh) sh.classList.remove("on");
+  }
+  function openLore(kind, o) {
+    const sh = $("#lore-sheet"), body = $("#lore-body");
+    if (!sh || !body) return;
+    const en = LANG === "en";
+    let h = "";
+    if (kind === "person") {
+      const span = o.y && o.y[0] != null ? fmtSpan(o.y[0], o.y[1]) : "";
+      const al = (o.alias || []).filter(Boolean).join(" · ");
+      const st = (DATA.stages || []).find(x => x.id === o.s);
+      // 关联史事：同断代内，事件文本或地点与该人物有关
+      const rel = [];
+      if (st) {
+        const keys = [o.zh, o.en, o.site].filter(Boolean);
+        (st.events || []).forEach(ev => {
+          const hay = (ev.text || "") + " " + (ev.site || "") + " " + (ev.text_en || "");
+          if (keys.some(k => k && hay.includes(k))) rel.push(ev);
+        });
+      }
+      // 同代人物：同一断代，按年代就近
+      const peers = PERSONS.filter(x => x.s === o.s && x !== o && Math.abs((x.y[0] || 0) - (o.y[0] || 0)) <= 160)
+        .sort((a, b) => Math.abs((a.y[0] || 0) - (o.y[0] || 0)) - Math.abs((b.y[0] || 0) - (o.y[0] || 0)))
+        .slice(0, 4);
+      const gazHit = o.site ? GAZ.find(gp => (gp.zh && o.site.includes(gp.zh)) || (o.site && gp.modern && gp.modern.includes(o.site))) : null;
+      h = `<div class="lore-kicker">${en ? "Person" : "人物志"}${o.role ? " · " + o.role : ""}</div>
+        <h2>${en ? (o.en || o.zh) : o.zh}</h2>
+        <div class="lore-meta">${span}${o.site ? " · " + o.site : ""}${al ? " · " + al : ""}${o.anon ? (en ? " · unnamed, known from the record" : " · 名佚，据实物或铭文见") : ""}</div>
+        <p class="lore-lead">${en ? (o.note_en || "") : (o.note || "")}</p>
+        ${rel.length ? `<h3 class="lore-sub">${en ? "Related events" : "关联史事"}</h3><ul class="lore-list">${rel.slice(0, 4).map(ev => `<li><b>${fmtYear(ev.year)}</b>${en && ev.text_en ? ev.text_en : ev.text}<i>${en && ev.site_en ? ev.site_en : ev.site || ""}</i></li>`).join("")}</ul>` : ""}
+        ${peers.length ? `<h3 class="lore-sub">${en ? "Contemporaries" : "同代人物"}</h3><div class="lore-chips">${peers.map(pp => `<button type="button" class="lore-chip" data-lore-peer="${pp.zh}">${en ? (pp.en || pp.zh) : pp.zh}</button>`).join("")}</div>` : ""}
+        <div class="lore-acts">
+          <button type="button" data-lore-year="${o.y ? o.y[0] : ""}">${en ? "Go to this year" : "跳到这一年"}</button>
+          ${gazHit ? `<button type="button" data-lore-place="${gazHit.zh}">${en ? "Place note" : "地名志"}</button>` : ""}
+        </div>`;
+    } else if (kind === "polity") {
+      const m = (DATA.polity_meta || {})[o.id] || {};
+      const pn = POLNOTES[o.id] || {};
+      h = `<div class="lore-kicker">${en ? "Polity" : "政权志"}</div>
+        <h2>${en ? (m.en || o.en) : (m.zh || o.zh)}</h2>
+        <div class="lore-meta">${m.cap ? (en ? m.capEn : m.cap) + " · " : ""}${pn.from != null ? fmtSpan(pn.from, pn.to) : ""}</div>
+        <p class="lore-lead">${en ? (pn.note_en || "") : (pn.note || "")}</p>`;
+      const sn = snapCache.get(curFrame);
+      const others = sn ? (sn.polities || []).filter(q => q.id !== o.id && POLNOTES[q.id]).slice(0, 8) : [];
+      if (others.length) {
+        h += `<h3 class="lore-sub">${en ? "Powers of the same frame" : "同帧诸政权"}</h3>
+          <div class="lore-chips">${others.map(q => `<button type="button" class="lore-chip" data-lore-polity="${q.id}">${en ? (q.en || q.zh) : q.zh}</button>`).join("")}</div>`;
+      }
+
+    } else if (kind === "quotelist") {
+      const en2 = en;
+      h = `<div class="lore-kicker">${en2 ? "Sources" : "文献"}</div>
+        <h2>${en2 ? (o.st.en || o.st.zh) : o.st.zh}</h2>
+        <div class="lore-meta">${fmtSpan(o.st.from, o.st.to)}</div>
+        <ul class="lore-list lore-quotes">${o.list.map(qq => `<li><b>${qq.src}</b>${en2 ? qq.en : qq.zh}${qq.note ? `<i>${qq.note}</i>` : ""}</li>`).join("")}</ul>`;
+    } else if (kind === "place") {
+      h = `<div class="lore-kicker">${en ? "Place" : "地名志"} · ${o.kind || ""}</div>
+        <h2>${o.zh}</h2>
+        <div class="lore-meta">${o.modern}${o.alias && o.alias.length ? " · " + o.alias.join(" · ") : ""}</div>
+        <p class="lore-lead">${en ? o.note_en : o.note}</p>
+        <div class="lore-acts"><button type="button" data-lore-go="${o.lon},${o.lat}">${en ? "Locate on map" : "在地图上定位"}</button></div>`;
+    } else if (kind === "quote") {
+      h = `<div class="lore-kicker">${en ? "Source" : "文献"} · ${fmtYear(qsafeYear(o.y))}</div>
+        <h2 class="lore-quote">${en ? o.en : o.zh}</h2>
+        <div class="lore-meta">${o.src}</div>
+        <p class="lore-lead">${en ? o.zh : o.en}</p>
+        ${o.note ? `<p class="lore-lead lore-note">${o.note}</p>` : ""}`;
+    }
+    body.innerHTML = h;
+    sh.classList.add("on");
+    sh.scrollTop = 0;
+    body.querySelectorAll("[data-lore-peer]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const pp = PERSONS.find(x => x.zh === btn.dataset.lorePeer);
+        if (pp) openLore("person", pp);
+      });
+    });
+    const pbtn = body.querySelector("[data-lore-place]");
+    if (pbtn) pbtn.addEventListener("click", () => {
+      const gp = GAZ.find(x => x.zh === pbtn.dataset.lorePlace);
+      if (gp) openLore("place", gp);
+    });
+    body.querySelectorAll("[data-lore-polity]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const q = ((snapCache.get(curFrame) || {}).polities || []).find(x => x.id === btn.dataset.lorePolity);
+        const m = (DATA.polity_meta || {})[btn.dataset.lorePolity] || {};
+        openLore("polity", q || { id: btn.dataset.lorePolity, zh: m.zh, en: m.en });
+      });
+    });
+    const by = body.querySelector("[data-lore-year]");
+    if (by) by.addEventListener("click", () => { const y = parseFloat(by.dataset.loreYear); if (!isNaN(y)) jumpToYear(y); loreClose(); });
+    const bg = body.querySelector("[data-lore-go]");
+    if (bg) bg.addEventListener("click", () => {
+      const [lon, lat] = bg.dataset.loreGo.split(",").map(Number);
+      focusSite({ lon, lat, site: o.zh }, { keepPane: true });
+      loreClose();
+    });
+  }
+  function qsafeYear(y) { return typeof y === "number" ? y : 0; }
 
   let atFlashTimer = null;
   function highlightPolityAt(lon, lat) {
@@ -3068,7 +3244,33 @@
       if (((pt.zh || "") + (pt.en || "") + " " + (pt.zh_note || "")).toLowerCase().includes(q))
         hits.push({ label: LANG === "en" ? pt.en : pt.zh, sub: `${LANG === "en" ? "Old port" : "古港"} · ${fmtYear(pt.year)}`, kind: "paleo", pt });
     });
-    const PRI = { year: -1, polityjump: 0, stage: 1, frame: 2, figure: 3, site: 4, river: 5, polity: 6, paleo: 7, event: 8 };
+    // 人物志
+    PERSONS.forEach(p => {
+      const hay = ((p.zh || "") + " " + (p.en || "") + " " + (p.alias || []).join(" ") + " " + (p.role || "") + " " + (p.site || "") + " " + (p.note || "")).toLowerCase();
+      if (!hay.includes(q)) return;
+      hits.push({ label: LANG === "en" ? (p.en || p.zh) : p.zh, sub: `${fmtYear((p.y || [0])[0])} · ${p.role || ""}`, kind: "personx", p });
+    });
+    // 地名志
+    GAZ.forEach(gp => {
+      const hay = ((gp.zh || "") + " " + (gp.modern || "") + " " + (gp.en || "") + " " + (gp.alias || []).join(" ")).toLowerCase();
+      if (!hay.includes(q)) return;
+      hits.push({ label: gp.zh, sub: `${gp.modern} · ${LANG === "en" ? "place" : "地名"}`, kind: "placex", gp });
+    });
+    // 政权志（按志文命中）
+    Object.keys(POLNOTES).forEach(pid => {
+      const pn = POLNOTES[pid], m = (DATA.polity_meta || {})[pid] || {};
+      const hay = ((m.zh || "") + " " + (m.en || "") + " " + (pn.note || "") + " " + (pn.note_en || "") + " " + (pn.alias || []).join(" ")).toLowerCase();
+      if (!hay.includes(q)) return;
+      if (hits.some(h => h.kind === "polityjump" && h.id === pid)) return;
+      hits.push({ label: LANG === "en" ? (m.en || m.zh) : m.zh, sub: `${LANG === "en" ? "polity" : "政权"} · ${fmtSpan(pn.from, pn.to)}`, kind: "polityx", id: pid });
+    });
+    // 文献引文
+    QUOTES.forEach(qt => {
+      const hay = ((qt.zh || "") + " " + (qt.en || "") + " " + (qt.src || "")).toLowerCase();
+      if (!hay.includes(q)) return;
+      hits.push({ label: qt.zh.slice(0, 24), sub: qt.src, kind: "quotex", qt });
+    });
+    const PRI = { year: -1, polityjump: 0, stage: 1, frame: 2, polityx: 2.5, figure: 3, personx: 3.5, site: 4, placex: 4.5, river: 5, polity: 6, quotex: 6.5, paleo: 7, event: 8 };
     hits.sort((a, b) => (PRI[a.kind] ?? 9) - (PRI[b.kind] ?? 9));
     if (!hits.length) { ul.innerHTML = `<li class="empty">${T[LANG].empty}</li>`; return; }
     hits.slice(0, 30).forEach(h => {
@@ -3096,6 +3298,10 @@
           toast(`${LANG === "en" ? h.pt.en : h.pt.zh} — ${LANG === "en" ? h.pt.en_note : h.pt.zh_note}`);
         }
         else if (h.kind === "polityjump") { gotoFrame(h.fid).then(() => highlightPolity(h.id)); }
+        else if (h.kind === "personx") { openLore("person", h.p); }
+        else if (h.kind === "placex") { openLore("place", h.gp); }
+        else if (h.kind === "polityx") { openLore("polity", { id: h.id }); }
+        else if (h.kind === "quotex") { openLore("quote", h.qt); }
         else if (h.kind === "figure") {
           const nm = LANG === "en" ? (h.f.en || h.f.name) : h.f.name;
           const go = h.fid ? gotoFrame(h.fid) : Promise.resolve();
@@ -3116,8 +3322,8 @@
   /* ---------------- 长文档（原 about.html / story.html，收进单文件） ---------------- */
   const DOC_PAGES = {
  "guide": {
-  "zh": "<div class=\"doc-body\">\n  <div class=\"doc-kicker\" style=\"margin-top:22px\">五天竺图谱 · FIVE INDIAS ATLAS</div>\n  <h1>使用说明与凡例</h1>\n  <p class=\"doc-lead\">一张可拖动、可按年推进的印度次大陆历史地图。五十一历史大区为最小着色单元，二十八帧覆盖前 3300 年至 1947 年。</p>\n  <h2>一 · 怎么操作</h2>\n  <ul>\n    <li>拖动地图平移，滚轮或双指缩放，双击放大，松手带一点惯性；右下角「复位视图」回到全图，比例尺随缩放换算。</li>\n    <li>拖动底部色带、点击某一段断代，或在右侧输入年份，都可切换帧。</li>\n    <li>播放钮从当前年份连续推进，点击倍速可在 0.5× / 1× / 2× / 4× 间切换。</li>\n    <li>键盘：<code>←</code> <code>→</code> 逐节点跳转，<code>空格</code> 播放或暂停，<code>+</code> <code>-</code> 缩放，<code>0</code> 复位，<code>/</code> 聚焦搜索；搜索结果用 <code>↑</code> <code>↓</code> 选、<code>回车</code> 跳、<code>Esc</code> 收起。</li>\n    <li>点击地图上的势力色块或图例条目可高亮；点击右栏事件会定位到该地点。</li>\n    <li>右上「图层」可开关势力疆域、国名、都城古地名、地形晕渲与经纬网。</li>\n    <li>地图右缘「全图」标签收起右栏；手机上点地图空白处可收起史志抽屉。</li>\n    <li>右上 <code>⋯</code>：「复制此刻的链接」把当前帧做成可分享的地址，「存下这一帧 · 图片」把眼前这幅图连同题签导出为 PNG。</li>\n  </ul>\n  <h2>二 · 什么是「大区」</h2>\n  <p>以摩揭陀、憍萨罗、羯陵伽、哲罗、朱罗、潘地亚等五十一个大区为最小单元，把每个断代的势力归属折算为整块色块。同一帧内一个大区只归一个势力，因此不会出现叠色、飞地或界线穿插。大区边界取现代行政单元的归并，不是历史疆界。</p>\n  <h2>三 · 断代与帧</h2>\n  <p>十四断代、二十八帧。首段自前 3300 年始，1947 年终。年表为线性刻度，近世断代在幅度上被压缩，这是刻度的代价，不是史实的比例。</p>\n  <h2>四 · 边界性质</h2>\n  <p>古代王朝没有现代国界。色块表示「势力所及」，河间、丛林、边地往往只是羁縻或朝贡；着色深浅与面积都不表示控制强度。近现代帧的土邦与英属省亦按大区归并，仅作示意。</p>\n  <h2>五 · 数据与许可</h2>\n  <ul>\n    <li>行政底图：GADM 4.1（印度到县，邻国到一级），经合并、简化后归并为五十一大区。</li>\n    <li>地形：AWS Open Data Terrain Tiles（SRTM / GMTED2010 / ETOPO 合成），hillshade 315°/45°。</li>\n    <li>年代与事件：《政事论》《大唐西域记》、各家印度史及维基百科年表校订。</li>\n    <li>本项目为独立的历史地图习作，版式与引擎参考「大和物语」日本令制国图。</li>\n  </ul>\n  <p class=\"doc-note\">所有边界均为据史籍的示意性复原，不可用作权威或测绘依据。若发现年代或归属有误，请以史料为据指出，图上可改。</p>\n</div>",
-  "en": "<div class=\"doc-body\">\n<p class=\"doc-kicker\">FIVE INDIAS ATLAS</p>\n<h1>How to read this map</h1>\n<p class=\"doc-lead\">A draggable, year-by-year historical atlas of the Indian subcontinent. Fifty-one historical regions are the smallest unit of colour; twenty-eight frames run from 3300 BCE to 1947.</p>\n<h2>1 · Moving about</h2>\n<ul>\n<li>Drag to pan, scroll or pinch to zoom, double-click to zoom in. <em>Reset view</em> returns to the whole map; the scale bar follows the zoom.</li>\n<li>Drag the bottom band, click a period, or type a year to change frame.</li>\n<li>Play advances year by year; the speed button cycles 0.5× / 1× / 2× / 4×.</li>\n<li>Keys: <code>←</code> <code>→</code> step frames, <code>space</code> plays, <code>+</code> <code>-</code> zoom, <code>0</code> resets, <code>/</code> focuses search.</li>\n<li>Click a coloured region, a legend entry or an event to highlight or locate it.</li>\n<li><em>Layers</em> turns polity fills, names, old place-names, terrain and graticule on or off; <em>Old shores</em> adds drowned harbours and former coastlines.</li>\n<li>In <em>⋯</em>: copy the link to this frame, or save the frame as a PNG plate.</li>\n</ul>\n<h2>2 · What a “region” is</h2>\n<p>Magadha, Koshala, Kalinga, Chera, Chola, Pandya and their neighbours: fifty-one blocks with stable geographic meaning. Every frame assigns each block to one power, so one colour means one ruler. The lines follow modern administrative unions, not historical frontiers.</p>\n<h2>3 · Periods and frames</h2>\n<p>Fourteen periods, twenty-eight frames, on a linear scale. Later centuries are compressed by the scale itself — a cost of the ruler, not a claim about history.</p>\n<h2>4 · What the borders mean</h2>\n<p>Ancient states had no borders in the modern sense. A colour means “influence reached here”; riverine, forested and frontier tracts were often tributary at most. Depth of colour and size of area say nothing about how tightly a place was held.</p>\n<h2>5 · Data</h2>\n<ul>\n<li>Base: GADM 4.1, merged and simplified into fifty-one regions.</li>\n<li>Terrain: AWS Open Data Terrain Tiles, hillshade 315°/45°.</li>\n<li>Dates and events: Arthashastra, the Great Tang Records, standard histories and Wikipedia chronologies, cross-checked.</li>\n<li>An independent exercise in historical cartography; layout and engine follow the Nihon map of “Yamato Monogatari”.</li>\n</ul>\n<p class=\"doc-note\">All boundaries are schematic reconstructions, not survey data. Point out a wrong date or owner and it can be fixed: one frame lives in one line of the data pipeline.</p>\n</div>"
+  "zh": "<div class=\"doc-body\">\n  <div class=\"doc-kicker\" style=\"margin-top:22px\">五天竺图谱 · FIVE INDIAS ATLAS</div>\n  <h1>使用说明与凡例</h1>\n  <p class=\"doc-lead\">一张可拖动、可按年推进的印度次大陆历史地图。五十一历史大区为最小着色单元，二十八帧覆盖前 3300 年至 1947 年。</p>\n  <h2>一 · 怎么操作</h2>\n  <ul>\n    <li>拖动地图平移，滚轮或双指缩放，双击放大，松手带一点惯性；右下角「复位视图」回到全图，比例尺随缩放换算。</li>\n    <li>拖动底部色带、点击某一段断代，或在右侧输入年份，都可切换帧。</li>\n    <li>播放钮从当前年份连续推进，点击倍速可在 0.5× / 1× / 2× / 4× 间切换。</li>\n    <li>键盘：<code>←</code> <code>→</code> 逐节点跳转，<code>空格</code> 播放或暂停，<code>+</code> <code>-</code> 缩放，<code>0</code> 复位，<code>/</code> 聚焦搜索；搜索结果用 <code>↑</code> <code>↓</code> 选、<code>回车</code> 跳、<code>Esc</code> 收起。</li>\n    <li>点击地图上的势力色块或图例条目可高亮；点击右栏事件会定位到该地点。</li>\n    <li>右上「图层」可开关势力疆域、国名、都城古地名、地形晕渲与经纬网。</li>\n    <li>地图右缘「全图」标签收起右栏；手机上点地图空白处可收起史志抽屉。</li>\n    <li>右上 <code>⋯</code>：「复制此刻的链接」把当前帧做成可分享的地址，「存下这一帧 · 图片」把眼前这幅图连同题签导出为 PNG。</li>\n    <li>右栏「人物 · 略传」每人可点开：生卒、身份、小传、关联史事、同代人物；点同代人物换人，点「跳到这一年」把年表拨到该年。</li>\n    <li>图例每个政权名后的小「志」，可读该政权的本末；侧栏「文献 · 引文」点开可见出处与按语。</li>\n  </ul>\n  <h2>二 · 什么是「大区」</h2>\n  <p>以摩揭陀、憍萨罗、羯陵伽、哲罗、朱罗、潘地亚等五十一个大区为最小单元，把每个断代的势力归属折算为整块色块。同一帧内一个大区只归一个势力，因此不会出现叠色、飞地或界线穿插。大区边界取现代行政单元的归并，不是历史疆界。</p>\n  <h2>三 · 断代与帧</h2>\n  <p>十四断代、二十八帧。首段自前 3300 年始，1947 年终。年表为线性刻度，近世断代在幅度上被压缩，这是刻度的代价，不是史实的比例。</p>\n  <h2>四 · 边界性质</h2>\n  <p>古代王朝没有现代国界。色块表示「势力所及」，河间、丛林、边地往往只是羁縻或朝贡；着色深浅与面积都不表示控制强度。近现代帧的土邦与英属省亦按大区归并，仅作示意。</p>\n  <h2>五 · 数据与许可</h2>\n  <ul>\n    <li>行政底图：GADM 4.1（印度到县，邻国到一级），经合并、简化后归并为五十一大区。</li>\n    <li>地形：AWS Open Data Terrain Tiles（SRTM / GMTED2010 / ETOPO 合成），hillshade 315°/45°。</li>\n    <li>年代与事件：《政事论》《大唐西域记》、各家印度史及维基百科年表校订。</li>\n    <li>本项目为独立的历史地图习作，版式与引擎参考「大和物语」日本令制国图。</li>\n  </ul>\n  <h2>六 · 志书</h2>\n  <p>地图之外另立四部志书，随断代更换：</p>\n  <ul>\n    <li><b>人物志</b>二百零七人，分属十四代，各记生卒、身份、小传与行迹所至。</li>\n    <li><b>地名志</b>一百二十三条，古称与今地对校：梵名、巴利名、汉译名并列，附今属与词源。</li>\n    <li><b>政权志</b>九十二条，记立国、极盛、衰亡与制度大略；同一帧并存诸政权可互跳。</li>\n    <li><b>文献</b>四十九条，自《梨俱吠陀》至宪法序言，均附原文对照与按语。</li>\n  </ul>\n  <p>史事二百七十一条，较初版增一倍，多补社会、工艺、海贸与地方之变，不专记征伐。</p>\n  <p class=\"doc-note\">所有边界均为据史籍的示意性复原，不可用作权威或测绘依据。若发现年代或归属有误，请以史料为据指出，图上可改。</p>\n</div>",
+  "en": "<div class=\"doc-body\">\n<p class=\"doc-kicker\">FIVE INDIAS ATLAS</p>\n<h1>How to read this map</h1>\n<p class=\"doc-lead\">A draggable, year-by-year historical atlas of the Indian subcontinent. Fifty-one historical regions are the smallest unit of colour; twenty-eight frames run from 3300 BCE to 1947.</p>\n<h2>1 · Moving about</h2>\n<ul>\n<li>Drag to pan, scroll or pinch to zoom, double-click to zoom in. <em>Reset view</em> returns to the whole map; the scale bar follows the zoom.</li>\n<li>Drag the bottom band, click a period, or type a year to change frame.</li>\n<li>Play advances year by year; the speed button cycles 0.5× / 1× / 2× / 4×.</li>\n<li>Keys: <code>←</code> <code>→</code> step frames, <code>space</code> plays, <code>+</code> <code>-</code> zoom, <code>0</code> resets, <code>/</code> focuses search.</li>\n<li>Click a coloured region, a legend entry or an event to highlight or locate it.</li>\n<li><em>Layers</em> turns polity fills, names, old place-names, terrain and graticule on or off; <em>Old shores</em> adds drowned harbours and former coastlines.</li>\n<li>In <em>⋯</em>: copy the link to this frame, or save the frame as a PNG plate.</li>\n<li>Every name under <em>Persons</em> opens a note: dates, office, life, related events, contemporaries. Contemporaries switch the panel; <em>Go to this year</em> moves the timeline.</li>\n<li>The small “note” after a polity in the legend opens its account; quotations in the side column open with source and comment.</li>\n</ul>\n<h2>2 · What a “region” is</h2>\n<p>Magadha, Koshala, Kalinga, Chera, Chola, Pandya and their neighbours: fifty-one blocks with stable geographic meaning. Every frame assigns each block to one power, so one colour means one ruler. The lines follow modern administrative unions, not historical frontiers.</p>\n<h2>3 · Periods and frames</h2>\n<p>Fourteen periods, twenty-eight frames, on a linear scale. Later centuries are compressed by the scale itself — a cost of the ruler, not a claim about history.</p>\n<h2>4 · What the borders mean</h2>\n<p>Ancient states had no borders in the modern sense. A colour means “influence reached here”; riverine, forested and frontier tracts were often tributary at most. Depth of colour and size of area say nothing about how tightly a place was held.</p>\n<h2>5 · Data</h2>\n<ul>\n<li>Base: GADM 4.1, merged and simplified into fifty-one regions.</li>\n<li>Terrain: AWS Open Data Terrain Tiles, hillshade 315°/45°.</li>\n<li>Dates and events: Arthashastra, the Great Tang Records, standard histories and Wikipedia chronologies, cross-checked.</li>\n<li>An independent exercise in historical cartography; layout and engine follow the Nihon map of “Yamato Monogatari”.</li>\n</ul>\n<h2>6 · The registers</h2>\n<p>Four registers change with the period:</p>\n<ul>\n<li><b>Persons</b>, 207 across fourteen periods, each with dates, office and a short life.</li>\n<li><b>Places</b>, 123 entries pairing the old name with the modern site, with etymology.</li>\n<li><b>Polities</b>, 92 accounts of foundation, height and decline; powers of the same frame link to one another.</li>\n<li><b>Sources</b>, 49 passages from the Rigveda to the Constitution, each with text and comment.</li>\n</ul>\n<p>Events now number 271, twice the first edition, weighted towards craft, trade and local change rather than battles alone.</p>\n<p class=\"doc-note\">All boundaries are schematic reconstructions, not survey data. Point out a wrong date or owner and it can be fixed: one frame lives in one line of the data pipeline.</p>\n</div>"
  },
  "story": {
   "zh": "<div class=\"doc-body\">\n  <div class=\"doc-kicker\" style=\"margin-top:22px\">制作笔记 · MAKING OF</div>\n  <h1>为什么按「大区」着色</h1>\n  <p class=\"doc-lead\">做印度历史地图，绕不开一个麻烦：孔雀、笈多、莫卧儿这类帝国，从来没有现代意义上的边界。史书给的是「某王征服某地」，考古给的是文化分布，行政档案只有近两百年。三条线对不上。</p>\n  <h2>一 · 放弃画边界线</h2>\n  <p>最早试过按史料逐段手绘，结果同一位王在不同书里疆域差出一倍，图上一层一层的套色也读不出信息。于是改成：先把次大陆切成五十一片有稳定地理含义的大区，再判断每一帧里这块地归谁。色块只有归属，没有强弱，读者不会把推定的边界误当成测绘结果。</p>\n  <h2>二 · 一区一主</h2>\n  <p>同一帧内一个大区只能归一个势力。这条硬约束在生成脚本里校验，冲突直接报错。好处是图上永远不会出现叠色、飞地、界线互相穿插；代价是藩属、羁縻、双主之地只能择一。取舍写在每一帧的旁注里。</p>\n  <h2>三 · 地形不是装饰</h2>\n  <p>底图用 AWS 公开高程瓦片拼成，重投影到墨卡托后做 315°/45° 晕渲，再按高程分层配色。开伯尔山口、波伦山口、德干高原的雨影带、恒河与印度河的冲积平原，这些决定了军队和商队怎么走，比任何一条国界线都稳定。</p>\n  <h2>四 · 与「大和物语」的关系</h2>\n  <p>版式取自日本令制国那张图：米纸底、朱砂、细字标、右栏编年、底部比例色带。同一套视觉语言换一片大陆，读者不必重新学怎么读图。引擎与数据结构重写，只保留设计约定。</p>\n  <h2>五 · 还没做完的</h2>\n  <ul>\n    <li>海岸线在 GADM 县级单元并集处留有五到十公里的缝隙，现以地形本色呈现。</li>\n    <li>小国在默认缩放下只显示都城点，需放大才见国名。</li>\n    <li>二十八帧的势力归属仍在逐帧复核，尤其德干与东北部。</li>\n  </ul>\n  <p class=\"doc-note\">发现错误请直接指出具体帧与区块，改起来很快：一帧的归属写在数据管线里，重跑一次即可重建全站。</p>\n</div>",

@@ -166,7 +166,7 @@
       <div id="map-search-box" role="search">
         <div class="search-input-wrap">
           <svg class="search-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <input id="search-input" type="search" autocomplete="off" placeholder="国名 / 事件 / 年号" aria-label="搜索历史事件、国名与年号">
+          <input id="search-input" type="search" autocomplete="off" placeholder="人名 / 地名 / 政权 / 事件" aria-label="搜索人物、地名、政权与历史事件">
         </div>
         <ul id="search-results" class="search-results-list is-hidden" role="listbox"></ul>
       </div>
@@ -254,6 +254,10 @@
         <h3 id="t-figures">人物 · 略传</h3>
         <ul id="p-figures" class="figure-list"></ul>
       </div>
+      <div class="milestone-section quote-section" id="quote-section">
+        <h3 id="t-quotes">文献 · 引文</h3>
+        <ul id="p-quotes" class="quote-list"></ul>
+      </div>
       <div class="disclaimer-box" id="p-src"></div>
     </aside>
   </div>
@@ -307,6 +311,13 @@
     <button class="sheet-close" data-close>×</button>
     <h2 id="t-about-title">凡例</h2>
     <div id="about-body"></div>
+  </div>
+</div>
+
+<div class="sheet" id="lore-sheet">
+  <div class="sheet-card lore-card">
+    <button class="sheet-close" data-lore-close>×</button>
+    <div id="lore-body"></div>
   </div>
 </div>
 

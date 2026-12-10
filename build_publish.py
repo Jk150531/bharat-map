@@ -23,7 +23,8 @@ js = read("js/app.js")
 
 
 payload = {"stages": json.loads(read("data/stages.json")), "land": json.loads(read("data/land.json")), "snaps": {}}
-for extra in ("regions", "rivers", "figures", "genealogy", "corridors", "land-far", "paleo", "sites"):
+for extra in ("regions", "rivers", "figures", "genealogy", "corridors", "land-far", "paleo", "sites",
+               "persons", "gazetteer", "polity-notes", "quotations", "events-extra"):
     fp = "data/%s.json" % extra
     if os.path.exists(os.path.join(ROOT, fp)):
         payload[extra] = json.loads(read(fp))
@@ -57,6 +58,11 @@ shim = """
       else if (p === "land-far") v = D["land-far"];
       else if (p === "paleo") v = D.paleo;
       else if (p === "sites") v = D.sites;
+      else if (p === "persons") v = D.persons;
+      else if (p === "gazetteer") v = D.gazetteer;
+      else if (p === "polity-notes") v = D["polity-notes"];
+      else if (p === "quotations") v = D.quotations;
+      else if (p === "events-extra") v = D["events-extra"];
       else if (p.indexOf("snap/") === 0) v = D.snaps[p.slice(5)];
       if (v) return Promise.resolve(new Response(JSON.stringify(v), { headers: { "Content-Type": "application/json" } }));
     }

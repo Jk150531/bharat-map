@@ -1,0 +1,60 @@
+# -*- coding: utf-8 -*-
+import json,os
+out="/home/user/Doubao/chats/38459493251114242/bharat-site/data/persons.json"
+P=json.load(open(out,encoding="utf-8"))
+def a(sid,zh,en,y0,y1,role,note,note_en,alias=None,site=""):
+    P.append({"s":sid,"zh":zh,"en":en,"y":[y0,y1],"role":role,"note":note,"note_en":note_en,"alias":alias or [],"site":site})
+
+# ---------- 戒日 --------
+a("harsha","曷利沙伐弹那","Harshavardhana",590,647,"国王","曲女城之主，以象马万计统一恒河平原，南征遮娄其败于纳尔默达河。玄奘在其治下入印，记「政教宽平」。","Master of Kanyakubja, uniting the Ganga plain, checked by the Chalukya at the Narmada. Xuanzang travelled under him and records a mild, well-ordered rule.",["Harsha","戒日王"],"曲女城")
+a("harsha","玄奘","Xuanzang",602,664,"求法僧","贞观元年出玉门，历十七年，在那烂陀从戒贤学瑜伽行派，归国译经六百卷，《大唐西域记》记百余国风土。","Left China in 629, spent seventeen years abroad, studied Yogacara under Silabhadra at Nalanda, and returned to translate six hundred scrolls; his Record covers more than a hundred realms.",[],"那烂陀")
+a("harsha","戒贤","Silabhadra",529,645,"长老","那烂陀寺住持，唯识学的宗师。年老仍为玄奘开讲《瑜伽师地论》，历时十五个月。","Abbot of Nalanda and master of Yogacara, who at great age lectured Xuanzang through the Yogacarabhumi over fifteen months.",[],"那烂陀")
+a("harsha","波那","Bana",600,660,"诗人","著《戒日王传》（Harshacharita），以繁复藻饰写王者早年，开创梵语宫廷传记文体。","Author of the Harshacharita, an ornate life of the king's early years that founded Sanskrit court biography.",[],"曲女城")
+a("harsha","补罗稽舍二世","Pulakeshin II",610,642,"国王","遮娄其最盛期的王，都巴达米，东征羯陵伽、南压帕拉瓦，阻戒日王于纳尔默达。艾霍莱铭文记其战功。","The greatest Chalukya, ruling from Badami, campaigning to Kalinga and against the Pallava, and stopping Harsha at the Narmada. The Aihole inscription records his wars.",[],"巴达米")
+a("harsha","摩哂陀跋摩一世","Mahendravarman I",600,630,"国王","帕拉瓦王，建马哈巴利普兰的岩凿神庙，与遮娄其长期争雄。其「戏论」之称来自对耆那教的攻讦。","The Pallava king who began the rock-cut temples at Mamallapuram and fought the Chalukyas for decades; his nickname 'the playful' comes from polemic against the Jains.",[],"建志补罗")
+a("harsha","那罗辛哈跋摩一世","Narasimhavarman I",630,668,"国王","攻破巴达米，杀补罗稽舍二世，城名「毗湿奴之胜」。遣使唐朝，海上贸易由此扩张。","He took Badami and killed Pulakeshin II, taking the name 'Vishnu's victory', and sent envoys to Tang China as sea trade expanded.",["Mamalla"],"马哈巴利普兰")
+a("harsha","设赏迦","Shashanka",590,637,"国王","高达（孟加拉）之王，攻占曲女城、杀害戒日王之兄，被认为是迫害佛教者。其钱币与铭文证明他是实有其人的强主。","King of Gauda who took Kanyakubja and killed Harsha's elder brother, remembered as a persecutor of Buddhists; coins and inscriptions make him a real and formidable ruler.",[],"羯罗拿苏伐剌那")
+a("harsha","婆薮提婆","Bhaskaravarman",600,650,"国王","迦摩缕波（阿萨姆）之王，与戒日王结盟，玄奘记其「深信佛法，尊敬贤人」。其铜板铭文保留王室世系。","King of Kamarupa in Assam, allied to Harsha; Xuanzang found him devout and open-handed. His copper-plate grants preserve the royal genealogy.",[],"波拉毗湿奴")
+a("harsha","鸯输伐摩","Amshuvarman",595,640,"国王","尼泊尔王，嫁女尺尊公主与松赞干布，开通加德满都谷地至西藏的商道。","The Nepalese king who married his daughter Bhrikuti to Songtsen Gampo and opened the Kathmandu-Tibet route.",[],"加德满都")
+a("harsha","义净","Yijing",635,713,"求法僧","由海路经室利佛逝入印，在那烂陀学十年，著《南海寄归内法传》，记寺院日常与海上航路。","Travelled by sea through Srivijaya, studied ten years at Nalanda, and left an account of monastic daily life and the sea routes.",[],"那烂陀")
+a("harsha","曷利沙的象军","The war elephants of Harsha",600,647,"军队","戒日王号称拥象六万、马十万，象军是恒河平原的野战核心。玄奘记其「巡方省俗，不常厥居」。","Harsha was credited with sixty thousand elephants and a hundred thousand horses; the elephant corps was the core of Ganga plain warfare.",[],"曲女城")
+a("harsha","埃罗拉石窟匠","Carvings of Ellora",600,750,"匠师","在玄武岩崖壁凿出佛教、印度教与耆那教三组寺院，凯拉萨神庙整座由岩体雕出，高三十米。","Buddhist, Hindu and Jain monasteries cut into basalt; the Kailasa temple was carved whole from the rock, thirty metres high.",[],"埃罗拉")
+a("harsha","瞿波罗","Gopala",750,770,"开国者","波罗王朝的建立者，孟加拉经选举（或推举）而立，是南亚史上少见的有记载的「择主」。","Founder of the Pala line in Bengal, said to have been chosen by the people — a rare recorded case of selection rather than inheritance.",[],"华氏城")
+a("harsha","巴达米的遮娄其匠师","Badami craftsmen",600,650,"匠师","在赭红砂岩崖上凿出三层柱廊神庙，毗湿奴、湿婆与耆那并置，是德干岩凿建筑的开端。","Three tiers of colonnade cut into ochre sandstone, Vishnu, Shiva and Jains side by side — the beginning of Deccan rock architecture.",[],"巴达米")
+
+# ---------- 三强并立 ----------
+a("tripartite","达摩波罗","Dharmapala",770,810,"国王","波罗王朝的扩张者，北至曲女城，南压文迪亚山。建超戒寺，成为金刚乘的中心。","The Pala expander who reached Kanyakubja and pressed to the Vindhyas; founder of Vikramashila, which became a centre of Vajrayana.",[],"华氏城")
+a("tripartite","提婆波罗","Devapala",810,850,"国王","波罗最强盛时期，据铭文疆域西至卡瑙季、东至阿萨姆、南至文迪亚。遣使至爪哇。","Under him the Palas reached their widest extent, from Kanauj to Assam and to the Vindhyas, with missions to Java.",[],"华氏城")
+a("tripartite","米希拉波阇","Mihira Bhoja",836,885,"国王","瞿折罗-波罗提诃罗之王，都曲女城，控北印商路，铸「波阇」钱币。阿拉伯旅行者记其骑兵为印度最强。","The Gurjara-Pratihara king at Kanyakubja, holding the northern trade routes; Arab travellers called his cavalry the finest in India.",[],"曲女城")
+a("tripartite","阿莫加瓦沙","Amoghavarsha",800,878,"国王","罗湿陀罗拘陀之王，在位六十四年，迁都曼尼亚凯塔，著《宝行王正论》论治国。晚年传称舍位修行。","The Rashtrakuta king who reigned sixty-four years, moved the capital to Manyakheta, and wrote a treatise on kingship; tradition has him abdicate for religion.",[],"曼尼亚凯塔")
+a("tripartite","拉利塔迭多","Lalitaditya Muktapida",724,760,"国王","迦湿弥罗王，远征恒河平原与孟加拉，建马尔坦达太阳神庙。其战绩见《王河》。","The Kashmir king who campaigned to the Ganga plain and Bengal and built the Martand sun temple; his deeds are recorded in the Rajatarangini.",[],"斯利那加")
+a("tripartite","阿迪·商羯罗","Adi Shankara",788,820,"论师","不二吠檀多的确立者，遍游印度与各派辩论，建四大僧院。其注疏重新统一了印度教的哲学语言。","He established Advaita Vedanta, debated across India, and founded four monasteries — his commentaries reset the philosophical language of Hinduism.",["Sankaracharya"],"迦尸")
+a("tripartite","安达尔","Andal",750,850,"女诗人","泰米尔阿尔瓦尔派唯一的女性，著《神之爱》，以新娘之姿爱毗湿奴。其诗被纳入泰米尔毗湿奴正典。","The only woman among the Tamil Alvars, whose Tiruppavai sings bridal longing for Vishnu; her verse entered the Tamil Vaishnava canon.",[],"斯里维利普图尔")
+a("tripartite","阿帕尔","Appar",600,660,"诗人","泰米尔纳亚纳尔派圣人，以简洁有力的诗斥耆那教、归向湿婆。其《提鲁塔安达提》流传至今。","A Tamil Nayanar saint whose plain, forceful verse turned from Jainism to Shiva; his Tiruttandatakam is still sung.",[],"蒂鲁瓦穆尔")
+a("tripartite","阿毗那婆笈多","Abhinavagupta",950,1015,"美学家","迦湿弥罗湿婆派的集大成者，著《韵光注》与《坦特罗疏》，把美学体验与宗教解脱合为一事。","The great synthesist of Kashmiri Shaivism, whose commentary on the Dhvanyaloka joins aesthetic rapture to liberation.",[],"斯利那加")
+a("tripartite","丹伽","Dhanga",950,999,"国王","昌德拉王，建卡朱拉霍的维什瓦纳特庙，以雕刻著称。其铭文记捐地与修庙。","The Chandella king who built the Vishvanatha temple at Khajuraho, famed for its sculpture; his inscriptions record grants and foundations.",[],"卡朱拉霍")
+a("tripartite","波罗的达摩波罗二世","Mahipala I",988,1038,"国王","波罗中兴之主，收复孟加拉与比哈尔，但那烂陀在其治下已屡遭劫掠。","A Pala revival, recovering Bengal and Bihar, though Nalanda was already being raided in his time.",[],"华氏城")
+a("tripartite","朱罗的阿迭多一世","Aditya I",871,907,"国王","朱罗复兴的开端，击败帕拉瓦，控制高韦里三角洲，为父建庙。","The beginning of the Chola revival: he defeated the Pallava and held the Kaveri delta, building temples for his father.",[],"坦贾武尔")
+a("tripartite","摩希波罗","Mahipala",1026,1055,"国王","波罗王，其治下孟加拉与比哈尔残破，超戒寺在 1030 年代被毁，佛教中心南移。","A Pala king under whom Bengal and Bihar were ravaged; Vikramashila was sacked in the 1030s and the Buddhist centre shifted.",[],"华氏城")
+a("tripartite","迦湿弥罗的史官","Kalhana's predecessors",800,1100,"史官","《王河》之前的王室记注传统，以韵文记王统与灾异，是南亚少见的连续史学。","The court chronicle tradition before Kalhana's Rajatarangini, recording kings, famines and floods in verse — a rare continuous historiography in South Asia.",[],"斯利那加")
+a("tripartite","南印商团","The Ayyavole traders",800,1000,"商人","「艾亚沃勒五千」商团横跨德干与东南亚，以武装护卫商队，在苏门答腊与爪哇留下铭文。","The Ayyavole Five Hundred traded from the Deccan to Southeast Asia under arms, leaving inscriptions in Sumatra and Java.",[],"艾霍莱")
+
+# ---------- 朱罗 --------
+a("chola","罗阇罗阇一世","Raja Raja Chola I",947,1014,"国王","985 年即位，灭哲罗海军、取马尔代夫与锡兰北半，建坦贾武尔大庙（布里哈迪斯瓦拉），高六十六米。","Crowned in 985, he broke the Chera navy, took the Maldives and northern Lanka, and built the Brihadishvara temple at Thanjavur, sixty-six metres high.",["Rajaraja"],"坦贾武尔")
+a("chola","罗阇因陀罗一世","Rajendra Chola I",971,1044,"国王","1014 年即位，北伐至恒河，取「恒河之胜」称号；1025 年跨海击室利佛逝，是印度海军最远的一次远征。","Crowned in 1014, he marched to the Ganga and took the title 'Victor of the Ganga'; in 1025 his fleet struck Srivijaya — the farthest Indian naval campaign.",["Gangaikonda"],"恒伽贡达")
+a("chola","俱罗通伽一世","Kulottunga I",1025,1122,"国王","东遮娄其与朱罗的合流之君，在位半世纪，整顿财政，编《土地清册》，朱罗进入长期的制度稳定。","The union of Eastern Chalukya and Chola, reigning half a century, reforming revenue and ordering land registers in a long institutional calm.",[],"恒伽贡达")
+a("chola","罗阇迪拉阇","Rajadhiraja Chola",1018,1054,"国王","与其父共治，战死于科帕姆之役，是少数战死沙场的朱罗王。其「王座上的死者」之称见铭文。","He shared rule with his father and died at Koppam — one of the few Chola kings killed in battle; inscriptions name him 'he who died on the throne'.",[],"坦贾武尔")
+a("chola","昆达维","Kundavai",970,1020,"公主","罗阇罗阇一世之妹，捐建医院与庙宇，铭文记其赠地供医药与食粥。南印女性赞助的少见实例。","Raja Raja's sister, who endowed hospitals and temples; inscriptions record her grants of land for medicine and gruel — a rare case of female patronage.",[],"坦贾武尔")
+a("chola","马哈茂德·伽色尼","Mahmud of Ghazni",971,1030,"苏丹","十七次入印，1018 年劫马图拉，1025 年毁索姆纳特庙。其掠夺的财富用于伽色尼城的建设。","Seventeen campaigns into India: Mathura sacked in 1018, the Somnath temple broken in 1025. The plunder built Ghazni.",[],"伽色尼")
+a("chola","坎帕尔","Kampan",1100,1180,"诗人","以泰米尔文重写《罗摩衍那》，把罗摩写成泰米尔英雄，语言的强度被认为是泰米尔文学的顶点。","He retold the Ramayana in Tamil, making Rama a Tamil hero; the force of the language is held the summit of Tamil letters.",[],"坦贾武尔")
+a("chola","索姆纳特的守庙人","The priests of Somnath",1000,1025,"祭司","索姆纳特湿婆庙以黄金与宝石装饰，庙产由数千村落供养。1025 年劫掠后，重建与再毁反复数百年。","The Shiva temple at Somnath, plated in gold and jewels and endowed by thousands of villages; after 1025 it was rebuilt and sacked again and again.",[],"索姆纳特")
+a("chola","朱罗的铸钟匠","Bronze casters of Swamimalai",1000,1200,"匠师","以失蜡法铸青铜神像，罗阇罗阇时期的舞王湿婆像高逾一米，铜壁薄至两毫米。","Lost-wax bronze images, including Nataraja figures over a metre high with walls two millimetres thick, cast in the Chola period.",[],"斯瓦米马莱")
+a("chola","曷萨拉的萨拉","Sala",1000,1050,"开国者","曷萨拉王朝的传说始祖，以剑杀虎，虎纹成为王朝徽记。其史实性不明，但王朝自 11 世纪起有铭文。","The legendary founder who killed a tiger with a sword, the beast becoming the dynasty's emblem. His historicity is unclear; inscriptions begin in the eleventh century.",[],"多拉萨穆德拉")
+a("chola","普罗拉罗阇二世","Prola II",1110,1158,"国王","迦迦提亚王，建瓦朗加尔石堡与千柱庙，控制德干东部的铁矿与钻石。","The Kakatiya king who built the Warangal fort and the thousand-pillar temple, holding the iron and diamond country of the eastern Deccan.",[],"瓦朗加尔")
+a("chola","室利佛逝的使臣","Envoys of Srivijaya",1010,1025,"使节","三佛齐（室利佛逝）王在 1017 年遣使宋朝，同时与朱罗在海上争雄，1025 年遭朱罗舰队突袭。","Srivijaya sent envoys to Song China in 1017 while contesting the sea with the Chola, whose fleet struck in 1025.",[],"巨港")
+a("chola","恒伽贡达的建庙者","Builders of Gangaikonda Cholapuram",1025,1050,"匠师","新都大庙以五层塔门、巨型那伽与浮雕著称，是朱罗建筑技艺的顶点。","The new capital's temple, with a five-storey gateway and colossal nagas in relief, marks the height of Chola building.",[],"恒伽贡达")
+a("chola","泰米尔织工","Tamil weavers",1000,1200,"匠人","以棉与丝织出细密纹样，经海路输出至东南亚与中东。马六甲与开罗的织片可相印证。","Fine cotton and silk weaving exported by sea to Southeast Asia and the Middle East, matched by fragments found at Malacca and Cairo.",[],"乌罗伽")
+a("chola","朱罗的地方议会","The village sabha",1000,1200,"议会","乌塔拉梅鲁尔铭文记村庄议会如何管理水渠、税收与土地买卖，是南亚基层自治的详实记录。","The Uttaramerur inscription records how a village assembly managed canals, taxes and land sales — a detailed document of local self-government.",[],"乌塔拉梅鲁尔")
+
+json.dump(P,open(out,"w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
+print("persons",len(P),"bytes",os.path.getsize(out))
