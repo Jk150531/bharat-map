@@ -956,3 +956,18 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 .world-list b { flex: 0 0 58px; color: #a8623f; font-weight: 600; }
 .world-list .wd-where { flex: 0 0 46px; font-style: normal; color: #8a6a44; font-size: 11px; }
 .world-list span { color: #4a3b2c; }
+
+/* —— 关隘志 / 诗文选读 —— */
+.lore-card .lore-list.lore-passes li,
+.lore-card .lore-list.lore-poems li { display: block; padding: 9px 0; }
+.lore-card .lore-list.lore-poems li { padding: 13px 0; }
+.lore-passes b { display: block; font-family: var(--serif-stack); font-weight: 400; font-size: 13.2px; color: var(--text-primary); }
+.lore-passes em { display: block; font-style: normal; font-size: 10.4px; letter-spacing: .03em; color: var(--text-muted); margin: 1px 0 3px; }
+.lore-passes .ps-note { display: block; font-size: 12px; line-height: 1.7; color: var(--text-secondary); padding-right: 46px; }
+.lore-passes .tr-site { position: absolute; right: 0; margin-top: -30px; }
+.lore-passes li { position: relative; }
+.lore-poems b { display: block; font-family: var(--serif-stack); font-weight: 400; font-size: 13.4px; color: var(--text-primary); }
+.lore-poems em { display: block; font-style: normal; font-size: 10.4px; color: var(--text-muted); margin-top: 1px; }
+.lore-poems .pm-orig { display: block; margin: 5px 0 4px; font-style: italic; font-size: 11.2px; line-height: 1.7; letter-spacing: .015em; color: #7c6a4f; }
+.lore-poems .pm-text { display: block; font-size: 12.5px; line-height: 1.82; white-space: pre-line; color: var(--text-primary); }
+.lore-poems .pm-note { display: block; margin-top: 5px; font-size: 11.3px; line-height: 1.65; color: var(--text-muted); }
