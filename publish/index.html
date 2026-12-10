@@ -181,7 +181,7 @@ ul { list-style: none; }
   60% { stroke-opacity: .55; }
   100% { stroke-opacity: 0; }
 }
-#relief-img { filter: saturate(.7) hue-rotate(-4deg) brightness(1.07) contrast(1.1); }
+#relief-img { filter: saturate(.86) hue-rotate(-3deg) brightness(1.01) contrast(1.16); }
 /* 海岸：纸色海面下不用蓝灰光晕，只留极淡的潮线 */
 #coast-foam-a { stroke: #f4eedd; stroke-width: 12; opacity: .10; }
 #coast-foam-b { stroke: #f2ebd8; stroke-width: 7; opacity: .13; }
@@ -190,8 +190,8 @@ ul { list-style: none; }
 .graticule { opacity: .11; }
 .graticule line { stroke: #5d554c; stroke-width: .7; stroke-dasharray: 3 5; }
 #coast { fill: none; stroke: rgba(78, 66, 48, .58); stroke-width: 1; }
-#gl-polities { filter: saturate(1.02); }
-#gl-polities path { stroke: rgba(43, 38, 34, .34); stroke-width: .8; stroke-linejoin: round; }
+#gl-polities { filter: saturate(1.14); }
+#gl-polities path { stroke: rgba(43, 38, 34, .42); stroke-width: .95; stroke-linejoin: round; }
 #gl-labels text {
   fill: #1e1a15; fill-opacity: 1; font-family: var(--serif-stack); font-weight: 700;
   paint-order: stroke; stroke: rgba(249, 244, 233, .96); stroke-width: 4.1px; stroke-linejoin: round;
@@ -1353,7 +1353,7 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
           <g id="gl-land">
             <image id="relief-img" href="assets/relief.jpg" preserveAspectRatio="none" clip-path="url(#landClip)" opacity="0.95"></image>
             <rect id="veil" x="0" y="0" width="100%" height="100%" fill="#f3eee4" opacity="0.14" clip-path="url(#landClip)" pointer-events="none"></rect>
-            <path id="land-veil" fill="#f8f3e7" fill-opacity="0.6" pointer-events="none"></path>
+            <path id="land-veil" fill="#f6f1e2" fill-opacity="0.52" pointer-events="none"></path>
             <path id="land" fill="none"></path>
             <path id="coast-foam-a" fill="none" stroke="#cfdce2" stroke-width="15" opacity=".14"></path>
             <path id="coast-foam-b" fill="none" stroke="#c8d8e0" stroke-width="9" opacity=".24"></path>
@@ -2871,7 +2871,7 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
       const path = document.createElementNS(NS, "path");
       path.setAttribute("d", d);
       path.setAttribute("fill", softenTint(p.tint));
-      path.setAttribute("fill-opacity", "0.71");
+      path.setAttribute("fill-opacity", "0.80");
       grp.appendChild(path);
       grp.addEventListener("mouseenter", e => showTip(e, p));
       grp.addEventListener("mousemove", moveTip);

@@ -1252,7 +1252,7 @@
       const path = document.createElementNS(NS, "path");
       path.setAttribute("d", d);
       path.setAttribute("fill", softenTint(p.tint));
-      path.setAttribute("fill-opacity", "0.71");
+      path.setAttribute("fill-opacity", "0.80");
       grp.appendChild(path);
       grp.addEventListener("mouseenter", e => showTip(e, p));
       grp.addEventListener("mousemove", moveTip);
