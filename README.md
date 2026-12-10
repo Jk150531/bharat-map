@@ -92,13 +92,11 @@ bharat-site/
 
 未对齐：原站的俳句、雅乐、家系、四十七国等日文专属模块不做；图层菜单未做「差异对比」。
 
-## 上线
+## 仓库与上线
 
-本机 curl 到 github.com 已通（200），只差凭证。拿到个人令牌后：
+- 源码：<https://github.com/Jk150531/bharat-map>（GPL-3.0）
+- 线上：<https://jk150531.github.io/bharat-map/>（GitHub Pages，`main` 分支根目录）
+- 发布版：`publish/index.html` 为单文件内联产物（约 7.9 MB），另有豆包 HTML 应用通道，二者内容同源
 
-```bash
-cd bharat-site
-GITHUB_TOKEN=ghp_xxx python3 _tools/push_api.py Jk150531/bharat-site
-```
-
-脚本走 REST API 逐文件建 blob / tree / commit，并自动开启 Pages，绕开 git 协议被重置的问题。
+推送方式：`git push origin master:main`（本地分支 `master`，远端默认 `main`）；Pages 首次启用后随 `main` 自动重建，
+缓存哨兵由 `sw.js` 与 `version.json` 承担，改版本号即可让老访客取新壳。
