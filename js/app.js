@@ -10,7 +10,7 @@
 
   const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date.now()) : "v1";
   const QL = new URLSearchParams(location.search).get("lang");
-  let LANG = QL || localStorage.getItem("bharat-lang") || "zh";
+  let LANG = QL || localStorage.getItem("bharat-lang") || "hi";
   let DATA = null;              // stages.json
   let FIGURES = {};             // figures.json
   let PERSONS = [];             // 人物志
@@ -90,6 +90,136 @@
         <p>Base boundaries: GADM 4.1 (Indian districts, neighbouring provinces), merged and simplified with shapely. Chronology from the Arthashastra, Xuanzang, standard histories and Wikipedia timelines.</p>`
     }
   };
+
+  T.hi = {
+    brand: "भारतवर्ष",
+    sub: "भारत · २६०० ई.पू. — १९४७ ई.",
+    search: "खोज", stage: "कालखंड", about: "परिचय", aboutBtn: "परिचय", layers: "परतें",
+    seatLabel: "राजधानी", togglePane: "पूरा नक्शा", speed: "1×", reset: "रीसेट",
+    events: "मुख्य घटनाएँ", year: "वर्ष", bce: " ई.पू.",
+    figures: "व्यक्ति · परिचय", quotes: "ग्रंथ · उद्धरण", world: "समकालीन विश्व",
+    src: "आधार: GADM 4.1 की प्रशासनिक सीमाएँ, ५१ ऐतिहासिक क्षेत्रों में समाहित; रंग शक्ति-क्षेत्र दर्शाते हैं, सर्वेक्षित सीमा नहीं।",
+    ph: "नाम / स्थान / राज्य / घटना",
+    empty: "कोई परिणाम नहीं",
+    about: `<h3>यह क्या है</h3>
+      <p>उपमहाद्वीप ५१ ऐतिहासिक क्षेत्रों (मगध, कोसल, कलिंग, चेर, चोल, पांड्य आदि) में विभाजित है। हर दृश्य में एक क्षेत्र केवल एक शक्ति को दिया जाता है, इसलिए रंगों का अतिव्यापन, बहिःक्षेत्र या कटती सीमाएँ नहीं दिखतीं।</p>
+      <h3>कालखंड और दृश्य</h3>
+      <p>चौदह कालखंड, अट्ठाईस दृश्य। नीचे की पट्टी खींचें या कालखंड पर क्लिक करें; प्ले बटन २६०० ई.पू. से १९४७ ई. तक चलता है।</p>
+      <h3>सीमाओं का स्वरूप</h3>
+      <p>प्राचीन राज्यों की सर्वेक्षित सीमाएँ नहीं थीं। रंगा हुआ क्षेत्र «प्रभाव» दर्शाता है, जो प्रायः ढीला या करद था; रंग की गहराई नियंत्रण की माप नहीं है। रियासतें और ब्रिटिश प्रांत भी सामान्यीकृत हैं।</p>
+      <h3>स्रोत</h3>
+      <p>आधार सीमाएँ: GADM 4.1 (भारत ज़िला स्तर, पड़ोसी प्रांत), shapely से समाहित। कालक्रम: अर्थशास्त्र, सी-यू-की, मानक इतिहास ग्रंथ।</p>`
+  };
+
+  /* ---------- 天城文（IAST → Devanagari） ---------- */
+  const DVCONS = [["kh","ख"],["gh","घ"],["ch","छ"],["jh","झ"],["ṭh","ठ"],["ḍh","ढ"],["th","थ"],["dh","ध"],["ph","फ"],["bh","भ"],
+    ["k","क"],["g","ग"],["ṅ","ङ"],["c","च"],["j","ज"],["ñ","ञ"],["ṭ","ट"],["ḍ","ड"],["ṇ","ण"],["t","त"],["d","द"],["n","न"],
+    ["p","प"],["b","ब"],["m","म"],["y","य"],["r","र"],["l","ल"],["v","व"],["ś","श"],["ṣ","ष"],["s","स"],["h","ह"],["ḷ","ळ"],
+    ["q","क़"],["z","ज़"],["f","फ़"],["x","क्स"]];
+  const DVMATRA = [["ai","ै"],["au","ौ"],["ā","ा"],["ī","ी"],["ū","ू"],["ṝ","ॄ"],["ṛ","ृ"],["e","े"],["o","ो"],["a",""],["i","ि"],["u","ु"]];
+  const DVIND = [["ai","ऐ"],["au","औ"],["ā","आ"],["ī","ई"],["ū","ऊ"],["ṝ","ॠ"],["ṛ","ऋ"],["e","ए"],["o","ओ"],["a","अ"],["i","इ"],["u","उ"]];
+  const DVO = {
+    "Indus Civilization": "सिंधु सभ्यता", "Vedic Age": "वैदिक काल", "Mahajanapadas": "महाजनपद",
+    "Maurya Empire": "मौर्य साम्राज्य", "Shunga & Satavahana": "शुंग व सातवाहन", "Kushan Empire": "कुषाण साम्राज्य",
+    "Gupta Empire": "गुप्त साम्राज्य", "Harsha & Chalukya": "हर्ष व चालुक्य", "Tripartite Struggle": "त्रिपक्षीय संघर्ष",
+    "Chola": "चोल", "Chola Empire": "चोल साम्राज्य", "Delhi Sultanate": "दिल्ली सल्तनत", "Mughal Empire": "मुग़ल साम्राज्य",
+    "Maratha & Company": "मराठा व कंपनी", "British Raj": "ब्रिटिश राज",
+    "Harappa": "हड़प्पा", "Mohenjo-daro": "मोहनजोदड़ो", "Lothal": "लोथल", "Dholavira": "धोलावीरा",
+    "Pataliputra": "पाटलिपुत्र", "Rajagriha": "राजगृह", "Kurukshetra": "कुरुक्षेत्र", "Kannauj": "कन्नौज",
+    "Thanjavur": "तंजावुर", "Agra": "आगरा", "Delhi": "दिल्ली", "Pune": "पुणे", "Calcutta": "कलकत्ता",
+    "Magadha": "मगध", "Kosala": "कोसल", "Kalinga": "कलिंग", "Chera": "चेर", "Pandya": "पांड्य",
+    "Puruṣapura": "पुरुषपुर", "Vakataka": "वाकाटक", "Vakatakas": "वाकाटक", "Pallava": "पल्लव", "Pallavas": "पल्लव", "Kadamba": "कदंब", "Ganga": "गंग", "Rashtrakuta": "राष्ट्रकूट", "Pratihara": "प्रतिहार", "Yadava": "यादव", "Hoysala": "होयसल", "Kakatiya": "काकतीय", "Vijayanagara": "विजयनगर", "Bahmani": "बहमनी", "Sikh": "सिख", "Nanda": "नंद", "Satavahana": "सातवाहन", "Shunga": "शुंग", "Indo-Greek": "इंडो-यूनानी", "Kushan": "कुषाण", "Shahi": "शाही", "Chalukya": "चालुक्य", "Chahamana": "चाहमान", "Paramara": "परमार", "Chandella": "चंदेल", "Kalachuri": "कलचुरि", "Sena": "सेन", "Kamarupa": "कामरूप", "Gahadavala": "गहड़वाल", "Ghaznavid": "ग़ज़नवी", "Ghurid": "ग़ोरी", "Khalji": "ख़िलजी", "Tughluq": "तुग़लक़", "Sayyid": "सैयद", "Lodi": "लोदी", "Sur": "सूर", "Afghan": "अफ़ग़ान", "Maratha": "मराठा", "Peshwa": "पेशवा", "Mysore": "मैसूर", "Hyderabad": "हैदराबाद", "Awadh": "अवध", "Bengal": "बंगाल", "Mewar": "मेवाड़", "Marwar": "मारवाड़", "Kashmir": "कश्मीर", "Sindh": "सिंध", "Gujarat Sultanate": "गुजरात सल्तनत"
+  };
+  const DVO_KEYS = Object.keys(DVO).sort((a, b) => b.length - a.length);
+  function dvCore(s0) {
+    let out = "", i = 0;
+    while (i < s0.length) {
+      const lr = s0.slice(i).toLowerCase();
+      let hitC = null;
+      for (const c of DVCONS) { if (lr.startsWith(c[0])) { hitC = c; break; } }
+      if (hitC) {
+        out += hitC[1]; i += hitC[0].length;
+        const lr2 = s0.slice(i).toLowerCase();
+        let hitV = null;
+        for (const v of DVMATRA) { if (lr2.startsWith(v[0])) { hitV = v; break; } }
+        if (hitV) { out += hitV[1]; i += hitV[0].length; } else { out += "्"; }
+        continue;
+      }
+      let hitI = null;
+      for (const v of DVIND) { if (lr.startsWith(v[0])) { hitI = v; break; } }
+      if (hitI) { out += hitI[1]; i += hitI[0].length; continue; }
+      const ch = s0[i];
+      if (ch === "ṃ" || ch === "ṁ") { out += "ं"; i++; continue; }
+      if (ch === "ḥ") { out += "ः"; i++; continue; }
+      out += ch; i++;
+    }
+    return out;
+  }
+  // 整串先按已知专名切开：专名用校订写法，其余走规则转写
+  function dv(src) {
+    const s0 = String(src == null ? "" : src);
+    if (!s0) return "";
+    const hit = DVO[s0.trim()];
+    if (hit) return hit;
+    let out = "", rest = s0;
+    let guard = 0;
+    while (rest && guard++ < 40) {
+      let best = null, bestAt = -1;
+      for (const k of DVO_KEYS) {
+        const at = rest.toLowerCase().indexOf(k.toLowerCase());
+        if (at < 0) continue;
+        if (bestAt < 0 || at < bestAt || (at === bestAt && k.length > best.length)) { best = k; bestAt = at; }
+      }
+      if (bestAt < 0) { out += dvCore(rest); break; }
+      out += dvCore(rest.slice(0, bestAt)) + DVO[best];
+      rest = rest.slice(bestAt + best.length);
+    }
+    return out;
+  }
+  // 名字转天城文：只处理纯拉丁短串，已含天城文/汉字的原样返回
+  const UI_HI = [
+    ["Schematic reconstruction · coloured by region, not surveyed borders", "योजनाबद्ध पुनर्निर्माण · क्षेत्रवार रंग, सर्वेक्षित सीमा नहीं"],
+    ["Double-click a power for its lineage", "वंशावली के लिए किसी राज्य पर दो बार क्लिक करें"],
+    ["Double-click a country to read its lineage", "वंशावली के लिए दो बार क्लिक करें"],
+    ["Since previous", "पिछले दृश्य से"],
+    ["Start at Harappa", "हड़प्पा से शुरू करें"],
+    ["Find a place", "स्थान खोजें"],
+    ["Another frame", "दूसरा दृश्य"],
+    ["Region quiz", "क्षेत्र प्रश्नोत्तरी"],
+    ["New here?", "नए हैं?"],
+    ["largest", "सर्वाधिक"], ["polities", "राज्य"], ["frame", "दृश्य"],
+    ["New", "नया"], ["Gone", "लुप्त"],
+    ["Site", "स्थल"], ["Seat", "राजधानी"], ["Year", "वर्ष"],
+    ["note", "टिप्पणी"], ["Reset", "रीसेट"], ["Search", "खोज"]
+  ];
+  function hiPhrases(el) {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while ((n = w.nextNode())) {
+      let t = n.nodeValue, o = t;
+      if (!t) continue;
+      UI_HI.forEach(([en, hi]) => { if (t.indexOf(en) >= 0) t = t.split(en).join(hi); });
+      if (t !== o) n.nodeValue = t;
+    }
+  }
+  const DEVA_SEL = ["#gl-labels text", "#gl-polities text", "#gl-regions text", "#gl-phys text", "#gl-sites .site-tag text",
+    "#lg-list b", "#lg-list em", "#p-title", "#p-seat", "#lg-title", "#pane-stages button",
+    "#tl-bands .tl-band span", ".figure-list .fig-name", ".world-list .wd-where", ".quote-list .q-src",
+    ".lore-card h2", ".lore-card .lore-kicker b"];
+  const HI_UI_SEL = ["#p-stats", "#lg-delta", ".map-foot", "#promo-bar", "#tl-band-text", "#lg-title",
+    "#legend .lg-head", ".frame-delta", "#p-src", "#t-foot-left", ".tooltip"];
+  function devaPass() {
+    if (LANG !== "hi") return;
+    HI_UI_SEL.forEach(sel => document.querySelectorAll(sel).forEach(hiPhrases));
+    DEVA_SEL.forEach(sel => {
+      document.querySelectorAll(sel).forEach(el => {
+        const t = el.textContent;
+        if (!t || t.length > 64 || /[ऀ-ॿ一-鿿]/.test(t)) return;
+        if (!/[A-Za-z]/.test(t)) return;
+        el.textContent = dv(t);
+      });
+    });
+  }
 
   const SEAT = {
     sindhu: ["哈拉帕", "Harappa"], vedic: ["俱卢之野", "Kurukshetra"],
@@ -213,7 +343,7 @@
       try {
         const q = new URLSearchParams(location.search);
         if (curFrame) q.set("f", curFrame); else q.delete("f");
-        if (LANG === "en") q.set("lang", "en"); else q.delete("lang");
+        if (LANG !== "zh") q.set("lang", "en"); else q.delete("lang");
         const vp = viewIsMoved() ? currentViewParam() : "";
         if (vp) q.set("v", vp); else q.delete("v");
         if (CUR_PIN) {
@@ -288,11 +418,11 @@
     return lang === "en" ? `${y} CE` : `${y}`;
   }
   function fmtYearShort(y) {
-    if (y < 0) return (LANG === "en" ? "" : "前") + (-y);
+    if (y < 0) return (LANG !== "zh" ? "" : "前") + (-y);
     return String(y);
   }
   function fmtSpan(a, b) {
-    if (LANG === "en") {
+    if (LANG !== "zh") {
       const f = v => v < 0 ? `${-v} BCE` : `${v} CE`;
       return `${f(a)} — ${f(b)}`;
     }
@@ -439,6 +569,14 @@
     initProjection();
     buildTimelineStatic();
     applyLang();
+    // 天城文名字层：面板/图例/图面文字变动后自动转写
+    (function initDeva(){
+      let timer = null;
+      const tick = () => { if (LANG !== "hi") return; clearTimeout(timer); timer = setTimeout(devaPass, 70); };
+      ["#chronicle-pane", "#legend", "#gl-polities", "#gl-sites", "#gl-regions", "#gl-phys", "#gl-labels", "#tl-bands"]
+        .forEach(sel => { const el = document.querySelector(sel); if (el) new MutationObserver(tick).observe(el, { childList: true, subtree: true, characterData: true }); });
+      devaPass();
+    })();
     const [stages, land, regions, rivers, figures, gene, paleo, sites, landFar,
       persons, gaz, polnotes, quotes, evExtra, pBio, world, passes, poems, rtrack, chin, ports, btl, tmpl, frts, rpoem, rts, rvt, pTrack, essay, phys] = await Promise.all([
       fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
@@ -573,7 +711,7 @@
     });
     (PALEO.sites || []).forEach(s => {
       const x = proj.x(s.lon), y = proj.y(s.lat);
-      const name = LANG === "en" ? s.en : s.zh;
+      const name = LANG !== "zh" ? s.en : s.zh;
       parts.push(`<g class="paleo-site" data-id="${s.en}" data-era="${s.year}">
         <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="none" stroke="rgba(120,138,132,.9)" stroke-width="1.2"/>
         <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1" fill="rgba(120,138,132,.9)"/>
@@ -586,8 +724,8 @@
       el.addEventListener("click", () => {
         const s = (PALEO.sites || []).find(x => x.en === el.dataset.id);
         if (!s) return;
-        const note = LANG === "en" ? s.en_note : s.zh_note;
-        toast(`${LANG === "en" ? s.en : s.zh} · ${fmtYear(s.year)} — ${note}`);
+        const note = LANG !== "zh" ? s.en_note : s.zh_note;
+        toast(`${LANG !== "zh" ? s.en : s.zh} · ${fmtYear(s.year)} — ${note}`);
       });
     });
   }
@@ -645,12 +783,12 @@
     const list = wide ? pick : pick.slice(0, 6);
     const boxes = [];
     list.forEach(({ f }) => {
-      const nm = LANG === "en" ? (f.properties.en || f.properties.zh) : f.properties.zh;
+      const nm = LANG !== "zh" ? (f.properties.en || f.properties.zh) : f.properties.zh;
       if (!nm) return;
       const c = regionCentroid(f);
       const x = proj.x(c[0]), y = proj.y(c[1]);
       const fs = 10.0;
-      const lw = nm.length * fs * (LANG === "en" ? 0.56 : 1.02);
+      const lw = nm.length * fs * (LANG !== "zh" ? 0.56 : 1.02);
       const box = { x: x - lw / 2, y: y - fs * 0.6, w: lw, h: fs * 1.1 };
       const pad = 3;
       const hitBig = (labelBoxes || []).some(b => b.h > BIG_H && !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
@@ -696,9 +834,9 @@
       if (s.r > maxR) return;
       if (s.lon < BBOX[0] || s.lon > BBOX[2] || s.lat < BBOX[1] || s.lat > BBOX[3]) return;
       const x = proj.x(s.lon), yy = proj.y(s.lat);
-      const label = LANG === "en" ? s.en : s.zh;
+      const label = LANG !== "zh" ? s.en : s.zh;
       const fs = 9.7;
-      const lw = label.length * fs * (LANG === "en" ? 0.56 : 1.02);
+      const lw = label.length * fs * (LANG !== "zh" ? 0.56 : 1.02);
       const box = { x: x + 5, y: yy - fs * 0.62, w: lw, h: fs * 1.1 };
       const pad = 2.4;
       // 只避让大号国名（小国名压得住，不至于把地名全挤跑）
@@ -719,14 +857,14 @@
       node.querySelector(".site-tag").dataset.base = box.x.toFixed(1);
       const KIND_ZH = { temple: "圣迹", city: "名城", port: "海港" };
       const KIND_EN = { temple: "Shrine", city: "City", port: "Port" };
-      const kin = LANG === "en" ? KIND_EN[s.kind] : KIND_ZH[s.kind];
-      const span = LANG === "en"
+      const kin = LANG !== "zh" ? KIND_EN[s.kind] : KIND_ZH[s.kind];
+      const span = LANG !== "zh"
         ? `${s.from < 0 ? -s.from + " BCE" : s.from + " CE"} — ${s.to} CE`
         : `${s.from < 0 ? "前" + (-s.from) : s.from} — ${s.to}`;
       node.addEventListener("mouseenter", ev => {
         const tip = $("#tooltip");
         if (!tip) return;
-        tip.innerHTML = `${LANG === "en" ? s.en : s.zh}<small>${kin} · ${span}</small>`;
+        tip.innerHTML = `${LANG !== "zh" ? s.en : s.zh}<small>${kin} · ${span}</small>`;
         tip.classList.add("on");
         moveTip(ev);
       });
@@ -739,7 +877,7 @@
       node.addEventListener("click", ev => {
         ev.stopPropagation();
         hideTip();
-        focusSite({ lon: s.lon, lat: s.lat, site: LANG === "en" ? s.en : s.zh });
+        focusSite({ lon: s.lon, lat: s.lat, site: LANG !== "zh" ? s.en : s.zh });
       });
       g.appendChild(node);
     });
@@ -784,10 +922,10 @@
         if (pt[0] >= BBOX[0] && pt[0] <= BBOX[2] && pt[1] >= BBOX[1] && pt[1] <= BBOX[3]) cands.push(pt);
       });
       if (!cands.length) return;
-      let label = LANG === "en" ? nm.replace(/\s+/g, " ").trim() : RIVER_ZH[nm];
-      if (LANG === "en" && label.length > 16) label = label.split(" ")[0];
+      let label = LANG !== "zh" ? nm.replace(/\s+/g, " ").trim() : RIVER_ZH[nm];
+      if (LANG !== "zh" && label.length > 16) label = label.split(" ")[0];
       const fs = isMajor ? 9.2 : 8.8;
-      const lw = label.length * fs * (LANG === "en" ? 0.56 : 1.0);
+      const lw = label.length * fs * (LANG !== "zh" ? 0.56 : 1.0);
       const pad = isMajor ? 0 : 2;
       let box = null, x = 0, y = 0;
       // 两轮：先找完全不压国名的位置；找不到就退回允许与国名轻微重叠的位置（河名在下层，国名有描边压得住）
@@ -884,19 +1022,19 @@
 
     // 左卡
     const li = st.frames.findIndex(f => f.id === fid);
-    $("#lg-stage").textContent = LANG === "en" ? st.en : st.zh;
+    $("#lg-stage").textContent = LANG !== "zh" ? st.en : st.zh;
     const gi = (DATA.stages || []).findIndex(x => x.id === st.id);
-    $("#lg-idx").textContent = LANG === "en"
+    $("#lg-idx").textContent = LANG !== "zh"
       ? `${li + 1}/${st.frames.length} · ${gi + 1}/${DATA.stages.length}`
       : `${li + 1}/${st.frames.length} · 第${gi + 1}期`;
     const tlc = $("#tl-cur");
-    if (tlc) tlc.textContent = `${fmtSpan(st.from, st.to)} · ${LANG === "en" ? st.en : st.zh}`;
+    if (tlc) tlc.textContent = `${fmtSpan(st.from, st.to)} · ${LANG !== "zh" ? st.en : st.zh}`;
     const dots = $("#lg-dots");
     if (dots) {
       dots.innerHTML = st.frames.map((f, i) => `<i class="${i === li ? "on" : ""}"></i>`).join("");
     }
-    const capTxt = (LANG === "en" && frame.caption_en) ? frame.caption_en : frame.caption;
-    const stageTxt = LANG === "en" ? st.en : st.zh;
+    const capTxt = (LANG !== "zh" && frame.caption_en) ? frame.caption_en : frame.caption;
+    const stageTxt = LANG !== "zh" ? st.en : st.zh;
     $("#lg-caption").textContent = (capTxt && capTxt !== stageTxt) ? capTxt : "";
     $("#lg-years").textContent = fmtSpan(st.from, st.to);
 
@@ -1051,11 +1189,11 @@
     ordered.forEach(p => {
       const share = p.area / totalArea;
       if (share < minShare) return;
-      const name = LANG === "en" ? p.en : p.zh;
+      const name = LANG !== "zh" ? p.en : p.zh;
       const anchor = labelAnchor(p);
       const fsBase = share > 0.16 ? 21.5 : share > 0.09 ? 18.2 : share > 0.04 ? 15.6 : 13;
-      const fs = LANG === "en" ? fsBase * 1.16 : fsBase;
-      const w = name.length * fs * (LANG === "en" ? 0.56 : 1.02);
+      const fs = LANG !== "zh" ? fsBase * 1.16 : fsBase;
+      const w = name.length * fs * (LANG !== "zh" ? 0.56 : 1.02);
       const h = fs * 1.2;
       const box = { x: anchor[0] - w / 2, y: anchor[1] - h / 2, w, h };
       const pad = 4;
@@ -1071,7 +1209,7 @@
       t.setAttribute("font-size", fs);
       t.setAttribute("text-anchor", "middle");
       t.setAttribute("dominant-baseline", "middle");
-      t.setAttribute("letter-spacing", LANG === "en" ? "0.02em" : "0.07em");
+      t.setAttribute("letter-spacing", LANG !== "zh" ? "0.02em" : "0.07em");
       lg.appendChild(t);
     });
 
@@ -1086,8 +1224,8 @@
       dot.setAttribute("stroke-width", 1);
       dot.setAttribute("opacity", "0.9");
       gm.appendChild(dot);
-      const capName = LANG === "en" ? p.capEn : p.cap;
-      const w = capName.length * 12.5 * (LANG === "en" ? 0.55 : 1.0);
+      const capName = LANG !== "zh" ? p.capEn : p.cap;
+      const w = capName.length * 12.5 * (LANG !== "zh" ? 0.55 : 1.0);
       const box = { x: cx - w / 2, y: cy - 26, w, h: 15 };
       const hit = boxes.some(b => !(box.x > b.x + b.w || box.x + box.w < b.x || box.y > b.y + b.h || box.y + box.h < b.y));
       if (!hit) {
@@ -1273,7 +1411,7 @@
     applyLabelScale(true);
     updateScaleBar(true);
     renderLegend(snap);
-    $("#lg-note").textContent = (LANG === "en" && snap.note_en) ? snap.note_en : (snap.note || "");
+    $("#lg-note").textContent = (LANG !== "zh" && snap.note_en) ? snap.note_en : (snap.note || "");
     renderLegendDelta(curFrame);
   }
 
@@ -1324,7 +1462,7 @@
     if (!g) return;
     g.innerHTML = "";
     if (!transform || !proj) return;
-    const en = LANG === "en";
+    const en = LANG !== "zh";
     PHYSGEO.forEach(it => {
       const x = proj.x(it.lon), y = proj.y(it.lat);
       if (!isFinite(x) || !isFinite(y)) return;
@@ -1366,11 +1504,11 @@
     snap.polities.forEach(p => {
       const li = document.createElement("li");
       li.dataset.id = p.id;
-      const name = LANG === "en" ? p.en : p.zh;
-      const cap = LANG === "en" ? p.capEn : p.cap;
+      const name = LANG !== "zh" ? p.en : p.zh;
+      const cap = LANG !== "zh" ? p.capEn : p.cap;
       const hasLore = !!POLNOTES[p.id];
       li.innerHTML = `<i style="background:${softenTint(p.tint)}"></i><b>${name}</b><em>${cap}</em>`
-        + (hasLore ? `<u class="lg-lore" role="button" tabindex="0">${LANG === "en" ? "note" : "志"}</u>` : "");
+        + (hasLore ? `<u class="lg-lore" role="button" tabindex="0">${LANG !== "zh" ? "note" : "志"}</u>` : "");
       li.addEventListener("mouseenter", () => dimExcept(p.id));
       li.addEventListener("mouseleave", () => dimExcept(null));
       li.addEventListener("click", ev => {
@@ -1395,7 +1533,7 @@
       && e.lon > BBOX[0] - 1 && e.lon < BBOX[2] + 1 && e.lat > BBOX[1] - 1 && e.lat < BBOX[3] + 1);
     list.forEach(e => {
       const recent = Math.abs(e.year - frame.year) <= 30;
-      const nm = LANG === "en" ? (e.site_en || e.site) : e.site;
+      const nm = LANG !== "zh" ? (e.site_en || e.site) : e.site;
       const node = document.createElementNS(NS, "g");
       node.setAttribute("class", "ms-dot" + (recent ? " is-recent" : ""));
       node.setAttribute("transform", `translate(${proj.x(e.lon).toFixed(1)} ${proj.y(e.lat).toFixed(1)})`);
@@ -1411,8 +1549,8 @@
 
   function showEventTip(ev, e) {
     const tip = $("#tooltip");
-    const nm = LANG === "en" ? (e.site_en || e.site) : e.site;
-    const txt = LANG === "en" ? (e.text_en || e.text) : e.text;
+    const nm = LANG !== "zh" ? (e.site_en || e.site) : e.site;
+    const txt = LANG !== "zh" ? (e.text_en || e.text) : e.text;
     tip.innerHTML = `${fmtYear(e.year)} · ${nm}<small>${txt}</small>`;
     tip.classList.add("on");
     moveTip(ev);
@@ -1425,7 +1563,7 @@
     st.frames.forEach(f => {
       const i = document.createElement("i");
       if (f.id === frame.id) i.classList.add("is-cur");
-      i.title = `${fmtYear(f.year)} · ${(LANG === "en" && f.caption_en) ? f.caption_en : f.caption}`;
+      i.title = `${fmtYear(f.year)} · ${(LANG !== "zh" && f.caption_en) ? f.caption_en : f.caption}`;
       i.addEventListener("click", () => gotoFrame(f.id));
       box.appendChild(i);
     });
@@ -1447,17 +1585,17 @@
     if (seq !== deltaSeq || curFrame !== fid || !prev) return;
     const prevIds = new Set((prev.polities || []).map(p => p.id));
     const curIds = new Set((cur.polities || []).map(p => p.id));
-    const nameOf = p => (LANG === "en" ? (p.en || p.zh) : (p.zh || p.en));
+    const nameOf = p => (LANG !== "zh" ? (p.en || p.zh) : (p.zh || p.en));
     const added = (cur.polities || []).filter(p => !prevIds.has(p.id));
     const gone = (prev.polities || []).filter(p => !curIds.has(p.id));
     const k = v => v.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
-    const head = LANG === "en"
+    const head = LANG !== "zh"
       ? `<span class="ld-head"><b>Since previous</b>${fmtYear(prev.year)} → ${fmtYear(cur.year)}</span>`
       : `<span class="ld-head"><b>较上一帧</b>${fmtYear(prev.year)} → ${fmtYear(cur.year)}</span>`;
     let rows = "";
-    if (added.length) rows += `<span class="ld-row ld-add">${LANG === "en" ? "New" : "新增"} ${added.length} · ${added.map(nameOf).join("、")}</span>`;
-    if (gone.length) rows += `<span class="ld-row ld-del">${LANG === "en" ? "Gone" : "退出"} ${gone.length} · ${gone.map(nameOf).join("、")}</span>`;
-    if (!rows) rows = `<span class="ld-row"><em>${LANG === "en" ? "Composition unchanged" : "势力构成未变"}</em></span>`;
+    if (added.length) rows += `<span class="ld-row ld-add">${LANG !== "zh" ? "New" : "新增"} ${added.length} · ${added.map(nameOf).join("、")}</span>`;
+    if (gone.length) rows += `<span class="ld-row ld-del">${LANG !== "zh" ? "Gone" : "退出"} ${gone.length} · ${gone.map(nameOf).join("、")}</span>`;
+    if (!rows) rows = `<span class="ld-row"><em>${LANG !== "zh" ? "Composition unchanged" : "势力构成未变"}</em></span>`;
     box.innerHTML = head + rows;
     box.hidden = false;
   }
@@ -1500,13 +1638,13 @@
     const el = $("#milestone-balloon");
     if (!el || !e || window.innerWidth <= 900) return;
     balloonEvt = e;
-    const text = (LANG === "en" && e.text_en) ? e.text_en : e.text;
-    const site = (LANG === "en" && e.site_en) ? e.site_en : e.site;
-    const region = (LANG === "en" && e.region_en) ? e.region_en : e.region;
-    el.innerHTML = `<button class="mb-close" type="button" aria-label="${LANG === "en" ? "Close" : "关闭"}">✕</button>
+    const text = (LANG !== "zh" && e.text_en) ? e.text_en : e.text;
+    const site = (LANG !== "zh" && e.site_en) ? e.site_en : e.site;
+    const region = (LANG !== "zh" && e.region_en) ? e.region_en : e.region;
+    el.innerHTML = `<button class="mb-close" type="button" aria-label="${LANG !== "zh" ? "Close" : "关闭"}">✕</button>
       <div class="mb-head"><b>${fmtYear(e.year)}</b><span>${site || ""}</span></div>
       <p class="mb-text">${text}</p>
-      <div class="mb-sites">${site ? `<span class="mb-chip">${LANG === "en" ? "Site" : "地"} · ${site}</span>` : ""}${region ? `<span class="mb-chip">${region}</span>` : ""}</div>`;
+      <div class="mb-sites">${site ? `<span class="mb-chip">${LANG !== "zh" ? "Site" : "地"} · ${site}</span>` : ""}${region ? `<span class="mb-chip">${region}</span>` : ""}</div>`;
     el.classList.remove("is-hidden");
     positionEventBalloon();
   }
@@ -1546,36 +1684,36 @@
     const el = $("#p-seat");
     if (!el) return;
     /* 与原版同构：都城不止一座，按本帧面积取四家，写成「城（政权）」 */
-    const ps = (snap && snap.polities ? snap.polities : []).filter(p => (LANG === "en" ? p.capEn : p.cap));
+    const ps = (snap && snap.polities ? snap.polities : []).filter(p => (LANG !== "zh" ? p.capEn : p.cap));
     if (ps.length) {
       const tot = ps.reduce((n, p) => n + (p.area || 0), 0) || 1;
       const rows = ps.slice().sort((a, b) => (b.area || 0) - (a.area || 0))
         .filter((p, i) => i === 0 || (p.area || 0) / tot >= 0.08)
         .slice(0, 2);
-      const capOf = p => (LANG === "en" ? p.capEn : p.cap);
-      const nameOf = p => (LANG === "en" ? (p.en || p.zh) : p.zh);
+      const capOf = p => (LANG !== "zh" ? p.capEn : p.cap);
+      const nameOf = p => (LANG !== "zh" ? (p.en || p.zh) : p.zh);
       if (rows.length === 1) { el.textContent = capOf(rows[0]); return; }
       const seen = new Set();
       el.textContent = rows.filter(p => { const k = capOf(p); if (seen.has(k)) return false; seen.add(k); return true; })
-        .map(p => LANG === "en" ? `${capOf(p)} (${nameOf(p)})` : `${capOf(p)}（${nameOf(p)}）`).join(" · ");
+        .map(p => LANG !== "zh" ? `${capOf(p)} (${nameOf(p)})` : `${capOf(p)}（${nameOf(p)}）`).join(" · ");
       return;
     }
     const stage = st || curStage;
     const rec = stage && SEAT[stage.id];
-    el.textContent = rec ? (LANG === "en" ? rec[1] : rec[0]) : "—";
+    el.textContent = rec ? (LANG !== "zh" ? rec[1] : rec[0]) : "—";
   }
 
   function setBubble(y, st) {
     const b = $("#scrubber-Bubble");
     if (!b) return;
     const t = $("#bubble-text");
-    const stageName = st ? (LANG === "en" ? st.en : st.zh) : "";
-    const ys = LANG === "en" ? (y < 0 ? `${-y} BCE` : `${y} CE`) : fmtYear(y);
-    const sh = v => (LANG === "en" ? (v < 0 ? `${-v} BCE` : `${v} CE`) : (v < 0 ? `前${-v}` : `${v}`));
+    const stageName = st ? (LANG !== "zh" ? st.en : st.zh) : "";
+    const ys = LANG !== "zh" ? (y < 0 ? `${-y} BCE` : `${y} CE`) : fmtYear(y);
+    const sh = v => (LANG !== "zh" ? (v < 0 ? `${-v} BCE` : `${v} CE`) : (v < 0 ? `前${-v}` : `${v}`));
     const span = st ? `${sh(st.from)}—${sh(st.to)}` : "";
     const ce = (typeof CHINAERA !== "undefined" && CHINAERA && st) ? CHINAERA[st.id] : null;
-    const cn = (ce && window.innerWidth > 900) ? (LANG === "en" ? (ce.dyn_en || "") : (ce.dyn || "")) : "";
-    if (t) t.textContent = stageName ? `${ys} · ${stageName}${cn ? ` · ${LANG === "en" ? "China " : "同期 "}${cn}` : ""}` : ys;
+    const cn = (ce && window.innerWidth > 900) ? (LANG !== "zh" ? (ce.dyn_en || "") : (ce.dyn || "")) : "";
+    if (t) t.textContent = stageName ? `${ys} · ${stageName}${cn ? ` · ${LANG !== "zh" ? "China " : "同期 "}${cn}` : ""}` : ys;
   }
 
   function curFrameObj() {
@@ -1593,9 +1731,9 @@
     if (!pol.length) { el.innerHTML = ""; return; }
     const tot = pol.reduce((a, p) => a + (p.area || 0), 0) || 1;
     const top = pol.slice().sort((a, b) => (b.area || 0) - (a.area || 0))[0];
-    const nm = LANG === "en" ? (top.en || top.zh) : top.zh;
+    const nm = LANG !== "zh" ? (top.en || top.zh) : top.zh;
     const pc = Math.round((top.area || 0) / tot * 100);
-    const chips = LANG === "en"
+    const chips = LANG !== "zh"
       ? [`${pol.length} polities`, `largest · ${nm} ${pc}%`, `frame · ${frame.year < 0 ? -frame.year + " BCE" : frame.year + " CE"}`]
       : [`政权 ${pol.length} 区`, `最广 · ${nm} ${pc}%`, `此帧 · ${frame.year < 0 ? "前" + (-frame.year) : frame.year} 年`];
     el.innerHTML = chips.map(c => `<span>${c}</span>`).join("");
@@ -1606,11 +1744,11 @@
     const el = $("#p-delta");
     if (!el) return;
     if ((!added || !added.length) && (!gone || !gone.length)) { el.innerHTML = ""; return; }
-    const nm = p => (LANG === "en" ? (p.en || p.zh) : p.zh);
+    const nm = p => (LANG !== "zh" ? (p.en || p.zh) : p.zh);
     const bits = [];
     if (added && added.length) bits.push(`<span class="dl-add">+ ${added.map(nm).join("、")}</span>`);
     if (gone && gone.length) bits.push(`<span class="dl-gone">− ${gone.map(nm).join("、")}</span>`);
-    el.innerHTML = `<em>${LANG === "en" ? "vs. previous frame" : "较前帧"}</em>${bits.join("")}`;
+    el.innerHTML = `<em>${LANG !== "zh" ? "vs. previous frame" : "较前帧"}</em>${bits.join("")}`;
   }
 
   function renderPaneStages(curId) {
@@ -1619,7 +1757,7 @@
     if (box.dataset.lang !== LANG) {
       box.dataset.lang = LANG;
       box.innerHTML = DATA.stages.map(s => {
-        const nm = LANG === "en" ? (STAGE_SHORT[s.id] || s.en) : s.zh;
+        const nm = LANG !== "zh" ? (STAGE_SHORT[s.id] || s.en) : s.zh;
         return `<button type="button" data-stage="${s.id}">${nm}</button>`;
       }).join("");
       box.querySelectorAll("button").forEach(b => {
@@ -1642,15 +1780,15 @@
 
   function renderPanel(st, frame) {
     renderPaneStages(st.id);
-    $("#p-title").textContent = LANG === "en" ? st.en : st.zh;
+    $("#p-title").textContent = LANG !== "zh" ? st.en : st.zh;
     $("#p-years").textContent = fmtSpan(st.from, st.to);
-    const desc = LANG === "en" ? st.desc_en : st.desc_zh;
-    const fnote = frame && (LANG === "en" ? (frame.note_en || frame.note) : frame.note);
+    const desc = LANG !== "zh" ? st.desc_en : st.desc_zh;
+    const fnote = frame && (LANG !== "zh" ? (frame.note_en || frame.note) : frame.note);
     const es = ESSAY[st.id];
     let body;
     if (es && es.secs && es.secs.length) {
-      body = es.secs.map(sc => `<section class="essay-sec"><h4>${LANG === "en" ? sc.h_en : sc.h}</h4><p>${LANG === "en" ? sc.en : sc.zh}</p></section>`).join("");
-      const tail = LANG === "en" ? es.tail_en : es.tail_zh;
+      body = es.secs.map(sc => `<section class="essay-sec"><h4>${LANG !== "zh" ? sc.h_en : sc.h}</h4><p>${LANG !== "zh" ? sc.en : sc.zh}</p></section>`).join("");
+      const tail = LANG !== "zh" ? es.tail_en : es.tail_zh;
       if (tail) body += `<p class="essay-tail">${tail}</p>`;
     } else {
       body = `<p>${desc}</p>`;
@@ -1660,8 +1798,8 @@
     ul.innerHTML = "";
     st.events.slice().sort((a, b) => a.year - b.year).forEach(e => {
       const li = document.createElement("li");
-      const etext = (LANG === "en" && e.text_en) ? e.text_en : e.text;
-      const esite = (LANG === "en" && e.site_en) ? e.site_en : e.site;
+      const etext = (LANG !== "zh" && e.text_en) ? e.text_en : e.text;
+      const esite = (LANG !== "zh" && e.site_en) ? e.site_en : e.site;
       li.dataset.y = e.year;
       li.innerHTML = `<b>${fmtYear(e.year)}</b><span class="ev-txt">${etext}<em>${esite}</em></span>`;
       if (e.year === frame.year) li.classList.add("is-now");
@@ -1708,7 +1846,7 @@
   const quiz = { on: false, mode: "find", order: [], i: 0, score: 0, target: null, answered: false, picks: [], ranks: [], poem: null, poemOpts: [] };
 
   function regionName(f) {
-    return LANG === "en" ? (f.properties.en || f.properties.zh) : f.properties.zh;
+    return LANG !== "zh" ? (f.properties.en || f.properties.zh) : f.properties.zh;
   }
   function regionCentroid(f) {
     const g = f.geometry;
@@ -1745,7 +1883,7 @@
     if (!REGIONS) return;
     $("#quiz-order")?.classList.add("is-hidden");
     const mp = document.querySelector("#challenge-card .mode-pill");
-    if (mp) mp.textContent = LANG === "en" ? "Locate the region" : "舆图寻址";
+    if (mp) mp.textContent = LANG !== "zh" ? "Locate the region" : "舆图寻址";
     $("#legend")?.classList.add("is-collapsed");
     quiz.on = true; quiz.i = 0; quiz.score = 0; quiz.answered = false;
     const pool = REGIONS.features.filter(f => (f.properties.zh || f.properties.en));
@@ -1785,9 +1923,9 @@
     const picks = quizOrderPool();
     quiz.picks = picks;
     quiz.ranks = picks.map(() => 0);
-    $("#quiz-step").textContent = LANG === "en" ? `Q ${quiz.i + 1} / ${QUIZ_N}` : `第 ${quiz.i + 1} / ${QUIZ_N} 题`;
-    $("#quiz-score").textContent = LANG === "en" ? `Score ${quiz.score}` : `得分 ${quiz.score}`;
-    $("#quiz-prompt").innerHTML = LANG === "en"
+    $("#quiz-step").textContent = LANG !== "zh" ? `Q ${quiz.i + 1} / ${QUIZ_N}` : `第 ${quiz.i + 1} / ${QUIZ_N} 题`;
+    $("#quiz-score").textContent = LANG !== "zh" ? `Score ${quiz.score}` : `得分 ${quiz.score}`;
+    $("#quiz-prompt").innerHTML = LANG !== "zh"
       ? "Click these four in order, <em>earliest first</em>."
       : "把这四人按生年<em>由早到晚</em>依次点选。";
     const ol = $("#quiz-order");
@@ -1832,20 +1970,20 @@
         b.querySelector(".qo-rank").textContent = String(right.indexOf(i) + 1);
       });
     }
-    const yr = y => y < 0 ? (LANG === "en" ? `${-y} BCE` : `前 ${-y}`) : (LANG === "en" ? `${y}` : `${y}`);
-    const seq = right.map((idx, pos) => `${pos + 1}. ${quiz.picks[idx].zh}（${yr(quiz.picks[idx].y[0])}）`).join(LANG === "en" ? " · " : "、");
-    $("#quiz-verdict").innerHTML = (LANG === "en"
+    const yr = y => y < 0 ? (LANG !== "zh" ? `${-y} BCE` : `前 ${-y}`) : (LANG !== "zh" ? `${y}` : `${y}`);
+    const seq = right.map((idx, pos) => `${pos + 1}. ${quiz.picks[idx].zh}（${yr(quiz.picks[idx].y[0])}）`).join(LANG !== "zh" ? " · " : "、");
+    $("#quiz-verdict").innerHTML = (LANG !== "zh"
       ? `Right order: ${seq}. ${hit} of 4 in place.`
       : `正确次序：${seq}。对 ${hit} 位。`);
     $("#quiz-result").classList.remove("is-hidden");
-    $("#quiz-score").textContent = LANG === "en" ? `Score ${quiz.score}` : `得分 ${quiz.score}`;
+    $("#quiz-score").textContent = LANG !== "zh" ? `Score ${quiz.score}` : `得分 ${quiz.score}`;
     const btn = $("#quiz-next");
-    btn.textContent = quiz.i + 1 >= QUIZ_N ? (LANG === "en" ? "Finish" : "看结果") : (LANG === "en" ? "Next" : "下一题");
+    btn.textContent = quiz.i + 1 >= QUIZ_N ? (LANG !== "zh" ? "Finish" : "看结果") : (LANG !== "zh" ? "Next" : "下一题");
   }
 
   /* ---- 诗文接龙：给上句，从四项中选末句 ---- */
   function poemPairs() {
-    const en = LANG === "en";
+    const en = LANG !== "zh";
     const out = [];
     (POEMS || []).forEach(p => {
       const raw = String((en ? p.text_en : p.text) || "");
@@ -1867,7 +2005,7 @@
     $("#quiz-order")?.classList.remove("is-hidden");
     const g = $("#gl-quiz"); if (g) { g.innerHTML = ""; g.style.pointerEvents = "none"; }
     const mp = document.querySelector("#challenge-card .mode-pill");
-    if (mp) mp.textContent = LANG === "en" ? "Finish the verse" : "诗文接龙";
+    if (mp) mp.textContent = LANG !== "zh" ? "Finish the verse" : "诗文接龙";
     $("#legend")?.classList.add("is-collapsed");
     quiz.on = true; quiz.i = 0; quiz.score = 0; quiz.answered = false;
     quiz.order = pool.sort(() => Math.random() - 0.5).slice(0, QUIZ_N);
@@ -1878,7 +2016,7 @@
     quiz.answered = false;
     const q = quiz.order[quiz.i];
     quiz.poem = q;
-    const en = LANG === "en";
+    const en = LANG !== "zh";
     const others = (poems => poems.filter(x => x.ans !== q.ans).map(x => x.ans))(poemPairs());
     const opts = [q.ans];
     while (opts.length < 4 && others.length) {
@@ -1902,7 +2040,7 @@
   function quizPoemPick(idx) {
     if (!quiz.on || quiz.answered) return;
     quiz.answered = true;
-    const q = quiz.poem, en = LANG === "en";
+    const q = quiz.poem, en = LANG !== "zh";
     const right = quiz.poemOpts[idx] === q.ans;
     if (right) quiz.score += 1;
     const ol = $("#quiz-order");
@@ -1925,9 +2063,9 @@
     quiz.answered = false;
     const f = quiz.order[quiz.i];
     quiz.target = f;
-    $("#quiz-step").textContent = LANG === "en" ? `Q ${quiz.i + 1} / ${QUIZ_N}` : `第 ${quiz.i + 1} / ${QUIZ_N} 题`;
-    $("#quiz-score").textContent = LANG === "en" ? `Score ${quiz.score}` : `得分 ${quiz.score}`;
-    $("#quiz-prompt").innerHTML = (LANG === "en" ? "Find on the map: " : "在地图上找出：") + `<em>${regionName(f)}</em>`;
+    $("#quiz-step").textContent = LANG !== "zh" ? `Q ${quiz.i + 1} / ${QUIZ_N}` : `第 ${quiz.i + 1} / ${QUIZ_N} 题`;
+    $("#quiz-score").textContent = LANG !== "zh" ? `Score ${quiz.score}` : `得分 ${quiz.score}`;
+    $("#quiz-prompt").innerHTML = (LANG !== "zh" ? "Find on the map: " : "在地图上找出：") + `<em>${regionName(f)}</em>`;
     const res = $("#quiz-result"); if (res) res.classList.add("is-hidden");
     const g = $("#gl-quiz");
     if (g) g.querySelectorAll("path").forEach(p => { p.setAttribute("fill-opacity", "0"); p.setAttribute("stroke", "none"); });
@@ -1957,29 +2095,29 @@
       t.setAttribute("font-size", "12.5"); t.setAttribute("font-weight", "700");
       t.setAttribute("fill", "#fffdf6");
       t.setAttribute("stroke", "#123f60"); t.setAttribute("stroke-width", "3.2"); t.setAttribute("paint-order", "stroke");
-      t.textContent = LANG === "en" ? "ANSWER" : "此处";
+      t.textContent = LANG !== "zh" ? "ANSWER" : "此处";
       g.appendChild(t);
     }
     let verdict;
     if (ok) {
-      verdict = LANG === "en" ? `Right — that is ${regionName(quiz.target)}.` : `答对了，这里是${regionName(quiz.target)}。`;
+      verdict = LANG !== "zh" ? `Right — that is ${regionName(quiz.target)}.` : `答对了，这里是${regionName(quiz.target)}。`;
     } else {
       const picked = REGIONS.features.find(f => f.properties.key === key);
-      const pickedName = picked ? regionName(picked) : (LANG === "en" ? "another region" : "另一处");
+      const pickedName = picked ? regionName(picked) : (LANG !== "zh" ? "another region" : "另一处");
       mark(key, "#a8402c", "0.36");
       const a = regionCentroid(picked || quiz.target), b = regionCentroid(quiz.target);
       const dx = b[0] - a[0], dy = b[1] - a[1];
-      const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? (LANG === "en" ? "east" : "东边") : (LANG === "en" ? "west" : "西边"))
-                                            : (dy > 0 ? (LANG === "en" ? "north" : "北边") : (LANG === "en" ? "south" : "南边"));
-      verdict = LANG === "en"
+      const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? (LANG !== "zh" ? "east" : "东边") : (LANG !== "zh" ? "west" : "西边"))
+                                            : (dy > 0 ? (LANG !== "zh" ? "north" : "北边") : (LANG !== "zh" ? "south" : "南边"));
+      verdict = LANG !== "zh"
         ? `That is ${pickedName}. ${regionName(quiz.target)} lies to the ${dir}, marked in blue.`
         : `这里是${pickedName}。${regionName(quiz.target)}在${dir}，已用蓝色标出。`;
     }
     $("#quiz-verdict").textContent = verdict;
     $("#quiz-result").classList.remove("is-hidden");
-    $("#quiz-score").textContent = LANG === "en" ? `Score ${quiz.score}` : `得分 ${quiz.score}`;
+    $("#quiz-score").textContent = LANG !== "zh" ? `Score ${quiz.score}` : `得分 ${quiz.score}`;
     const btn = $("#quiz-next");
-    btn.textContent = quiz.i + 1 >= QUIZ_N ? (LANG === "en" ? "Finish" : "看结果") : (LANG === "en" ? "Next" : "下一题");
+    btn.textContent = quiz.i + 1 >= QUIZ_N ? (LANG !== "zh" ? "Finish" : "看结果") : (LANG !== "zh" ? "Next" : "下一题");
   }
 
   function quizNext() {
@@ -1994,17 +2132,17 @@
   function quizFinish() {
     const n = quiz.score;
     const isPoem = quiz.mode === "poem";
-    const txt = LANG === "en"
+    const txt = LANG !== "zh"
       ? (n >= (isPoem ? 7 : quiz.mode === "order" ? 26 : 7) ? "Excellent — you read this map well." : n >= (isPoem ? 4 : quiz.mode === "order" ? 16 : 4) ? "Not bad. Try another round?" : "Keep going; the regions will settle in.")
       : (n >= (isPoem ? 7 : quiz.mode === "order" ? 26 : 7) ? (isPoem ? "记得这些句子，读得够细。" : "很准，这张图你已经读熟了。") : n >= (isPoem ? 4 : quiz.mode === "order" ? 16 : 4) ? "还不错，再来一轮？" : "多看两轮就熟了。");
     const denom = quiz.mode === "order" ? QUIZ_N * 4 : QUIZ_N;
-    $("#quiz-prompt").innerHTML = (LANG === "en" ? `Score ${n} / ${denom}. ` : `得分 ${n} / ${denom}。`) + txt;
+    $("#quiz-prompt").innerHTML = (LANG !== "zh" ? `Score ${n} / ${denom}. ` : `得分 ${n} / ${denom}。`) + txt;
     $("#quiz-order")?.classList.add("is-hidden");
     const res = $("#quiz-result");
     res.classList.remove("is-hidden");
     $("#quiz-verdict").textContent = "";
     const btn = $("#quiz-next");
-    btn.textContent = LANG === "en" ? "Play again" : "再来一轮";
+    btn.textContent = LANG !== "zh" ? "Play again" : "再来一轮";
     btn.dataset.again = "1";
   }
 
@@ -2126,14 +2264,14 @@
   }
 
   function genePlaceholder() {
-    $("#gen-title").textContent = LANG === "en" ? "Click the map" : "点地图任一地";
-    $("#gen-sub").textContent = LANG === "en" ? "Click anywhere on the map" : "点地图上任一处，看它历代归谁";
+    $("#gen-title").textContent = LANG !== "zh" ? "Click the map" : "点地图任一地";
+    $("#gen-sub").textContent = LANG !== "zh" ? "Click anywhere on the map" : "点地图上任一处，看它历代归谁";
     $("#gen-list").innerHTML = "";
-    $("#gen-foot").textContent = LANG === "en" ? "The 51 regions are the units this atlas is built from" : "五十一大区为这张图的最小单元";
+    $("#gen-foot").textContent = LANG !== "zh" ? "The 51 regions are the units this atlas is built from" : "五十一大区为这张图的最小单元";
   }
 
   function yearSpan(a, b) {
-    const f = v => LANG === "en" ? (v < 0 ? `${-v} BCE` : `${v} CE`) : (v < 0 ? `前${-v}` : `${v}`);
+    const f = v => LANG !== "zh" ? (v < 0 ? `${-v} BCE` : `${v} CE`) : (v < 0 ? `前${-v}` : `${v}`);
     return `${f(a)}–${f(b)}`;
   }
 
@@ -2149,9 +2287,9 @@
     geneKey = key;
     const rec = GENE[key];
     const card = $("#genealogy-card");
-    $("#gen-title").textContent = LANG === "en" ? (rec.en || rec.zh) : (rec.zh || rec.en);
+    $("#gen-title").textContent = LANG !== "zh" ? (rec.en || rec.zh) : (rec.zh || rec.en);
     const filled = rec.eras.filter(e => e.p && e.p.length).length;
-    $("#gen-sub").textContent = LANG === "en"
+    $("#gen-sub").textContent = LANG !== "zh"
       ? `${filled} of ${rec.eras.length} eras on record`
       : `${rec.eras.length} 断代中 ${filled} 代有归属`;
     const ul = $("#gen-list");
@@ -2162,9 +2300,9 @@
       if (curStage && e.id === curStage.id) li.classList.add("is-current");
       const has = e.p && e.p.length;
       const val = has
-        ? e.p.map(x => (LANG === "en" ? (x.en || x.zh) : (x.zh || x.en))).join('<span class="chain">›</span>')
-        : (LANG === "en" ? "not on this map" : "未入图");
-      li.innerHTML = `<span class="t-era">${LANG === "en" ? e.en : e.zh}<span>${yearSpan(e.from, e.to)}</span></span>`
+        ? e.p.map(x => (LANG !== "zh" ? (x.en || x.zh) : (x.zh || x.en))).join('<span class="chain">›</span>')
+        : (LANG !== "zh" ? "not on this map" : "未入图");
+      li.innerHTML = `<span class="t-era">${LANG !== "zh" ? e.en : e.zh}<span>${yearSpan(e.from, e.to)}</span></span>`
         + `<span class="t-val${has ? "" : " is-empty"}">${val}</span>`;
       li.addEventListener("click", () => {
         const st = DATA.stages.find(x => x.id === e.id);
@@ -2172,7 +2310,7 @@
       });
       ul.appendChild(li);
     });
-    $("#gen-foot").textContent = LANG === "en" ? "Click a row to jump to that era" : "点一行，跳到该断代的第一帧";
+    $("#gen-foot").textContent = LANG !== "zh" ? "Click a row to jump to that era" : "点一行，跳到该断代的第一帧";
     card.classList.remove("is-hidden");
   }
 
@@ -2258,7 +2396,7 @@
     if (!sheet || !trigger) return;
     const fill = () => {
       const ttl = $("#src-title"), body = $("#src-body");
-      if (ttl) ttl.textContent = LANG === "en" ? "Sources" : "资料来源";
+      if (ttl) ttl.textContent = LANG !== "zh" ? "Sources" : "资料来源";
       if (body) body.innerHTML = SRC_DOC[LANG] || SRC_DOC.zh;
     };
     trigger.style.cursor = "pointer";
@@ -2298,14 +2436,14 @@
       list.slice().sort((a, b) => (a.y[0] || 0) - (b.y[0] || 0)).forEach(p => {
         const li = document.createElement("li");
         li.className = "fig-rich";
-        const nm = LANG === "en" ? (p.en || p.zh) : p.zh;
-        const role = (p.role || "") + (p.anon ? (LANG === "en" ? " · unnamed" : " · 佚名") : "");
-        const note = (LANG === "en" ? (p.note_en || p.en_note || "") : p.note) || "";
+        const nm = LANG !== "zh" ? (p.en || p.zh) : p.zh;
+        const role = (p.role || "") + (p.anon ? (LANG !== "zh" ? " · unnamed" : " · 佚名") : "");
+        const note = (LANG !== "zh" ? (p.note_en || p.en_note || "") : p.note) || "";
         const span = p.y && p.y[0] != null ? `${fmtYear(p.y[0])}` : "";
         const nB = (PBIO[p.zh] || []).length;
         li.innerHTML = `<b>${span}</b><span class="fig-txt"><span class="fig-name">${nm}<i class="fig-role">${role}</i></span><em class="fig-note">${note}</em></span>`
           + (nB ? `<span class="fig-trail">${nB}</span>` : "");
-        li.title = LANG === "en" ? "Open the full notice" : "展开小传";
+        li.title = LANG !== "zh" ? "Open the full notice" : "展开小传";
         li.addEventListener("click", () => openLore("person", p));
         ul.appendChild(li);
       });
@@ -2317,8 +2455,8 @@
     const legacy = (FIGURES && FIGURES[st.id]) || [];
     legacy.forEach(f => {
       const li = document.createElement("li");
-      const nm = LANG === "en" ? (f.en || f.name) : f.name;
-      const nt = LANG === "en" ? (f.note_en || f.en_note || f.note) : f.note;
+      const nm = LANG !== "zh" ? (f.en || f.name) : f.name;
+      const nt = LANG !== "zh" ? (f.note_en || f.en_note || f.note) : f.note;
       li.innerHTML = `<b>${fmtYear(f.y)}</b><span class="fig-txt"><span class="fig-name">${nm}</span><em>${nt}</em></span>`;
       li.addEventListener("click", () => jumpToYear(f.y));
       ul.appendChild(li);
@@ -2360,7 +2498,7 @@
     }
     pick.forEach(q => {
       const li = document.createElement("li");
-      const txt = LANG === "en" ? q.en : q.zh;
+      const txt = LANG !== "zh" ? q.en : q.zh;
       li.innerHTML = `<span class="q-txt">${txt}</span><em class="q-src">${q.src}</em>`;
       li.addEventListener("click", () => openLore("quote", q));
       ul.appendChild(li);
@@ -2368,7 +2506,7 @@
     if (list.length > 6) {
       const more = document.createElement("li");
       more.className = "q-more";
-      more.innerHTML = `<button type="button" class="tr-site">${LANG === "en" ? "All " + list.length + " passages" : "读全部 " + list.length + " 条"}</button>`;
+      more.innerHTML = `<button type="button" class="tr-site">${LANG !== "zh" ? "All " + list.length + " passages" : "读全部 " + list.length + " 条"}</button>`;
       more.querySelector("button").addEventListener("click", () => openLore("quotelist", { list, st }));
       ul.appendChild(more);
     }
@@ -2391,7 +2529,7 @@
     const list = (WORLD[st.id] || []).slice().sort((a, b) => a.y - b.y);
     const sec = $("#world-section");
     if (sec) sec.style.display = list.length ? "" : "none";
-    const en = LANG === "en";
+    const en = LANG !== "zh";
     const ch = CHINAERA[st.id];
     if (ch) {
       const head = document.createElement("li");
@@ -2420,7 +2558,7 @@
   function openLore(kind, o) {
     const sh = $("#lore-sheet"), body = $("#lore-body");
     if (!sh || !body) return;
-    const en = LANG === "en";
+    const en = LANG !== "zh";
     let h = "";
     if (kind === "chinalist") {
       const stages = (DATA.stages || []).filter(x => CHINAERA[x.id]);
@@ -2826,7 +2964,7 @@
     marker = document.createElementNS(NS, "g");
     const cx = proj.x(e.lon), cy = proj.y(e.lat);
     const nm = e.site || "";
-    const lw = nm ? Math.max(36, nm.length * (LANG === "en" ? 6.6 : 11.6) + 16) : 0;
+    const lw = nm ? Math.max(36, nm.length * (LANG !== "zh" ? 6.6 : 11.6) + 16) : 0;
     marker.innerHTML = `<circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#fdf6e6" stroke-width="3.6" opacity=".0"><animate attributeName="r" values="6;24;6" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".55;0;.55" dur="2.4s" repeatCount="indefinite"/></circle>
       <circle cx="${cx}" cy="${cy}" r="7.6" fill="#fdf6e6" fill-opacity=".92" stroke="#a63f2e" stroke-width="1.1" stroke-opacity=".75"/>
       <circle cx="${cx}" cy="${cy}" r="4.2" fill="#a63f2e"/>` +
@@ -3005,8 +3143,8 @@
     ctx.fillStyle = "#f4efe4"; ctx.fillRect(0, H, W, strip);
     ctx.fillStyle = "rgba(120,100,72,.42)"; ctx.fillRect(0, H, W, 1.6 * S);
     const serif = '"Noto Serif SC","Source Han Serif SC","Songti SC",serif';
-    const title = (LANG === "en" ? (fr.caption_en || fr.caption) : fr.caption) || "";
-    const stageName = st ? (LANG === "en" ? st.en : st.zh) : "";
+    const title = (LANG !== "zh" ? (fr.caption_en || fr.caption) : fr.caption) || "";
+    const stageName = st ? (LANG !== "zh" ? st.en : st.zh) : "";
     const years = fmtSpan(fr.from, fr.to);
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#2b2622";
@@ -3020,10 +3158,10 @@
     ctx.textAlign = "right";
     ctx.fillStyle = "rgba(150,52,36,.78)";
     ctx.font = `600 ${13 * S}px ${serif}`;
-    ctx.fillText(LANG === "en" ? "FIVE INDIAS ATLAS" : "五天竺图谱", W - 26 * S, H + strip * 0.44);
+    ctx.fillText(LANG !== "zh" ? "FIVE INDIAS ATLAS" : "五天竺图谱", W - 26 * S, H + strip * 0.44);
     ctx.fillStyle = "rgba(70,60,48,.5)";
     ctx.font = `${11.5 * S}px ${serif}`;
-    ctx.fillText(LANG === "en" ? "Schematic reconstruction, areas only" : "示意性复原 · 以大区归并着色", W - 26 * S, H + strip * 0.72);
+    ctx.fillText(LANG !== "zh" ? "Schematic reconstruction, areas only" : "示意性复原 · 以大区归并着色", W - 26 * S, H + strip * 0.72);
 
     const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
     const a = document.createElement("a");
@@ -3031,7 +3169,7 @@
     a.download = `${frameInfo().stageId}-${frameInfo().frameId}.png`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast(LANG === "en" ? "Saved · check your downloads" : "已存图 · 看下载目录");
+    toast(LANG !== "zh" ? "Saved · check your downloads" : "已存图 · 看下载目录");
   }
 
   // 地图在画框内的自然布局盒（未变换状态），用于精确钳制
@@ -3094,7 +3232,7 @@
       });
     }
     bar.style.width = Math.round(bestW) + "px";
-    lab.textContent = (LANG === "en" ? `${best} km` : `${best} 公里`);
+    lab.textContent = (LANG !== "zh" ? `${best} km` : `${best} 公里`);
   }
 
   function applyTransform() {
@@ -3306,7 +3444,7 @@
     if (saveBtn) saveBtn.addEventListener("click", async () => {
       const pop = $("#more-popover"); if (pop) pop.classList.add("is-hidden");
       try { await exportFrameImage(); }
-      catch (err) { console.warn("export failed", err); toast(LANG === "en" ? "Export failed, try again" : "存图失败，再试一次"); }
+      catch (err) { console.warn("export failed", err); toast(LANG !== "zh" ? "Export failed, try again" : "存图失败，再试一次"); }
     });
 
     const shareBtn = $("#btn-share-link");
@@ -3314,7 +3452,7 @@
       const q = new URLSearchParams(location.search);
       if (curFrame) q.set("f", curFrame);
       q.delete("year");
-      if (LANG === "en") q.set("lang", "en"); else q.delete("lang");
+      if (LANG !== "zh") q.set("lang", "en"); else q.delete("lang");
       const vp = viewIsMoved() ? currentViewParam() : "";
       if (vp) q.set("v", vp); else q.delete("v");
       const url = location.origin + location.pathname + "?" + q.toString();
@@ -3330,7 +3468,7 @@
       }
       const pop = $("#more-popover"); if (pop) pop.classList.add("is-hidden");
       if (tip) {
-        tip.innerHTML = ok ? (LANG === "en" ? "Link copied" : "链接已复制") : url;
+        tip.innerHTML = ok ? (LANG !== "zh" ? "Link copied" : "链接已复制") : url;
         tip.classList.add("is-toast", "on");
         setTimeout(() => tip.classList.remove("is-toast", "on"), 1600);
       }
@@ -3468,7 +3606,7 @@
       if (!docSheet || !docBody) return;
       const page = DOC_PAGES[kind];
       if (!page) return;
-      docBody.innerHTML = page[LANG === "en" ? "en" : "zh"] || page.zh;
+      docBody.innerHTML = page[LANG !== "zh" ? "en" : "zh"] || page.zh;
       docSheet.classList.add("on");
       docSheet.scrollTop = 0;
       $("#more-popover").classList.add("is-hidden");
@@ -3553,12 +3691,27 @@
 
     // 侧栏收起 / 移动端抽屉
     const pane = $("#chronicle-pane");
-    $("#act-toggle-pane").addEventListener("click", () => $("#workspace-body").classList.toggle("pane-closed"));
+    $("#act-toggle-pane").addEventListener("click", () => {
+      const wb = $("#workspace-body");
+      wb.classList.toggle("pane-closed");
+      const closed = wb.classList.contains("pane-closed");
+      const btn = $("#act-toggle-pane");
+      if (btn) {
+        btn.title = closed ? "展开编年侧栏" : "收起编年侧栏（全屏看图）";
+        btn.setAttribute("aria-expanded", String(!closed));
+      }
+      // 侧栏开合改变了画布宽度，要重新量尺、重刷标签
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        nbox = null; labelBoxes = [];
+        if (typeof fitView === "function") fitView();
+        window.dispatchEvent(new Event("resize"));
+      }));
+    });
     const mChron = $("#act-mobile-chronicle");
     const syncChronLabel = () => {
       if (!mChron) return;
       const on = $("#workspace-body").classList.contains("pane-open");
-      mChron.textContent = on ? (LANG === "en" ? "Collapse ▲" : "收起史志 ▲") : (LANG === "en" ? "Chronicle ▼" : "史志 · 事件 ▼");
+      mChron.textContent = on ? (LANG !== "zh" ? "Collapse ▲" : "收起史志 ▲") : (LANG !== "zh" ? "Chronicle ▼" : "史志 · 事件 ▼");
       mChron.setAttribute("aria-expanded", String(on));
     };
     if (mChron) mChron.addEventListener("click", () => {
@@ -3627,7 +3780,7 @@
       speedIdx = (speedIdx + 1) % SPEEDS.length;
       playSpeed = SPEEDS[speedIdx];
       speedBtn.querySelector("span").textContent = playSpeed + "×";
-      speedBtn.setAttribute("aria-label", LANG === "en" ? `Playback speed ${playSpeed}x` : `播放倍速 ${playSpeed} 倍`);
+      speedBtn.setAttribute("aria-label", LANG !== "zh" ? `Playback speed ${playSpeed}x` : `播放倍速 ${playSpeed} 倍`);
       if (playing) startPlayTimer();   // 播放中即时换挡
     });
 
@@ -3660,10 +3813,10 @@
       if (!menu || !DATA) return;
       menu.innerHTML = DATA.stages.map((st, i) => {
         const color = STAGE_COLORS[i % STAGE_COLORS.length];
-        const nm = LANG === "en" ? (STAGE_SHORT[st.id] || st.en) : st.zh;
+        const nm = LANG !== "zh" ? (STAGE_SHORT[st.id] || st.en) : st.zh;
         const now = st.id === (curStage && curStage.id);
         const fns = st.frames.map(f => {
-          const cap = LANG === "en" ? (f.caption_en || "") : (f.caption || "");
+          const cap = LANG !== "zh" ? (f.caption_en || "") : (f.caption || "");
           return `<button type="button" class="sm-fr${f.id === curFrame ? " is-cur" : ""}" data-frame="${f.id}" title="${cap}">${f.year}</button>`;
         }).join("");
         return `<div class="sm-item${now ? " is-now" : ""}">
@@ -3813,7 +3966,7 @@
       const EN_SHORT = { sindhu: "Indus", vedic: "Vedic", mahajanapada: "16 States", maurya: "Maurya",
         shunga: "Shunga", kushan: "Kushan", gupta: "Gupta", harsha: "Harsha", tripartite: "Tripartite",
         chola: "Chola", sultanate: "Delhi", mughal: "Mughal", maratha: "Maratha", raj: "British Raj" };
-      const label = LANG === "en" ? (EN_SHORT[s.id] || s.en) : s.zh;
+      const label = LANG !== "zh" ? (EN_SHORT[s.id] || s.en) : s.zh;
       b.dataset.label = label;
       b.innerHTML = `<span>${label}</span>`;
       bands.appendChild(b);
@@ -3831,20 +3984,20 @@
         if (w < 40) {
           // 末年几段太窄：只让当前段以小字溢出显示，其余留空
           if (!b.classList.contains("is-cur")) { sp.style.display = "none"; return; }
-          const fs = LANG === "en" ? 7.6 : 8.2;
+          const fs = LANG !== "zh" ? 7.6 : 8.2;
           sp.style.fontSize = fs + "px";
           sp.style.letterSpacing = "0";
           sp.style.padding = "0 0 0 2px";
-          const max = Math.max(2, Math.floor((w - 4) / (LANG === "en" ? fs * 0.56 : fs)));
+          const max = Math.max(2, Math.floor((w - 4) / (LANG !== "zh" ? fs * 0.56 : fs)));
           const txt = b.dataset.label || sp.textContent;
           if (txt.length > max) sp.textContent = txt.slice(0, max);
           return;
         }
         if (sp.scrollWidth > w - 10) {
-          sp.style.fontSize = LANG === "en" ? "8.5px" : "9.5px";
+          sp.style.fontSize = LANG !== "zh" ? "8.5px" : "9.5px";
           sp.style.letterSpacing = "0";
           if (sp.scrollWidth > w - 8) {
-          if (b.classList.contains("is-cur")) sp.style.fontSize = LANG === "en" ? "8px" : "9px";
+          if (b.classList.contains("is-cur")) sp.style.fontSize = LANG !== "zh" ? "8px" : "9px";
           else sp.style.display = "none";
         }
         }
@@ -3922,9 +4075,9 @@
   /* ---------------- 提示 ---------------- */
   function showTip(e, p) {
     const tip = $("#tooltip");
-    const name = LANG === "en" ? p.en : p.zh;
-    const cap = LANG === "en" ? p.capEn : p.cap;
-    tip.innerHTML = `${name}<small>${LANG === "en" ? "capital" : "都"} · ${cap}</small>`;
+    const name = LANG !== "zh" ? p.en : p.zh;
+    const cap = LANG !== "zh" ? p.capEn : p.cap;
+    tip.innerHTML = `${name}<small>${LANG !== "zh" ? "capital" : "都"} · ${cap}</small>`;
     tip.classList.add("on");
     moveTip(e);
   }
@@ -3971,7 +4124,7 @@
     if (ym) {
       let y = parseInt(ym[1], 10);
       if (/^(前|bce)/.test(q) || q.startsWith("-")) y = -y;
-      if (y >= -3300 && y <= 1947) hits.push({ label: fmtYear(y), sub: T[LANG].year + " · " + (LANG === "en" ? "jump to this year" : "跳到该年"), kind: "year", y });
+      if (y >= -3300 && y <= 1947) hits.push({ label: fmtYear(y), sub: T[LANG].year + " · " + (LANG !== "zh" ? "jump to this year" : "跳到该年"), kind: "year", y });
     }
     // 断代 / 帧
     DATA.stages.forEach(s => {
@@ -3989,14 +4142,14 @@
     Object.keys(pi).forEach(pid => {
       const m = pm[pid] || {};
       if (((m.zh || "") + (m.en || "") + (m.cap || "") + (m.capEn || "")).toLowerCase().includes(q)) {
-        hits.push({ label: LANG === "en" ? m.en : m.zh, sub: `${(LANG === "en" ? m.capEn : m.cap) || ""} · ${fmtYear(m.year || 0)}`, kind: "polityjump", fid: pi[pid][0], id: pid });
+        hits.push({ label: LANG !== "zh" ? m.en : m.zh, sub: `${(LANG !== "zh" ? m.capEn : m.cap) || ""} · ${fmtYear(m.year || 0)}`, kind: "polityjump", fid: pi[pid][0], id: pid });
       }
     });
     // 势力：仅当前帧
     const snap = snapCache.get(curFrame);
     if (snap) snap.polities.forEach(p => {
       if ((p.zh + p.en).toLowerCase().includes(q))
-        hits.push({ label: LANG === "en" ? p.en : p.zh, sub: LANG === "en" ? p.capEn : p.cap, kind: "polity", id: p.id });
+        hits.push({ label: LANG !== "zh" ? p.en : p.zh, sub: LANG !== "zh" ? p.capEn : p.cap, kind: "polity", id: p.id });
     });
     // 人物略传
     Object.keys(FIGURES || {}).forEach(sid => {
@@ -4006,14 +4159,14 @@
         // 已有略传的人物不再重复出一条「图注人物」，直接走人物志
         if (PERSONS.some(pp => pp.zh === f.name || (f.en && pp.en === f.en))) return;
         const tf = frameForYear(f.y);
-        hits.push({ label: LANG === "en" ? (f.en || f.name) : f.name, sub: `${fmtYear(f.y)} · ${LANG === "en" ? "figure" : "人物"}`, kind: "figure", f, fid: tf ? tf.frame.id : null });
+        hits.push({ label: LANG !== "zh" ? (f.en || f.name) : f.name, sub: `${fmtYear(f.y)} · ${LANG !== "zh" ? "figure" : "人物"}`, kind: "figure", f, fid: tf ? tf.frame.id : null });
       });
     });
     // 圣迹地名
     (SITES || []).forEach(st => {
       if (((st.zh || "") + " " + (st.en || "")).toLowerCase().includes(q)) {
         const tf = frameForYear(st.from);
-        hits.push({ label: LANG === "en" ? st.en : st.zh, sub: `${fmtYear(st.from)} — ${fmtYear(st.to)} · ${LANG === "en" ? "site" : "圣迹"}`, kind: "site", st, fid: tf ? tf.frame.id : null });
+        hits.push({ label: LANG !== "zh" ? st.en : st.zh, sub: `${fmtYear(st.from)} — ${fmtYear(st.to)} · ${LANG !== "zh" ? "site" : "圣迹"}`, kind: "site", st, fid: tf ? tf.frame.id : null });
       }
     });
     // 河川
@@ -4024,18 +4177,18 @@
       if (!(en + " " + zh).toLowerCase().includes(q)) return;
       const mid = midPointOfLine(r.geometry);
       if (!mid) return;
-      hits.push({ label: LANG === "en" ? en : (zh || en), sub: `${LANG === "en" ? "river" : "河川"} · ${fmtYear(curYear())}`, kind: "river", name: LANG === "en" ? en : (zh || en), lon: mid[0], lat: mid[1] });
+      hits.push({ label: LANG !== "zh" ? en : (zh || en), sub: `${LANG !== "zh" ? "river" : "河川"} · ${fmtYear(curYear())}`, kind: "river", name: LANG !== "zh" ? en : (zh || en), lon: mid[0], lat: mid[1] });
     });
     // 旧岸古港
     if (PALEO && PALEO.sites) PALEO.sites.forEach(pt => {
       if (((pt.zh || "") + (pt.en || "") + " " + (pt.zh_note || "")).toLowerCase().includes(q))
-        hits.push({ label: LANG === "en" ? pt.en : pt.zh, sub: `${LANG === "en" ? "Old port" : "古港"} · ${fmtYear(pt.year)}`, kind: "paleo", pt });
+        hits.push({ label: LANG !== "zh" ? pt.en : pt.zh, sub: `${LANG !== "zh" ? "Old port" : "古港"} · ${fmtYear(pt.year)}`, kind: "paleo", pt });
     });
     // 人物志
     PERSONS.forEach(p => {
       const hay = ((p.zh || "") + " " + (p.en || "") + " " + (p.alias || []).join(" ") + " " + (p.role || "") + " " + (p.site || "") + " " + (p.note || "")).toLowerCase();
       if (!hay.includes(q)) return;
-      hits.push({ label: LANG === "en" ? (p.en || p.zh) : p.zh, sub: `${fmtYear((p.y || [0])[0])} · ${p.role || ""}`, kind: "personx", p });
+      hits.push({ label: LANG !== "zh" ? (p.en || p.zh) : p.zh, sub: `${fmtYear((p.y || [0])[0])} · ${p.role || ""}`, kind: "personx", p });
     });
     // 人物行迹（bio 标题与正文）
     Object.keys(PBIO).forEach(nm => {
@@ -4044,7 +4197,7 @@
         if (!hay.includes(q)) return;
         const pp = PERSONS.find(x => x.zh === nm);
         if (!pp) return;
-        hits.push({ label: (LANG === "en" && bb.hz_en ? bb.hz_en : bb.hz), sub: `${fmtYear(bb.y)} · ${nm}${bb.site ? " · " + bb.site : ""}`, kind: "bio", p: pp, bio: bb });
+        hits.push({ label: (LANG !== "zh" && bb.hz_en ? bb.hz_en : bb.hz), sub: `${fmtYear(bb.y)} · ${nm}${bb.site ? " · " + bb.site : ""}`, kind: "bio", p: pp, bio: bb });
       });
     });
     // 地名志
@@ -4052,18 +4205,18 @@
     ROUTES.forEach(r => {
       const hay = ((r.zh || "") + " " + (r.en || "") + " " + (r.a || "") + " " + (r.b || "")).toLowerCase();
       if (!hay.includes(q)) return;
-      hits.push({ label: LANG === "en" ? r.en : r.zh, sub: `${r.a} — ${r.b}`, kind: "routex", r });
+      hits.push({ label: LANG !== "zh" ? r.en : r.zh, sub: `${r.a} — ${r.b}`, kind: "routex", r });
     });
     // 民变
     REVOLTS.forEach(v => {
       const hay = ((v.zh || "") + " " + (v.en || "") + " " + (v.place || "")).toLowerCase();
       if (!hay.includes(q)) return;
-      hits.push({ label: LANG === "en" ? v.en : v.zh, sub: `${fmtYear(v.y0)} · ${v.place}`, kind: "revoltx", v });
+      hits.push({ label: LANG !== "zh" ? v.en : v.zh, sub: `${fmtYear(v.y0)} · ${v.place}`, kind: "revoltx", v });
     });
     GAZ.forEach(gp => {
       const hay = ((gp.zh || "") + " " + (gp.modern || "") + " " + (gp.en || "") + " " + (gp.alias || []).join(" ")).toLowerCase();
       if (!hay.includes(q)) return;
-      hits.push({ label: gp.zh, sub: `${gp.modern} · ${LANG === "en" ? "place" : "地名"}`, kind: "placex", gp });
+      hits.push({ label: gp.zh, sub: `${gp.modern} · ${LANG !== "zh" ? "place" : "地名"}`, kind: "placex", gp });
     });
     // 政权志（按志文命中）
     Object.keys(POLNOTES).forEach(pid => {
@@ -4071,7 +4224,7 @@
       const hay = ((m.zh || "") + " " + (m.en || "") + " " + (pn.note || "") + " " + (pn.note_en || "") + " " + (pn.alias || []).join(" ")).toLowerCase();
       if (!hay.includes(q)) return;
       if (hits.some(h => h.kind === "polityjump" && h.id === pid)) return;
-      hits.push({ label: LANG === "en" ? (m.en || m.zh) : m.zh, sub: `${LANG === "en" ? "polity" : "政权"} · ${fmtSpan(pn.from, pn.to)}`, kind: "polityx", id: pid });
+      hits.push({ label: LANG !== "zh" ? (m.en || m.zh) : m.zh, sub: `${LANG !== "zh" ? "polity" : "政权"} · ${fmtSpan(pn.from, pn.to)}`, kind: "polityx", id: pid });
     });
     // 文献引文
     QUOTES.forEach(qt => {
@@ -4084,17 +4237,17 @@
       const p3 = f.properties || {};
       if (!((p3.zh || "") + " " + (p3.en || "")).toLowerCase().includes(q)) return;
       const sg = (REGTRACK[p3.key] || []).filter(x => x.pid);
-      hits.push({ label: LANG === "en" ? (p3.en || p3.zh) : p3.zh, sub: `${LANG === "en" ? "region" : "区域沿革"} · ${sg.length} ${LANG === "en" ? "spans" : "段"}`, kind: "regionx", k: p3.key });
+      hits.push({ label: LANG !== "zh" ? (p3.en || p3.zh) : p3.zh, sub: `${LANG !== "zh" ? "region" : "区域沿革"} · ${sg.length} ${LANG !== "zh" ? "spans" : "段"}`, kind: "regionx", k: p3.key });
     });
     // 关隘志
     PASSES.forEach(p2 => {
       if (((p2.zh || "") + " " + (p2.en || "") + " " + (p2.note || "")).toLowerCase().includes(q))
-        hits.push({ label: LANG === "en" ? p2.en : p2.zh, sub: `${LANG === "en" ? "pass" : "关隘"} · ${p2.alt.toLocaleString()} ${LANG === "en" ? "m" : "米"}`, kind: "passx", p: p2 });
+        hits.push({ label: LANG !== "zh" ? p2.en : p2.zh, sub: `${LANG !== "zh" ? "pass" : "关隘"} · ${p2.alt.toLocaleString()} ${LANG !== "zh" ? "m" : "米"}`, kind: "passx", p: p2 });
     });
     // 诗文
     POEMS.forEach(q2 => {
       if (((q2.zh || "") + " " + (q2.en || "") + " " + (q2.by || "") + " " + (q2.text || "")).toLowerCase().includes(q))
-        hits.push({ label: LANG === "en" ? q2.en : q2.zh, sub: `${q2.by} · ${q2.when}`, kind: "poemx", q: q2 });
+        hits.push({ label: LANG !== "zh" ? q2.en : q2.zh, sub: `${q2.by} · ${q2.when}`, kind: "poemx", q: q2 });
     });
     // 同年中国
     (DATA.stages || []).forEach(st => {
@@ -4102,27 +4255,27 @@
       if (!ch) return;
       const hay = ((ch.dyn || "") + " " + (ch.dyn_en || "") + " " + (ch.items || []).map(x => x.text + " " + (x.text_en || "")).join(" ")).toLowerCase();
       if (!hay.includes(q)) return;
-      hits.push({ label: (LANG === "en" ? "China · " : "同期中国 · ") + (LANG === "en" ? (ch.dyn_en || ch.dyn) : ch.dyn), sub: LANG === "en" ? (ch.span_en || ch.span) : ch.span, kind: "chinalist", st });
+      hits.push({ label: (LANG !== "zh" ? "China · " : "同期中国 · ") + (LANG !== "zh" ? (ch.dyn_en || ch.dyn) : ch.dyn), sub: LANG !== "zh" ? (ch.span_en || ch.span) : ch.span, kind: "chinalist", st });
     });
     // 海港志
     PORTS.forEach(q3 => {
       if (((q3.zh || "") + " " + (q3.en || "") + " " + (q3.note || "") + " " + (q3.era || "")).toLowerCase().includes(q))
-        hits.push({ label: LANG === "en" ? q3.en : q3.zh, sub: `${LANG === "en" ? "port" : "海港"} · ${q3.era}`, kind: "portx", q: q3 });
+        hits.push({ label: LANG !== "zh" ? q3.en : q3.zh, sub: `${LANG !== "zh" ? "port" : "海港"} · ${q3.era}`, kind: "portx", q: q3 });
     });
     // 战役志
     BATTLES.forEach(q4 => {
       if (((q4.zh || "") + " " + (q4.site || "") + " " + (q4.sides || "") + " " + (q4.note || "")).toLowerCase().includes(q))
-        hits.push({ label: LANG === "en" ? q4.site : q4.zh, sub: `${fmtYear(q4.y)} · ${q4.sides}`, kind: "battlex", q: q4 });
+        hits.push({ label: LANG !== "zh" ? q4.site : q4.zh, sub: `${fmtYear(q4.y)} · ${q4.sides}`, kind: "battlex", q: q4 });
     });
     // 寺塔志
     TEMPLES.forEach(q5 => {
       if (((q5.zh || "") + " " + (q5.en || "") + " " + (q5.note || "") + " " + (q5.era || "")).toLowerCase().includes(q))
-        hits.push({ label: LANG === "en" ? q5.en : q5.zh, sub: `${LANG === "en" ? "temple" : "寺塔"} · ${q5.era}`, kind: "templex", q: q5 });
+        hits.push({ label: LANG !== "zh" ? q5.en : q5.zh, sub: `${LANG !== "zh" ? "temple" : "寺塔"} · ${q5.era}`, kind: "templex", q: q5 });
     });
     // 城堡志
     FORTS.forEach(q6 => {
       if (((q6.zh || "") + " " + (q6.en || "") + " " + (q6.note || "") + " " + (q6.era || "")).toLowerCase().includes(q))
-        hits.push({ label: LANG === "en" ? q6.en : q6.zh, sub: `${LANG === "en" ? "fort" : "城堡"} · ${q6.era}`, kind: "fortx", q: q6 });
+        hits.push({ label: LANG !== "zh" ? q6.en : q6.zh, sub: `${LANG !== "zh" ? "fort" : "城堡"} · ${q6.era}`, kind: "fortx", q: q6 });
     });
     const PRI = { year: -1, passx: 0.5, portx: 0.52, templex: 0.54, fortx: 0.56, battlex: 0.58, poemx: 0.6, chinalist: 6.1, routex: 0.5, revoltx: 0.55, regionx: 1.4, polityjump: 0, stage: 1, frame: 2, polityx: 2.5, figure: 3, bio: 3.2, personx: 3.5, site: 4, placex: 4.5, river: 5, polity: 6, quotex: 6.5, paleo: 7, event: 8 };
     // 与查询字面完全相同的项排在前面，其次按类型权重
@@ -4141,7 +4294,7 @@
         else if (h.kind === "polity") highlightPolity(h.id);
         else if (h.kind === "site") {
           const go = h.fid ? gotoFrame(h.fid) : Promise.resolve();
-          go.then(() => focusSite({ lon: h.st.lon, lat: h.st.lat, site: LANG === "en" ? h.st.en : h.st.zh }));
+          go.then(() => focusSite({ lon: h.st.lon, lat: h.st.lat, site: LANG !== "zh" ? h.st.en : h.st.zh }));
         }
         else if (h.kind === "regionx") openLore("regionx", h.k);
         else if (h.kind === "passx") openLore("passx", h.p);
@@ -4158,8 +4311,8 @@
           const cb = $("#chk-paleo"); if (cb && !cb.checked) { cb.checked = true; $("#gl-paleo").style.display = ""; fadePaleo(0); }
           const st = stageOfFrame(curFrame), fr = st ? st.frames.find(x => x.id === curFrame) : null;
           fadePaleo(fr ? fr.year : 0);
-          focusSite({ lon: h.pt.lon, lat: h.pt.lat, site: LANG === "en" ? h.pt.en : h.pt.zh });
-          toast(`${LANG === "en" ? h.pt.en : h.pt.zh} — ${LANG === "en" ? h.pt.en_note : h.pt.zh_note}`);
+          focusSite({ lon: h.pt.lon, lat: h.pt.lat, site: LANG !== "zh" ? h.pt.en : h.pt.zh });
+          toast(`${LANG !== "zh" ? h.pt.en : h.pt.zh} — ${LANG !== "zh" ? h.pt.en_note : h.pt.zh_note}`);
         }
         else if (h.kind === "polityjump") { gotoFrame(h.fid).then(() => highlightPolity(h.id)); }
         else if (h.kind === "personx") { openLore("person", h.p); }
@@ -4170,7 +4323,7 @@
         else if (h.kind === "polityx") { openLore("polity", { id: h.id }); }
         else if (h.kind === "quotex") { openLore("quote", h.qt); }
         else if (h.kind === "figure") {
-          const nm = LANG === "en" ? (h.f.en || h.f.name) : h.f.name;
+          const nm = LANG !== "zh" ? (h.f.en || h.f.name) : h.f.name;
           const go = h.fid ? gotoFrame(h.fid) : Promise.resolve();
           go.then(() => {
             const li = [...document.querySelectorAll("#p-figures li")].find(x => x.querySelector(".fig-name")?.textContent === nm);
@@ -4199,7 +4352,7 @@
 };
 
   function applyLang() {
-    document.documentElement.lang = LANG === "en" ? "en" : "zh";
+    document.documentElement.lang = LANG === "zh" ? "zh" : LANG === "en" ? "en" : "hi";
     if (typeof buildPhysLabels === "function" && document.querySelector("#gl-phys")) buildPhysLabels();
     const t = T[LANG];
     $("#t-brand").textContent = t.brand;
@@ -4207,32 +4360,36 @@
     const elLayers = $("#t-layers"); if (elLayers) elLayers.textContent = t.layers;
     $("#t-stage").textContent = t.stage;
     $("#t-events").textContent = t.events;
-    const elFig = $("#t-figures"); if (elFig) elFig.textContent = t.figures || (LANG === "en" ? "Figures" : "人物 · 略传");
+    const elFig = $("#t-figures"); if (elFig) elFig.textContent = t.figures || (LANG !== "zh" ? "Figures" : "人物 · 略传");
     const elSeat = $("#t-seat-label"); if (elSeat) elSeat.textContent = t.seatLabel;
     const elTp = $("#t-toggle-pane"); if (elTp) elTp.textContent = t.togglePane;
     const elReset = $("#act-reset-camera span"); if (elReset) elReset.textContent = t.reset;
-    const elUnit = $("#inp-year"); if (elUnit) elUnit.setAttribute("aria-label", LANG === "en" ? "Year" : "年份");
+    const elUnit = $("#inp-year"); if (elUnit) elUnit.setAttribute("aria-label", LANG !== "zh" ? "Year" : "年份");
     $("#t-year").textContent = t.year;
     $("#search-input").placeholder = t.ph;
     const pr = $("#promo-text");
-    if (pr) pr.textContent = LANG === "en" ? "New here?" : "初来？";
-    const pb = { first: LANG === "en" ? "Start at Harappa" : "从哈拉帕看起", find: LANG === "en" ? "Find a place" : "找一处地名", random: LANG === "en" ? "Another frame" : "换一帧", quiz: LANG === "en" ? "Region quiz" : "寻址小测" };
+    if (pr) pr.textContent = LANG === "zh" ? "初来？" : LANG === "hi" ? "नए हैं?" : "New here?";
+    const pb = LANG === "zh"
+      ? { first: "从哈拉帕看起", find: "找一处地名", random: "换一帧", quiz: "寻址小测" }
+      : LANG === "hi"
+      ? { first: "हड़प्पा से शुरू करें", find: "स्थान खोजें", random: "दूसरा दृश्य", quiz: "क्षेत्र प्रश्नोत्तरी" }
+      : { first: "Start at Harappa", find: "Find a place", random: "Another frame", quiz: "Region quiz" };
     document.querySelectorAll("[data-promo]").forEach(b => { const v = pb[b.dataset.promo]; if (v) b.textContent = v; });
     $("#about-body").innerHTML = t.about;
-    $("#btn-lang").querySelector("span").textContent = LANG === "en" ? "中" : "EN";
+    $("#btn-lang").querySelector("span").textContent = LANG === "zh" ? "EN" : LANG === "en" ? "देव" : "中";
     document.querySelectorAll("[data-zh][data-en]").forEach(el => {
-      const v = el.dataset[LANG === "en" ? "en" : "zh"];
+      const v = el.dataset[LANG === "zh" ? "zh" : LANG === "hi" ? (el.dataset.hi || el.dataset.en) : "en"];
       if (v) el.textContent = v;
     });
-    document.title = LANG === "en" ? "Five Indias Atlas" : "五天竺图谱 · 天竺历史地图";
+    document.title = LANG === "zh" ? "五天竺图谱 · 天竺历史地图" : LANG === "hi" ? "भारतवर्ष · भारत का ऐतिहासिक नक्शा" : "Five Indias Atlas";
     const sBody = $("#src-body");
-    if (sBody && sBody.innerHTML) { sBody.innerHTML = SRC_DOC[LANG] || SRC_DOC.zh; const st2 = $("#src-title"); if (st2) st2.textContent = LANG === "en" ? "Sources" : "资料来源"; }
+    if (sBody && sBody.innerHTML) { sBody.innerHTML = SRC_DOC[LANG] || SRC_DOC.zh; const st2 = $("#src-title"); if (st2) st2.textContent = LANG !== "zh" ? "Sources" : "资料来源"; }
     document.querySelectorAll("[data-en]").forEach(el => {
       if (!el.dataset.zh) el.dataset.zh = el.textContent;
-      el.textContent = LANG === "en" ? el.dataset.en : el.dataset.zh;
+      el.textContent = LANG === "zh" ? el.dataset.zh : (LANG === "hi" ? (el.dataset.hi || el.dataset.en) : el.dataset.en);
       if (el.dataset.ariaEn) {
         if (!el.dataset.ariaZh) el.dataset.ariaZh = el.getAttribute("aria-label") || "";
-        el.setAttribute("aria-label", LANG === "en" ? el.dataset.ariaEn : el.dataset.ariaZh);
+        el.setAttribute("aria-label", LANG !== "zh" ? el.dataset.ariaEn : el.dataset.ariaZh);
       }
     });
 
@@ -4250,7 +4407,7 @@
 
   function syncLangInUrl() {
     const q = new URLSearchParams(location.search);
-    if (LANG === "en") q.set("lang", "en"); else q.delete("lang");
+    if (LANG !== "zh") q.set("lang", "en"); else q.delete("lang");
     history.replaceState(null, "", "?" + q.toString());
   }
 
@@ -4259,7 +4416,7 @@
     const pane = $("#chronicle-pane");
     const keepPane = pane ? pane.scrollTop : 0;
     if (svg) svg.classList.add("is-lang-switch");
-    LANG = LANG === "en" ? "zh" : "en";
+    LANG = LANG === "zh" ? "en" : LANG === "en" ? "hi" : "zh";
     localStorage.setItem("bharat-lang", LANG);
     applyLang();
     if (pane && keepPane) {

@@ -17,7 +17,11 @@ import base64
 _sea = os.path.join(ROOT, "assets/sea-tile.png")
 if os.path.exists(_sea):
     _b64 = base64.b64encode(open(_sea, "rb").read()).decode()
-    css = css.replace("url(../assets/sea-tile-in.png)", "url(data:image/png;base64,%s)" % _b64)
+_crest = os.path.join(ROOT, "assets/icons/crest_white.png")
+if os.path.exists(_crest):
+    _b64c = base64.b64encode(open(_crest, "rb").read()).decode()
+    css = css.replace("url(../assets/icons/crest_white.png)", "url(data:image/png;base64,%s)" % _b64c)
+css = css.replace("url(../assets/sea-tile-in.png)", "url(data:image/png;base64,%s)" % _b64)
 
 js = read("js/app.js")
 
