@@ -988,7 +988,11 @@
     return Math.round(s.from + r * (s.to - s.from));
   }
   function positionPlayhead(y) {
-    $("#tl-playhead").style.left = `${(posOfYear(y) * 100).toFixed(3)}%`;
+    const p = posOfYear(y);
+    const pct = Math.max(0, Math.min(100, tlPct(p) * 100));
+    $("#tl-playhead").style.left = `${pct.toFixed(3)}%`;
+    const ph = $("#tl-playhead");
+    if (ph) ph.style.opacity = (p < tlView.a - 1e-4 || p > tlView.b + 1e-4) ? "0" : "1";
   }
 
   /* ---------------- 绘制势力 ---------------- */
@@ -3120,19 +3124,18 @@
     // 轨道直接拖拽（range 已不吃指针）：点击/拖动按等宽坐标换算年份
     const tlTrack = $("#tl-track");
     let tlDrag = false;
-    const tlFromX = clientX => {
+    const tlPctFromX = clientX => {
       const vis = $("#tl-bands") || tlTrack;
       const r = vis.getBoundingClientRect();
-      const pct = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
-      setYear(yearOfPos(pct), true);
+      const f = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+      return tlView.a + f * (tlView.b - tlView.a);
     };
+    const tlFromX = clientX => { setYear(yearOfPos(tlPctFromX(clientX)), true); };
     // 拖动/长按时的年份气泡（触屏没有 hover，靠这里给实时反馈）
     const tlBubble = clientX => {
       const rail = $("#scrubber-rail-wrap"), b = $("#scrubber-Bubble");
       if (!rail || !b) return;
-      const r = ($("#tl-bands") || tlTrack).getBoundingClientRect();
-      const pct = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
-      const y = yearOfPos(pct);
+      const y = yearOfPos(tlPctFromX(clientX));
       setBubble(y, frameForYear(y).stage);
       b.classList.add("is-on");
       b.style.left = (clientX - rail.getBoundingClientRect().left) + "px";
@@ -3155,6 +3158,61 @@
       tlTrack.addEventListener("pointercancel", endDrag);
       tlTrack.addEventListener("pointerleave", e => { if (!tlDrag) return; });
     }
+
+    // 时间轴左右缘：拖动裁切放大年份区间，双击恢复全览
+    const applyTlView = (a, b) => {
+      a = Math.max(0, Math.min(a, b - 0.06));
+      b = Math.min(1, Math.max(b, a + 0.06));
+      tlView = { a, b };
+      if (typeof buildTimeline === "function" && DATA) buildTimeline();
+      const dock = $("#scrubber-dock");
+      if (dock) dock.classList.toggle("is-tl-zoom", a > 0.002 || b < 0.998);
+      const p = posOfYear(focusYear);
+      if (p < a - 1e-4 || p > b + 1e-4) {
+        const mid = (a + b) / 2;
+        const y = yearOfPos(Math.max(a, Math.min(b - 1e-6, mid)));
+        setYear(y, true);
+      } else {
+        positionPlayhead(focusYear);
+        setBubble(focusYear, stageOfFrame(curFrame));
+      }
+    };
+    const bindTlEdge = (el, which) => {
+      if (!el) return;
+      let drag = null;
+      el.addEventListener("pointerdown", e => {
+        if (e.button) return;
+        e.preventDefault(); e.stopPropagation(); stopPlay();
+        const bands = $("#tl-bands");
+        if (!bands) return;
+        drag = { x: e.clientX, w: bands.getBoundingClientRect().width || 1, a: tlView.a, b: tlView.b };
+        el.classList.add("is-drag");
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      el.addEventListener("pointermove", e => {
+        if (!drag) return;
+        const d = (e.clientX - drag.x) / Math.max(1, drag.w);
+        if (which === "a") applyTlView(Math.max(0, Math.min(drag.b - 0.06, drag.a + d)), drag.b);
+        else applyTlView(drag.a, Math.min(1, Math.max(drag.a + 0.06, drag.b + d)));
+      });
+      const up = e => {
+        if (!drag) return;
+        drag = null; el.classList.remove("is-drag"); tlBubbleOff();
+        try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+      };
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+      el.addEventListener("dblclick", ev => { ev.preventDefault(); applyTlView(0, 1); });
+      el.addEventListener("keydown", ev => {
+        if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+        ev.preventDefault();
+        const d = ev.key === "ArrowRight" ? 0.04 : -0.04;
+        if (which === "a") applyTlView(Math.max(0, Math.min(tlView.b - 0.06, tlView.a + d)), tlView.b);
+        else applyTlView(tlView.a, Math.min(1, Math.max(tlView.a + 0.06, tlView.b + d)));
+      });
+    };
+    bindTlEdge($("#tl-edge-a"), "a");
+    bindTlEdge($("#tl-edge-b"), "b");
 
     $("#tl-range").addEventListener("input", e => {
       stopPlay();
@@ -3479,19 +3537,26 @@
     shunga: "Shunga", kushan: "Kushan", gupta: "Gupta", harsha: "Harsha", tripartite: "Tripartite",
     chola: "Chola", sultanate: "Delhi", mughal: "Mughal", maratha: "Maratha", raj: "British Raj" };
 
-  const STAGE_COLORS = ["#b3ab7c", "#bda97e", "#c4a98b", "#bda08a", "#b39b8f",
-    "#a89b93", "#a0a29b", "#98a7a3", "#8fa5a4", "#8a9fa6", "#8f9aa6", "#989aa6", "#8f93a0", "#878d9a"];
+  const STAGE_COLORS = ["#a89f63", "#b5934f", "#b3814f", "#a9714f", "#9a6b57",
+    "#8a6d5f", "#6f7d6b", "#5f857f", "#4f8a86", "#4a7f8a", "#557487", "#66707f", "#6a6273", "#5f5a68"];
+
+  // 时间轴可视窗口（0..1 的全局年份位置）：拖两端裁切放大，双击恢复全览（原版江山时序的做法）
+  let tlView = { a: 0, b: 1 };
+  const tlPct = p => (p - tlView.a) / Math.max(1e-6, tlView.b - tlView.a);
 
   function buildTimeline() {
     const bands = $("#tl-bands");
     bands.innerHTML = "";
     const nStage = DATA.stages.length || 14;
     DATA.stages.forEach((s, i) => {
+      const ps = i / nStage, pe = (i + 1) / nStage;
+      const s0 = Math.max(ps, tlView.a), s1 = Math.min(pe, tlView.b);
+      if (s1 - s0 <= 1e-6) return;
       const b = document.createElement("div");
       b.className = "tl-band";
       b.dataset.stage = s.id;
-      b.style.left = `${(i / nStage * 100).toFixed(4)}%`;
-      b.style.width = `${(100 / nStage).toFixed(4)}%`;
+      b.style.left = `${(tlPct(s0) * 100).toFixed(4)}%`;
+      b.style.width = `${((s1 - s0) / (tlView.b - tlView.a) * 100).toFixed(4)}%`;
       b.style.background = STAGE_COLORS[i % STAGE_COLORS.length];
       b.title = `${s.zh} ${fmtSpan(s.from, s.to)}`;
       const EN_SHORT = { sindhu: "Indus", vedic: "Vedic", mahajanapada: "16 States", maurya: "Maurya",
@@ -3501,6 +3566,9 @@
       b.dataset.label = label;
       b.innerHTML = `<span>${label}</span>`;
       bands.appendChild(b);
+    });
+    document.querySelectorAll(".tl-band").forEach(b => {
+      b.classList.toggle("is-cur", !!(curStage && b.dataset.stage === curStage.id));
     });
     // 窄带隐藏文字
     requestAnimationFrame(() => {
@@ -3536,21 +3604,26 @@
     ticks.innerHTML = "";
     const tickEm = [];
     DATA.stages.forEach((s, i) => {
-      const pct = i / nStage * 100;
+      const p = i / nStage;
+      if (p < tlView.a - 1e-6 || p > tlView.b + 1e-6) return;
+      const pct = tlPct(p) * 100;
       const bar = document.createElement("i");
       bar.style.left = pct + "%";
       ticks.appendChild(bar);
       const e = document.createElement("em");
       e.style.left = pct + "%";
       e.textContent = fmtYearShort(s.from);
-      e.style.transform = i === 0 ? "translateX(0)" : "translateX(-50%)";
+      e.style.transform = pct < 2 ? "translateX(0)" : "translateX(-50%)";
       ticks.appendChild(e);
       tickEm.push(e);
     });
-    const end = document.createElement("em");
-    end.style.left = "100%"; end.textContent = fmtYearShort(1947); end.classList.add("is-major");
-    end.style.transform = "translateX(-100%)";
-    ticks.appendChild(end);
+    const endPct = tlPct(1) * 100;
+    if (endPct <= 100.5) {
+      const end = document.createElement("em");
+      end.style.left = "100%"; end.textContent = fmtYearShort(1947); end.classList.add("is-major");
+      end.style.transform = "translateX(-100%)";
+      ticks.appendChild(end);
+    }
     // 窄屏按可用宽度抽稀刻度
     requestAnimationFrame(() => {
       const w = ticks.getBoundingClientRect().width || 900;
