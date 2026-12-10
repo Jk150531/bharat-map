@@ -156,12 +156,12 @@
     const portrait0 = r.width < 700;
     // 纵向留一点天头地脚，横向略收紧；竖屏改为铺满高度，左右允许裁一点
     const padX = 0.02, padY = portrait0 ? 0.045 : 0.03;
+    // 竖屏主带：西起 66.6°E（信德、古吉拉特），东到 95.6°E（阿萨姆东端、安达曼北）；出带即被裁，故两端都留一点余量
+    const P_L = 66.6, P_R = 95.6;
     let H = ch * (1 + padY * 2);
     let W = H * aspect;
     if (portrait0) {
-      // 竖屏：取 68–96°E 这条主带，既不把信德、阿萨姆切到界外，也不留大片空海
-      const coreW = proj.x(96.6) - proj.x(67.4);
-      W = Math.min(cw * (1 + padX * 2), coreW * 1.06);
+      W = Math.min(cw * (1 + padX * 2), (proj.x(P_R) - proj.x(P_L)) * 1.02);
       H = W / aspect;
     } else if (W < cw * (1 + padX * 2)) { W = cw * (1 + padX * 2); H = W / aspect; }
 
@@ -170,9 +170,10 @@
     const bias = r.width > 1100 ? -0.105 : 0;
     const portrait = r.width < 700;
     let x0 = ccx - W * (0.5 - bias);
-    if (portrait) x0 = (proj.x(67.4) + proj.x(96.6)) / 2 - W / 2;
+    // 竖屏取景中心落在 80.4°E：印度本体居中，东侧孟加拉湾不再占掉半屏
+    if (portrait) x0 = proj.x(80.4) - W / 2;
     let y0 = Math.max(-proj.H * .1, ccy - H / 2);
-    if (portrait) y0 = Math.max(-proj.H * .1, ccy - H * 0.50);
+    if (portrait) y0 = Math.max(-proj.H * .1, ccy - H * 0.54);
     svg.setAttribute("viewBox", `${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
     viewScale = (r.width || W) / W;
     nbox = null;
@@ -3125,20 +3126,34 @@
       const pct = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
       setYear(yearOfPos(pct), true);
     };
+    // 拖动/长按时的年份气泡（触屏没有 hover，靠这里给实时反馈）
+    const tlBubble = clientX => {
+      const rail = $("#scrubber-rail-wrap"), b = $("#scrubber-Bubble");
+      if (!rail || !b) return;
+      const r = ($("#tl-bands") || tlTrack).getBoundingClientRect();
+      const pct = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+      const y = yearOfPos(pct);
+      setBubble(y, frameForYear(y).stage);
+      b.classList.add("is-on");
+      b.style.left = (clientX - rail.getBoundingClientRect().left) + "px";
+    };
+    const tlBubbleOff = () => { const b = $("#scrubber-Bubble"); if (b) b.classList.remove("is-on"); };
     if (tlTrack) {
       tlTrack.addEventListener("pointerdown", e => {
         e.preventDefault(); stopPlay(); tlDrag = true;
         try { tlTrack.setPointerCapture(e.pointerId); } catch (_) {}
-        tlFromX(e.clientX);
+        tlFromX(e.clientX); tlBubble(e.clientX);
       });
-      tlTrack.addEventListener("pointermove", e => { if (tlDrag) tlFromX(e.clientX); });
+      tlTrack.addEventListener("pointermove", e => { if (!tlDrag) return; tlFromX(e.clientX); tlBubble(e.clientX); });
       const endDrag = e => {
         if (!tlDrag) return;
         tlDrag = false;
+        tlBubbleOff();
         try { tlTrack.releasePointerCapture(e.pointerId); } catch (_) {}
       };
       tlTrack.addEventListener("pointerup", endDrag);
       tlTrack.addEventListener("pointercancel", endDrag);
+      tlTrack.addEventListener("pointerleave", e => { if (!tlDrag) return; });
     }
 
     $("#tl-range").addEventListener("input", e => {

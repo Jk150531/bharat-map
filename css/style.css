@@ -23,6 +23,14 @@ body {
 }
 button { font-family: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 h1, h2, h3, p, ul { margin: 0; padding: 0; }
+
+/* 焦点环：不要浏览器默认的蓝框，统一换成朱色内敛描边（键盘可见，鼠标点出不显） */
+:focus { outline: none; }
+button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid rgba(166, 63, 46, .5); outline-offset: 2px;
+}
+#atlas :focus, #atlas :focus-visible, svg :focus, svg :focus-visible { outline: none; }
+::selection { background: rgba(181, 69, 47, .16); }
 ul { list-style: none; }
 
 /* ================= 引导层 ================= */
@@ -487,7 +495,7 @@ html:has(body:not(.doc-page)) { overflow: hidden; }
   border-top: 4px solid var(--text-main);
 }
 #scrubber-Bubble.is-on { opacity: 1; }
-#tl-track { position: relative; height: 31px; }
+#tl-track { position: relative; height: 31px; touch-action: none; }
 .tl-cur { display: none; font-size: 10.5px; color: rgba(43, 38, 34, .72); letter-spacing: .02em; text-align: center; margin-top: 2px; }
 .tl-bands {
   position: absolute; inset: 0; display: block; border-radius: 3px; overflow: hidden; cursor: ew-resize;
@@ -519,6 +527,12 @@ html:has(body:not(.doc-page)) { overflow: hidden; }
 .tl-playhead {
   position: absolute; top: -3px; width: 2px; height: 34px; background: var(--vermilion);
   pointer-events: none; box-shadow: 0 0 0 2px rgba(181, 69, 47, .14); border-radius: 1px;
+}
+/* 游标头：给触屏一个“抓得住”的点，明确这条是可以拖的 */
+.tl-playhead::after {
+  content: ""; position: absolute; left: 50%; top: -7px; width: 11px; height: 11px;
+  margin-left: -5.5px; border-radius: 50%; background: var(--vermilion);
+  box-shadow: 0 1px 4px rgba(43, 38, 34, .28), 0 0 0 2px rgba(250, 245, 235, .9);
 }
 .tl-ticks { position: relative; height: 12px; margin-top: 2px; }
 .tl-ticks em { position: absolute; font-style: normal; font-size: 9px; color: var(--text-muted); transform: translateX(-50%); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -593,8 +607,9 @@ html:has(body:not(.doc-page)) { overflow: hidden; }
   #map-search-box { left: 8px; top: 8px; width: calc(100% - 16px); }
   .challenge-card { left: 8px; right: 8px; top: 52px; width: auto; }
   #legend { left: 8px; top: 50px; width: min(196px, 54vw); max-height: 30vh; }
-  .tl-ticks em:not(.is-major) { display: none; }
-  .tl-ticks em.is-major { font-size: 9.3px; }
+  /* 手机上保留抽稀后的年份刻度：滑动条要能看出量程 */
+  .tl-ticks em { font-size: 8.6px; }
+  .tl-ticks em.is-major { font-size: 9.2px; }
   #lg-caption { font-size: 13.4px; }
   .legend-list li { font-size: 10.2px; padding: 2px 3px; }
   .legend-note { display: none; }
@@ -617,7 +632,6 @@ html:has(body:not(.doc-page)) { overflow: hidden; }
   }
   .playback-controls-group { gap: 5px; }
   #btn-play { width: 34px; height: 34px; }
-  .tl-ticks em:not(.is-major) { display: none; }
   .tl-band span { font-size: 8.6px; }
   .tl-band:not(.is-on) span { visibility: hidden; }
   .tl-band.is-on span { display: none; }
