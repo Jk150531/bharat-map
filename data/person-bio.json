@@ -13392,5 +13392,225 @@
    "hz_en": "Collecting",
    "tz_en": "A sixth by the roll, with fodder and labour besides; remissions in bad years had to be proved from the previous roll."
   }
+ ],
+ "僧伽罗刹": [
+  {
+   "y": 150,
+   "hz": "为王师",
+   "tz": "居白沙瓦，为迦腻色伽说法；王以国师礼之，结集时与胁尊者同预。",
+   "site": "白沙瓦",
+   "lon": 71.58,
+   "lat": 34.01,
+   "hz_en": "Teacher at court",
+   "tz_en": "He taught at Purushapura and was honoured by Kanishka, and is placed at the council beside Parshva."
+  },
+  {
+   "y": 165,
+   "hz": "撰集譬喻",
+   "tz": "取经中譬喻，编为因缘故事，句短而易诵；汉译三卷，题「僧伽罗刹所集」。",
+   "site": "白沙瓦",
+   "lon": 71.58,
+   "lat": 34.01,
+   "hz_en": "Gathering parables",
+   "tz_en": "He set the similes of the canon into short linked stories, easy to chant; the Chinese version runs to three fascicles."
+  }
+ ],
+ "康僧会": [
+  {
+   "y": 247,
+   "hz": "立建初寺",
+   "tz": "至建业，以舍利示孙权，权为立寺，江南始有佛寺与出家众。",
+   "site": "建业",
+   "lon": 118.8,
+   "lat": 32.06,
+   "hz_en": "The first monastery",
+   "tz_en": "He came to Jianye and showed Sun Quan the relics; the emperor built the temple, the first in the south."
+  },
+  {
+   "y": 252,
+   "hz": "译《六度集经》",
+   "tz": "译集本生故事九十一则，分六度，句法浅近，为江南俗讲之源。",
+   "site": "建业",
+   "lon": 118.8,
+   "lat": 32.06,
+   "hz_en": "The collection",
+   "tz_en": "He translated ninety-one birth stories under the six perfections in plain prose, the seed of southern popular preaching."
+  }
+ ],
+ "白沙瓦的舍利匣匠": [
+  {
+   "y": 127,
+   "hz": "造舍利匣",
+   "tz": "铸铜为筒，盖上刻坐佛与二供养人，铭文纪王年；埋于塔基之下。",
+   "site": "白沙瓦",
+   "lon": 71.58,
+   "lat": 34.01,
+   "hz_en": "The casket",
+   "tz_en": "They cast the bronze cylinder, cut a seated Buddha and two donors on the lid and dated it in the king's year."
+  },
+  {
+   "y": 150,
+   "hz": "铸小像",
+   "tz": "以失蜡法铸佛与弥勒小像，衣褶作平行线，为犍陀罗铜像之典型。",
+   "site": "白沙瓦",
+   "lon": 71.9,
+   "lat": 34.2,
+   "hz_en": "Casting images",
+   "tz_en": "They cast Buddhas and Maitreyas by the lost-wax method, drapery in parallel lines, the type of Gandharan bronze."
+  }
+ ],
+ "摩揭陀的陶俑匠": [
+  {
+   "y": -150,
+   "hz": "制俑",
+   "tz": "以双模合土，脱模后修面、接臂；入窑烧至九百摄氏度，出窑敷白。",
+   "site": "华氏城",
+   "lon": 85.13,
+   "lat": 25.6,
+   "hz_en": "Moulding",
+   "tz_en": "Two-part moulds, faces and arms retouched after lifting, fired near nine hundred degrees and whitened."
+  },
+  {
+   "y": -100,
+   "hz": "入窖",
+   "tz": "成组入窖，与铜镜、珠饰同埋；或为宅中供养，或随葬。",
+   "site": "华氏城",
+   "lon": 85.13,
+   "lat": 25.6,
+   "hz_en": "Hoarding",
+   "tz_en": "Sets went into pits with mirrors and beads, either for household worship or with the dead."
+  }
+ ],
+ "朱罗的铭刻匠": [
+  {
+   "y": 1010,
+   "hz": "刻长铭",
+   "tz": "于坦贾武尔庙基与廊壁刻王命，逐条列数，凡数十行；凿深三分，填以炭黑。",
+   "site": "坦贾武尔",
+   "lon": 79.14,
+   "lat": 10.79,
+   "hz_en": "Cutting the long text",
+   "tz_en": "On the base and corridor walls they cut the king's orders in scores of lines, sunk and filled with lampblack."
+  },
+  {
+   "y": 1030,
+   "hz": "刻赐田",
+   "tz": "记王赐村田与灯油之数，注明界至与免赋；后世争田，皆据此文。",
+   "site": "坦贾武尔",
+   "lon": 79.3,
+   "lat": 11.2,
+   "hz_en": "Recording grants",
+   "tz_en": "They recorded villages given, oil measured and boundaries named; later disputes were settled by these lines."
+  }
+ ],
+ "朱罗的象兵统领": [
+  {
+   "y": 1020,
+   "hz": "统象队",
+   "tz": "领象二百，分五队，各设象奴与弓手；战时居中，先冲敌阵之弱处。",
+   "site": "坦贾武尔",
+   "lon": 79.14,
+   "lat": 10.79,
+   "hz_en": "Commanding the elephants",
+   "tz_en": "Two hundred beasts in five troops, each with a mahout and archers, placed in the centre to strike the weak point."
+  },
+  {
+   "y": 1040,
+   "hz": "受赐田",
+   "tz": "以战功受赐村田三处，免赋；铭文列象数、鞍具与饲料之费。",
+   "site": "坦贾武尔",
+   "lon": 78.5,
+   "lat": 11.0,
+   "hz_en": "A grant of land",
+   "tz_en": "For service he was given three villages free of tax; the inscription lists his elephants, harness and fodder."
+  }
+ ],
+ "朱罗的村塾师": [
+  {
+   "y": 1050,
+   "hz": "授童",
+   "tz": "晨授字母与书写，午教算数，以沙盘练字；能诵《提鲁库拉尔》百句者为成。",
+   "site": "坦贾武尔",
+   "lon": 79.14,
+   "lat": 10.79,
+   "hz_en": "Teaching",
+   "tz_en": "Letters and writing in the morning, reckoning at noon, practice in a sand tray; a hundred verses of the Kural made a scholar."
+  },
+  {
+   "y": 1080,
+   "hz": "受庙田",
+   "tz": "庙产拨田一份供塾，铭文记「塾师之田」及其界至，免赋。",
+   "site": "坦贾武尔",
+   "lon": 79.3,
+   "lat": 11.0,
+   "hz_en": "The school land",
+   "tz_en": "A share of temple land kept the school; the inscription marks the master's field and its bounds, free of tax."
+  }
+ ],
+ "阿鲁娜·阿萨夫·阿里": [
+  {
+   "y": 1942,
+   "hz": "升旗",
+   "tz": "八月于孟买戈瓦利亚坦克广场升旗，军警至而散入人群；此后转入地下一年余。",
+   "site": "孟买",
+   "lon": 72.81,
+   "lat": 18.96,
+   "hz_en": "Raising the flag",
+   "tz_en": "In August she raised the flag at Gowalia Tank in Bombay and vanished into the crowd; she stayed underground for over a year."
+  },
+  {
+   "y": 1946,
+   "hz": "办报",
+   "tz": "与艾德·阿里办《爱国者》报，主张统一与世俗；一九四七年後任德里副市长。",
+   "site": "德里",
+   "lon": 77.21,
+   "lat": 28.66,
+   "hz_en": "The paper",
+   "tz_en": "With Edatata Narayanan she ran The Patriot, for unity and a secular state; she later served as Delhi's deputy mayor."
+  }
+ ],
+ "苏切塔·克里普拉尼": [
+  {
+   "y": 1942,
+   "hz": "狱中办学",
+   "tz": "于狱中教女囚读写，编简易读本；出狱后入制宪会议。",
+   "site": "德里",
+   "lon": 77.21,
+   "lat": 28.66,
+   "hz_en": "School in prison",
+   "tz_en": "She taught women prisoners to read and wrote a primer for them, and joined the Constituent Assembly after her release."
+  },
+  {
+   "y": 1963,
+   "hz": "任首席部长",
+   "tz": "主北方邦四年，先并县、减地税，后因党内纷争辞职。",
+   "site": "德里",
+   "lon": 80.95,
+   "lat": 26.85,
+   "hz_en": "Chief minister",
+   "tz_en": "Four years in Lucknow: districts merged, land revenue cut, then resignation amid party feuds."
+  }
+ ],
+ "卡玛拉黛维·查托帕迪亚伊": [
+  {
+   "y": 1930,
+   "hz": "入食盐队伍",
+   "tz": "至丹迪时妇女被拒，她力争，甘地许其入列；后于孟买组织盐市。",
+   "site": "孟买",
+   "lon": 72.86,
+   "lat": 20.92,
+   "hz_en": "Joining the march",
+   "tz_en": "At Dandi the women were refused; she argued and Gandhi let them in, and later organised a salt market in Bombay."
+  },
+  {
+   "y": 1952,
+   "hz": "复兴手艺",
+   "tz": "主手工业委员会，设设计中心、办展销；织工与木匠之业得复。",
+   "site": "孟买",
+   "lon": 72.88,
+   "lat": 19.07,
+   "hz_en": "Reviving crafts",
+   "tz_en": "She chaired the handicrafts board, set up design centres and markets, and weavers and carvers took up work again."
+  }
  ]
 }

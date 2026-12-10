@@ -7731,5 +7731,135 @@
   "note": "孔雀朝的地方会计，掌一村的田亩、牛数与人丁。税以六分之一为率，另征劳役；账以布帛记数，绳结为符。",
   "note_en": "A Mauryan local accountant keeping a village's fields, cattle and people: tax at a sixth, labour service besides, accounts kept on cloth with knots as tallies.",
   "site": "华氏城"
+ },
+ {
+  "s": "kushan",
+  "zh": "僧伽罗刹",
+  "en": "Sangharaksha",
+  "y": [
+   100,
+   180
+  ],
+  "role": "论师",
+  "note": "迦腻色伽朝的论师，传说为王师。撰《僧伽罗刹所集经》，以譬喻说因果；汉译存三卷，为早期说一切有部之要典。",
+  "note_en": "Teacher of the Kanishka court by tradition, author of a sutra collected in parables on cause and effect; three fascicles survive in Chinese, a key early Sarvastivadin text.",
+  "site": "白沙瓦"
+ },
+ {
+  "s": "kushan",
+  "zh": "康僧会",
+  "en": "Kang Senghui",
+  "y": [
+   200,
+   280
+  ],
+  "role": "译经僧",
+  "note": "康居人之后，生于交趾。二四七年至建业，孙权为立建初寺，为江南佛寺之始；译《六度集经》，以本生故事说布施。",
+  "note_en": "Of Sogdian descent, born in Jiaozhi. He came to Jianye in 247 and Sun Quan built the Jianchu monastery for him, the first in the south; his collection of birth stories teaches giving.",
+  "site": "建业"
+ },
+ {
+  "s": "kushan",
+  "zh": "白沙瓦的舍利匣匠",
+  "en": "Reliquary-makers of Purushapura",
+  "y": [
+   100,
+   200
+  ],
+  "role": "匠师",
+  "note": "迦腻色伽塔的舍利匣出于此。铜匣作圆筒，盖刻佛像与供养人，铭文记「迦腻色伽之年」；同坑有金币与珠。",
+  "note_en": "Makers of the relic casket from Kanishka's stupa: a bronze cylinder whose lid carries a Buddha and donors, the inscription dated in Kanishka's year, with coins and beads in the same pit.",
+  "site": "白沙瓦"
+ },
+ {
+  "s": "shunga",
+  "zh": "摩揭陀的陶俑匠",
+  "en": "Terracotta-makers of Magadha",
+  "y": [
+   -200,
+   -50
+  ],
+  "role": "匠师",
+  "note": "巽伽层的陶俑，多作舞女、象与车。模制而后手修，面敷白衣，以红线描目唇；出土于华氏城与憍赏弥的窖藏。",
+  "note_en": "Shunga terracottas: dancers, elephants and carts, moulded then retouched, whitened and lined in red at eyes and lips, found in hoards at Pataliputra and Kaushambi.",
+  "site": "华氏城"
+ },
+ {
+  "s": "chola",
+  "zh": "朱罗的铭刻匠",
+  "en": "Inscription-cutters of the Chola",
+  "y": [
+   1000,
+   1150
+  ],
+  "role": "匠师",
+  "note": "在神庙壁面凿长铭的匠人。罗阇罗阇一世坦贾武尔大庙的铭文，列田亩、税项、灯油、舞者与匠户之名，字径寸许，行列如绳。",
+  "note_en": "The cutters of the long temple inscriptions: at Rajaraja's great temple the walls list fields, taxes, lamp oil, dancers and craftsmen, letters an inch high, ranks ruled like string.",
+  "site": "坦贾武尔"
+ },
+ {
+  "s": "chola",
+  "zh": "朱罗的象兵统领",
+  "en": "Elephant commander of the Chola",
+  "y": [
+   1010,
+   1070
+  ],
+  "role": "将领",
+  "note": "朱罗军中象队之统。象披铁甲，背置木楼，载弓手三四人；战前列于中军，以破阵。铭文记其赐田与所领象数。",
+  "note_en": "Commander of the Chola elephant corps: beasts in iron plate with wooden towers carrying three or four archers, drawn up in the centre to break a line. Inscriptions record his lands and the elephants he led.",
+  "site": "坦贾武尔"
+ },
+ {
+  "s": "chola",
+  "zh": "朱罗的村塾师",
+  "en": "Village schoolmaster of the Chola",
+  "y": [
+   1000,
+   1200
+  ],
+  "role": "塾师",
+  "note": "在庙廊或榕树下授童子读写的塾师。教泰米尔字母、算数与《提鲁库拉尔》；束脩以谷，庙田出一份。",
+  "note_en": "The master who taught letters under a temple porch or a banyan: Tamil script, reckoning and the Kural, paid in grain, with a share from temple land.",
+  "site": "坦贾武尔"
+ },
+ {
+  "s": "raj",
+  "zh": "阿鲁娜·阿萨夫·阿里",
+  "en": "Aruna Asaf Ali",
+  "y": [
+   1909,
+   1996
+  ],
+  "role": "政治家",
+  "note": "一九四二年「退出印度」运动时，主持地下活动，在孟买升旗而未被捕，被称「地下运动之大姐」。一九四七年以后从事市政与出版。",
+  "note_en": "She led the underground during the Quit India movement of 1942, hoisting the flag at Bombay and escaping arrest, and was called the grand old lady of the underground. Later she worked in municipal affairs and publishing.",
+  "site": "德里"
+ },
+ {
+  "s": "raj",
+  "zh": "苏切塔·克里普拉尼",
+  "en": "Sucheta Kripalani",
+  "y": [
+   1908,
+   1974
+  ],
+  "role": "政治家",
+  "note": "一九四二年运动中被捕，狱中组织女囚识字班；一九四七年制宪会议中唱《人民的意志》。一九六三年任北方邦首席部长，为印度首位女首席部长。",
+  "note_en": "Arrested in 1942, she ran literacy classes among the women prisoners; in 1947 she sang the national song in the Constituent Assembly. In 1963 she became chief minister of Uttar Pradesh, the first woman to hold the office.",
+  "site": "德里"
+ },
+ {
+  "s": "raj",
+  "zh": "卡玛拉黛维·查托帕迪亚伊",
+  "en": "Kamaladevi Chattopadhyay",
+  "y": [
+   1903,
+   1988
+  ],
+  "role": "社会活动家",
+  "note": "一九三〇年随甘地食盐进军，为被拒于队外的妇女争得入列；后主手工业复兴，建全印手工业委员会，使织、染、木作诸业复起。",
+  "note_en": "She joined the Salt March in 1930 and won the women's place in it when they were turned back, then devoted herself to craft revival and the All India Handicrafts Board.",
+  "site": "孟买"
  }
 ]
