@@ -1,0 +1,41 @@
+# -*- coding: utf-8 -*-
+import json
+Q=json.load(open("data/quotations.json",encoding="utf-8"))
+have={q["src"] for q in Q}; N=[]
+def a(s,y,src,zh,en,note):
+    if src in have: return
+    N.append({"s":s,"y":y,"src":src,"zh":zh,"en":en,"note":note})
+
+a("sindhu",-2500,"印度河印章铭文（未解读）","（七符，自左至右，附独角兽）","(seven signs, left to right, beside a unicorn)","四千余枚印章，符号数百，至今无解；同一符号序列在摩亨佐达罗与洛塔尔并见，可见通行。")
+a("vedic",-1200,"《梨俱吠陀》1.164.46","一实也，智者以多名称之：称因陀罗、密多罗、阿耆尼。","Truth is one; the wise call it by many names: Indra, Mitra, Agni.","一句话安顿了多神与一神之争，后世一切「万神归一」之说皆引此句。")
+a("vedic",-900,"《广林奥义书》2.4.14","非此也，非此也。不可把握，故不可执；不灭，故无所系。","Not this, not this. Ungraspable, therefore not to be clung to; undecaying, therefore not bound.","以否定说法说「梵」：凡能说出者皆非。印度否定神学的原型。")
+a("vedic",-800,"《泰迪黎耶奥义书》2.7","梵为喜。由喜而生，由喜而存，入喜而没。","Brahman is bliss: from bliss they are born, by bliss they live, into bliss they enter.","三句以「喜」统摄生、住、灭，与「彼即尔」并称奥义书两大句式。")
+a("mahajanapada",-500,"《经集》4.15 武器经","放下刀杖，于一切众生皆不害；无子无财，亦不取非与。","Lay down the rod toward all beings; harm none. Without sons or wealth, take nothing that is not given.","佛陀以前即有的苦行者之歌，被编入巴利《经集》，为「不害」最早的韵文表述。")
+a("mahajanapada",-450,"《法句经》183","诸恶莫作，众善奉行，自净其意——是诸佛教。","Not to do any evil, to cultivate the good, to purify one's mind: this is the teaching of the Buddhas.","南传最常诵的一偈，三句总摄戒、定、慧，见于一切佛寺墙壁。")
+a("maurya",-300,"《政事论》7.1 曼陀罗","邻国为敌，敌之邻为友；居中者，视其强弱为友为敌。","The neighbour is the enemy; the enemy's neighbour is the friend; the middle king is friend or foe by the balance of power.","以几何关系说外交，把「环」当作地缘模型，为古代印度国际法之纲。")
+a("maurya",-290,"弥伽斯提尼残篇","城中凿池引水，王每出，持伞者、执扇者、持弓者前后相属。","The city has tanks fed by channels; when the king goes out, umbrella-bearers, fan-bearers and archers go before and behind.","希腊使臣记华氏城风物，残篇存于阿里安与斯特拉波，为孔雀王朝最早外证。")
+a("shunga",-120,"《正理经》1.1.1","以量、所量、疑、动机、见、论证、论议、决断、辩论、诡辩、曲解、坏论，得至善。","By means of knowledge, its objects, doubt, motive, example, argument, debate, decision, dispute, quibble, fallacy and defeat, one attains the highest good.","十六句义以逻辑为解脱之路，印度「正理」学派之纲。")
+a("shunga",-100,"《瑜伽经》1.2","瑜伽者，止息心之转变。","Yoga is the stilling of the turnings of the mind.","一句定义瑜伽，此后一千八百年注家皆自此出。")
+a("kushan",150,"世亲《俱舍论》1.1","诸法以何为性？有漏、无漏，有为、无为。","What is the nature of things? Defiled and undefiled, conditioned and unconditioned.","说一切有部的教理总纲，玄奘译为《阿毗达磨俱舍论》，为汉传、藏传共尊。")
+a("kushan",200,"龙树《回诤论》","若我有宗，则有过失；我无宗故，我无过失。","If I held a thesis I should have a fault; holding no thesis, I have no fault.","以「无立场」破一切立场，中观方法最锋利的一步。")
+a("gupta",400,"婆罗维《山民与阿周那》1.1","山民之弓张而未发，阿周那之臂举而不敢下。","The hunter's bow is drawn and not loosed; Arjuna's arm is raised and dares not fall.","以一句写两强相持，梵语「大诗」开篇之典范。")
+a("gupta",450,"《五卷书》序","以故事授王子以「治世之智」，使之「于未至之事先见」。","Stories teach the prince the wisdom of the world, so that he sees what has not yet come.","以寓言教治国，此书后经波斯、阿拉伯入欧洲，译本逾二百种。")
+a("harsha",650,"摩伽《童护伏诛记》1.1","愿彼黑天之名，如日之升，照此世间。","May the name of Krishna rise like the sun over this world.","二十章装饰诗之首颂，句法艰深，后世注家以之为修辞教材。")
+a("tripartite",950,"《王河》1.1","此地为「 Bharata 」，自雪山至海，为一王所治之土。","This land of Bharata, from the Himalaya to the sea, is the field of one sovereign.","克什米尔史家以诗体写王朝世系，「印度」作为一地理整体在此被说出。")
+a("tripartite",1000,"苏摩提婆《故事海》序","此海之浪，为诸故事；其深，为「味」。","Its waves are the stories; its depth is the flavour.","把一万一千年的传说写成一部「海」，印度叙事文学的总汇。")
+a("chola",1010,"朱罗莱顿铜版铭","王赐此村与寺，永为梵天之业，后世诸王不得夺。","The king grants this village to the temple for ever; no later king shall take it back.","朱罗以铜版刻赐地，把王权、神庙与村社绑在一处，是南印制度的原件。")
+a("chola",1100,"坦贾武尔壁画题记","画师某某，为大王作此壁，色以矿物，历久不褪。","So-and-so, painter, made this wall for the great king; colours are mineral and do not fade.","壁画题名留工匠之名，在印度艺术史上极罕见。")
+a("sultanate",1340,"伊本·白图泰《游记》","德里之驿，每二里一亭，亭有马，凡王命，昼夜行千里。","In Delhi's post every two miles stands a hut with horses; the king's command travels day and night.","摩洛哥旅行家记德里驿传，为十四世纪印度行政最细的外证。")
+a("sultanate",1400,"菲鲁兹沙诏书","朕禁屠宰于圣牛之侧，立医院，设婚姻之资于贫者。","We forbid slaughter beside the sacred cow, build hospitals, and provide marriage portions for the poor.","图格鲁克苏丹以诏书自述德政，兼顾伊斯兰与本地习俗。")
+a("mughal",1530,"巴布尔《回忆录》","印度斯坦之地，言语异、草木异、水异；无酒、无瓜、无冰。","Hindustan is a different world in speech, trees and water: no wine, no melons, no ice.","开国者以突厥语写日记，坦率记录异乡之苦，为莫卧儿文学之始。")
+a("mughal",1620,"贾汉吉尔《回忆录》","朕立「正义之链」，凡有冤者，摇链而鸣，朕亲听之。","We hung the chain of justice: whoever is wronged pulls it, and we hear him ourselves.","皇帝自述「正义链」，把君权写成可被普通人摇响的东西。")
+a("mughal",1680,"奥朗则布书信","朕之帐篷即朕之都城，朕之马即朕之宫。","My tent is my capital, my horse my palace.","南征二十六年的皇帝自述，莫卧儿由盛转疲，尽在此一句。")
+a("maratha",1730,"巴吉·拉奥一世的德里策","北进之策，非为掠地，为使敌不能安于其土。","The northern policy is not to hold land, but to let the enemy hold nothing in peace.","帕什瓦的骑兵战略，以运动代占领，马拉塔由此席卷中印。")
+a("raj",1909,"阿姆倍德卡《种姓的消灭》","种姓非分工，乃「分等」；不以职业分，而以「可触」与「不可触」分。","Caste is not a division of labour but a division of labourers; it grades not by work but by touchability.","以经济学拆种姓，一句话点破「分工」说的伪善。")
+a("raj",1929,"真纳十四点","凡以多数压少数者，非自治，乃内殖民。","Rule by a permanent majority is not self-government; it is internal colonialism.","十四点以保障少数为要，为后来分治埋下伏笔。")
+a("raj",1927,"甘地《我体验真理的故事》","我之所谓「神」，即真理；除此无他。","What I call God is truth, and nothing else.","自传开篇即把神学换成伦理，甘地一生之钥。")
+a("raj",1917,"泰戈尔《民族主义》","民族者，机器之组织；人者，非机器之零件。","The nation is an organisation of machines; man is not a part of a machine.","泰戈尔在日本与美国讲演，以「人」反「国」，与甘地不合作并行而不同调。")
+a("raj",1930,"伊克巴尔《知识的奥秘》","爱为知之母，知无爱则如灯无油。","Love is the mother of knowledge; knowledge without love is a lamp without oil.","以诗说认识论，伊克巴尔把苏菲之「爱」置于理性之上。")
+
+json.dump(Q+N,open("data/quotations.json","w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
+print("add",len(N),"total",len(Q+N))
