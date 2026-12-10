@@ -7419,5 +7419,226 @@
   "note": "贾汉吉尔朝画师，帝赐号「天下无双」。善以金粉作夜色，画鸟兽与使节；一六二〇年代为宫廷宴集作图，人物半身转向，目光相对。",
   "note_en": "Painter of Jahangir's court, titled Wonder of the Age. He used gold for night skies and in the 1620s composed court assemblies with figures turned to face one another.",
   "site": "德里"
+ },
+ {
+  "s": "gupta",
+  "zh": "婆罗阿迭多",
+  "en": "Narasimhagupta Baladitya",
+  "y": [
+   490,
+   530
+  ],
+  "role": "笈多末王",
+  "note": "笈多诸王分疆后据摩揭陀的一支，名那罗辛哈笈多，世称婆罗阿迭多。与嚈哒相持，又施那烂陀寺田；玄奘至时，寺僧犹诵其名。",
+  "note_en": "The Gupta who held Magadha after the house divided, Narasimhagupta, called Baladitya. He held off the Hunas and endowed Nalanda with land; when Xuanzang came, the monks still recited his name.",
+  "site": "华氏城"
+ },
+ {
+  "s": "gupta",
+  "zh": "耶输陀曼",
+  "en": "Yashodharman",
+  "y": [
+   500,
+   540
+  ],
+  "role": "马尔瓦王",
+  "note": "马尔瓦的耶输陀曼，趁嚈哒内乱起兵，逐其出北印。五三〇年前后于曼达索尔立石柱，铭文自称「未屈于人者」，为印度最晚的胜利柱之一。",
+  "note_en": "Yashodharman of Malwa rose as the Hunas fell into civil war and drove them from northern India. About 530 he set up a pillar at Mandasor, its inscription calling him unsubdued by any man.",
+  "site": "曼达索尔"
+ },
+ {
+  "s": "gupta",
+  "zh": "月官",
+  "en": "Candragomin",
+  "y": [
+   430,
+   480
+  ],
+  "role": "语法家",
+  "note": "月官，五世纪语法家与诗人，著《月官文法》，与波你尼并行于佛寺；又作笑剧《世喜》，写菩萨与苦行外道相诘。",
+  "note_en": "Fifth-century grammarian and poet, author of the Candra grammar used beside Panini in Buddhist schools, and of the comedy Lokananda, in which a bodhisattva disputes with ascetics.",
+  "site": "那烂陀"
+ },
+ {
+  "s": "harsha",
+  "zh": "毗克罗摩阿迭多一世",
+  "en": "Vikramaditya I",
+  "y": [
+   630,
+   680
+  ],
+  "role": "遮娄其王",
+  "note": "巴达米遮娄其王。父为帕拉瓦所败、死于瓦塔皮，他复国报仇，三度南下至建志城下，帕拉瓦纳贡。此后百年，两国以通婚结盟。",
+  "note_en": "Chalukya of Badami. His father was beaten by the Pallavas and died at Vatapi; he recovered the capital and went south three times to the walls of Kanchi, and the Pallavas paid tribute.",
+  "site": "巴达米"
+ },
+ {
+  "s": "tripartite",
+  "zh": "那加巴塔二世",
+  "en": "Nagabhata II",
+  "y": [
+   795,
+   833
+  ],
+  "role": "波罗提哈拉王",
+  "note": "波罗提哈拉王，自马尔瓦北上取曲女城，败波罗与拉什特拉库塔，为北印之主。其朝以曲女城为号，德里一带亦入版图。",
+  "note_en": "Pratihara king who marched from Malwa to take Kanauj, beat the Palas and the Rashtrakutas, and ruled northern India. His house took its name from Kanauj, and Delhi's country came under it.",
+  "site": "瓜利尔"
+ },
+ {
+  "s": "tripartite",
+  "zh": "克里希纳三世",
+  "en": "Krishna III",
+  "y": [
+   939,
+   967
+  ],
+  "role": "拉什特拉库塔王",
+  "note": "拉什特拉库塔末期的强主。九四九年与朱罗战于塔科拉姆，取建志、掠坦贾武尔；又北掠马尔瓦与曲女城郊，为德干最后一次大规模北伐。",
+  "note_en": "The last strong Rashtrakuta. In 949 he beat the Cholas at Takkolam, took Kanchi and raided Thanjavur, and later rode north to Malwa and the country round Kanauj.",
+  "site": "曼尼亚凯塔"
+ },
+ {
+  "s": "tripartite",
+  "zh": "苏摩什瓦拉一世",
+  "en": "Someshvara I",
+  "y": [
+   1042,
+   1068
+  ],
+  "role": "西遮娄其王",
+  "note": "西遮娄其王，与朱罗三战于科帕姆、昆达伊，两军皆称胜。晚年弃位，投通加巴德拉河自尽，为印度王侯「河葬」之一例。",
+  "note_en": "Western Chalukya who fought the Cholas three times at Koppam and Kudal, both sides claiming victory. In old age he gave up the throne and drowned himself in the Tungabhadra, one of the recorded royal river-deaths.",
+  "site": "卡利亚尼"
+ },
+ {
+  "s": "chola",
+  "zh": "维拉·罗真陀罗",
+  "en": "Virarajendra",
+  "y": [
+   1063,
+   1070
+  ],
+  "role": "朱罗王",
+  "note": "朱罗王，与西遮娄其再战，取昆达伊；一〇六八年遣水军征室利佛逝，取迦陀兰城，为印度海军最远之一役。在位七年而卒，诸子争立。",
+  "note_en": "Chola king who fought the Chalukyas again and took Kudal. In 1068 he sent a fleet against Srivijaya and took Kadaram, the farthest Indian naval campaign on record. He died after seven years and his sons fought for the throne.",
+  "site": "恒伽贡达"
+ },
+ {
+  "s": "mahajanapada",
+  "zh": "摩诃迦叶",
+  "en": "Mahakashyapa",
+  "y": [
+   -490,
+   -400
+  ],
+  "role": "长老",
+  "note": "佛灭后主持第一次结集于王舍城七叶窟，诵出经与律。传其晚年入鸡足山待弥勒下生，山在今比哈尔。",
+  "note_en": "He led the first council after the Buddha's death in the Saptaparni cave at Rajagaha, where the teaching and the discipline were recited. Tradition has him wait in the Kukkuta hill for the coming Buddha.",
+  "site": "王舍城"
+ },
+ {
+  "s": "raj",
+  "zh": "贾姆谢特吉·塔塔",
+  "en": "Jamsetji Tata",
+  "y": [
+   1839,
+   1904
+  ],
+  "role": "实业家",
+  "note": "帕西商人，印度近代工业之父。先营棉纺，后筹钢铁、水电与科学学院；一九〇四年卒，钢厂三年后于贾姆谢德布尔点火，学院一九〇九年开学。",
+  "note_en": "Parsi merchant called the father of Indian industry. Cotton first, then steel, hydro power and a science institute; he died in 1904, the steel works fired three years later and the institute opened in 1909.",
+  "site": "孟买"
+ },
+ {
+  "s": "raj",
+  "zh": "瓦尔昌德·希拉昌德",
+  "en": "Walchand Hirachand",
+  "y": [
+   1882,
+   1953
+  ],
+  "role": "实业家",
+  "note": "古吉拉特商人之子，筑路、造船、办航空公司。一九四一年于维沙卡帕特南建印度第一座现代船厂；一九四三年创办印度第一家民航公司。",
+  "note_en": "Son of a Gujarati merchant who built roads, ships and airlines: India's first modern shipyard at Visakhapatnam in 1941 and its first private airline in 1943.",
+  "site": "孟买"
+ },
+ {
+  "s": "tripartite",
+  "zh": "维迪亚达拉",
+  "en": "Vidyadhara",
+  "y": [
+   1003,
+   1035
+  ],
+  "role": "昌德拉王",
+  "note": "本德尔坎德昌德拉王朝之王，卡朱拉霍诸庙的主要建造者。一〇二二年伽色尼的马哈茂德南下，他据山城拒之，马哈茂德未至其境。",
+  "note_en": "Chandela king of Bundelkhand and builder of the great temples at Khajuraho. When Mahmud of Ghazni came south in 1022 he held the hill forts, and the raid turned aside.",
+  "site": "卡朱拉霍"
+ },
+ {
+  "s": "sultanate",
+  "zh": "卡西姆·巴里德一世",
+  "en": "Qasim Barid I",
+  "y": [
+   1450,
+   1504
+  ],
+  "role": "首相",
+  "note": "巴赫曼尼朝末期的首相，突厥奴隶出身。挟苏丹而专政，诸省总督各自立国；其子后称「巴里德沙」，为比达尔巴里德沙希王朝之祖。",
+  "note_en": "Vizier at the end of the Bahmani line, a Turkish slave by origin, who held the sultan and ruled himself while the provincial governors set up states. His son took the title Barid Shah.",
+  "site": "比达尔"
+ },
+ {
+  "s": "sultanate",
+  "zh": "马利克·艾哈迈德·尼扎姆沙",
+  "en": "Malik Ahmad Nizam Shah",
+  "y": [
+   1450,
+   1510
+  ],
+  "role": "苏丹",
+  "note": "巴赫曼尼旧将，一四九〇年据艾哈迈德讷格尔自立，为尼扎姆沙希王朝之祖。城在新河岸边，后为德干诸国争衡之地。",
+  "note_en": "A Bahmani officer who set himself up at Ahmadnagar in 1490, founder of the Nizam Shahi line. The city on the Sina river became the prize of the Deccan wars.",
+  "site": "艾哈迈德讷格尔"
+ },
+ {
+  "s": "vedic",
+  "zh": "萨提亚卡玛·贾巴拉",
+  "en": "Satyakama Jabala",
+  "y": [
+   -780,
+   -720
+  ],
+  "role": "求学者",
+  "note": "《歌者奥义书》所记的求学者。自云不知父族，母名贾巴拉；师以其诚实，收为弟子，后牧牛数百，观牛色而悟「梵」。",
+  "note_en": "The pupil of the Chandogya Upanishad who told his teacher he did not know his father's clan, only his mother's name; taken in for his honesty, he herded cattle and learned Brahman from their colours.",
+  "site": "俱卢之野"
+ },
+ {
+  "s": "mahajanapada",
+  "zh": "阿难",
+  "en": "Ananda",
+  "y": [
+   -520,
+   -460
+  ],
+  "role": "侍者",
+  "note": "佛陀堂弟，侍佛二十五年。第一次结集时诵出经藏，人称「多闻第一」；传其入灭于吠舍离城外河中，两岸分其舍利。",
+  "note_en": "The Buddha's cousin, who attended him for twenty-five years and recited the discourses at the first council; called foremost in learning. He is said to have passed away in the river outside Vesali, both banks taking his relics.",
+  "site": "吠舍离"
+ },
+ {
+  "s": "mahajanapada",
+  "zh": "庵摩罗女",
+  "en": "Ambapali",
+  "y": [
+   -520,
+   -480
+  ],
+  "role": "施主",
+  "note": "吠舍离的名妓，以芒果园献佛与僧团，园遂为精舍。巴利律中记其容貌之咏，后出家证果；一说她即结集时诵律者之一。",
+  "note_en": "The famous courtesan of Vesali who gave her mango grove to the Buddha and the order, and it became a monastery. The Pali discipline keeps verses on her beauty; she later took orders.",
+  "site": "吠舍离"
  }
 ]
