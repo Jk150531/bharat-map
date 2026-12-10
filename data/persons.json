@@ -6704,5 +6704,395 @@
 "alias": [],
 "site": "加尔各答",
 "anon": false
+},
+{
+"s": "sindhu",
+"zh": "哈拉帕牧人",
+"en": "Herder of Harappa",
+"y": [
+-2600,
+-1900
+],
+"role": "牧",
+"note": "驱牛出城，日行十里；牛粪为燃料，牛乳入城换谷。",
+"note_en": "Drove cattle out ten miles a day; dung for fuel, milk carried in to trade for grain.",
+"alias": [],
+"site": "哈拉帕",
+"anon": true
+},
+{
+"s": "sindhu",
+"zh": "摩亨佐达罗塑偶者",
+"en": "Figurine maker of Mohenjo-daro",
+"y": [
+-2600,
+-1900
+],
+"role": "匠",
+"note": "以陶土塑女偶，高不过三寸；头饰夸张，腹圆，为家宅所供。",
+"note_en": "Modelled clay women three inches high, headdress heavy, belly round, kept in the house.",
+"alias": [],
+"site": "摩亨佐达罗",
+"anon": true
+},
+{
+"s": "sindhu",
+"zh": "洛塔尔渔人",
+"en": "Fisher of Lothal",
+"y": [
+-2400,
+-1900
+],
+"role": "渔",
+"note": "以骨钩、苇网捕鱼；鱼干以盐渍，运入内陆。",
+"note_en": "Fished with bone hooks and reed nets; salted the catch and sent it inland.",
+"alias": [],
+"site": "洛塔尔",
+"anon": true
+},
+{
+"s": "sindhu",
+"zh": "运河堤工",
+"en": "Canal embankment gang",
+"y": [
+-2600,
+-2000
+],
+"role": "工",
+"note": "以土与砖护岸，岁修一次；决口则以柴捆合土塞之。",
+"note_en": "Kept the banks with earth and brick, repairing yearly; a breach was closed with brushwood bundles and clay.",
+"alias": [],
+"site": "多拉维拉",
+"anon": true
+},
+{
+"s": "vedic",
+"zh": "罗玛莎",
+"en": "Lopamudra",
+"y": [
+-900,
+-820
+],
+"role": "诗人",
+"note": "《梨俱吠陀》颂诗属名之一，与夫阿伽斯提耶对诵；后世以「夫妻共修」传其事。",
+"note_en": "One of the named poets of the Rigveda, in dialogue with her husband Agastya; later tradition remembers them as a couple in practice.",
+"alias": [],
+"site": "俱卢之野",
+"anon": false
+},
+{
+"s": "vedic",
+"zh": "阿帕拉",
+"en": "Apala",
+"y": [
+-900,
+-800
+],
+"role": "诗人",
+"note": "颂诗属名之女诗人，以「如梳发之草，愿神梳我」一喻著名。",
+"note_en": "A woman poet of the Rigveda, known for the image of hair being combed like grass.",
+"alias": [],
+"site": "俱卢之野",
+"anon": false
+},
+{
+"s": "vedic",
+"zh": "维莎瓦拉",
+"en": "Vishvavara",
+"y": [
+-1000,
+-900
+],
+"role": "诗人",
+"note": "《梨俱吠陀》颂诗属名之女诗人，一颂之中三呼「我」，为吠陀所少见。",
+"note_en": "A named woman poet of the Rigveda, whose single hymn says I three times, rare in the corpus.",
+"alias": [],
+"site": "俱卢之野",
+"anon": false
+},
+{
+"s": "vedic",
+"zh": "造屋木匠",
+"en": "House carpenter",
+"y": [
+-1100,
+-900
+],
+"role": "匠",
+"note": "立柱为架，编竹为壁，涂泥为墙；屋顶铺苇，压以绳与石。",
+"note_en": "Set posts for a frame, wove bamboo for walls, daubed them with mud; thatched with reed, held by rope and stone.",
+"alias": [],
+"site": "俱卢之野",
+"anon": true
+},
+{
+"s": "vedic",
+"zh": "养牛人",
+"en": "Cattle keeper",
+"y": [
+-1200,
+-900
+],
+"role": "牧",
+"note": "牛为财富之尺；以牛易妻、易地、易歌；疫起则驱牛迁徙。",
+"note_en": "Cattle were the measure of wealth: cattle for a wife, for land, for a hymn; at plague they moved the herd.",
+"alias": [],
+"site": "印度河上游",
+"anon": true
+},
+{
+"s": "maurya",
+"zh": "楚纳尔采石匠",
+"en": "Chunar quarryman",
+"y": [
+-270,
+-230
+],
+"role": "匠",
+"note": "取楚纳尔砂岩，色浅而匀；凿成柱坯，以滚木运至河，再以船下。",
+"note_en": "Cut the pale even sandstone of Chunar, roughing out pillar blanks, rolling them to the river and floating them down.",
+"alias": [],
+"site": "楚纳尔",
+"anon": true
+},
+{
+"s": "maurya",
+"zh": "孔雀密探",
+"en": "Mauryan informer",
+"y": [
+-300,
+-200
+],
+"role": "吏",
+"note": "杂于市、旅、僧中，月一报；所报分三等：闻、见、疑。",
+"note_en": "Moved among markets, caravans and monasteries, reporting monthly in three grades: heard, seen, suspected.",
+"alias": [],
+"site": "华氏城",
+"anon": true
+},
+{
+"s": "maurya",
+"zh": "华氏城粮官",
+"en": "Grain officer of Pataliputra",
+"y": [
+-280,
+-200
+],
+"role": "吏",
+"note": "掌仓廪，岁入岁出皆籍；出陈入新，不使朽。",
+"note_en": "Kept the granaries, entering every receipt and issue; old grain out, new in, so nothing rotted.",
+"alias": [],
+"site": "华氏城",
+"anon": true
+},
+{
+"s": "maurya",
+"zh": "阿育王法敕刻工",
+"en": "Edict engraver",
+"y": [
+-260,
+-230
+],
+"role": "匠",
+"note": "于岩面凿敕，字大如拳；先书后凿，深三分，使千年可读。",
+"note_en": "Cut the edicts into rock faces in letters the size of a fist; written first, cut three-tenths deep so a thousand years could read them.",
+"alias": [],
+"site": "鹿野苑",
+"anon": true
+},
+{
+"s": "shunga",
+"zh": "婆伽跋陀罗",
+"en": "Bhagabhadra",
+"y": [
+-120,
+-80
+],
+"role": "王",
+"note": "巽伽之王，其臣赫利奥多罗斯立毗湿奴柱于毗底沙；铭文以「法」自称，可与阿育王对读。",
+"note_en": "Shunga king whose officer Heliodorus set up a pillar to Vishnu at Besnagar; its inscription speaks of dharma and answers Ashoka across a century.",
+"alias": [],
+"site": "毗底沙",
+"anon": false
+},
+{
+"s": "shunga",
+"zh": "赫利奥多罗斯",
+"en": "Heliodorus",
+"y": [
+-130,
+-100
+],
+"role": "使节",
+"note": "希腊使节，驻毗底沙；改宗毗湿奴，立「金翅鸟柱」，铭文自称「薄伽梵」。",
+"note_en": "Greek envoy at Besnagar who turned to Vishnu and set up the garuda pillar, calling himself a devotee in the inscription.",
+"alias": [],
+"site": "毗底沙",
+"anon": false
+},
+{
+"s": "shunga",
+"zh": "毗底沙金匠",
+"en": "Goldsmith of Vidisha",
+"y": [
+-150,
+-50
+],
+"role": "匠",
+"note": "打金箔为像衣，一像用金三厘；亦铸小币，重一「迦尔沙」。",
+"note_en": "Beat gold into foil for image garments, three grains to a figure; also struck the small karsha coin.",
+"alias": [],
+"site": "毗底沙",
+"anon": true
+},
+{
+"s": "shunga",
+"zh": "巽伽象兵统领",
+"en": "Shunga elephant commander",
+"y": [
+-160,
+-80
+],
+"role": "将",
+"note": "掌象三百，象背置木楼，三人居之；战则以象冲阵，不以马。",
+"note_en": "Commanded three hundred elephants with wooden towers and three men each; broke lines with elephants, not horse.",
+"alias": [],
+"site": "华氏城",
+"anon": true
+},
+{
+"s": "kushan",
+"zh": "白沙瓦凿井匠",
+"en": "Well digger of Peshawar",
+"y": [
+80,
+220
+],
+"role": "工",
+"note": "凿井至泉，井壁以砖圈；一井可给百户，井台为市。",
+"note_en": "Sank wells to the water table and lined them with brick; a hundred households to a well, its platform a market.",
+"alias": [],
+"site": "白沙瓦",
+"anon": true
+},
+{
+"s": "kushan",
+"zh": "塔克西拉学僧",
+"en": "Monk student of Taxila",
+"y": [
+100,
+250
+],
+"role": "僧",
+"note": "自中亚来，学《阿毗达磨》与医方；学成归国，多任国师。",
+"note_en": "Came from Central Asia to learn abhidharma and medicine; returned home to serve as royal preceptor.",
+"alias": [],
+"site": "塔克西拉",
+"anon": true
+},
+{
+"s": "kushan",
+"zh": "贵霜驿站长",
+"en": "Kushan post master",
+"y": [
+50,
+250
+],
+"role": "驿",
+"note": "掌驿马二十匹，凭符给马；过客记名、记时、记货。",
+"note_en": "Kept twenty post horses, issued them on the token; every traveller entered by name, hour and load.",
+"alias": [],
+"site": "白沙瓦",
+"anon": true
+},
+{
+"s": "gupta",
+"zh": "笈多铸币官",
+"en": "Gupta mint master",
+"y": [
+330,
+480
+],
+"role": "吏",
+"note": "铸金币，正面王像，背面神像；成色以「第纳尔」为准，剪边者罚。",
+"note_en": "Struck gold with the king obverse and a deity reverse, standardised on the dinar; clipping was punished.",
+"alias": [],
+"site": "华氏城",
+"anon": true
+},
+{
+"s": "gupta",
+"zh": "那烂陀施主",
+"en": "Donor of Nalanda",
+"y": [
+430,
+520
+],
+"role": "施主",
+"note": "舍宅为寺，施田百顷、佃户二百；施约刻石，世代守之。",
+"note_en": "Gave house and land to the monastery, a hundred fields and two hundred tenants; the deed cut in stone for later generations.",
+"alias": [],
+"site": "那烂陀",
+"anon": false
+},
+{
+"s": "gupta",
+"zh": "摩揭陀稻农",
+"en": "Magadha rice farmer",
+"y": [
+350,
+500
+],
+"role": "农",
+"note": "一岁两熟，用牛耕、水车；租六之一，余入家仓。",
+"note_en": "Two crops a year with ox plough and water wheel; a sixth in rent, the rest into the house store.",
+"alias": [],
+"site": "华氏城",
+"anon": true
+},
+{
+"s": "gupta",
+"zh": "乌贾因铜匠",
+"en": "Bronze smith of Ujjain",
+"y": [
+350,
+500
+],
+"role": "匠",
+"note": "铸灯、镜、佛像是也；铜锡七三，声清者为良。",
+"note_en": "Cast lamps, mirrors and images; seven copper to three tin, and a clear ring meant good metal.",
+"alias": [],
+"site": "乌贾因",
+"anon": true
+},
+{
+"s": "tripartite",
+"zh": "林伽罗阇庙匠户",
+"en": "Lingaraja temple workshop",
+"y": [
+1050,
+1120
+],
+"role": "匠",
+"note": "垒石为塔，高四十丈；塔面刻密檐，日影过之，如刻漏。",
+"note_en": "Raised the tower of stone, forty fathoms high, its face cut with close eaves that told the hour by shadow.",
+"alias": [],
+"site": "布巴内斯瓦尔",
+"anon": true
+},
+{
+"s": "tripartite",
+"zh": "孟加拉织工",
+"en": "Bengal weaver",
+"y": [
+900,
+1200
+],
+"role": "织",
+"note": "织细棉「达卡细布」，一匹重不过二两；以指辨纱，湿室操作。",
+"note_en": "Wove the muslin of Dhaka, a bolt weighing two ounces; yarn sorted by touch, worked in a damp room.",
+"alias": [],
+"site": "达卡",
+"anon": true
 }
 ]

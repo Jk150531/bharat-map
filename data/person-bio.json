@@ -11742,5 +11742,577 @@
 "hz_en": "Plants",
 "tz_en": "Levers and smoked paper recorded a leaf's tremor, like muscle."
 }
+],
+"哈拉帕牧人": [
+{
+"y": -2500,
+"hz": "出牧",
+"tz": "晨出西门，沿河而牧；暮归，牛入栏，人入巷。",
+"site": "哈拉帕",
+"lon": 72.86,
+"lat": 30.63,
+"hz_en": "Out to pasture",
+"tz_en": "Out the west gate at dawn, grazing along the river; home at dusk, cattle to the pen."
+},
+{
+"y": -2300,
+"hz": "旱年",
+"tz": "草尽，北移三十里；井深，以绳汲。",
+"site": "哈拉帕",
+"lon": 72.86,
+"lat": 30.63,
+"hz_en": "A dry year",
+"tz_en": "Grass gone, moved thirty miles north; the well deep, water drawn on a rope."
+}
+],
+"摩亨佐达罗塑偶者": [
+{
+"y": -2500,
+"hz": "塑形",
+"tz": "土掺细沙，手捏成形；阴干三日，入窑一宿。",
+"site": "摩亨佐达罗",
+"lon": 68.14,
+"lat": 27.33,
+"hz_en": "Shaping",
+"tz_en": "Clay with fine sand, shaped by hand; three days drying, a night in the kiln."
+},
+{
+"y": -2200,
+"hz": "上色",
+"tz": "以赭石涂面，以炭画目；一偶一貌，不重样。",
+"site": "摩亨佐达罗",
+"lon": 68.14,
+"lat": 27.33,
+"hz_en": "Painting",
+"tz_en": "Ochre for the face, charcoal for the eyes; no two alike."
+}
+],
+"洛塔尔渔人": [
+{
+"y": -2350,
+"hz": "下网",
+"tz": "潮退下网，潮来收；一网数十斤。",
+"site": "洛塔尔",
+"lon": 72.25,
+"lat": 22.52,
+"hz_en": "Setting the net",
+"tz_en": "Nets out on the ebb, hauled on the flood; tens of pounds to a set."
+},
+{
+"y": -2100,
+"hz": "渍鱼",
+"tz": "盐一层鱼一层，压石；晒七日，可贮半年。",
+"site": "洛塔尔",
+"lon": 72.25,
+"lat": 22.52,
+"hz_en": "Salting",
+"tz_en": "Salt and fish in layers under stones; seven days in the sun, six months of keeping."
+}
+],
+"运河堤工": [
+{
+"y": -2500,
+"hz": "岁修",
+"tz": "旱季取河泥补岸，夯三遍；岸高于田三尺。",
+"site": "多拉维拉",
+"lon": 70.22,
+"lat": 23.89,
+"hz_en": "The yearly repair",
+"tz_en": "Dry-season silt laid on the bank, rammed three times; three feet above the fields."
+},
+{
+"y": -2200,
+"hz": "塞决",
+"tz": "柴捆横置，覆土压石；三日断流。",
+"site": "多拉维拉",
+"lon": 70.22,
+"lat": 23.89,
+"hz_en": "Closing a breach",
+"tz_en": "Brushwood laid across, earth and stone over it; the flow stopped in three days."
+}
+],
+"罗玛莎": [
+{
+"y": -870,
+"hz": "对诵",
+"tz": "夫妇各作一颂，一问一答；后人合为一曲。",
+"site": "俱卢之野",
+"lon": 76.88,
+"lat": 29.97,
+"hz_en": "The dialogue",
+"tz_en": "Husband and wife each made a verse, question and answer; later joined into one hymn."
+},
+{
+"y": -850,
+"hz": "入林",
+"tz": "随夫南行，居河源；以水与根茎为食。",
+"site": "俱卢之野",
+"lon": 76.88,
+"lat": 29.97,
+"hz_en": "Southward",
+"tz_en": "Went south with him to the river's source; water and roots for food."
+}
+],
+"阿帕拉": [
+{
+"y": -870,
+"hz": "作颂",
+"tz": "以草为喻，求因陀罗去其疲；辞婉而直。",
+"site": "俱卢之野",
+"lon": 76.88,
+"lat": 29.97,
+"hz_en": "The hymn",
+"tz_en": "Grass for a metaphor, asking Indra to take away her weariness; gentle and direct."
+},
+{
+"y": -850,
+"hz": "传唱",
+"tz": "其颂入家祭，女子亦得诵之。",
+"site": "俱卢之野",
+"lon": 76.88,
+"lat": 29.97,
+"hz_en": "In the house rite",
+"tz_en": "Her verse entered the domestic rite, and women could recite it."
+}
+],
+"维莎瓦拉": [
+{
+"y": -950,
+"hz": "作颂",
+"tz": "「我」为其车，「我」为其路；以自称入颂。",
+"site": "俱卢之野",
+"lon": 76.88,
+"lat": 29.97,
+"hz_en": "The hymn",
+"tz_en": "I am the chariot, I am the road; the first person enters the hymn."
+},
+{
+"y": -930,
+"hz": "传家",
+"tz": "颂入家族本集，子孙诵之，不记其名。",
+"site": "俱卢之野",
+"lon": 76.88,
+"lat": 29.97,
+"hz_en": "In the family book",
+"tz_en": "Kept in the family collection; the descendants recited it without her name."
+}
+],
+"造屋木匠": [
+{
+"y": -1050,
+"hz": "立柱",
+"tz": "四柱一梁，柱入地三尺；梁上架椽，椽上铺苇。",
+"site": "俱卢之野",
+"lon": 76.88,
+"lat": 29.97,
+"hz_en": "Setting the posts",
+"tz_en": "Four posts to a beam, three feet into the ground; rafters over the beam, reed over the rafters."
+},
+{
+"y": -1000,
+"hz": "涂墙",
+"tz": "泥掺牛粪与稻草，涂两遍；干后不裂。",
+"site": "俱卢之野",
+"lon": 76.88,
+"lat": 29.97,
+"hz_en": "Daubing",
+"tz_en": "Mud with dung and straw, two coats; it dries without cracking."
+}
+],
+"养牛人": [
+{
+"y": -1100,
+"hz": "计数",
+"tz": "以绳结记牛，十结一色；失牛则循蹄寻之。",
+"site": "印度河上游",
+"lon": 74.0,
+"lat": 31.0,
+"hz_en": "Counting",
+"tz_en": "Knots on a cord, one colour to ten; a lost beast tracked by hoof."
+},
+{
+"y": -1000,
+"hz": "避疫",
+"tz": "疫起，举族北迁；牛在前，人随后，火种不灭。",
+"site": "印度河上游",
+"lon": 74.0,
+"lat": 31.0,
+"hz_en": "Fleeing plague",
+"tz_en": "The whole clan moved north, cattle first, fire carried unextinguished."
+}
+],
+"楚纳尔采石匠": [
+{
+"y": -260,
+"hz": "取坯",
+"tz": "先凿槽，后楔裂；一柱之坯，十人十日。",
+"site": "楚纳尔",
+"lon": 82.9,
+"lat": 25.13,
+"hz_en": "Roughing out",
+"tz_en": "Groove first, then wedges; ten men, ten days to a blank."
+},
+{
+"y": -250,
+"hz": "下水",
+"tz": "滚木至岸，编筏载之；水涨则行。",
+"site": "楚纳尔",
+"lon": 82.9,
+"lat": 25.13,
+"hz_en": "To the water",
+"tz_en": "Rolled to the bank, lashed to rafts, moved on the flood."
+}
+],
+"孔雀密探": [
+{
+"y": -290,
+"hz": "入市",
+"tz": "以贩布为名，记物价与谣言；不与人争。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "In the market",
+"tz_en": "A cloth seller by trade, noting prices and rumours; never quarrelling."
+},
+{
+"y": -260,
+"hz": "密报",
+"tz": "以蜡封简，交驿；遇查则弃简于水。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "The report",
+"tz_en": "Sealed in wax, sent by post; if searched, into the water."
+}
+],
+"华氏城粮官": [
+{
+"y": -270,
+"hz": "盘仓",
+"tz": "分廪为九，各有籍；月一盘，亏则赔。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "The audit",
+"tz_en": "Nine granaries, each with a register; monthly count, shortfall repaid."
+},
+{
+"y": -240,
+"hz": "平粜",
+"tz": "米贵则出仓，贱则入；价不至腾。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "Price control",
+"tz_en": "Released in dear years, bought in cheap; the price never ran."
+}
+],
+"阿育王法敕刻工": [
+{
+"y": -255,
+"hz": "书丹",
+"tz": "以赭石书于石面，随书随凿；不改字。",
+"site": "鹿野苑",
+"lon": 83.02,
+"lat": 25.38,
+"hz_en": "Laying out",
+"tz_en": "Ochre on the rock, cut as written; no letter changed."
+},
+{
+"y": -245,
+"hz": "校读",
+"tz": "刻毕，令识字者三人轮读；误一字，磨去重刻。",
+"site": "鹿野苑",
+"lon": 83.02,
+"lat": 25.38,
+"hz_en": "Proofing",
+"tz_en": "Three readers in turn; one wrong letter and the surface was ground and cut again."
+}
+],
+"婆伽跋陀罗": [
+{
+"y": -110,
+"hz": "立柱",
+"tz": "希腊人之子赫利奥多罗斯为其立柱，柱顶金翅鸟。",
+"site": "毗底沙",
+"lon": 77.8,
+"lat": 23.5,
+"hz_en": "The pillar",
+"tz_en": "Heliodorus the Greek set up the pillar, a garuda on top."
+},
+{
+"y": -100,
+"hz": "南征",
+"tz": "与案达罗战于德干，胜负不载；铭文只记「法」。",
+"site": "毗底沙",
+"lon": 77.8,
+"lat": 23.5,
+"hz_en": "The southern war",
+"tz_en": "Fought the Satavahanas in the Deccan; the outcome unrecorded, the inscription speaks only of dharma."
+}
+],
+"赫利奥多罗斯": [
+{
+"y": -120,
+"hz": "改宗",
+"tz": "居印十年，习梵语；自称「毗湿奴信者」。",
+"site": "毗底沙",
+"lon": 77.8,
+"lat": 23.5,
+"hz_en": "Conversion",
+"tz_en": "Ten years in India, Sanskrit learned; he calls himself a worshipper of Vishnu."
+},
+{
+"y": -110,
+"hz": "立柱",
+"tz": "柱高七丈，铭曰「三界之主」，以梵语刻之。",
+"site": "毗底沙",
+"lon": 77.8,
+"lat": 23.5,
+"hz_en": "The pillar",
+"tz_en": "Seven fathoms high, inscribed Lord of the Three Worlds, in Sanskrit."
+}
+],
+"毗底沙金匠": [
+{
+"y": -140,
+"hz": "打箔",
+"tz": "金夹于牛皮间，锤三万下；薄可透光。",
+"site": "毗底沙",
+"lon": 77.8,
+"lat": 23.5,
+"hz_en": "Beating foil",
+"tz_en": "Gold between leather, thirty thousand strokes; thin enough to pass light."
+},
+{
+"y": -120,
+"hz": "铸币",
+"tz": "模为二片，合而浇之；边有锉痕，以防剪边。",
+"site": "毗底沙",
+"lon": 77.8,
+"lat": 23.5,
+"hz_en": "Striking coin",
+"tz_en": "Two-piece mould, poured; file marks on the rim to stop clipping."
+}
+],
+"巽伽象兵统领": [
+{
+"y": -150,
+"hz": "训象",
+"tz": "象自三岁训，五年可战；畏火者退。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "Training",
+"tz_en": "Training from the third year, five to war; those afraid of fire are culled."
+},
+{
+"y": -120,
+"hz": "出战",
+"tz": "象居前，步卒随其后；象退则阵乱。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "In battle",
+"tz_en": "Elephants first, foot behind; if the elephants turn, the line goes."
+}
+],
+"白沙瓦凿井匠": [
+{
+"y": 120,
+"hz": "定井",
+"tz": "视草之青处下凿；三丈见湿，五丈见泉。",
+"site": "白沙瓦",
+"lon": 71.58,
+"lat": 34.01,
+"hz_en": "Siting",
+"tz_en": "Dug where the grass stayed green; damp at three fathoms, water at five."
+},
+{
+"y": 170,
+"hz": "圈壁",
+"tz": "砖圈自下而上，留踏孔；井口覆石，防坠。",
+"site": "白沙瓦",
+"lon": 71.58,
+"lat": 34.01,
+"hz_en": "Lining",
+"tz_en": "Brick from the bottom up with foot-holes; a stone cover at the mouth."
+}
+],
+"塔克西拉学僧": [
+{
+"y": 150,
+"hz": "入学",
+"tz": "负经而来，居寺十二年；日课三时。",
+"site": "塔克西拉",
+"lon": 72.83,
+"lat": 33.75,
+"hz_en": "Matriculation",
+"tz_en": "Came carrying texts, twelve years in the monastery, three hours of recitation a day."
+},
+{
+"y": 200,
+"hz": "归国",
+"tz": "携经百卷，归为医师兼译师。",
+"site": "塔克西拉",
+"lon": 72.83,
+"lat": 33.75,
+"hz_en": "Return",
+"tz_en": "Went home with a hundred volumes, physician and translator both."
+}
+],
+"贵霜驿站长": [
+{
+"y": 120,
+"hz": "给马",
+"tz": "符合则给，日行百里；马疲则换。",
+"site": "白沙瓦",
+"lon": 71.58,
+"lat": 34.01,
+"hz_en": "Issuing horses",
+"tz_en": "Token matched, horse given; a hundred miles a day, changed when blown."
+},
+{
+"y": 180,
+"hz": "记籍",
+"tz": "一客一简，书其面目；失货则按籍追。",
+"site": "白沙瓦",
+"lon": 71.58,
+"lat": 34.01,
+"hz_en": "The register",
+"tz_en": "A tablet to a traveller, describing the face; lost goods traced by the book."
+}
+],
+"笈多铸币官": [
+{
+"y": 360,
+"hz": "定色",
+"tz": "金九铜一，火候以青色为度；轻一钱者重铸。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "The alloy",
+"tz_en": "Nine gold, one copper, the colour the gauge; a grain light and it was melted again."
+},
+{
+"y": 400,
+"hz": "颁样",
+"tz": "新币颁诸藩，旧币三月内兑；伪币立毁。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "The new type",
+"tz_en": "Sent to the feudatories, old coin exchanged within three months; forgeries destroyed."
+}
+],
+"那烂陀施主": [
+{
+"y": 450,
+"hz": "舍宅",
+"tz": "以宅为精舍，施田给僧；不干寺政。",
+"site": "那烂陀",
+"lon": 85.44,
+"lat": 25.14,
+"hz_en": "The gift",
+"tz_en": "House to the monks, fields for their support; no hand in their affairs."
+},
+{
+"y": 480,
+"hz": "刻约",
+"tz": "约文刻石于门，列田界、佃名、租数。",
+"site": "那烂陀",
+"lon": 85.44,
+"lat": 25.14,
+"hz_en": "The deed",
+"tz_en": "Cut by the gate: boundaries, tenants, rents."
+}
+],
+"摩揭陀稻农": [
+{
+"y": 400,
+"hz": "插秧",
+"tz": "雨季初插，株距一尺；水没踝则止。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "Transplanting",
+"tz_en": "Set at the first rain, a foot apart; water to the ankle and no more."
+},
+{
+"y": 450,
+"hz": "车水",
+"tz": "以木车提水，牛转之；一日灌三亩。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "The wheel",
+"tz_en": "A wooden wheel turned by an ox; three acres a day."
+}
+],
+"乌贾因铜匠": [
+{
+"y": 400,
+"hz": "合范",
+"tz": "内外二范，中留一分布；浇口在下，气孔在上。",
+"site": "乌贾因",
+"lon": 75.78,
+"lat": 23.18,
+"hz_en": "The mould",
+"tz_en": "Inner and outer moulds a finger apart; the gate below, the vent above."
+},
+{
+"y": 450,
+"hz": "听声",
+"tz": "轻叩之，声长者为韧，短者为脆。",
+"site": "乌贾因",
+"lon": 75.78,
+"lat": 23.18,
+"hz_en": "By the ring",
+"tz_en": "A long ring means tough, a short one brittle."
+}
+],
+"林伽罗阇庙匠户": [
+{
+"y": 1060,
+"hz": "起塔",
+"tz": "石不用灰，以榫卯相咬；每十层设一平台。",
+"site": "布巴内斯瓦尔",
+"lon": 85.84,
+"lat": 20.24,
+"hz_en": "The tower",
+"tz_en": "No mortar, the stones keyed; a platform every ten courses."
+},
+{
+"y": 1100,
+"hz": "刻檐",
+"tz": "檐影落于阶，正午齐中；匠以影定时刻。",
+"site": "布巴内斯瓦尔",
+"lon": 85.84,
+"lat": 20.24,
+"hz_en": "The eaves",
+"tz_en": "Shadow on the steps, centred at noon; the masons set the hours by it."
+}
+],
+"孟加拉织工": [
+{
+"y": 1000,
+"hz": "纺纱",
+"tz": "手纺于湿室，纱不断；一昼夜成一缕。",
+"site": "达卡",
+"lon": 90.4,
+"lat": 23.7,
+"hz_en": "Spinning",
+"tz_en": "Spun in a damp room so the thread would not break; a day and a night to a hank."
+},
+{
+"y": 1100,
+"hz": "上机",
+"tz": "机宽一尺，织工二人；一匹三十日。",
+"site": "达卡",
+"lon": 90.4,
+"lat": 23.7,
+"hz_en": "The loom",
+"tz_en": "A foot wide, two weavers; thirty days to a bolt."
+}
 ]
 }
