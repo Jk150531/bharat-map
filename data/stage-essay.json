@@ -1,0 +1,128 @@
+{
+  "sindhu": {
+    "tail_zh": "本段止于前一千三百年：城市既废，此后三百年无城无字，直待吠陀的祭火自西北来。",
+    "tail_en": "This section ends at 1300 BCE: with the cities gone there follow three centuries without walls or script, until Vedic fire arrives from the north-west.",
+    "secs": [
+      { "h": "形势", "h_en": "Setting", "zh": "文明横跨印度河与萨拉斯瓦蒂河系，西起苏特卡根多尔，东及恒河上游，南北两千里。哈拉帕、摩亨佐达罗、多拉维拉与洛塔尔各为一城，中间是数百村落与工坊；没有王陵，没有神庙大殿，也没有征战图像。", "en": "A civilisation strung across the Indus and the Sarasvati, from Sutkagen-dor in the west to the upper Ganga, two thousand li north to south. Harappa, Mohenjo-daro, Dholavira and Lothal stand as cities among hundreds of villages and workshops, with no royal tombs, no temple halls, no images of war." },
+      { "h": "制度与宗教", "h_en": "Order and Rite", "zh": "以砖的尺寸、砝码、印章与街渠把辽阔地带统一起来，度量出于同一制。高台筑城堡，下城棋盘街巷，雨水与污水分流；大浴池、火坛与母神小像，说明洁净与丰产之礼居中。印章符号四百余，至今未读通。", "en": "Brick ratios, weights, seals and drains hold this vast ground to one standard. A citadel on a platform, a lower town on a grid, rain and sewage kept apart; the Great Bath, fire altars and small mother-goddess figures place purity and fertility at the centre. Some four hundred signs remain unread." },
+      { "h": "终结", "h_en": "Dissolution", "zh": "前一千九百年后季风减弱，萨拉斯瓦蒂河系断流，洪水与盐碱交替，城区渐废，人口东徙恒河上游与古吉拉特。留下的不是王朝世系，而是一套城市技术、海路口岸与棉作记忆。", "en": "After 1900 BCE the monsoon weakens, the Sarasvati channels fail, floods and salinity alternate, and the cities empty eastward to the Ganga and into Gujarat. What survives is not a dynasty but a body of urban technique, a maritime gateway and the memory of cotton." }
+    ]
+  },
+  "vedic": {
+    "tail_zh": "本段止于前六百年：铁与稻作把河间地养成城邑，吠陀的祭火、梵语与姓制也就此成为此后三千年的骨架。",
+    "tail_en": "This section closes at 600 BCE, when iron and rice turn the doab into towns and the Vedic fire, Sanskrit and caste become the frame of the next three thousand years.",
+    "secs": [
+      { "h": "形势", "h_en": "Setting", "zh": "雅利安部落自西北五河入，先记《梨俱吠陀》的河名，再东推至阎牟那与恒河。前一千二百年后铁器入林，恒河平原得以开垦；俱卢、般遮罗、憍萨罗诸部在河间地争牧场、水道与祭权。", "en": "Tribes enter from the five rivers of the north-west, naming the streams of the Rigveda before pushing east to the Yamuna and Ganga. After 1200 BCE iron opens the forest and the Ganga plain is ploughed; Kuru, Panchala and Kosala contend for pasture, water and the right to sacrifice." },
+      { "h": "制度与宗教", "h_en": "Order and Rite", "zh": "早期无王，以部落议事与家火为中心；后期罗阇与婆罗门祭司并起，四姓之说见于《原人歌》。祭仪自家祭扩为苏摩祭与马祭，梵语口传成六支；《奥义书》在林中追问梵与我。", "en": "Early society knows no king, only clan councils and the household fire; later the raja and the Brahmin priest rise together, and the four orders appear in the Hymn of the Primeval Man. Rites expand from the hearth to soma and horse sacrifice, Sanskrit is fixed by oral recitation, and the Upanishads ask in the forest after brahman and the self." },
+      { "h": "终结", "h_en": "Transition", "zh": "前六百年，铁犁与稻作撑起恒河中游的城邑，部落联盟让位于十六大国。吠陀的祭火未熄，只是移入城中，与商队、铸币和沙门思潮同处一街。", "en": "By 600 BCE the iron plough and wet rice support towns along the middle Ganga, and clan confederacies give way to sixteen great states. The Vedic fire does not go out; it moves inside the walls, into streets shared with caravans, coined money and wandering ascetics." }
+    ]
+  },
+  "mahajanapada": {
+    "tail_zh": "本段止于前三百二十二年：亚历山大东来又退，旃陀罗笈多乘隙据华氏城，列国时代就此收束。",
+    "tail_en": "This section ends in 322 BCE: Alexander comes and withdraws, Chandragupta takes Pataliputra in the gap, and the age of the sixteen states closes.",
+    "secs": [
+      { "h": "形势", "h_en": "Setting", "zh": "十六大国自恒河上游排到下游，摩揭陀以王舍城、华氏城为都，凭河运与比哈尔铁矿最占优势。憍萨罗、跋阇、阿湿波、阿槃提各据一方；前五世纪后兼并加速，摩揭陀灭跋阇、吞憍萨罗，渐成唯一强权。", "en": "Sixteen states line the Ganga from the doab to the delta, and Magadha, seated at Rajagriha and then Pataliputra, holds the advantage of river traffic and the Bihar iron. Kosala, Vajji, Assaka and Avanti each hold their quarter; after the fifth century annexation quickens, Magadha destroys Vajji, absorbs Kosala, and stands alone." },
+      { "h": "制度与宗教", "h_en": "Order and Rite", "zh": "城邑、铸币、商队与行会并起，共和部族如跋阇仍行集会推举。沙门思潮涌动：佛陀于菩提伽耶成道，大雄立耆那教，邪命外道与顺世论并行。摩揭陀诸王供养僧团，竹林精舍与祇园精舍是最早的道场。", "en": "Towns, punch-marked coins, caravans and guilds appear together, while republican clans such as the Vajji still decide in assembly. Wandering teachers multiply: the Buddha wakes at Bodh Gaya, Mahavira founds the Jaina order, determinists and materialists argue in the same parks. Magadhan kings endow the sangha, and the bamboo grove and Jetavana become the first monasteries." },
+      { "h": "终结", "h_en": "Transition", "zh": "前三百二十七年亚历山大渡印度河，旁遮普诸国溃散；前三百二十二年旃陀罗笈多逐希腊驻军，据华氏城，孔雀王朝代摩揭陀而立。列国的度量、税册与驿道，成了帝国现成的骨架。", "en": "In 327 BCE Alexander crosses the Indus and the Punjab states collapse; in 322 Chandragupta expels the Greek garrisons, takes Pataliputra, and the Mauryas replace Magadha. The weights, tax rolls and roads of the sixteen states become, ready-made, the frame of an empire." }
+    ]
+  },
+  "maurya": {
+    "tail_zh": "本段止于前一百八十五年：阿育王身后帝国裂解，摩揭陀只余一隅，西北与德干各自立国。",
+    "tail_en": "This section ends in 185 BCE: after Ashoka the empire splits, Magadha shrinks to a corner, and the north-west and the Deccan go their own way.",
+    "secs": [
+      { "h": "形势", "h_en": "Setting", "zh": "旃陀罗笈多自华氏城出兵，西取旁遮普与信德，南抵德干北缘；宾头娑罗续拓至十六国旧境。阿育王前二百六十年征羯陵伽，杀掠之惨见于第十三号摩崖敕文，此后转以正法治国。", "en": "Chandragupta marches from Pataliputra to the Punjab and Sindh and reaches the northern Deccan; Bindusara extends the realm to the old borders of the sixteen states. In 260 BCE Ashoka invades Kalinga, and the slaughter recorded in his thirteenth rock edict turns him from conquest to rule by dhamma." },
+      { "h": "制度与宗教", "h_en": "Order and Rite", "zh": "以《政事论》所记的官僚、密探、驿道与粮仓治国，设正法大臣巡行四方。阿育王立石柱与摩崖，倡不杀、孝亲、诸教宽容，遣使至锡兰、犍陀罗与希腊诸王。桑奇、巴尔胡特的塔婆与阿旃陀早期石窟出于此期。", "en": "Bureaucrats, informants, highways and granaries govern after the Arthashastra, with officers of dhamma touring the provinces. Ashoka raises pillars and cliff edicts urging abstention from killing, duty to parents and tolerance among sects, and sends missions to Lanka, Gandhara and the Greek kings. The stupas of Sanchi and Bharhut and the first caves at Ajanta belong to these years." },
+      { "h": "终结", "h_en": "Dissolution", "zh": "阿育王死后诸子分国，西北的希腊人、南方的案达罗与摩揭陀的巽伽相继自立。前一百八十五年普士亚密多罗弑君建巽伽，孔雀只余华氏城一带，帝国之制却为后世所袭。", "en": "After Ashoka's death his sons divide the realm, and Greeks in the north-west, the Satavahanas in the Deccan and the Shungas at Magadha break away in turn. In 185 BCE Pushyamitra kills his king and founds the Shunga line; the Mauryas hold little beyond Pataliputra, but their machinery of rule outlives them." }
+    ]
+  },
+  "shunga": {
+    "tail_zh": "本段止于公元三十年：百乘并摩揭陀，塞种据西北，印度进入外族与本土并立之局。",
+    "tail_en": "This section ends in 30 CE: the Satavahanas absorb Magadha, the Shakas hold the north-west, and India enters an age of foreign and native powers side by side.",
+    "secs": [
+      { "h": "形势", "h_en": "Setting", "zh": "巽伽据摩揭陀，北与印度-希腊诸王对峙，南与案达罗相攻。西北以呾叉始罗与奢羯罗为枢，弥兰陀（米南德）一度东进至华氏城下；百乘据德干西缘，与羯陵伽、锡兰通海。", "en": "The Shungas hold Magadha against the Indo-Greek kings in the north and the Satavahanas in the south. Taxila and Sagala anchor the north-west, and Menander pushes east to the walls of Pataliputra; the Satavahanas hold the western Deccan, trading by sea with Kalinga and Lanka." },
+      { "h": "制度与宗教", "h_en": "Order and Rite", "zh": "巽伽复行马祭，婆罗门教回潮；佛教仍在，巴尔胡特栏楯与桑奇一号塔门在此期增修。文法、史诗与法论渐成定本，印度-希腊王铸双语钱币，犍陀罗与秣菟罗两路造像并起。", "en": "The Shungas revive the horse sacrifice and Brahmanism returns to favour, while Buddhism endures: the railings of Bharhut and the great gateway at Sanchi are carved in these decades. Grammar, epic and lawbook settle into fixed form; Indo-Greek kings strike bilingual coin, and images of the Buddha rise on two paths, Gandhara and Mathura." },
+      { "h": "终结", "h_en": "Dissolution", "zh": "百乘北攻，巽伽衰微；塞种自印度河口入，据呾叉始罗、秣菟罗与邬阇衍那，立西郡督。公元三十年左右摩揭陀终为百乘所并，北方诸小邦林立，待贵霜南下。", "en": "Satavahana pressure wears the Shungas down; Shakas enter from the Indus mouth, take Taxila, Mathura and Ujjain, and set up western satraps. Around 30 CE Magadha passes to the Satavahanas, and the north fragments into small powers awaiting the Kushan advance." }
+    ]
+  },
+  "kushan": {
+    "tail_zh": "本段止于三百二十年：贵霜只余犍陀罗一隅，笈多自摩揭陀起，北印再归一统。",
+    "tail_en": "This section ends in 320 CE: the Kushans hold little beyond Gandhara, and the Guptas rise from Magadha to unify the north once more.",
+    "secs": [
+      { "h": "形势", "h_en": "Setting", "zh": "贵霜自巴克特拉南下，据犍陀罗与秣菟罗，西接安息、东通恒河，握丝路南道；迦腻色迦时最盛，北至花剌子模，南及桑奇。南方百乘、西方塞种那哈帕那诸部并存，海路自穆吉里斯通罗马。", "en": "The Kushans come south from Bactria to hold Gandhara and Mathura, touching Parthia in the west and the Ganga in the east, and command the southern Silk Road. Under Kanishka their reach runs from Khwarazm to Sanchi, while the Satavahanas hold the Deccan, the western satraps hold Malwa, and the sea road from Muziris runs to Rome." },
+      { "h": "制度与宗教", "h_en": "Order and Rite", "zh": "钱币上希腊文与佉卢文并用，王像与神像同面。迦腻色迦于迦湿弥罗结集说一切有部，马鸣、龙树、无著世亲相继；犍陀罗以希腊手法刻佛像，秣菟罗以红砂岩造本土式样，塔院沿商道遍布。", "en": "Coins carry Greek and Kharosthi together, the king's portrait on one face and a deity on the other. Kanishka convenes a council of the Sarvastivadins in Kashmir, and Ashvaghosha, Nagarjuna, Asanga and Vasubandhu follow. Gandhara carves the Buddha with Greek tools, Mathura in red sandstone after Indian form, and monasteries line the trade roads." },
+      { "h": "终结", "h_en": "Dissolution", "zh": "三世纪萨珊与贵霜沙兴起，西部尽失；印度河以东分裂为小贵霜与那伽诸王。三百二十年旃陀罗笈多一世娶离车族、据华氏城，贵霜退保犍陀罗，丝路的重心随之东移。", "en": "In the third century the Sasanians and the Kushanshahs take the west, and east of the Indus the realm splits among lesser Kushans and Naga kings. In 320 Chandragupta I marries into the Lichchhavis and takes Pataliputra; the Kushans fall back on Gandhara and the weight of the silk road shifts east." }
+    ]
+  },
+  "gupta": {
+    "tail_zh": "本段止于五百五十年：白匈奴破边，帝国裂为地方领主，曲女城待戒日王。",
+    "tail_en": "This section ends in 550 CE: the Huna break the frontier, the empire dissolves into local lords, and Kanauj waits for Harsha.",
+    "secs": [
+      { "h": "形势", "h_en": "Setting", "zh": "笈多起于摩揭陀。沙摩陀罗笈多南征十二王、北取西郡督之地，超日王时西抵马尔瓦、东至孟加拉，北印一统；南方瓦卡塔卡为姻亲，德干诸国入贡。海港自古吉拉特通波斯湾与东南亚。", "en": "The Guptas rise from Magadha. Samudragupta campaigns south against twelve kings and north against the western satraps; under Chandragupta II the realm runs from Malwa to Bengal and the north is one. The Vakatakas of the Deccan are kin by marriage, southern kings send tribute, and the ports of Gujarat reach the Persian Gulf and Southeast Asia." },
+      { "h": "制度与宗教", "h_en": "Order and Rite", "zh": "行分封与地方自治，村社、行会与寺庙各有其田；梵语成为宫廷与文学语言，迦梨陀娑作剧，天算与零的概念成形。毗湿奴教与湿婆教并盛，那烂陀寺始建，石构塔式神庙自此定型。", "en": "Land is granted and localities govern themselves, villages, guilds and temples each holding their fields. Sanskrit becomes the language of court and poetry, Kalidasa writes for the stage, astronomy matures and zero takes shape. Vaishnava and Shaiva worship flourish together, Nalanda is founded, and the stone tower temple finds its form." },
+      { "h": "终结", "h_en": "Dissolution", "zh": "五世纪末白匈奴破犍陀罗，六世纪初屡入北印，城池焚掠，商路断而帝国裂为地方领主。五百五十年后曲女城与摩揭陀各自为政；六零六年戒日王据曲女城，重图一统。", "en": "At the end of the fifth century the Huna break Gandhara and in the next decades raid deep into the north; cities burn, trade roads fail, and the empire dissolves into local lordship. After 550 Kanauj and Magadha go separate ways until Harsha takes Kanauj in 606 and attempts unity again." }
+    ]
+  },
+  "harsha": {
+    "tail_zh": "本段止于七百五十年：戒日王无嗣而卒，帝国即散，三方争衡的北印由此开场。",
+    "tail_en": "This section ends in 750 CE: Harsha dies without an heir, the empire falls apart at once, and the tripartite contest for the north begins.",
+    "secs": [
+      { "h": "形势", "h_en": "Setting", "zh": "戒日王六零六年据曲女城，东并摩揭陀与孟加拉，北接迦湿弥罗，南压德干；与遮娄其的补罗稽舍二世在纳尔马达河对峙，终不能南下。玄奘在此期入印，曲女城大会与会者数千。", "en": "Harsha takes Kanauj in 606, absorbs Magadha and Bengal, touches Kashmir in the north and presses on the Deccan, but Pulakeshin II of the Chalukyas holds him at the Narmada and the south stays closed. Xuanzang travels India in these years, and the assembly at Kanauj gathers thousands." },
+      { "h": "制度与宗教", "h_en": "Order and Rite", "zh": "王每五年开无遮大会，施尽库藏；那烂陀寺有僧数千，戒贤讲《瑜伽师地论》。北印以戒日王为共主而藩属林立，地方由刹帝利与婆罗门领村社，赋税出于田亩与徭役。", "en": "Every five years the king holds an open assembly and gives away the treasury; Nalanda houses thousands of monks, where Silabhadra lectures on the Yogachara. Harsha is overlord of a north thick with vassals, while Kshatriya and Brahmin notables hold the villages and revenue comes from land and labour." },
+      { "h": "终结", "h_en": "Dissolution", "zh": "六四七年戒日王无嗣而卒，曲女城、孟加拉与摩揭陀分立；八世纪波罗、瞿波罗与拉喜特拉库塔三方并起，北印再无一统，海路的重心移向孟加拉湾。", "en": "In 647 Harsha dies childless and Kanauj, Bengal and Magadha part company. In the eighth century the Palas, the Gurjara-Pratiharas and the Rashtrakutas rise together; the north is never again one, and the sea trade turns toward the Bay of Bengal." }
+    ]
+  },
+  "tripartite": {
+    "tail_zh": "本段止于一千零一年：伽色尼的马哈茂德掠曲女城，北印诸国不能合，印度河以西尽失。",
+    "tail_en": "This section ends in 1001 CE: Mahmud of Ghazni sacks Kanauj, the north cannot combine, and everything west of the Indus is lost.",
+    "secs": [
+      { "h": "形势", "h_en": "Setting", "zh": "波罗据孟加拉与摩揭陀，瞿波罗据马尔瓦与曲女城，拉喜特拉库塔据德干，三方争曲女城百余年，各以骑兵与象军相互消耗。南方朱罗、哲罗、潘地亚并立，锡兰的僧伽罗王朝据岛北。", "en": "The Palas hold Bengal and Magadha, the Gurjara-Pratiharas hold Malwa and Kanauj, the Rashtrakutas hold the Deccan, and for a century the three wear each other down over Kanauj with horse and elephant. In the far south the Cholas, Cheras and Pandyas stand apart, and the Sinhalese hold the north of Lanka." },
+      { "h": "制度与宗教", "h_en": "Order and Rite", "zh": "波罗诸王护持佛教，建超戒寺与飞行寺，密教在此成形；瞿波罗修湿婆庙，卡朱拉霍的性力神庙出于此期。商路自孟加拉通东南亚，室利佛逝的船队往来于巨港与恒河口。", "en": "The Palas endow Buddhism and build Vikramashila and Odantapuri, where tantric practice takes shape; the Pratiharas raise Shiva temples, and the temples of Khajuraho belong to these years. Trade runs from Bengal to Southeast Asia, and Srivijayan fleets sail between Palembang and the Ganga mouth." },
+      { "h": "终结", "h_en": "Dissolution", "zh": "十世纪末，伽色尼的马哈茂德自加兹尼十七次南下，一千零一年掠曲女城与马图拉，神庙与财货尽取。北印诸国各守其土，无一共主，印度河以西自此不再回。", "en": "At the end of the tenth century Mahmud of Ghazni rides south seventeen times; in 1001 he sacks Kanauj and Mathura and carries off temple wealth. Each northern power defends its own ground and none speaks for all, and the lands west of the Indus do not return." }
+    ]
+  },
+  "chola": {
+    "tail_zh": "本段止于一千二百年：潘地亚与曷萨拉南下，朱罗只余小邦，南印换主。",
+    "tail_en": "This section ends in 1200 CE: the Pandyas and Hoysalas press south, the Cholas shrink to a small state, and the south changes hands.",
+    "secs": [
+      { "h": "形势", "h_en": "Setting", "zh": "罗阇罗阇一世与拉金德拉一世据坦贾武尔与恒伽贡达朱罗普兰，北至羯陵伽与恒河口，南并潘地亚与锡兰北半，一千零二十五年渡海征室利佛逝。德干的遮娄其与朱罗为世婚之敌。", "en": "Rajaraja I and Rajendra I rule from Tanjavur and Gangaikondacholapuram, reaching Kalinga and the Ganga mouth, absorbing the Pandya country and the north of Lanka, and crossing the sea against Srivijaya in 1025. The Chalukyas of the Deccan are enemies bound by marriage and war." },
+      { "h": "制度与宗教", "h_en": "Order and Rite", "zh": "以村社大会治水田，税册按土地等级与渠系计；布里哈迪斯瓦拉庙以花岗岩起十三层塔，铜像与舞王湿婆成南印范式。纳加帕蒂南与卡韦里帕蒂南为港，船队通中国与室利佛逝。", "en": "Village assemblies manage the wet fields and the tax rolls grade land by soil and channel. The Brihadisvara temple rises in granite with its thirteen storeys, and bronze images of the dancing Shiva set the southern manner. Nagapattinam and Kavirapattinam are the ports, with fleets to China and Srivijaya." },
+      { "h": "终结", "h_en": "Dissolution", "zh": "十二世纪末潘地亚与曷萨拉南下，朱罗屡败于内战与外患；一二一零年后潘地亚据坦贾武尔，朱罗只余小邦，南印进入潘地亚与后来维查耶纳伽尔之间的过渡。", "en": "At the end of the twelfth century the Pandyas and Hoysalas move south and the Cholas lose to civil war and invasion alike; after 1210 the Pandyas hold Tanjavur, the Cholas keep a small state, and the south enters the interval before Vijayanagara." }
+    ]
+  },
+  "sultanate": {
+    "tail_zh": "本段止于一千五百二十六年：帕尼帕特一战，巴布尔以火器破洛迪，德里苏丹国终。",
+    "tail_en": "This section ends in 1526: at Panipat Babur breaks the Lodis with firearms and the Delhi Sultanate ends.",
+    "secs": [
+      { "h": "形势", "h_en": "Setting", "zh": "奴隶王朝据德里，历卡尔吉、图格鲁克、赛义德、洛迪五朝。阿拉乌丁·卡尔吉一度南征至马杜赖，图格鲁克迁都德瓦吉里又回迁；一三九八年帖木儿破德里，城为空者数月。", "en": "The Slave dynasty holds Delhi through the Khalji, Tughluq, Sayyid and Lodi houses. Alauddin Khalji campaigns as far as Madurai, Muhammad bin Tughluq moves the capital to Devagiri and back again, and in 1398 Timur sacks Delhi and leaves it empty for months." },
+      { "h": "制度与宗教", "h_en": "Order and Rite", "zh": "以伊克塔分封军功，突厥-阿富汗贵族掌军，印度教徒纳人丁税；波斯语为宫廷语，契什提教团在阿杰梅尔与德里立道堂。巴克提运动以地方语言唱颂，卡比尔与那纳克出于此期。", "en": "Iqta grants reward the officers, Turco-Afghan nobles command, and non-Muslims pay the jizya; Persian is the language of court, and the Chishti order sets its lodges at Ajmer and Delhi. The bhakti movement sings in the vernacular, and Kabir and Nanak belong to these centuries." },
+      { "h": "终结", "h_en": "Dissolution", "zh": "洛迪朝内争，旁遮普的巴布尔以火器与骑兵南下，一千五百二十六年帕尼帕特一战破易卜拉欣·洛迪。德里的苏丹之制为莫卧儿所承，税册、驿传与波斯文官沿而不改。", "en": "The Lodis quarrel among themselves, and Babur comes down from the Punjab with guns and horse; at Panipat in 1526 he breaks Ibrahim Lodi. The Mughals inherit the Sultanate's machinery of revenue, post and Persianate office without change." }
+    ]
+  },
+  "mughal": {
+    "tail_zh": "本段止于一千七百零七年：奥朗则布卒，诸子争位，此后皇帝为权臣所制，只余名号。",
+    "tail_en": "This section ends in 1707: Aurangzeb dies, his sons fight for the throne, and afterwards the emperor is a name in the hands of ministers.",
+    "secs": [
+      { "h": "形势", "h_en": "Setting", "zh": "巴布尔据德里，胡马雍失国复国，阿克巴并拉吉普特、古吉拉特、孟加拉与德干北缘；沙贾汗盛极一时，奥朗则布南征比贾普尔与戈尔孔达，版图最大而内耗最深。", "en": "Babur takes Delhi, Humayun loses and regains it, and Akbar absorbs the Rajputs, Gujarat, Bengal and the northern Deccan; Shah Jahan rules at the height of splendour, and Aurangzeb conquers Bijapur and Golconda until the empire is largest and most exhausted at once." },
+      { "h": "制度与宗教", "h_en": "Order and Rite", "zh": "曼萨布达尔制以骑兵数定品级，扎吉尔为俸地；阿克巴行诸教宽容，设迪万掌财计。泰姬陵、法塔赫布尔西克里、红堡与贾玛寺出于此期，细密画融波斯与印度而成一格。", "en": "The mansabdari ranks officers by the horsemen they keep and jagirs pay them in land; Akbar practises tolerance among faiths and sets the diwan over finance. The Taj, Fatehpur Sikri, the Red Fort and the Jama Masjid belong to these reigns, and miniature painting fuses Persian and Indian manner into one school." },
+      { "h": "终结", "h_en": "Dissolution", "zh": "奥朗则布死后诸子争位，马拉塔、锡克与贾特征起，一七零七年以后皇帝为权臣所拥立。德里的宫廷仍是文明的中心，政令却已不出近畿。", "en": "After Aurangzeb's death his sons fight for the throne while Marathas, Sikhs and Jats rise on every side, and from 1707 the emperor is made by his ministers. The court at Delhi remains a centre of letters, but its orders no longer travel beyond the neighbourhood." }
+    ]
+  },
+  "maratha": {
+    "tail_zh": "本段止于一千八百五十七年：大起义被平，莫卧儿名号废，次年英政府接掌印度。",
+    "tail_en": "This section ends in 1857: the great uprising is crushed, the Mughal title is abolished, and the next year the Crown takes India.",
+    "secs": [
+      { "h": "形势", "h_en": "Setting", "zh": "佩什瓦据浦那，以辛迪亚、霍尔卡、盖克瓦德、邦斯勒四支分领中印与德干；一七六一年帕尼帕特败于艾哈迈德沙·杜兰尼，北进受挫。英人以孟买、马德拉斯、加尔各答为据点，自孟加拉渐次蚕食。", "en": "The Peshwa rules from Pune with the Scindia, Holkar, Gaikwad and Bhonsle houses holding central India and the Deccan; at Panipat in 1761 Ahmad Shah Durrani checks the northern advance. The English hold Bombay, Madras and Calcutta and eat inwards from Bengal." },
+      { "h": "制度与宗教", "h_en": "Order and Rite", "zh": "以村社与德什穆克旧制征赋，骑兵轻装袭扰，水寨与山堡为节；联盟以佩什瓦为共主而各自为政。英人以资助军之约驻军索费，海权、火器与统一指挥占尽优势。", "en": "Revenue runs through village and deshmukh precedent, light horse raids, and hill forts hold the nodes; the confederacy acknowledges the Peshwa but each house acts for itself. The English lend troops for payment under subsidiary treaties and hold the advantage of sea power, artillery and one command." },
+      { "h": "终结", "h_en": "Dissolution", "zh": "一八一八年第三次英马战争后佩什瓦退位，马拉塔诸邦为保护国；一八五七年大起义起于密拉特与德里，詹西、坎普尔、勒克瑙相继举兵，一年而平。莫卧儿名号废，东印度公司代行统治。", "en": "After the third Anglo-Maratha war in 1818 the Peshwa abdicates and the Maratha states become protectorates; in 1857 the uprising begins at Meerut and Delhi and spreads to Jhansi, Kanpur and Lucknow, and is put down within a year. The Mughal title is abolished and the Company rules in the Crown's name." }
+    ]
+  },
+  "raj": {
+    "tail_zh": "本段止于一九四七年：八月十四日巴基斯坦立国，十五日印度独立，旁遮普与孟加拉分割，迁徙与死伤以百万计。",
+    "tail_en": "This section ends in 1947: Pakistan comes into being on 14 August and India becomes independent on the 15th; the Punjab and Bengal are cut in two and migration and killing run into the millions.",
+    "secs": [
+      { "h": "形势", "h_en": "Setting", "zh": "英王代公司统治，印度划为英属省与五百余土邦；铁路、电报、运河与港口把内陆连向加尔各答、孟买与马德拉斯，也把棉花、黄麻与茶叶运往英国。西北与缅甸、锡兰同在一张地图上。", "en": "The Crown rules in place of the Company, and India is divided into provinces and more than five hundred princely states; rail, telegraph, canal and port join the interior to Calcutta, Bombay and Madras, and carry cotton, jute and tea to Britain. The north-west, Burma and Lanka sit on the same map." },
+      { "h": "制度与宗教", "h_en": "Order and Rite", "zh": "文官考试与英语教育造就律师、报人与教员阶层；一八八五年国大党成立，一九零六年穆斯林联盟分立，一九零九年莫莱-明托改革设分开选举。甘地以非暴力不合作与食盐长征把运动带进乡村。", "en": "Competitive examinations and English schooling produce lawyers, editors and teachers; the Congress is founded in 1885, the Muslim League in 1906, and the Morley-Minto reforms of 1909 create separate electorates. Gandhi carries the movement into the villages with non-cooperation and the salt march." },
+      { "h": "终结", "h_en": "Dissolution", "zh": "一九四二年退出印度运动后谈判重启，一九四七年蒙巴顿方案分治，两国立而人心未定。土邦归并、克什米尔之争与宪法的写成，都在此后三年之内。", "en": "After Quit India in 1942 negotiation resumes, and in 1947 the Mountbatten plan partitions the land; two states are born while loyalties are unsettled. The accession of the princely states, the quarrel over Kashmir and the writing of a constitution all fall within the next three years." }
+    ]
+  }
+}

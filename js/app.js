@@ -27,6 +27,7 @@
   let ROUTES = [];              // 驿路志
   let REVOLTS = [];             // 民变志
   let CHINAERA = {};            // 同期唐土
+  let ESSAY = {};               // 断代史论（分段长文）
   let PORTS = [];               // 海港志
   let BATTLES = [];             // 战役志
   let TEMPLES = [];             // 寺塔志
@@ -436,7 +437,7 @@
     buildTimelineStatic();
     applyLang();
     const [stages, land, regions, rivers, figures, gene, paleo, sites, landFar,
-      persons, gaz, polnotes, quotes, evExtra, pBio, world, passes, poems, rtrack, chin, ports, btl, tmpl, frts, rpoem, rts, rvt, pTrack] = await Promise.all([
+      persons, gaz, polnotes, quotes, evExtra, pBio, world, passes, poems, rtrack, chin, ports, btl, tmpl, frts, rpoem, rts, rvt, pTrack, essay] = await Promise.all([
       fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
       fetch("data/land.json?b=" + BUILD).then(r => r.json()),
       fetch("data/regions.json?b=" + BUILD).then(r => r.json()).catch(() => null),
@@ -464,7 +465,8 @@
       fetch("data/region-poems.json?b=" + BUILD).then(r => r.json()).catch(() => ({})),
       fetch("data/routes.json?b=" + BUILD).then(r => r.json()).catch(() => []),
       fetch("data/revolts.json?b=" + BUILD).then(r => r.json()).catch(() => []),
-      fetch("data/polity-track.json?b=" + BUILD).then(r => r.json()).catch(() => ({}))
+      fetch("data/polity-track.json?b=" + BUILD).then(r => r.json()).catch(() => ({})),
+      fetch("data/stage-essay.json?b=" + BUILD).then(r => r.json()).catch(() => ({}))
     ]);
     DATA = stages;
     LAND = land;
@@ -483,6 +485,7 @@
     REVOLTS = rvt || [];
     CHINAERA = chin || {};
     POLTRACK = pTrack || {};
+    ESSAY = essay || {};
     PORTS = ports || [];
     BATTLES = btl || [];
     TEMPLES = tmpl || [];
@@ -1601,7 +1604,16 @@
     $("#p-years").textContent = fmtSpan(st.from, st.to);
     const desc = LANG === "en" ? st.desc_en : st.desc_zh;
     const fnote = frame && (LANG === "en" ? (frame.note_en || frame.note) : frame.note);
-    $("#p-desc").innerHTML = (fnote ? `<p class="frame-note">${fnote}</p>` : "") + `<p>${desc}</p>`;
+    const es = ESSAY[st.id];
+    let body;
+    if (es && es.secs && es.secs.length) {
+      body = es.secs.map(sc => `<section class="essay-sec"><h4>${LANG === "en" ? sc.h_en : sc.h}</h4><p>${LANG === "en" ? sc.en : sc.zh}</p></section>`).join("");
+      const tail = LANG === "en" ? es.tail_en : es.tail_zh;
+      if (tail) body += `<p class="essay-tail">${tail}</p>`;
+    } else {
+      body = `<p>${desc}</p>`;
+    }
+    $("#p-desc").innerHTML = (fnote ? `<p class="frame-note">${fnote}</p>` : "") + body;
     const ul = $("#p-events");
     ul.innerHTML = "";
     st.events.slice().sort((a, b) => a.year - b.year).forEach(e => {

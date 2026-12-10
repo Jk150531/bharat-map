@@ -1090,6 +1090,22 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 .world-list li.wd-china span { display: block; font-size: 12.2px; line-height: 1.68; color: #4a3b2c; }
 
 /* —— 帧记（右栏描述首段，随帧更换） —— */
+/* —— 断代史论：分段长文（形势 / 制度与宗教 / 终结） —— */
+#p-desc .essay-sec { margin: 0 0 12px; }
+#p-desc .essay-sec h4 {
+  font-family: var(--serif-stack); font-size: 11px; font-weight: 500;
+  letter-spacing: .26em; color: #8b5a36; margin: 0 0 3px;
+}
+#p-desc .essay-sec h4::before {
+  content: ""; display: inline-block; width: 12px; height: 1px;
+  background: rgba(160,90,50,.55); vertical-align: 3px; margin-right: 7px;
+}
+#p-desc .essay-sec p { margin: 0; }
+#p-desc .essay-tail {
+  font-family: var(--serif-stack); font-size: 12.1px; line-height: 1.9;
+  color: #6d5740; margin: 12px 0 0; padding: 2px 0 2px 10px;
+  border-left: 2px solid rgba(168,64,44,.4);
+}
 #p-desc p.frame-note { font-family: var(--serif-stack); font-size: 12.6px; line-height: 1.85; color: #5b4632; margin: 0 0 9px; padding: 0 0 9px; border-bottom: 1px dotted rgba(150,110,70,.3); }
 
 /* —— 文献段末「读全部」 —— */

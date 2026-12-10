@@ -24,7 +24,7 @@ js = read("js/app.js")
 
 payload = {"stages": json.loads(read("data/stages.json")), "land": json.loads(read("data/land.json")), "snaps": {}}
 for extra in ("regions", "rivers", "figures", "genealogy", "land-far", "paleo", "sites",
-               "persons", "gazetteer", "polity-notes", "quotations", "events-extra", "person-bio", "world", "passes", "poems", "region-tracks", "china-era", "ports", "battles", "temples", "forts", "region-poems", "routes", "revolts", "polity-track"):
+               "persons", "gazetteer", "polity-notes", "quotations", "events-extra", "person-bio", "world", "passes", "poems", "region-tracks", "china-era", "ports", "battles", "temples", "forts", "region-poems", "routes", "revolts", "polity-track", "stage-essay"):
     fp = "data/%s.json" % extra
     if os.path.exists(os.path.join(ROOT, fp)):
         payload[extra] = json.loads(read(fp))
@@ -71,6 +71,7 @@ shim = """
       else if (p === "routes") v = D["routes"];
       else if (p === "revolts") v = D["revolts"];
       else if (p === "polity-track") v = D["polity-track"];
+      else if (p === "stage-essay") v = D["stage-essay"];
       else if (p === "china-era") v = D["china-era"];
       else if (p === "ports") v = D.ports;
       else if (p === "battles") v = D.battles;
