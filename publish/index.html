@@ -266,7 +266,7 @@ ul { list-style: none; }
 .promo-close { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--text-muted); line-height: 1; padding: 2px 4px; }
 @media (max-width: 900px) { .promo-pill { display: none; } }
 #legend {
-  position: absolute; left: 14px; top: 60px; width: 252px; z-index: 11;
+  position: absolute; left: 14px; top: 60px; width: 296px; z-index: 11;
   display: flex; flex-direction: column; max-height: calc(100% - 110px);
   background: rgba(247, 242, 231, .96); border: 1px solid var(--hairline);
   border-radius: var(--corner-radius); box-shadow: var(--card-shadow); overflow: hidden;
@@ -301,7 +301,44 @@ ul { list-style: none; }
 .legend-list li b { font-weight: 400; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-main); }
 .legend-list li em { display: none; }
 .legend-note { padding: 0 12px 10px; font-size: 10.2px; line-height: 1.7; color: var(--text-secondary); }
-#legend.is-collapsed .legend-list, #legend.is-collapsed .legend-note { display: none; }
+#legend.is-collapsed .legend-list, #legend.is-collapsed .legend-note, #legend.is-collapsed .legend-delta { display: none; }
+/* 较上一帧：与江山时序同款的势力增减清单 */
+.legend-delta { margin: 0 12px 10px; padding-top: 8px; border-top: 1px dashed var(--hairline-strong); font-size: 10.2px; line-height: 1.75; color: var(--text-secondary); }
+.legend-delta[hidden] { display: none; }
+.legend-delta .ld-head { display: block; margin-bottom: 2px; color: var(--text-main); letter-spacing: .04em; }
+.legend-delta .ld-head b { color: var(--vermilion); font-weight: 700; margin-right: 5px; }
+.legend-delta .ld-row { display: block; }
+.legend-delta .ld-add { color: #4d6f57; }
+.legend-delta .ld-del { color: #8c5343; }
+.legend-delta .ld-row em { font-style: normal; color: var(--text-muted); }
+
+/* 里程碑气泡：点事件后贴在地图落点上，读得到年份、事由与地点 */
+#milestone-balloon {
+  position: absolute; z-index: 9; width: min(302px, calc(100% - 24px));
+  padding: 10px 13px 11px; background: rgba(250, 245, 235, .97);
+  border: 1px solid var(--hairline-strong); border-radius: 9px;
+  box-shadow: 0 10px 26px rgba(43, 38, 34, .2); color: var(--text-secondary);
+}
+#milestone-balloon.is-hidden { display: none; }
+#milestone-balloon::after {
+  content: ""; position: absolute; left: 19px; bottom: -6px; width: 10px; height: 10px;
+  background: rgba(250, 245, 235, .97); border-right: 1px solid var(--hairline-strong);
+  border-bottom: 1px solid var(--hairline-strong); transform: rotate(45deg);
+}
+#milestone-balloon.is-flip::after { left: auto; right: 19px; }
+#milestone-balloon.is-below::after {
+  top: -6px; bottom: auto; border: 0;
+  border-left: 1px solid var(--hairline-strong); border-top: 1px solid var(--hairline-strong);
+  transform: rotate(45deg);
+}
+#milestone-balloon .mb-close { position: absolute; right: 5px; top: 3px; font-size: 13px; color: var(--text-muted); padding: 2px 5px; line-height: 1; }
+#milestone-balloon .mb-head { display: flex; align-items: baseline; gap: 8px; margin: 0 16px 3px 0; }
+#milestone-balloon .mb-head b { font-family: var(--serif-stack); font-size: 12.6px; color: var(--vermilion); letter-spacing: .05em; }
+#milestone-balloon .mb-head span { font-size: 10px; color: var(--text-muted); }
+#milestone-balloon .mb-text { margin: 0; font-family: var(--serif-stack); font-size: 12.2px; line-height: 1.82; color: var(--text-main); }
+#milestone-balloon .mb-sites { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+#milestone-balloon .mb-chip { font-size: 10px; border: 1px solid var(--hairline); border-radius: 999px; padding: 1px 7px; background: rgba(255, 253, 246, .82); }
+@media (max-width: 900px) { #milestone-balloon { display: none; } .legend-delta { display: none; } }
 #legend.is-collapsed .legend-head { border-bottom: 0; }
 
 /* ---------- 地图右下控件 ---------- */
@@ -636,7 +673,7 @@ html:has(body:not(.doc-page)) { overflow: hidden; }
   #chronicle-pane { padding-top: 18px; }
   #map-search-box { left: 8px; top: 8px; width: calc(100% - 16px); }
   .challenge-card { left: 8px; right: 8px; top: 52px; width: auto; }
-  #legend { left: 8px; top: 50px; width: min(196px, 54vw); max-height: 30vh; }
+  #legend { left: 8px; top: 50px; width: min(214px, 58vw); max-height: 30vh; }
   /* 手机上保留抽稀后的年份刻度：滑动条要能看出量程 */
   .tl-ticks em { font-size: 8.6px; }
   .tl-ticks em.is-major { font-size: 9.2px; }
@@ -1333,7 +1370,10 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
         </div>
         <ul class="legend-list" id="lg-list"></ul>
         <p class="legend-note" id="lg-note"></p>
+        <div class="legend-delta" id="lg-delta" hidden></div>
       </div>
+
+      <div id="milestone-balloon" class="is-hidden" role="dialog" aria-live="polite"></div>
 
       <div id="canvas-br-dock">
         <button id="act-reset-camera" class="canvas-reset-btn" type="button" title="复位视图">
@@ -2749,6 +2789,7 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     updateScaleBar(true);
     renderLegend(snap);
     $("#lg-note").textContent = (LANG === "en" && snap.note_en) ? snap.note_en : (snap.note || "");
+    renderLegendDelta(curFrame);
   }
 
   // 缩放时让字号/圆点保持在屏幕上的稳定大小（0.66 次幂，既收敛又不至于太小）
@@ -2876,6 +2917,91 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
       i.addEventListener("click", () => gotoFrame(f.id));
       box.appendChild(i);
     });
+  }
+
+  /* ---- 较上一帧：新增/退出的势力（对齐江山时序图例卡） ---- */
+  let deltaSeq = 0;
+  async function renderLegendDelta(fid) {
+    const box = $("#lg-delta");
+    if (!box) return;
+    const seq = ++deltaSeq;
+    const ids = flatFrames();
+    const i = ids.indexOf(fid);
+    if (i <= 0) { box.hidden = true; box.innerHTML = ""; return; }
+    const cur = snapCache.get(fid);
+    if (!cur) { box.hidden = true; return; }
+    let prev = null;
+    try { prev = await getSnap(ids[i - 1]); } catch (err) { box.hidden = true; return; }
+    if (seq !== deltaSeq || curFrame !== fid || !prev) return;
+    const prevIds = new Set((prev.polities || []).map(p => p.id));
+    const curIds = new Set((cur.polities || []).map(p => p.id));
+    const nameOf = p => (LANG === "en" ? (p.en || p.zh) : (p.zh || p.en));
+    const added = (cur.polities || []).filter(p => !prevIds.has(p.id));
+    const gone = (prev.polities || []).filter(p => !curIds.has(p.id));
+    const k = v => v.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+    const head = LANG === "en"
+      ? `<span class="ld-head"><b>Since previous</b>${fmtYear(prev.year)} → ${fmtYear(cur.year)}</span>`
+      : `<span class="ld-head"><b>较上一帧</b>${fmtYear(prev.year)} → ${fmtYear(cur.year)}</span>`;
+    let rows = "";
+    if (added.length) rows += `<span class="ld-row ld-add">${LANG === "en" ? "New" : "新增"} ${added.length} · ${added.map(nameOf).join("、")}</span>`;
+    if (gone.length) rows += `<span class="ld-row ld-del">${LANG === "en" ? "Gone" : "退出"} ${gone.length} · ${gone.map(nameOf).join("、")}</span>`;
+    if (!rows) rows = `<span class="ld-row"><em>${LANG === "en" ? "Composition unchanged" : "势力构成未变"}</em></span>`;
+    box.innerHTML = head + rows;
+    box.hidden = false;
+  }
+
+  /* ---- 里程碑气泡：事件落点上方的事件卡（对齐江山时序 event balloon） ---- */
+  let balloonEvt = null;
+  function viewboxToScreen(x, y) {
+    const svg = $("#atlas"), wrap = $("#svg-stage-wrap");
+    if (!svg || !wrap) return null;
+    const m = svg.getScreenCTM();
+    if (!m) return null;
+    const pt = svg.createSVGPoint();
+    pt.x = x; pt.y = y;
+    const q = pt.matrixTransform(m);
+    const r = wrap.getBoundingClientRect();
+    return { x: q.x - r.left, y: q.y - r.top };
+  }
+  function positionEventBalloon() {
+    const el = $("#milestone-balloon");
+    if (!el || !balloonEvt || el.classList.contains("is-hidden")) return;
+    const wrap = $("#svg-stage-wrap");
+    if (!wrap) return;
+    const p = viewboxToScreen(proj.x(balloonEvt.lon), proj.y(balloonEvt.lat));
+    if (!p) return;
+    const bw = el.offsetWidth, bh = el.offsetHeight;
+    const W = wrap.clientWidth, H = wrap.clientHeight;
+    const flip = p.x > W * 0.64;
+    const anchorX = flip ? (p.x - bw + 21) : (p.x - 21);
+    let left = Math.max(10, Math.min(W - bw - 10, anchorX));
+    let top = p.y - bh - 34;
+    const below = top < 8;
+    if (below) top = p.y + 30;
+    if (top + bh > H - 8) top = Math.max(8, H - bh - 8);
+    el.style.left = left + "px";
+    el.style.top = top + "px";
+    el.classList.toggle("is-below", below);
+    el.classList.toggle("is-flip", flip);
+  }
+  function showEventBalloon(e) {
+    const el = $("#milestone-balloon");
+    if (!el || !e || window.innerWidth <= 900) return;
+    balloonEvt = e;
+    const text = (LANG === "en" && e.text_en) ? e.text_en : e.text;
+    const site = (LANG === "en" && e.site_en) ? e.site_en : e.site;
+    const region = (LANG === "en" && e.region_en) ? e.region_en : e.region;
+    el.innerHTML = `<button class="mb-close" type="button" aria-label="${LANG === "en" ? "Close" : "关闭"}">✕</button>
+      <div class="mb-head"><b>${fmtYear(e.year)}</b><span>${site || ""}</span></div>
+      <p class="mb-text">${text}</p>
+      <div class="mb-sites">${site ? `<span class="mb-chip">${LANG === "en" ? "Site" : "地"} · ${site}</span>` : ""}${region ? `<span class="mb-chip">${region}</span>` : ""}</div>`;
+    el.classList.remove("is-hidden");
+    positionEventBalloon();
+  }
+  function hideEventBalloon() {
+    balloonEvt = null;
+    const el = $("#milestone-balloon");
+    if (el) { el.classList.add("is-hidden"); el.innerHTML = ""; }
   }
 
   function renderLegendNote(snap) {
@@ -3011,6 +3137,7 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
         document.querySelectorAll("#p-events li").forEach(x => x.classList.remove("is-now"));
         li.classList.add("is-now");
         focusSite(e);
+        showEventBalloon(e);
         // 若事件落在本断代其它帧，跳到该帧
         const target = frameForYear(e.year);
         if (target.stage.id === st.id && target.frame.id !== curFrame) gotoFrame(target.frame.id);
@@ -3026,11 +3153,23 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
       });
       (pick || ul.querySelector("li"))?.classList.add("is-now");
     }
+    // 当前事件（含年份正好落在本帧的）挂到地图上，与江山时序的事件气泡同构
+    const nowLi = ul.querySelector("li.is-now");
+    const nowEvt = nowLi ? st.events.find(x => String(x.year) === nowLi.dataset.y) : null;
+    if (nowEvt) showEventBalloon(nowEvt); else hideEventBalloon();
     renderFigures(st);
     renderQuotes(st);
     renderWorld(st);
     $("#p-src").textContent = T[LANG].src;
   }
+
+  const mbEl = $("#milestone-balloon");
+  if (mbEl) {
+    mbEl.addEventListener("pointerdown", ev => ev.stopPropagation());
+    mbEl.addEventListener("wheel", ev => ev.stopPropagation(), { passive: true });
+    mbEl.addEventListener("click", ev => { if (ev.target.closest(".mb-close")) hideEventBalloon(); });
+  }
+  window.addEventListener("resize", () => positionEventBalloon());
 
   /* ---------------- 舆图寻址小测 ---------------- */
   const QUIZ_N = 8;
@@ -4387,6 +4526,7 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
       : `translate(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px) scale(${transform.k.toFixed(3)})`;
     applyLabelScale(false);
     updateScaleBar(false);
+    positionEventBalloon();
     if (typeof syncViewUrl === "function") syncViewUrl();
     if (labelDensity) {
       const dens = transform.k >= 2.6 ? 3 : transform.k >= 1.6 ? 2 : 1;

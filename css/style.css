@@ -252,7 +252,7 @@ ul { list-style: none; }
 .promo-close { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--text-muted); line-height: 1; padding: 2px 4px; }
 @media (max-width: 900px) { .promo-pill { display: none; } }
 #legend {
-  position: absolute; left: 14px; top: 60px; width: 252px; z-index: 11;
+  position: absolute; left: 14px; top: 60px; width: 296px; z-index: 11;
   display: flex; flex-direction: column; max-height: calc(100% - 110px);
   background: rgba(247, 242, 231, .96); border: 1px solid var(--hairline);
   border-radius: var(--corner-radius); box-shadow: var(--card-shadow); overflow: hidden;
@@ -287,7 +287,44 @@ ul { list-style: none; }
 .legend-list li b { font-weight: 400; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-main); }
 .legend-list li em { display: none; }
 .legend-note { padding: 0 12px 10px; font-size: 10.2px; line-height: 1.7; color: var(--text-secondary); }
-#legend.is-collapsed .legend-list, #legend.is-collapsed .legend-note { display: none; }
+#legend.is-collapsed .legend-list, #legend.is-collapsed .legend-note, #legend.is-collapsed .legend-delta { display: none; }
+/* 较上一帧：与江山时序同款的势力增减清单 */
+.legend-delta { margin: 0 12px 10px; padding-top: 8px; border-top: 1px dashed var(--hairline-strong); font-size: 10.2px; line-height: 1.75; color: var(--text-secondary); }
+.legend-delta[hidden] { display: none; }
+.legend-delta .ld-head { display: block; margin-bottom: 2px; color: var(--text-main); letter-spacing: .04em; }
+.legend-delta .ld-head b { color: var(--vermilion); font-weight: 700; margin-right: 5px; }
+.legend-delta .ld-row { display: block; }
+.legend-delta .ld-add { color: #4d6f57; }
+.legend-delta .ld-del { color: #8c5343; }
+.legend-delta .ld-row em { font-style: normal; color: var(--text-muted); }
+
+/* 里程碑气泡：点事件后贴在地图落点上，读得到年份、事由与地点 */
+#milestone-balloon {
+  position: absolute; z-index: 9; width: min(302px, calc(100% - 24px));
+  padding: 10px 13px 11px; background: rgba(250, 245, 235, .97);
+  border: 1px solid var(--hairline-strong); border-radius: 9px;
+  box-shadow: 0 10px 26px rgba(43, 38, 34, .2); color: var(--text-secondary);
+}
+#milestone-balloon.is-hidden { display: none; }
+#milestone-balloon::after {
+  content: ""; position: absolute; left: 19px; bottom: -6px; width: 10px; height: 10px;
+  background: rgba(250, 245, 235, .97); border-right: 1px solid var(--hairline-strong);
+  border-bottom: 1px solid var(--hairline-strong); transform: rotate(45deg);
+}
+#milestone-balloon.is-flip::after { left: auto; right: 19px; }
+#milestone-balloon.is-below::after {
+  top: -6px; bottom: auto; border: 0;
+  border-left: 1px solid var(--hairline-strong); border-top: 1px solid var(--hairline-strong);
+  transform: rotate(45deg);
+}
+#milestone-balloon .mb-close { position: absolute; right: 5px; top: 3px; font-size: 13px; color: var(--text-muted); padding: 2px 5px; line-height: 1; }
+#milestone-balloon .mb-head { display: flex; align-items: baseline; gap: 8px; margin: 0 16px 3px 0; }
+#milestone-balloon .mb-head b { font-family: var(--serif-stack); font-size: 12.6px; color: var(--vermilion); letter-spacing: .05em; }
+#milestone-balloon .mb-head span { font-size: 10px; color: var(--text-muted); }
+#milestone-balloon .mb-text { margin: 0; font-family: var(--serif-stack); font-size: 12.2px; line-height: 1.82; color: var(--text-main); }
+#milestone-balloon .mb-sites { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+#milestone-balloon .mb-chip { font-size: 10px; border: 1px solid var(--hairline); border-radius: 999px; padding: 1px 7px; background: rgba(255, 253, 246, .82); }
+@media (max-width: 900px) { #milestone-balloon { display: none; } .legend-delta { display: none; } }
 #legend.is-collapsed .legend-head { border-bottom: 0; }
 
 /* ---------- 地图右下控件 ---------- */
@@ -622,7 +659,7 @@ html:has(body:not(.doc-page)) { overflow: hidden; }
   #chronicle-pane { padding-top: 18px; }
   #map-search-box { left: 8px; top: 8px; width: calc(100% - 16px); }
   .challenge-card { left: 8px; right: 8px; top: 52px; width: auto; }
-  #legend { left: 8px; top: 50px; width: min(196px, 54vw); max-height: 30vh; }
+  #legend { left: 8px; top: 50px; width: min(214px, 58vw); max-height: 30vh; }
   /* 手机上保留抽稀后的年份刻度：滑动条要能看出量程 */
   .tl-ticks em { font-size: 8.6px; }
   .tl-ticks em.is-major { font-size: 9.2px; }

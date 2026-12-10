@@ -1241,6 +1241,7 @@
     updateScaleBar(true);
     renderLegend(snap);
     $("#lg-note").textContent = (LANG === "en" && snap.note_en) ? snap.note_en : (snap.note || "");
+    renderLegendDelta(curFrame);
   }
 
   // 缩放时让字号/圆点保持在屏幕上的稳定大小（0.66 次幂，既收敛又不至于太小）
@@ -1368,6 +1369,91 @@
       i.addEventListener("click", () => gotoFrame(f.id));
       box.appendChild(i);
     });
+  }
+
+  /* ---- 较上一帧：新增/退出的势力（对齐江山时序图例卡） ---- */
+  let deltaSeq = 0;
+  async function renderLegendDelta(fid) {
+    const box = $("#lg-delta");
+    if (!box) return;
+    const seq = ++deltaSeq;
+    const ids = flatFrames();
+    const i = ids.indexOf(fid);
+    if (i <= 0) { box.hidden = true; box.innerHTML = ""; return; }
+    const cur = snapCache.get(fid);
+    if (!cur) { box.hidden = true; return; }
+    let prev = null;
+    try { prev = await getSnap(ids[i - 1]); } catch (err) { box.hidden = true; return; }
+    if (seq !== deltaSeq || curFrame !== fid || !prev) return;
+    const prevIds = new Set((prev.polities || []).map(p => p.id));
+    const curIds = new Set((cur.polities || []).map(p => p.id));
+    const nameOf = p => (LANG === "en" ? (p.en || p.zh) : (p.zh || p.en));
+    const added = (cur.polities || []).filter(p => !prevIds.has(p.id));
+    const gone = (prev.polities || []).filter(p => !curIds.has(p.id));
+    const k = v => v.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+    const head = LANG === "en"
+      ? `<span class="ld-head"><b>Since previous</b>${fmtYear(prev.year)} → ${fmtYear(cur.year)}</span>`
+      : `<span class="ld-head"><b>较上一帧</b>${fmtYear(prev.year)} → ${fmtYear(cur.year)}</span>`;
+    let rows = "";
+    if (added.length) rows += `<span class="ld-row ld-add">${LANG === "en" ? "New" : "新增"} ${added.length} · ${added.map(nameOf).join("、")}</span>`;
+    if (gone.length) rows += `<span class="ld-row ld-del">${LANG === "en" ? "Gone" : "退出"} ${gone.length} · ${gone.map(nameOf).join("、")}</span>`;
+    if (!rows) rows = `<span class="ld-row"><em>${LANG === "en" ? "Composition unchanged" : "势力构成未变"}</em></span>`;
+    box.innerHTML = head + rows;
+    box.hidden = false;
+  }
+
+  /* ---- 里程碑气泡：事件落点上方的事件卡（对齐江山时序 event balloon） ---- */
+  let balloonEvt = null;
+  function viewboxToScreen(x, y) {
+    const svg = $("#atlas"), wrap = $("#svg-stage-wrap");
+    if (!svg || !wrap) return null;
+    const m = svg.getScreenCTM();
+    if (!m) return null;
+    const pt = svg.createSVGPoint();
+    pt.x = x; pt.y = y;
+    const q = pt.matrixTransform(m);
+    const r = wrap.getBoundingClientRect();
+    return { x: q.x - r.left, y: q.y - r.top };
+  }
+  function positionEventBalloon() {
+    const el = $("#milestone-balloon");
+    if (!el || !balloonEvt || el.classList.contains("is-hidden")) return;
+    const wrap = $("#svg-stage-wrap");
+    if (!wrap) return;
+    const p = viewboxToScreen(proj.x(balloonEvt.lon), proj.y(balloonEvt.lat));
+    if (!p) return;
+    const bw = el.offsetWidth, bh = el.offsetHeight;
+    const W = wrap.clientWidth, H = wrap.clientHeight;
+    const flip = p.x > W * 0.64;
+    const anchorX = flip ? (p.x - bw + 21) : (p.x - 21);
+    let left = Math.max(10, Math.min(W - bw - 10, anchorX));
+    let top = p.y - bh - 34;
+    const below = top < 8;
+    if (below) top = p.y + 30;
+    if (top + bh > H - 8) top = Math.max(8, H - bh - 8);
+    el.style.left = left + "px";
+    el.style.top = top + "px";
+    el.classList.toggle("is-below", below);
+    el.classList.toggle("is-flip", flip);
+  }
+  function showEventBalloon(e) {
+    const el = $("#milestone-balloon");
+    if (!el || !e || window.innerWidth <= 900) return;
+    balloonEvt = e;
+    const text = (LANG === "en" && e.text_en) ? e.text_en : e.text;
+    const site = (LANG === "en" && e.site_en) ? e.site_en : e.site;
+    const region = (LANG === "en" && e.region_en) ? e.region_en : e.region;
+    el.innerHTML = `<button class="mb-close" type="button" aria-label="${LANG === "en" ? "Close" : "关闭"}">✕</button>
+      <div class="mb-head"><b>${fmtYear(e.year)}</b><span>${site || ""}</span></div>
+      <p class="mb-text">${text}</p>
+      <div class="mb-sites">${site ? `<span class="mb-chip">${LANG === "en" ? "Site" : "地"} · ${site}</span>` : ""}${region ? `<span class="mb-chip">${region}</span>` : ""}</div>`;
+    el.classList.remove("is-hidden");
+    positionEventBalloon();
+  }
+  function hideEventBalloon() {
+    balloonEvt = null;
+    const el = $("#milestone-balloon");
+    if (el) { el.classList.add("is-hidden"); el.innerHTML = ""; }
   }
 
   function renderLegendNote(snap) {
@@ -1503,6 +1589,7 @@
         document.querySelectorAll("#p-events li").forEach(x => x.classList.remove("is-now"));
         li.classList.add("is-now");
         focusSite(e);
+        showEventBalloon(e);
         // 若事件落在本断代其它帧，跳到该帧
         const target = frameForYear(e.year);
         if (target.stage.id === st.id && target.frame.id !== curFrame) gotoFrame(target.frame.id);
@@ -1518,11 +1605,23 @@
       });
       (pick || ul.querySelector("li"))?.classList.add("is-now");
     }
+    // 当前事件（含年份正好落在本帧的）挂到地图上，与江山时序的事件气泡同构
+    const nowLi = ul.querySelector("li.is-now");
+    const nowEvt = nowLi ? st.events.find(x => String(x.year) === nowLi.dataset.y) : null;
+    if (nowEvt) showEventBalloon(nowEvt); else hideEventBalloon();
     renderFigures(st);
     renderQuotes(st);
     renderWorld(st);
     $("#p-src").textContent = T[LANG].src;
   }
+
+  const mbEl = $("#milestone-balloon");
+  if (mbEl) {
+    mbEl.addEventListener("pointerdown", ev => ev.stopPropagation());
+    mbEl.addEventListener("wheel", ev => ev.stopPropagation(), { passive: true });
+    mbEl.addEventListener("click", ev => { if (ev.target.closest(".mb-close")) hideEventBalloon(); });
+  }
+  window.addEventListener("resize", () => positionEventBalloon());
 
   /* ---------------- 舆图寻址小测 ---------------- */
   const QUIZ_N = 8;
@@ -2879,6 +2978,7 @@
       : `translate(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px) scale(${transform.k.toFixed(3)})`;
     applyLabelScale(false);
     updateScaleBar(false);
+    positionEventBalloon();
     if (typeof syncViewUrl === "function") syncViewUrl();
     if (labelDensity) {
       const dens = transform.k >= 2.6 ? 3 : transform.k >= 1.6 ? 2 : 1;
