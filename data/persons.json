@@ -3786,22 +3786,6 @@
 "site": "建志补罗"
 },
 {
-"s": "harsha",
-"zh": "摩亨德拉瓦尔曼一世",
-"en": "Mahendravarman I",
-"y": [
-600,
-630
-],
-"role": "帕拉瓦王",
-"note": "自耆那教改宗湿婆，凿岩为庙，不施砖石，开南印岩凿建筑之先；《笑剧》一剧亦出其手。",
-"note_en": "Converted from Jainism to Shiva, cut temples straight into rock, and wrote a satirical play of his own.",
-"alias": [
-"Mahendravarman"
-],
-"site": "建志补罗"
-},
-{
 "s": "chola",
 "zh": "贾塔瓦尔曼·孙达拉·潘地亚",
 "en": "Jatavarman Sundara Pandya",
@@ -4076,7 +4060,7 @@
 {
 "s": "tripartite",
 "zh": "乌达亚纳",
-"en": "Udayana",
+"en": "Udayana (philosopher)",
 "y": [
 975,
 1025
@@ -4579,20 +4563,6 @@
 },
 {
 "s": "maratha",
-"zh": "巴吉·拉奥二世",
-"en": "Balaji Baji Rao",
-"y": [
-1720,
-1761
-],
-"role": "帕什瓦",
-"note": "继父为帕什瓦，北进至阿托克，帕尼帕特一败，马拉塔之势由盛转衰。",
-"note_en": "He took the Marathas to Attock; Panipat broke the confederacy's ascent.",
-"alias": [],
-"site": "浦那"
-},
-{
-"s": "maratha",
 "zh": "亚什万特·拉奥·霍尔卡",
 "en": "Yashwant Rao Holkar",
 "y": [
@@ -4803,34 +4773,6 @@
 },
 {
 "s": "mahajanapada",
-"zh": "富兰那·迦叶",
-"en": "Purana Kassapa",
-"y": [
--550,
--480
-],
-"role": "沙门",
-"note": "主「无作无报」，谓杀与施同无果报，为六师中最否定业说者。",
-"note_en": "He denied action and its fruit alike, the most thorough of the six teachers in rejecting karma.",
-"alias": [],
-"site": "王舍城"
-},
-{
-"s": "mahajanapada",
-"zh": "波斯匿王",
-"en": "Prasenajit",
-"y": [
--560,
--480
-],
-"role": "国王",
-"note": "憍萨罗之王，都舍卫城，并迦尸，为佛之大护法，祇园精舍即其所施。",
-"note_en": "King of Koshala at Shravasti, he took Kashi and gave the Jetavana to the Buddha.",
-"alias": [],
-"site": "舍卫城"
-},
-{
-"s": "mahajanapada",
 "zh": "优陀延王",
 "en": "Udayana",
 "y": [
@@ -4900,20 +4842,6 @@
 "site": "华氏城"
 },
 {
-"s": "mahajanapada",
-"zh": "妙闻",
-"en": "Sushruta",
-"y": [
--600,
--500
-],
-"role": "医家",
-"note": "《妙闻集》记三百余种手术与百余器械，鼻成形术与白内障摘除为其绝技。",
-"note_en": "The Sushruta Samhita lists three hundred operations and a hundred instruments, with rhinoplasty and cataract surgery.",
-"alias": [],
-"site": "波罗奈"
-},
-{
 "s": "kushan",
 "zh": "遮罗迦",
 "en": "Charaka",
@@ -4926,20 +4854,6 @@
 "note_en": "His compendium is the classic of Indian medicine, with the three humours and eight diagnoses, later translated in Baghdad.",
 "alias": [],
 "site": "布路沙布逻"
-},
-{
-"s": "gupta",
-"zh": "阿摩罗·辛哈",
-"en": "Amarasimha",
-"y": [
-500,
-550
-],
-"role": "词典家",
-"note": "编《阿摩罗词典》以诗体分门释词，为梵语最通行之辞典，注家累世不绝。",
-"note_en": "His versified thesaurus, arranged by topic, became the standard Sanskrit dictionary.",
-"alias": [],
-"site": "华氏城"
 },
 {
 "s": "chola",
@@ -5040,20 +4954,6 @@
 "site": "弥萨罗"
 },
 {
-"s": "maurya",
-"zh": "僧伽密多",
-"en": "Sanghamitta",
-"y": [
--280,
--230
-],
-"role": "比丘尼",
-"note": "阿育王之女，携菩提树苗渡海至阿努拉德普勒，立比丘尼僧团，为南传佛教之始。",
-"note_en": "Ashoka's daughter carried a Bodhi sapling to Anuradhapura and founded the order of nuns there.",
-"alias": [],
-"site": "阿努拉德普勒"
-},
-{
 "s": "sultanate",
 "zh": "吉亚斯丁·巴尔班",
 "en": "Ghiyas ud din Balban",
@@ -5069,20 +4969,6 @@
 },
 {
 "s": "sultanate",
-"zh": "穆罕默德·宾·图格鲁克",
-"en": "Muhammad bin Tughluq",
-"y": [
-1290,
-1351
-],
-"role": "苏丹",
-"note": "迁都德瓦吉里、铸代用币、征「哈拉吉」于德干，诸事多败，伊本·白图泰记其廷。",
-"note_en": "He moved the capital to Daulatabad, issued token coinage and taxed the Deccan; Ibn Battuta saw his court.",
-"alias": [],
-"site": "德里"
-},
-{
-"s": "sultanate",
 "zh": "阿米尔·哈桑·阿拉·西吉兹",
 "en": "Amir Hasan Sijzi",
 "y": [
@@ -5090,38 +4976,10 @@
 1337
 ],
 "role": "诗人",
-"note": "尼扎姆丁·奥利亚之友，以「马斯纳维」写德干风物与苏菲之爱，为德里诗坛之双璧。",
+"note": "尼扎穆丁·奥利亚之友，以「马斯纳维」写德干风物与苏菲之爱，为德里诗坛之双璧。",
 "note_en": "Friend of Nizamuddin Auliya, his mathnawis on the Deccan and Sufi love stand beside Khusrau.",
 "alias": [],
 "site": "德里"
-},
-{
-"s": "sultanate",
-"zh": "尼扎姆丁·奥利亚",
-"en": "Nizamuddin Auliya",
-"y": [
-1238,
-1325
-],
-"role": "苏菲",
-"note": "奇什蒂派长老，居德里伽里之庐，拒入宫廷，其门下有胡斯劳与基尔吉诸人。",
-"note_en": "A Chishti shaikh at Ghiyaspur who refused the court, with Khusrau and princes among his disciples.",
-"alias": [],
-"site": "德里"
-},
-{
-"s": "mughal",
-"zh": "阿布勒·法兹勒",
-"en": "Abul Fazl",
-"y": [
-1551,
-1602
-],
-"role": "史臣",
-"note": "撰《阿克巴本纪》与《阿克巴则例》，立「神圣信仰」之说，为帝国制与税制之总汇。",
-"note_en": "He wrote the Akbarnama and Ain-i Akbari, the digest of the empire's rule and revenue.",
-"alias": [],
-"site": "阿格拉"
 },
 {
 "s": "mughal",
@@ -5136,20 +4994,6 @@
 "note_en": "Aurangzeb's daughter wrote Sufi verse in Persian and Urdu as Makhfi and never married.",
 "alias": [],
 "site": "德里"
-},
-{
-"s": "sultanate",
-"zh": "杜尔西达斯",
-"en": "Tulsidas",
-"y": [
-1532,
-1623
-],
-"role": "诗人",
-"note": "以印地语「罗摩功行录」重写罗摩故事，为北印最流行之书，庙会与家常皆诵之。",
-"note_en": "His Ramcharitmanas in Hindi retold Rama's deeds and became the most recited book of the north.",
-"alias": [],
-"site": "波罗奈"
 },
 {
 "s": "sultanate",
@@ -5234,20 +5078,6 @@
 "note_en": "A servant in Namdev's house, her abhangs on work and love are the earliest woman's voice of the sect.",
 "alias": [],
 "site": "浦那"
-},
-{
-"s": "raj",
-"zh": "班基姆·钱德拉·查特吉",
-"en": "Bankim Chandra Chatterjee",
-"y": [
-1838,
-1894
-],
-"role": "小说家",
-"note": "以《阿难陀寺院》写「僧兵」抗英，其《母亲颂》后为国民之歌，为孟加拉小说之祖。",
-"note_en": "His novel of armed monks against the Company gave the song Bande Mataram its words.",
-"alias": [],
-"site": "加尔各答"
 },
 {
 "s": "raj",
@@ -5358,20 +5188,6 @@
 "role": "苏菲",
 "note": "奇什蒂派长老，居法塔赫布尔之洞，预言阿克巴得子，其子即贾汉吉尔，以陵傍其庐。",
 "note_en": "A Chishti shaikh whose prophecy of an heir led Akbar to name the prince after him and build Fatehpur Sikri.",
-"alias": [],
-"site": "阿格拉"
-},
-{
-"s": "mughal",
-"zh": "努尔·贾汉",
-"en": "Nur Jahan",
-"y": [
-1577,
-1645
-],
-"role": "皇后",
-"note": "贾汉吉尔之皇后，掌印与敕令，行丝与香料之贸，善诗与园艺，为帝国实权者。",
-"note_en": "Jahangir's queen held the seal and the decrees, ran the indigo and spice trade, and wrote verse.",
 "alias": [],
 "site": "阿格拉"
 },
@@ -5488,20 +5304,6 @@
 "site": "迦尔哈通"
 },
 {
-"s": "mughal",
-"zh": "鲁德拉·辛哈",
-"en": "Rudra Singha",
-"y": [
-1670,
-1714
-],
-"role": "阿豪姆王",
-"note": "阿豪姆王，与莫卧儿战于萨拉伊加特，其水军以窄河破大舰。",
-"note_en": "His fleet beat the Mughal flotilla in the narrows at Saraighat.",
-"alias": [],
-"site": "迦尔哈通"
-},
-{
 "s": "maratha",
 "zh": "特格·巴哈杜尔",
 "en": "Tegh Bahadur",
@@ -5584,20 +5386,6 @@
 "note_en": "The ruler of Travancore composed hundreds of kritis in Malayalam and Tamil, and knew Sanskrit and English.",
 "alias": [],
 "site": "特里凡得琅"
-},
-{
-"s": "raj",
-"zh": "拉尼·拉克什米拜",
-"en": "Rani Lakshmibai",
-"y": [
-1828,
-1858
-],
-"role": "女王",
-"note": "占西女王，1857 年起义之象征，亲率骑兵战于瓜利尔，死于阵。",
-"note_en": "The queen of Jhansi, a symbol of 1857, rode with her cavalry at Gwalior and died in the field.",
-"alias": [],
-"site": "勒克瑙"
 },
 {
 "s": "raj",
@@ -5766,20 +5554,6 @@
 "note_en": "Her Urdu novel River of Fire spans two thousand years in crossing time.",
 "alias": [],
 "site": "德里"
-},
-{
-"s": "mughal",
-"zh": "沙·贾汉",
-"en": "Shah Jahan",
-"y": [
-1592,
-1666
-],
-"role": "皇帝",
-"note": "建泰姬陵、德里红堡与贾玛寺，行「黄金时代」之号，后为子所囚于阿格拉堡。",
-"note_en": "He built the Taj, the Red Fort and the Jama Masjid, and was imprisoned by his son at Agra.",
-"alias": [],
-"site": "阿格拉"
 },
 {
 "s": "sultanate",
@@ -6117,21 +5891,6 @@
 "role": "民",
 "note": "第十三岩敕自记：十五万人被掳，十万人战死；俘者徙边、垦地、入工，敕中称之曰「不幸者」。",
 "note_en": "The Thirteenth Rock Edict records 150,000 deported and 100,000 dead; the captives were moved to frontiers, to clear land and work, and the edict calls them the unfortunate.",
-"alias": [],
-"site": "羯陵伽",
-"anon": false
-},
-{
-"s": "shunga",
-"zh": "迦罗毗拉",
-"en": "Kharavela",
-"y": [
--200,
--160
-],
-"role": "王",
-"note": "摩诃灭剌王，都西苏帕尔加尔；《哈提贡帕》铭自述十五岁习射、二十四岁即位，北征至摩揭陀。",
-"note_en": "Mahameghavahana king at Sisupalgarh; the Hathigumpha inscription has him learn archery at fifteen, take the throne at twenty-four and raid as far as Magadha.",
 "alias": [],
 "site": "羯陵伽",
 "anon": false
@@ -6479,6 +6238,471 @@
 "note_en": "The village accountant kept the land register, the water book and the assessment; the figures were cut on temple walls and can still be read.",
 "alias": [],
 "site": "坦贾武尔",
+"anon": false
+},
+{
+"s": "sindhu",
+"zh": "摩亨佐达罗司浴者",
+"en": "Bath keeper of Mohenjo-daro",
+"y": [
+-2600,
+-1900
+],
+"role": "职役",
+"note": "守大浴池之水与阶，晨昏各放水一次；池底沥青，四壁砖砌，无神像。",
+"note_en": "Kept the water and the steps of the Great Bath, flooding it twice a day; bitumen floor, brick walls, no image of any god.",
+"alias": [],
+"site": "摩亨佐达罗",
+"anon": true
+},
+{
+"s": "sindhu",
+"zh": "哈拉帕陶轮匠",
+"en": "Potter of Harappa",
+"y": [
+-2600,
+-2000
+],
+"role": "匠",
+"note": "以快轮制红陶，绘黑彩鱼纹与十字；同一纹样行于千余里，尺寸如一。",
+"note_en": "Threw red ware on the fast wheel, painted black fish and crosses; one pattern ran a thousand miles at one gauge.",
+"alias": [],
+"site": "哈拉帕",
+"anon": true
+},
+{
+"s": "sindhu",
+"zh": "洛塔尔船工",
+"en": "Boatman of Lothal",
+"y": [
+-2400,
+-1900
+],
+"role": "舟子",
+"note": "以苇与木扎筏，候潮出入；船坞有闸，退潮可修船。",
+"note_en": "Bound rafts of reed and timber, riding the tide; the dock had a gate, and boats were careened at low water.",
+"alias": [],
+"site": "洛塔尔",
+"anon": true
+},
+{
+"s": "sindhu",
+"zh": "卡利班甘祭火僧",
+"en": "Fire priest of Kalibangan",
+"y": [
+-2900,
+-2400
+],
+"role": "祭司",
+"note": "于高台七火坛举火，坛旁有兽骨与珠；火向南，祭者北面。",
+"note_en": "Raised fire on seven altars of the high mound, bones and beads beside them; fire to the south, the priest facing north.",
+"alias": [],
+"site": "卡利班甘",
+"anon": true
+},
+{
+"s": "sindhu",
+"zh": "多拉维拉蓄水官",
+"en": "Water officer of Dholavira",
+"y": [
+-2600,
+-2000
+],
+"role": "职役",
+"note": "掌三座水库之闸，分水与城；旱年先给饮，后给灌。",
+"note_en": "Kept the sluices of three reservoirs and divided water within the city; in drought, drinking first, irrigation after.",
+"alias": [],
+"site": "多拉维拉",
+"anon": true
+},
+{
+"s": "vedic",
+"zh": "迈特雷伊",
+"en": "Maitreyi",
+"y": [
+-800,
+-750
+],
+"role": "哲人",
+"note": "耶若婆佉之妻，问「财富可否致不死」，遂受「自我」之教。",
+"note_en": "Yajnavalkya's wife, who asked whether wealth could bring immortality, and was taught of the self instead.",
+"alias": [],
+"site": "弥提罗",
+"anon": false
+},
+{
+"s": "vedic",
+"zh": "苏摩榨者",
+"en": "Soma presser",
+"y": [
+-1300,
+-1000
+],
+"role": "祭司",
+"note": "以石压苏摩茎，汁入木槽，滤以羊毛；三榨之汁分供三时。",
+"note_en": "Pressed the soma stalks with stones, strained the juice through wool; three pressings for three hours of the rite.",
+"alias": [],
+"site": "俱卢之野",
+"anon": true
+},
+{
+"s": "vedic",
+"zh": "战车匠",
+"en": "Chariot maker",
+"y": [
+-1100,
+-900
+],
+"role": "匠",
+"note": "以木为辕，以皮为带，轮辐十二；车轻则疾，重则稳，二者不可兼。",
+"note_en": "Timber for the pole, hide for the lashings, twelve spokes to the wheel; light runs fast, heavy runs true, and neither is both.",
+"alias": [],
+"site": "俱卢",
+"anon": true
+},
+{
+"s": "vedic",
+"zh": "林中苦行者",
+"en": "Forest ascetic",
+"y": [
+-900,
+-700
+],
+"role": "苦行者",
+"note": "居林缘，以树皮为衣，日食一握；不为咒术，只观呼吸出入。",
+"note_en": "Lived at the forest's edge in bark cloth, a handful of food a day; no spells, only watching the breath go out and in.",
+"alias": [],
+"site": "俱卢之野",
+"anon": true
+},
+{
+"s": "mahajanapada",
+"zh": "摩揭陀税吏",
+"en": "Tax collector of Magadha",
+"y": [
+-500,
+-400
+],
+"role": "吏",
+"note": "按村籍征六分之一，谷、布、盐各有则；不足则记，不即夺。",
+"note_en": "Collected a sixth by village register, with rules for grain, cloth and salt; shortfalls were entered, not seized at once.",
+"alias": [],
+"site": "王舍城",
+"anon": true
+},
+{
+"s": "mahajanapada",
+"zh": "王舍城石匠",
+"en": "Mason of Rajagir",
+"y": [
+-500,
+-400
+],
+"role": "匠",
+"note": "凿山为室，以铁楔裂石；五山之城，墙皆石垒，不施灰。",
+"note_en": "Cut chambers into the rock, splitting stone with iron wedges; the city of five hills walled in dry stone without mortar.",
+"alias": [],
+"site": "王舍城",
+"anon": true
+},
+{
+"s": "maurya",
+"zh": "罗刹娑",
+"en": "Rakshasa",
+"y": [
+-330,
+-300
+],
+"role": "大臣",
+"note": "孔雀之臣，传说助旃陀罗笈多夺位；后世梵剧《罗刹娑与指环印》以其名演权谋。",
+"note_en": "Minister of the Mauryas, remembered as the strategist of Chandragupta's rise; a later play makes him the soul of court intrigue.",
+"alias": [],
+"site": "华氏城",
+"anon": false
+},
+{
+"s": "maurya",
+"zh": "戴马科斯",
+"en": "Deimachus",
+"y": [
+-320,
+-280
+],
+"role": "使节",
+"note": "塞琉古遣往华氏城的使节，居数年；所记孔雀之兵与驿路，为希腊世界所知。",
+"note_en": "Seleucid envoy to Pataliputra, resident for years; his notes on Mauryan arms and roads were the Greek world's knowledge of India.",
+"alias": [],
+"site": "华氏城",
+"anon": false
+},
+{
+"s": "maurya",
+"zh": "阿育王石柱匠",
+"en": "Pillar mason of Ashoka",
+"y": [
+-260,
+-240
+],
+"role": "匠",
+"note": "取楚纳尔砂岩，运数百里，凿为柱，磨至镜面；狮头承以倒莲。",
+"note_en": "Quarried Chunar sandstone, hauled it hundreds of miles, cut and polished it to a mirror; a lion set on an inverted lotus.",
+"alias": [],
+"site": "鹿野苑",
+"anon": true
+},
+{
+"s": "maurya",
+"zh": "驿路马夫",
+"en": "Post rider",
+"y": [
+-260,
+-200
+],
+"role": "驿",
+"note": "持符驰驿，日行百余里；换马不换人，雨夜亦行。",
+"note_en": "Carried the token from post to post, a hundred miles a day; changed horses, not riders, and rode through rain.",
+"alias": [],
+"site": "华氏城",
+"anon": true
+},
+{
+"s": "shunga",
+"zh": "桑奇栏楯匠",
+"en": "Rail carver of Sanchi",
+"y": [
+-150,
+-100
+],
+"role": "匠",
+"note": "刻塔门与栏楯，像作平面，不作透视；题记多施主之名，匠名少存。",
+"note_en": "Carved the gateways and railings in flat relief without perspective; the inscriptions name donors far more often than carvers.",
+"alias": [],
+"site": "桑奇",
+"anon": true
+},
+{
+"s": "kushan",
+"zh": "支娄迦谶",
+"en": "Lokaksema",
+"y": [
+147,
+189
+],
+"role": "译经僧",
+"note": "月支人，洛阳译《道行般若》；以「本无」译「空」，汉地般若学自此始。",
+"note_en": "A Kushan who translated the Perfection of Wisdom at Luoyang, rendering emptiness as original non-being; the Chinese study of prajna begins here.",
+"alias": [],
+"site": "白沙瓦",
+"anon": false
+},
+{
+"s": "kushan",
+"zh": "犍陀罗佛像作坊主",
+"en": "Gandhara workshop master",
+"y": [
+100,
+200
+],
+"role": "匠",
+"note": "以灰片岩雕佛像，衣褶如希腊长袍，面容如地中海；订货者多为商队与僧团。",
+"note_en": "Carved the Buddha in grey schist, drapery like a Greek cloak and a Mediterranean face; caravans and monasteries were the clients.",
+"alias": [],
+"site": "塔克西拉",
+"anon": true
+},
+{
+"s": "kushan",
+"zh": "粟特商队头人",
+"en": "Sogdian caravan leader",
+"y": [
+90,
+220
+],
+"role": "商",
+"note": "自撒马尔罕至塔克西拉，驼队运麝香、琉璃与纸；持王符，过境抽税。",
+"note_en": "Ran camels from Samarkand to Taxila with musk, glass and paper; carried the king's token and paid transit dues.",
+"alias": [],
+"site": "塔克西拉",
+"anon": true
+},
+{
+"s": "gupta",
+"zh": "阿旃陀画师",
+"en": "Painter of Ajanta",
+"y": [
+450,
+500
+],
+"role": "匠",
+"note": "于崖壁作壁画，先泥后粉，再以矿物色；人物侧脸，眼神向下，灯下如动。",
+"note_en": "Painted the cliff walls: mud, then lime, then mineral colour; faces in three-quarter view, eyes lowered, moving in lamplight.",
+"alias": [],
+"site": "阿旃陀",
+"anon": true
+},
+{
+"s": "harsha",
+"zh": "巴达米窟匠",
+"en": "Badami cave carver",
+"y": [
+578,
+650
+],
+"role": "匠",
+"note": "于红砂岩崖凿窟，柱头作卷叶，天花作莲花；三窟属湿婆，一窟属耆那。",
+"note_en": "Cut caves into the red sandstone, capitals of curling leaf, lotus ceilings; three for Shiva and one for the Jains.",
+"alias": [],
+"site": "巴达米",
+"anon": true
+},
+{
+"s": "tripartite",
+"zh": "波阇",
+"en": "Bhoja of Dhar",
+"y": [
+1000,
+1055
+],
+"role": "王",
+"note": "马尔瓦帕拉马拉之主，兼诗人与建筑家；编《建筑宝鉴》，一城之学皆聚其庭。",
+"note_en": "Paramara king of Malwa, poet and builder; credited with a treatise on architecture, and a court where every craft was represented.",
+"alias": [],
+"site": "达尔",
+"anon": false
+},
+{
+"s": "tripartite",
+"zh": "卡朱拉霍匠户",
+"en": "Khajuraho mason family",
+"y": [
+950,
+1050
+],
+"role": "匠",
+"note": "世代刻庙，先立比例，后凿像；一庙之像八百，姿式各有名。",
+"note_en": "Families who cut the temples: proportion first, image after; eight hundred figures to a temple, each posture with a name.",
+"alias": [],
+"site": "卡朱拉霍",
+"anon": true
+},
+{
+"s": "tripartite",
+"zh": "坎班",
+"en": "Kamban",
+"y": [
+1180,
+1250
+],
+"role": "诗人",
+"note": "以泰米尔语重写《罗摩衍那》，号《罗摩衍那之冠》；战阵与海，写得比原本更烈。",
+"note_en": "Rewrote the Ramayana in Tamil; his battles and oceans burn hotter than the Sanskrit original.",
+"alias": [],
+"site": "坦贾武尔",
+"anon": false
+},
+{
+"s": "tripartite",
+"zh": "古吉拉特海运商",
+"en": "Gujarati sea merchant",
+"y": [
+900,
+1200
+],
+"role": "商",
+"note": "自坎贝湾出航，运棉布、靛蓝与香料；以「商团」共担风浪，契约刻于庙壁。",
+"note_en": "Sailed from the Gulf of Khambhat with cotton, indigo and spice; risks shared by guild, contracts cut into temple walls.",
+"alias": [],
+"site": "坎贝",
+"anon": true
+},
+{
+"s": "chola",
+"zh": "朱罗铸钟匠",
+"en": "Chola bronze founder",
+"y": [
+1000,
+1150
+],
+"role": "匠",
+"note": "以失蜡法铸神像，一像一蜡模，铸成即毁；铜薄如纸，指节可数。",
+"note_en": "Cast images by the lost-wax method, one wax model to one image, broken after casting; bronze thin as paper, knuckles countable.",
+"alias": [],
+"site": "坦贾武尔",
+"anon": true
+},
+{
+"s": "chola",
+"zh": "纳加帕蒂南港吏",
+"en": "Port officer of Nagapattinam",
+"y": [
+1025,
+1150
+],
+"role": "吏",
+"note": "登记出入船舶，抽税十分之一；中国、室利佛逝、阿拉伯船各有泊区。",
+"note_en": "Registered every arrival and taxed a tenth; Chinese, Srivijayan and Arab ships each had their own moorings.",
+"alias": [],
+"site": "纳加帕蒂南",
+"anon": true
+},
+{
+"s": "sultanate",
+"zh": "图格鲁克筑渠匠",
+"en": "Tughluq canal digger",
+"y": [
+1320,
+1390
+],
+"role": "匠",
+"note": "奉旨开渠引水至新城，渠长数十里，以砖石砌岸；旱年可灌田千顷。",
+"note_en": "Dug the canal to the new city, tens of miles of brick-lined channel; in a dry year a thousand fields could be watered.",
+"alias": [],
+"site": "德里",
+"anon": true
+},
+{
+"s": "mughal",
+"zh": "泰姬陵石匠",
+"en": "Taj mason",
+"y": [
+1632,
+1653
+],
+"role": "匠",
+"note": "自拉贾斯坦运白大理石，以铅与铁榫接；四十分之一为浮雕，余皆磨光。",
+"note_en": "Brought white marble from Rajasthan, jointed it with lead and iron; one part in forty carved, the rest polished to the light.",
+"alias": [],
+"site": "阿格拉",
+"anon": true
+},
+{
+"s": "raj",
+"zh": "潘迪塔·拉玛巴伊",
+"en": "Pandita Ramabai",
+"y": [
+1858,
+1922
+],
+"role": "改革者",
+"note": "梵语学者，为寡妇立院；著《高种姓印度妇女》，揭童婚与守寡之实。",
+"note_en": "Sanskrit scholar who founded a home for widows; wrote on the condition of high-caste Hindu women and translated the Bible into Marathi.",
+"alias": [],
+"site": "浦那",
+"anon": false
+},
+{
+"s": "raj",
+"zh": "贾格迪什·钱德拉·玻色",
+"en": "Jagadish Chandra Bose",
+"y": [
+1858,
+1937
+],
+"role": "科学",
+"note": "以毫米波实验，先于马可尼；又以仪器测植物之感，示草木亦有应。",
+"note_en": "Ran millimetre-wave experiments before Marconi, and built instruments showing plants respond to stimulus.",
+"alias": [],
+"site": "加尔各答",
 "anon": false
 }
 ]

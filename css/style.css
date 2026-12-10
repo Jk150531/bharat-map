@@ -1000,3 +1000,11 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 /* —— 文献段末「读全部」 —— */
 #p-quotes li.q-more { padding: 7px 0 2px; border-bottom: none; }
 #p-quotes li.q-more .tr-site { font-size: 11px; }
+
+/* —— 诗文语种筛选 —— */
+.pm-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.pm-filter .pm-chip { border: 1px solid rgba(140,110,80,.32); background: rgba(255,252,246,.6); color: #7a6047; font-size: 11px; padding: 3px 9px; border-radius: 999px; cursor: pointer; }
+.pm-filter .pm-chip.on { background: rgba(150,110,70,.14); border-color: rgba(150,110,70,.7); color: #5d452c; }
+
+/* —— 区域题咏 —— */
+.lore-regpoem { margin: 4px 0 12px; padding-left: 10px; border-left: 2px solid rgba(150,110,70,.4); font-family: var(--serif-stack, serif); font-size: 13px; line-height: 1.9; color: #6b5540; }

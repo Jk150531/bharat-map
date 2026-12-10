@@ -359,6 +359,16 @@
 "tz_en": "The woman philosopher Gargi asks what underlies all things; his answer that it cannot be named is a famous passage."
 },
 {
+"y": -780,
+"hz": "立二道",
+"tz": "立「业道」与「天道」：一者轮回，一者还归。",
+"site": "弥提罗",
+"lon": 86.0,
+"lat": 26.1,
+"hz_en": "Two paths",
+"tz_en": "The path of works and the path of the gods: one returns, one does not."
+},
+{
 "y": -760,
 "hz": "定火祭与再生礼",
 "tz": "所传法典定四姓之职与再生礼之序，后世《摩奴法论》多采其说。",
@@ -367,6 +377,16 @@
 "lat": 26.35,
 "hz_en": "Rites and the twice-born",
 "tz_en": "His code fixes the duties of the four orders and the order of initiation, drawn on by the Laws of Manu."
+},
+{
+"y": -760,
+"hz": "弃家",
+"tz": "分财与二妻，独入林中；谓「非为爱夫而爱夫，为爱自我」。",
+"site": "弥提罗",
+"lon": 86.0,
+"lat": 26.1,
+"hz_en": "Leaving home",
+"tz_en": "Divided his goods between two wives and went to the forest: not for the husband's sake is the husband loved."
 }
 ],
 "罗摩": [
@@ -605,6 +625,16 @@
 "tz_en": "Kosala is among the strongest of the sixteen; Prasenajit and Bimbisara are linked by marriage."
 },
 {
+"y": -540,
+"hz": "并迦尸",
+"tz": "即位后与迦尸联姻而并其地，憍萨罗遂为恒河中游之强。",
+"site": "舍卫城",
+"lon": 27.51,
+"lat": 82.05,
+"hz_en": "Taking Kashi",
+"tz_en": "He married into Kashi and absorbed it, making Koshala the power of the middle Ganges."
+},
+{
 "y": -530,
 "hz": "听法归佛，为外护",
 "tz": "于舍卫城见佛，归依为优婆塞，以祇园施僧，佛典中与王问答甚多。",
@@ -613,9 +643,39 @@
 "lat": 27.51,
 "hz_en": "Lay patron of the Buddha",
 "tz_en": "He meets the Buddha at Shravasti, takes refuge as a lay follower and gives the Jetavana park."
+},
+{
+"y": -510,
+"hz": "祇园布金",
+"tz": "以黄金铺地之价购祇陀太子之园，施佛为精舍，佛于此说经二十余年。",
+"site": "舍卫城",
+"lon": 27.51,
+"lat": 82.05,
+"hz_en": "Buying the Jetavana",
+"tz_en": "He bought Prince Jeta's grove by covering it with gold and gave it to the Buddha."
 }
 ],
 "毗卢达巴": [
+{
+"y": -500,
+"hz": "篡位",
+"tz": "逐父而立，父死道中；国人不服，以兵压之。",
+"site": "舍卫城",
+"lon": 82.05,
+"lat": 27.51,
+"hz_en": "Seizing the throne",
+"tz_en": "Drove his father out; the old king died on the road, and the army held the city."
+},
+{
+"y": -490,
+"hz": "伐释迦",
+"tz": "三度出兵，释迦族不战而溃；城破，血流没踝。",
+"site": "迦毗罗卫",
+"lon": 83.05,
+"lat": 27.5,
+"hz_en": "Against the Shakyas",
+"tz_en": "Three campaigns; the Shakyas, refusing to fight, broke, and the blood stood ankle-deep."
+},
 {
 "y": -485,
 "hz": "弑父夺位",
@@ -695,7 +755,7 @@
 {
 "y": -510,
 "hz": "立「界」与「缘」之析",
-"tz": "以词根加词缀之法解释一切词形，后世注家波颠阇利承之，语法学遂成独立之学。",
+"tz": "以词根加词缀之法解释一切词形，后世注家帕坦伽利承之，语法学遂成独立之学。",
 "site": "沙罗多婆罗",
 "lon": 72.4,
 "lat": 34.1,
@@ -733,6 +793,26 @@
 "lat": 25.28,
 "hz_en": "The physician's oath",
 "tz_en": "His oath binds the doctor to treat the patient as a child and forbids greed and gossip."
+},
+{
+"y": -550,
+"hz": "《苏盘度集》",
+"tz": "集三百余种手术、百余器械，分外科八术，为印度外科之祖。",
+"site": "波罗奈",
+"lon": 25.32,
+"lat": 82.97,
+"hz_en": "The compendium",
+"tz_en": "Three hundred operations and a hundred instruments, surgery in eight kinds."
+},
+{
+"y": -520,
+"hz": "鼻成形与内障",
+"tz": "以颊皮补鼻、以针拨内障，其术后传于阿拉伯，再入欧洲。",
+"site": "波罗奈",
+"lon": 25.32,
+"lat": 82.97,
+"hz_en": "Rhinoplasty and cataract",
+"tz_en": "He rebuilt noses from the cheek and couched cataracts; the methods reached Arab surgery and Europe."
 }
 ],
 "阿夷多翅舍钦婆罗": [
@@ -1069,6 +1149,16 @@
 "tz_en": "He kills the last Mauryan and takes the throne, performing the horse rite twice to legitimise a Brahminical order."
 },
 {
+"y": -185,
+"hz": "弑主",
+"tz": "阅兵之际杀布里哈德拉陀，自立为王。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "Killing the king",
+"tz_en": "Struck down Brihadratha at a review and took the throne."
+},
+{
 "y": -180,
 "hz": "北伐至呾叉始罗",
 "tz": "传其军至西北，与印度-希腊相持，米南德之兵亦南下，两地互有胜负。",
@@ -1077,6 +1167,16 @@
 "lat": 33.75,
 "hz_en": "Marching north-west",
 "tz_en": "His army reaches Taxila and holds the Indo-Greeks; Menander pushes south in turn."
+},
+{
+"y": -175,
+"hz": "马祭",
+"tz": "纵马一年，所至之国或拒或从；祭成，铸金币。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "Horse sacrifice",
+"tz_en": "The horse loosed for a year; kingdoms resisted or submitted, and the rite closed with gold."
 },
 {
 "y": -170,
@@ -1195,9 +1295,49 @@
 "lat": 25.6,
 "hz_en": "Two Patanjalis",
 "tz_en": "Later tradition merges the grammarian with the author of the Yoga Sutras; the commentators keep them apart."
+},
+{
+"y": -150,
+"hz": "作疏",
+"tz": "于祭典之隙讲经，七日一聚；弟子记其言为《大疏》。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "The commentary",
+"tz_en": "Lectured between rites, gathering every seventh day; pupils kept the Great Commentary."
+},
+{
+"y": -140,
+"hz": "辨义",
+"tz": "立「常声」之说：词之音灭而义存，故经可千载而读。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "On sound",
+"tz_en": "Words fade, meaning stays; that is why a sutra can be read after a thousand years."
 }
 ],
 "迦罗毗": [
+{
+"y": -190,
+"hz": "凿窟刻铭",
+"tz": "乌达亚吉里凿窟，铭以婆罗米体横刻于崖，字口深三分。",
+"site": "迦陵那伽",
+"lon": 85.85,
+"lat": 20.22,
+"hz_en": "Cutting the cave",
+"tz_en": "A cave cut in Udayagiri, the record incised across the rock in Brahmi, its strokes deep."
+},
+{
+"y": -175,
+"hz": "北征至华氏城",
+"tz": "铭称破摩揭陀军、取象与宝，然不守其地，旋师南归。",
+"site": "华氏城",
+"lon": 85.13,
+"lat": 25.6,
+"hz_en": "Riding north",
+"tz_en": "The text claims a broken Magadhan army and captured elephants; he does not hold the ground and turns south."
+},
 {
 "y": -60,
 "hz": "即位羯陵伽，修旧渠",
@@ -1315,6 +1455,16 @@
 "tz_en": "He succeeds Kanishka; his coins run from Gandhara to the upper Ganga as the Guptas begin to rise."
 },
 {
+"y": 150,
+"hz": "铸币",
+"tz": "币背刻阿多克索、密特拉、乌摩；同一炉，诸神并列。",
+"site": "白沙瓦",
+"lon": 71.58,
+"lat": 34.01,
+"hz_en": "Minting",
+"tz_en": "Ardoksho, Mithra, Uma on the reverse; one furnace, many gods."
+},
+{
 "y": 160,
 "hz": "于马图拉建庙，护造像",
 "tz": "马图拉之红砂岩造像在此期最盛，佛与菩萨之像自贵霜王庭而下及民间。",
@@ -1323,6 +1473,16 @@
 "lat": 27.49,
 "hz_en": "Mathura workshops",
 "tz_en": "The red sandstone images of Mathura flourish, spreading from court patronage to private donors."
+},
+{
+"y": 170,
+"hz": "建寺",
+"tz": "于白沙瓦筑大塔，藏舍利；唐僧后至，犹见其基。",
+"site": "白沙瓦",
+"lon": 71.58,
+"lat": 34.01,
+"hz_en": "Building",
+"tz_en": "A great stupa raised at Peshawar; the Chinese pilgrim saw its base centuries later."
 }
 ],
 "韦斯色伽": [
@@ -1345,6 +1505,26 @@
 "lat": 36.76,
 "hz_en": "Losing Bactria",
 "tz_en": "The Sasanians take Bactria and Kabul; the Kushans fall back on Gandhara and the Punjab."
+},
+{
+"y": 200,
+"hz": "铸湿婆",
+"tz": "币背刻三叉与公牛，铭文用希腊字写印度语。",
+"site": "秣菟罗",
+"lon": 77.67,
+"lat": 27.49,
+"hz_en": "Shiva on the coin",
+"tz_en": "Trident and bull on the reverse, Greek letters spelling an Indian tongue."
+},
+{
+"y": 220,
+"hz": "失北",
+"tz": "巴克特里亚诸城自立，商路改由萨珊。",
+"site": "秣菟罗",
+"lon": 77.67,
+"lat": 27.49,
+"hz_en": "Losing the north",
+"tz_en": "The Bactrian cities went their own way; the silk road turned Sassanian."
 }
 ],
 "马鸣": [
@@ -2367,6 +2547,26 @@
 "lat": 11.2,
 "hz_en": "Envoys to Song China",
 "tz_en": "Chinese records note envoys from 'Chulian' bringing tribute, the written trace of Chola-Song contact."
+},
+{
+"y": 1080,
+"hz": "合并",
+"tz": "以母系之亲继朱罗位，东遮娄其并入；二国号并存。",
+"site": "坦贾武尔",
+"lon": 79.13,
+"lat": 10.78,
+"hz_en": "The union",
+"tz_en": "Succeeded through his mother, joined the eastern Chalukya crown, and kept both titles."
+},
+{
+"y": 1090,
+"hz": "通宋",
+"tz": "遣使自广州入贡，回舶载瓷与铜；港税大増。",
+"site": "纳加帕蒂南",
+"lon": 79.85,
+"lat": 10.77,
+"hz_en": "To China",
+"tz_en": "Sent envoys to Guangzhou, came back with porcelain and copper; port dues rose."
 }
 ],
 "摩希波罗": [
@@ -2671,6 +2871,16 @@
 "tz_en": "He forces Delhi to move south to Daulatabad; thousands die on the road and the court returns."
 },
 {
+"y": 1327,
+"hz": "迁都德瓦吉里",
+"tz": "令全城迁德干之德瓦吉里，回程不返，死者盈道，此为其最被诟病之政。",
+"site": "德里",
+"lon": 28.61,
+"lat": 77.21,
+"hz_en": "Moving the capital",
+"tz_en": "He ordered Delhi emptied for Daulatabad, and many died on the road back."
+},
+{
 "y": 1330,
 "hz": "铸铜币代银，民私铸",
 "tz": "以铜币当银币，伪铸蜂起，国库大乱，此为中国以外最早之纸币式尝试之一。",
@@ -2679,6 +2889,16 @@
 "lat": 28.61,
 "hz_en": "Token currency",
 "tz_en": "Copper coins pass for silver; forgery floods the market and the experiment collapses."
+},
+{
+"y": 1332,
+"hz": "代用铜币",
+"tz": "铸铜币代银币，民私铸如雨，国库为之乱，后以金偿其价。",
+"site": "德里",
+"lon": 28.61,
+"lat": 77.21,
+"hz_en": "Token coinage",
+"tz_en": "He issued copper for silver, was flooded with forgeries, and paid for it in gold."
 }
 ],
 "菲鲁兹沙·图格鲁克": [
@@ -2991,6 +3211,16 @@
 "tz_en": "His learning brings him to court, where he drafts the edicts and shapes religious policy."
 },
 {
+"y": 1580,
+"hz": "《阿克巴本纪》",
+"tz": "以编年与纪事并写阿克巴一朝，附《阿克巴则例》，列税制、军制、物产与匠作。",
+"site": "阿格拉",
+"lon": 27.18,
+"lat": 78.02,
+"hz_en": "The Akbarnama",
+"tz_en": "His chronicle of Akbar's reign with the Ain-i Akbari catalogues revenue, army, produce and crafts."
+},
+{
 "y": 1590,
 "hz": "作《阿克巴本纪》，三卷",
 "tz": "以波斯文写阿克巴之治，附行政之统计、田赋、军制、物产，为莫卧儿印度之百科。",
@@ -2999,6 +3229,16 @@
 "lat": 27.18,
 "hz_en": "The Akbarnama",
 "tz_en": "Three volumes on Akbar's reign with administration, revenue, army and produce: an encyclopaedia of Mughal India."
+},
+{
+"y": 1602,
+"hz": "「神圣信仰」",
+"tz": "主「理性之光」统合诸教，其说为阿克巴「信仰之殿」之理论，后为宫廷所弃。",
+"site": "阿格拉",
+"lon": 27.18,
+"lat": 78.02,
+"hz_en": "Divine faith",
+"tz_en": "He argued a religion of reason uniting the faiths, the theory of Akbar's debates."
 }
 ],
 "贾汉吉尔": [
@@ -3035,6 +3275,16 @@
 "tz_en": "Her name appears with his on the edicts; she governs in fact for more than a decade."
 },
 {
+"y": 1611,
+"hz": "掌印与敕令",
+"tz": "嫁贾汉吉尔后掌御印，敕令须其副署，波斯诗人称「国在二主之间」。",
+"site": "阿格拉",
+"lon": 27.18,
+"lat": 78.02,
+"hz_en": "The seal",
+"tz_en": "Married to Jahangir she held the seal, and no decree stood without her mark."
+},
+{
 "y": 1620,
 "hz": "嫁女于舍尔阿富汗，结边镇",
 "tz": "以家族婚姻结边将，控旁遮普与坎大哈之路，权倾一时。",
@@ -3043,6 +3293,16 @@
 "lat": 31.55,
 "hz_en": "Marriage and the frontier",
 "tz_en": "Family marriages bind the frontier commanders and the road to Kandahar."
+},
+{
+"y": 1620,
+"hz": "丝与香料",
+"tz": "主丝、靛与香料之贸，为宫廷理财，其商船至波斯湾与红海。",
+"site": "拉合尔",
+"lon": 31.55,
+"lat": 74.34,
+"hz_en": "Indigo and spice",
+"tz_en": "She ran the silk, indigo and spice trade, and her ships reached the Gulf and the Red Sea."
 }
 ],
 "沙贾汗": [
@@ -3067,14 +3327,14 @@
 "tz_en": "Twenty-two years and twenty thousand craftsmen raise the white marble tomb for Mumtaz."
 },
 {
-"y": 1648,
-"hz": "迁都德里，建红堡与贾玛寺",
-"tz": "以德里为新都，筑红堡与大会寺，旧德里之城市格局自此定。",
-"site": "德里",
-"lon": 77.21,
-"lat": 28.61,
-"hz_en": "The new Delhi",
-"tz_en": "He builds the Red Fort and the great mosque, fixing the shape of Shahjahanabad."
+"y": 1632,
+"hz": "泰姬陵",
+"tz": "以白石建陵于亚穆纳河畔，为妻穆姆塔兹，历二十二年，匠二万。",
+"site": "阿格拉",
+"lon": 27.18,
+"lat": 78.02,
+"hz_en": "The Taj",
+"tz_en": "He raised the white marble tomb by the Yamuna for Mumtaz, twenty-two years in the building."
 },
 {
 "y": 1638,
@@ -3085,6 +3345,26 @@
 "lat": 28.61,
 "hz_en": "Delhi rebuilt",
 "tz_en": "He moves the capital to Delhi and builds the Red Fort and the great mosque."
+},
+{
+"y": 1648,
+"hz": "迁都德里，建红堡与贾玛寺",
+"tz": "以德里为新都，筑红堡与大会寺，旧德里之城市格局自此定。",
+"site": "德里",
+"lon": 77.21,
+"lat": 28.61,
+"hz_en": "The new Delhi",
+"tz_en": "He builds the Red Fort and the great mosque, fixing the shape of Shahjahanabad."
+},
+{
+"y": 1648,
+"hz": "红堡与贾玛寺",
+"tz": "迁都德里，建红堡与贾玛寺，以「黄金时代」自号，后为子囚于阿格拉堡。",
+"site": "德里",
+"lon": 28.61,
+"lat": 77.21,
+"hz_en": "Fort and mosque",
+"tz_en": "He moved the capital to Delhi, built the Red Fort and Jama Masjid, and died a prisoner at Agra."
 },
 {
 "y": 1658,
@@ -3193,6 +3473,16 @@
 "tz_en": "He retells Rama in Awadhi for seven books; it becomes the most sung religious poem of the north."
 },
 {
+"y": 1570,
+"hz": "《罗摩功行录》",
+"tz": "以印地语重写《罗摩衍那》，七篇二万余颂，用「阿瓦迪」方言，为北印最流行之书。",
+"site": "波罗奈",
+"lon": 25.32,
+"lat": 82.97,
+"hz_en": "The Manas",
+"tz_en": "He retold the Ramayana in Awadhi Hindi, seven books of twenty thousand lines."
+},
+{
 "y": 1575,
 "hz": "于瓦拉纳西立庙，讲道",
 "tz": "居迦尸，讲《罗摩衍那》，其诗以「罗摩之名」为救度，北印虔信运动之主流。",
@@ -3201,6 +3491,16 @@
 "lat": 25.28,
 "hz_en": "Preaching at Kashi",
 "tz_en": "From Varanasi he teaches that the name of Rama saves, the mainstream of northern devotion."
+},
+{
+"y": 1600,
+"hz": "庙会与家常",
+"tz": "其诗被谱为「罗摩利拉」之唱，庙会演之，家家诵之，为北印共同之语。",
+"site": "波罗奈",
+"lon": 25.32,
+"lat": 82.97,
+"hz_en": "In the Ramlila",
+"tz_en": "His lines are sung in the Ramlila plays and repeated in every home."
 }
 ],
 "希瓦吉": [
@@ -3341,6 +3641,16 @@
 "tz_en": "He carries Maratha power to the Indus and into Bengal."
 },
 {
+"y": 1750,
+"hz": "北进阿托克",
+"tz": "继父为帕什瓦，北进至阿托克，马拉塔之势达于极盛。",
+"site": "浦那",
+"lon": 18.52,
+"lat": 73.86,
+"hz_en": "To Attock",
+"tz_en": "He took the Marathas to Attock, the high-water mark of their power."
+},
+{
 "y": 1761,
 "hz": "帕尼帕特之败，退守德干",
 "tz": "以大军北上，与阿富汗之杜兰尼战于帕尼帕特，大败，损兵数万，北进之势自此止。",
@@ -3349,6 +3659,16 @@
 "lat": 29.39,
 "hz_en": "The disaster at Panipat",
 "tz_en": "His great army is destroyed by Ahmad Shah Durrani; the northern advance ends."
+},
+{
+"y": 1761,
+"hz": "帕尼帕特",
+"tz": "帕尼帕特一败，马拉塔之势由盛转衰，帕什瓦忧死。",
+"site": "浦那",
+"lon": 18.52,
+"lat": 73.86,
+"hz_en": "Panipat",
+"tz_en": "The defeat at Panipat broke the confederacy and the Peshwa died of grief."
 }
 ],
 "马哈吉·辛迪亚": [
@@ -3809,6 +4129,16 @@
 "tz_en": "Denied her adopted heir, she takes up arms and holds Jhansi against the English."
 },
 {
+"y": 1857,
+"hz": "占西之旗",
+"tz": "起义之年据占西，训练女兵，亲执刀登城，后弃城走瓜利尔。",
+"site": "瓜利尔",
+"lon": 26.22,
+"lat": 78.18,
+"hz_en": "The flag at Jhansi",
+"tz_en": "She held Jhansi, drilled a women's corps, and left the city for Gwalior."
+},
+{
 "y": 1858,
 "hz": "战死于瓜利尔",
 "tz": "城破后骑战突围，于瓜利尔之役阵亡，年二十九，为 1857 年起义之象征。",
@@ -3817,6 +4147,16 @@
 "lat": 26.22,
 "hz_en": "Death at Gwalior",
 "tz_en": "She breaks out on horseback and dies in the field at twenty-nine, a symbol of 1857."
+},
+{
+"y": 1858,
+"hz": "死于阵",
+"tz": "于瓜利尔城外与英军战，马倒被杀，年二十九，其墓在瓜利尔。",
+"site": "瓜利尔",
+"lon": 26.22,
+"lat": 78.18,
+"hz_en": "Death in the field",
+"tz_en": "She fell at Gwalior at twenty-nine, and her tomb stands there."
 }
 ],
 "蒙巴顿": [
@@ -3853,6 +4193,16 @@
 "tz_en": "Ashoka's daughter carries a cutting of the Bodhi tree to the island and plants it, opening the order of nuns."
 },
 {
+"y": -250,
+"hz": "携菩提树苗",
+"tz": "自摩揭陀携菩提树之枝渡海，植于阿努拉德普勒，其树至今犹存。",
+"site": "阿努拉德普勒",
+"lon": 8.35,
+"lat": 80.4,
+"hz_en": "The Bodhi sapling",
+"tz_en": "She carried a branch of the Bodhi tree from Magadha and planted it at Anuradhapura."
+},
+{
 "y": -245,
 "hz": "立比丘尼僧团",
 "tz": "于楞伽传比丘尼戒，王后与宫人先受，锡兰之女众自此有制，南传之尼众皆承其法。",
@@ -3883,6 +4233,26 @@
 "lat": 12.83,
 "hz_en": "Caves for the order",
 "tz_en": "Rock-cut halls with endowment inscriptions begin the Pallava stone tradition."
+},
+{
+"y": 610,
+"hz": "凿曼达加帕图庙",
+"tz": "于岩石凿成一座湿婆庙，不用砖木，柱头未竟而止，为南印岩凿之最早一例。",
+"site": "曼达加帕图",
+"lon": 79.35,
+"lat": 12.6,
+"hz_en": "Cuts the Mandagapattu temple",
+"tz_en": "A Shiva shrine hollowed from living rock, pillars unfinished, the earliest of its kind in the south."
+},
+{
+"y": 620,
+"hz": "败于补罗稽舍二世",
+"tz": "西遮娄其南下，帕拉瓦军败，摩亨德拉退守建志补罗，两国自此百年相攻。",
+"site": "建志补罗",
+"lon": 79.7,
+"lat": 12.83,
+"hz_en": "Defeated by Pulakeshin II",
+"tz_en": "The Chalukya army breaks the Pallava line; the two houses fight for a century after."
 }
 ],
 "那罗辛哈跋摩一世": [
@@ -3993,6 +4363,26 @@
 "lat": 23.18,
 "hz_en": "One of the nine jewels",
 "tz_en": "Tradition seats him with Kalidasa among the nine jewels of the Gupta court."
+},
+{
+"y": 520,
+"hz": "《阿摩罗词典》",
+"tz": "以诗体分「天、地、人」诸门释词，一千六百颂收万言，为梵语最通行之辞典。",
+"site": "华氏城",
+"lon": 25.6,
+"lat": 85.14,
+"hz_en": "Amarakosha",
+"tz_en": "His versified thesaurus, in sixteen hundred stanzas, arranged words by topic."
+},
+{
+"y": 540,
+"hz": "注家累世",
+"tz": "其书注家不绝，自 6 世纪至 19 世纪皆有疏，为梵语教育之入门。",
+"site": "华氏城",
+"lon": 25.6,
+"lat": 85.14,
+"hz_en": "A chain of commentaries",
+"tz_en": "Commentaries ran from the sixth century to the nineteenth, and schoolboys began with it."
 }
 ],
 "坎帕尔": [
@@ -4051,6 +4441,16 @@
 "tz_en": "A Sufi of the Chishti order near Delhi, teaching through music and verse."
 },
 {
+"y": 1287,
+"hz": "伽里之庐",
+"tz": "居于德里城郊伽里，拒苏丹之召，曰「我之门向人开，不向王开」。",
+"site": "德里",
+"lon": 28.61,
+"lat": 77.21,
+"hz_en": "The hut at Ghiyaspur",
+"tz_en": "He refused the sultan's summons: my door opens to men, not to kings."
+},
+{
 "y": 1300,
 "hz": "为胡斯劳之师，行「听乐」之礼",
 "tz": "以「听乐」为修行之法，其门人胡斯劳之诗与乐自此流入印度宫廷。",
@@ -4059,6 +4459,16 @@
 "lat": 28.61,
 "hz_en": "Music as prayer",
 "tz_en": "His practice of spiritual listening brings Persian verse and music into Indian courtly life."
+},
+{
+"y": 1320,
+"hz": "「德里的今天」",
+"tz": "其口头禅为「德里的今天」，门人记其语为《法瓦伊德》；胡斯劳为其执绋。",
+"site": "德里",
+"lon": 28.61,
+"lat": 77.21,
+"hz_en": "Delhi's today",
+"tz_en": "His saying 'the today of Delhi' was recorded by his circle; Khusrau carried his bier."
 }
 ],
 "阿拉乌丁·哈桑·巴赫曼": [
@@ -4351,6 +4761,26 @@
 "lat": 29.39,
 "hz_en": "Death at Panipat",
 "tz_en": "He dies in the great defeat that ends the northern advance."
+},
+{
+"y": 1760,
+"hz": "听政",
+"tz": "每日坐朝，讼者自陈；判词刻石，置于市。",
+"site": "印多尔",
+"lon": 75.86,
+"lat": 22.72,
+"hz_en": "Hearing cases",
+"tz_en": "Sat daily, heard the parties, and had the judgments cut in stone in the market."
+},
+{
+"y": 1780,
+"hz": "修路",
+"tz": "自印多尔至瓦拉纳西，三十里一井，十里一树。",
+"site": "印多尔",
+"lon": 75.86,
+"lat": 22.72,
+"hz_en": "Roads and wells",
+"tz_en": "From Indore to Varanasi, a well every thirty miles, a tree every ten."
 }
 ],
 "戈宾德·辛格": [
@@ -4827,6 +5257,26 @@
 "lat": 26.1,
 "hz_en": "The debate with Bharadvaja",
 "tz_en": "Her questioning ends in the admission that the ground cannot be exhausted."
+},
+{
+"y": -800,
+"hz": "问难",
+"tz": "于王庭问：「地以上、天以下，何者维系？」众默。",
+"site": "弥提罗",
+"lon": 86.0,
+"lat": 26.1,
+"hz_en": "The question",
+"tz_en": "In open court: what holds the worlds between earth and sky? Silence."
+},
+{
+"y": -790,
+"hz": "受记",
+"tz": "耶若婆佉答以「不可坏者」，伽尔吉乃止。",
+"site": "弥提罗",
+"lon": 86.0,
+"lat": 26.1,
+"hz_en": "The answer",
+"tz_en": "Yajnavalkya named the imperishable; Gargi let the debate close."
 }
 ],
 "婆罗堕遮": [
@@ -4941,6 +5391,16 @@
 ],
 "富兰那迦叶": [
 {
+"y": -520,
+"hz": "无作无报",
+"tz": "谓自作、教他作、杀、盗、施皆无功德罪报，为六师中最彻底之否定业说者。",
+"site": "王舍城",
+"lon": 24.88,
+"lat": 85.42,
+"hz_en": "No action, no fruit",
+"tz_en": "Doing, causing to do, killing, giving — none carries merit or guilt, the most radical denial of karma."
+},
+{
 "y": -500,
 "hz": "立「无因」之说",
 "tz": "六师外道之一，主张无因无缘、无善恶报，行为不系于果，为沙门思潮之激进一支。",
@@ -4949,6 +5409,16 @@
 "lat": 25.03,
 "hz_en": "No cause, no fruit",
 "tz_en": "One of the six teachers: action has no consequence, a radical voice among the wanderers."
+},
+{
+"y": -500,
+"hz": "百千人之师",
+"tz": "传说其众五百，与佛、耆那并称当世三大教团，其说后不传。",
+"site": "王舍城",
+"lon": 24.88,
+"lat": 85.42,
+"hz_en": "Five hundred followers",
+"tz_en": "Tradition gives him five hundred, a third teacher beside the Buddha and Mahavira; his doctrine died out."
 },
 {
 "y": -490,
@@ -5681,6 +6151,26 @@
 "lat": 24.88,
 "hz_en": "The clan survives",
 "tz_en": "The fort is lost but the line endures, and Mewar rises again two centuries later."
+},
+{
+"y": 1680,
+"hz": "萨拉伊加特",
+"tz": "与莫卧儿水军战于萨拉伊加特，以窄河、小舟与顺风破其大舰。",
+"site": "迦尔哈通",
+"lon": 26.97,
+"lat": 94.62,
+"hz_en": "Saraighat",
+"tz_en": "His small boats beat the Mughal flotilla in the narrows of the Brahmaputra."
+},
+{
+"y": 1700,
+"hz": "窄河之策",
+"tz": "其术在「以地制船」：诱敌入浅窄，弃大舰而用小舟，为水战之范。",
+"site": "迦尔哈通",
+"lon": 26.97,
+"lat": 94.62,
+"hz_en": "Narrow water",
+"tz_en": "He drew the enemy into shallows and swapped big ships for small, a model of river war."
 }
 ],
 "觉音": [
@@ -6453,6 +6943,16 @@
 ],
 "班金姆·钱德拉": [
 {
+"y": 1875,
+"hz": "《阿难陀寺院》",
+"tz": "以 18 世纪「僧兵」抗英为题材，写「母亲」之地，其《母亲颂》后为国民之歌。",
+"site": "加尔各答",
+"lon": 22.57,
+"lat": 88.36,
+"hz_en": "Anandamath",
+"tz_en": "His novel of the armed monks of the eighteenth century gave Bande Mataram its words."
+},
+{
 "y": 1882,
 "hz": "刊《阿难陀寺院》",
 "tz": "以十八世纪托钵僧起事为题材，写「母亲」之地，其《母亲，我向你致敬》后为国歌首句。",
@@ -6461,6 +6961,16 @@
 "lat": 22.57,
 "hz_en": "Anandamath is published",
 "tz_en": "A novel of the sannyasi rebellion gives the hymn to the motherland that opens India's national song."
+},
+{
+"y": 1885,
+"hz": "孟加拉小说之祖",
+"tz": "以历史与家国为题，立孟加拉长篇之体，泰戈尔少时读其书。",
+"site": "加尔各答",
+"lon": 22.57,
+"lat": 88.36,
+"hz_en": "The first Bengali novelist",
+"tz_en": "His historical romances founded the Bengali novel, read by the young Tagore."
 },
 {
 "y": 1894,
@@ -6779,28 +7289,6 @@
 "lat": 12.83,
 "hz_en": "Writes the Mirror of Poetry",
 "tz_en": "His poetics divides style, ornament and mood, and becomes the handbook of Sanskrit rhetoric."
-}
-],
-"摩亨德拉瓦尔曼一世": [
-{
-"y": 610,
-"hz": "凿曼达加帕图庙",
-"tz": "于岩石凿成一座湿婆庙，不用砖木，柱头未竟而止，为南印岩凿之最早一例。",
-"site": "曼达加帕图",
-"lon": 79.35,
-"lat": 12.6,
-"hz_en": "Cuts the Mandagapattu temple",
-"tz_en": "A Shiva shrine hollowed from living rock, pillars unfinished, the earliest of its kind in the south."
-},
-{
-"y": 620,
-"hz": "败于补罗稽舍二世",
-"tz": "西遮娄其南下，帕拉瓦军败，摩亨德拉退守建志补罗，两国自此百年相攻。",
-"site": "建志补罗",
-"lon": 79.7,
-"lat": 12.83,
-"hz_en": "Defeated by Pulakeshin II",
-"tz_en": "The Chalukya army breaks the Pallava line; the two houses fight for a century after."
 }
 ],
 "贾塔瓦尔曼·孙达拉·潘地亚": [
@@ -7979,28 +8467,6 @@
 "tz_en": "Hill forts and cavalry held the Mughals off for thirty years."
 }
 ],
-"巴吉·拉奥二世": [
-{
-"y": 1750,
-"hz": "北进阿托克",
-"tz": "继父为帕什瓦，北进至阿托克，马拉塔之势达于极盛。",
-"site": "浦那",
-"lon": 18.52,
-"lat": 73.86,
-"hz_en": "To Attock",
-"tz_en": "He took the Marathas to Attock, the high-water mark of their power."
-},
-{
-"y": 1761,
-"hz": "帕尼帕特",
-"tz": "帕尼帕特一败，马拉塔之势由盛转衰，帕什瓦忧死。",
-"site": "浦那",
-"lon": 18.52,
-"lat": 73.86,
-"hz_en": "Panipat",
-"tz_en": "The defeat at Panipat broke the confederacy and the Peshwa died of grief."
-}
-],
 "亚什万特·拉奥·霍尔卡": [
 {
 "y": 1800,
@@ -8331,50 +8797,6 @@
 "tz_en": "His Ajivikas went naked, unwashed and unsleeping, close to the Jains in practice and apart in doctrine."
 }
 ],
-"富兰那·迦叶": [
-{
-"y": -520,
-"hz": "无作无报",
-"tz": "谓自作、教他作、杀、盗、施皆无功德罪报，为六师中最彻底之否定业说者。",
-"site": "王舍城",
-"lon": 24.88,
-"lat": 85.42,
-"hz_en": "No action, no fruit",
-"tz_en": "Doing, causing to do, killing, giving — none carries merit or guilt, the most radical denial of karma."
-},
-{
-"y": -500,
-"hz": "百千人之师",
-"tz": "传说其众五百，与佛、耆那并称当世三大教团，其说后不传。",
-"site": "王舍城",
-"lon": 24.88,
-"lat": 85.42,
-"hz_en": "Five hundred followers",
-"tz_en": "Tradition gives him five hundred, a third teacher beside the Buddha and Mahavira; his doctrine died out."
-}
-],
-"波斯匿王": [
-{
-"y": -540,
-"hz": "并迦尸",
-"tz": "即位后与迦尸联姻而并其地，憍萨罗遂为恒河中游之强。",
-"site": "舍卫城",
-"lon": 27.51,
-"lat": 82.05,
-"hz_en": "Taking Kashi",
-"tz_en": "He married into Kashi and absorbed it, making Koshala the power of the middle Ganges."
-},
-{
-"y": -510,
-"hz": "祇园布金",
-"tz": "以黄金铺地之价购祇陀太子之园，施佛为精舍，佛于此说经二十余年。",
-"site": "舍卫城",
-"lon": 27.51,
-"lat": 82.05,
-"hz_en": "Buying the Jetavana",
-"tz_en": "He bought Prince Jeta's grove by covering it with gold and gave it to the Buddha."
-}
-],
 "优陀延王": [
 {
 "y": -490,
@@ -8485,28 +8907,6 @@
 "tz_en": "Following the Upanishads, he defined Brahman only by negation, not this, not this."
 }
 ],
-"妙闻": [
-{
-"y": -550,
-"hz": "《妙闻集》",
-"tz": "集三百余种手术、百余器械，分外科八术，为印度外科之祖。",
-"site": "波罗奈",
-"lon": 25.32,
-"lat": 82.97,
-"hz_en": "The compendium",
-"tz_en": "Three hundred operations and a hundred instruments, surgery in eight kinds."
-},
-{
-"y": -520,
-"hz": "鼻成形与内障",
-"tz": "以颊皮补鼻、以针拨内障，其术后传于阿拉伯，再入欧洲。",
-"site": "波罗奈",
-"lon": 25.32,
-"lat": 82.97,
-"hz_en": "Rhinoplasty and cataract",
-"tz_en": "He rebuilt noses from the cheek and couched cataracts; the methods reached Arab surgery and Europe."
-}
-],
 "遮罗迦": [
 {
 "y": 150,
@@ -8527,28 +8927,6 @@
 "lat": 71.55,
 "hz_en": "Into Baghdad",
 "tz_en": "The book was translated at Baghdad and read beside Galen."
-}
-],
-"阿摩罗·辛哈": [
-{
-"y": 520,
-"hz": "《阿摩罗词典》",
-"tz": "以诗体分「天、地、人」诸门释词，一千六百颂收万言，为梵语最通行之辞典。",
-"site": "华氏城",
-"lon": 25.6,
-"lat": 85.14,
-"hz_en": "Amarakosha",
-"tz_en": "His versified thesaurus, in sixteen hundred stanzas, arranged words by topic."
-},
-{
-"y": 540,
-"hz": "注家累世",
-"tz": "其书注家不绝，自 6 世纪至 19 世纪皆有疏，为梵语教育之入门。",
-"site": "华氏城",
-"lon": 25.6,
-"lat": 85.14,
-"hz_en": "A chain of commentaries",
-"tz_en": "Commentaries ran from the sixth century to the nineteenth, and schoolboys began with it."
 }
 ],
 "迦尔哈纳": [
@@ -8705,28 +9083,6 @@
 "tz_en": "He glossed Nyaya, Vaisheshika, Samkhya, Yoga and Mimamsa, and was called master of all systems."
 }
 ],
-"僧伽密多": [
-{
-"y": -250,
-"hz": "携菩提树苗",
-"tz": "自摩揭陀携菩提树之枝渡海，植于阿努拉德普勒，其树至今犹存。",
-"site": "阿努拉德普勒",
-"lon": 8.35,
-"lat": 80.4,
-"hz_en": "The Bodhi sapling",
-"tz_en": "She carried a branch of the Bodhi tree from Magadha and planted it at Anuradhapura."
-},
-{
-"y": -240,
-"hz": "立比丘尼僧团",
-"tz": "为僧伽罗王之女授戒，立比丘尼僧团，南传之比丘尼传承自此始。",
-"site": "阿努拉德普勒",
-"lon": 8.35,
-"lat": 80.4,
-"hz_en": "The order of nuns",
-"tz_en": "She ordained the king's daughter and founded the order of nuns in Sri Lanka."
-}
-],
 "吉亚斯丁·巴尔班": [
 {
 "y": 1266,
@@ -8747,28 +9103,6 @@
 "lat": 77.21,
 "hz_en": "Kingship admits no kin",
 "tz_en": "When his son died fighting the Mongols he said the king has no relatives, and ruled by service alone."
-}
-],
-"穆罕默德·宾·图格鲁克": [
-{
-"y": 1327,
-"hz": "迁都德瓦吉里",
-"tz": "令全城迁德干之德瓦吉里，回程不返，死者盈道，此为其最被诟病之政。",
-"site": "德里",
-"lon": 28.61,
-"lat": 77.21,
-"hz_en": "Moving the capital",
-"tz_en": "He ordered Delhi emptied for Daulatabad, and many died on the road back."
-},
-{
-"y": 1332,
-"hz": "代用铜币",
-"tz": "铸铜币代银币，民私铸如雨，国库为之乱，后以金偿其价。",
-"site": "德里",
-"lon": 28.61,
-"lat": 77.21,
-"hz_en": "Token coinage",
-"tz_en": "He issued copper for silver, was flooded with forgeries, and paid for it in gold."
 }
 ],
 "阿米尔·哈桑·阿拉·西吉兹": [
@@ -8793,50 +9127,6 @@
 "tz_en": "Beside Khusrau he was the other jewel of Delhi, praised by Nizamuddin."
 }
 ],
-"尼扎姆丁·奥利亚": [
-{
-"y": 1287,
-"hz": "伽里之庐",
-"tz": "居于德里城郊伽里，拒苏丹之召，曰「我之门向人开，不向王开」。",
-"site": "德里",
-"lon": 28.61,
-"lat": 77.21,
-"hz_en": "The hut at Ghiyaspur",
-"tz_en": "He refused the sultan's summons: my door opens to men, not to kings."
-},
-{
-"y": 1320,
-"hz": "「德里的今天」",
-"tz": "其口头禅为「德里的今天」，门人记其语为《法瓦伊德》；胡斯劳为其执绋。",
-"site": "德里",
-"lon": 28.61,
-"lat": 77.21,
-"hz_en": "Delhi's today",
-"tz_en": "His saying 'the today of Delhi' was recorded by his circle; Khusrau carried his bier."
-}
-],
-"阿布勒·法兹勒": [
-{
-"y": 1580,
-"hz": "《阿克巴本纪》",
-"tz": "以编年与纪事并写阿克巴一朝，附《阿克巴则例》，列税制、军制、物产与匠作。",
-"site": "阿格拉",
-"lon": 27.18,
-"lat": 78.02,
-"hz_en": "The Akbarnama",
-"tz_en": "His chronicle of Akbar's reign with the Ain-i Akbari catalogues revenue, army, produce and crafts."
-},
-{
-"y": 1602,
-"hz": "「神圣信仰」",
-"tz": "主「理性之光」统合诸教，其说为阿克巴「信仰之殿」之理论，后为宫廷所弃。",
-"site": "阿格拉",
-"lon": 27.18,
-"lat": 78.02,
-"hz_en": "Divine faith",
-"tz_en": "He argued a religion of reason uniting the faiths, the theory of Akbar's debates."
-}
-],
 "泽布妮萨": [
 {
 "y": 1670,
@@ -8857,28 +9147,6 @@
 "lat": 77.21,
 "hz_en": "The vow",
 "tz_en": "She refused marriage for verse and learning, taught the palace women, and wrote spare Persian letters."
-}
-],
-"杜尔西达斯": [
-{
-"y": 1570,
-"hz": "《罗摩功行录》",
-"tz": "以印地语重写《罗摩衍那》，七篇二万余颂，用「阿瓦迪」方言，为北印最流行之书。",
-"site": "波罗奈",
-"lon": 25.32,
-"lat": 82.97,
-"hz_en": "The Manas",
-"tz_en": "He retold the Ramayana in Awadhi Hindi, seven books of twenty thousand lines."
-},
-{
-"y": 1600,
-"hz": "庙会与家常",
-"tz": "其诗被谱为「罗摩利拉」之唱，庙会演之，家家诵之，为北印共同之语。",
-"site": "波罗奈",
-"lon": 25.32,
-"lat": 82.97,
-"hz_en": "In the Ramlila",
-"tz_en": "His lines are sung in the Ramlila plays and repeated in every home."
 }
 ],
 "拉维达斯": [
@@ -9011,28 +9279,6 @@
 "lat": 73.86,
 "hz_en": "The first woman's voice",
 "tz_en": "Her songs are the earliest by a woman in the sect, and later women poets followed her."
-}
-],
-"班基姆·钱德拉·查特吉": [
-{
-"y": 1875,
-"hz": "《阿难陀寺院》",
-"tz": "以 18 世纪「僧兵」抗英为题材，写「母亲」之地，其《母亲颂》后为国民之歌。",
-"site": "加尔各答",
-"lon": 22.57,
-"lat": 88.36,
-"hz_en": "Anandamath",
-"tz_en": "His novel of the armed monks of the eighteenth century gave Bande Mataram its words."
-},
-{
-"y": 1885,
-"hz": "孟加拉小说之祖",
-"tz": "以历史与家国为题，立孟加拉长篇之体，泰戈尔少时读其书。",
-"site": "加尔各答",
-"lon": 22.57,
-"lat": 88.36,
-"hz_en": "The first Bengali novelist",
-"tz_en": "His historical romances founded the Bengali novel, read by the young Tagore."
 }
 ],
 "马尼克·班纳吉": [
@@ -9211,28 +9457,6 @@
 "tz_en": "His white marble tomb stands by the great mosque of Fatehpur Sikri."
 }
 ],
-"努尔·贾汉": [
-{
-"y": 1611,
-"hz": "掌印与敕令",
-"tz": "嫁贾汉吉尔后掌御印，敕令须其副署，波斯诗人称「国在二主之间」。",
-"site": "阿格拉",
-"lon": 27.18,
-"lat": 78.02,
-"hz_en": "The seal",
-"tz_en": "Married to Jahangir she held the seal, and no decree stood without her mark."
-},
-{
-"y": 1620,
-"hz": "丝与香料",
-"tz": "主丝、靛与香料之贸，为宫廷理财，其商船至波斯湾与红海。",
-"site": "拉合尔",
-"lon": 31.55,
-"lat": 74.34,
-"hz_en": "Indigo and spice",
-"tz_en": "She ran the silk, indigo and spice trade, and her ships reached the Gulf and the Red Sea."
-}
-],
 "罗萨娜拉·贝古姆": [
 {
 "y": 1658,
@@ -9409,28 +9633,6 @@
 "tz_en": "He had the chronicles kept in Ahom and Tai script, the Buranjis of Assam."
 }
 ],
-"鲁德拉·辛哈": [
-{
-"y": 1680,
-"hz": "萨拉伊加特",
-"tz": "与莫卧儿水军战于萨拉伊加特，以窄河、小舟与顺风破其大舰。",
-"site": "迦尔哈通",
-"lon": 26.97,
-"lat": 94.62,
-"hz_en": "Saraighat",
-"tz_en": "His small boats beat the Mughal flotilla in the narrows of the Brahmaputra."
-},
-{
-"y": 1700,
-"hz": "窄河之策",
-"tz": "其术在「以地制船」：诱敌入浅窄，弃大舰而用小舟，为水战之范。",
-"site": "迦尔哈通",
-"lon": 26.97,
-"lat": 94.62,
-"hz_en": "Narrow water",
-"tz_en": "He drew the enemy into shallows and swapped big ships for small, a model of river war."
-}
-],
 "特格·巴哈杜尔": [
 {
 "y": 1665,
@@ -9521,6 +9723,16 @@
 ],
 "卡纳吉·安格雷": [
 {
+"y": 1700,
+"hz": "据港",
+"tz": "筑堡于海口，浅水藏小艇；大船不能入。",
+"site": "阿里巴格",
+"lon": 72.88,
+"lat": 18.64,
+"hz_en": "Holding the harbour",
+"tz_en": "Forts at the mouth, small craft in the shallows; no great ship could enter."
+},
+{
 "y": 1710,
 "hz": "「加布拉」之舟",
 "tz": "以「加布拉」小船载炮，行于浅海与河口，抗葡、英、荷诸舰。",
@@ -9539,6 +9751,16 @@
 "lat": 72.88,
 "hz_en": "Three enemies",
 "tz_en": "He fought Portuguese, English and Dutch at once and taxed the coast."
+},
+{
+"y": 1720,
+"hz": "收税",
+"tz": "凡过船给「符」，无符则扣；英人诉于孟买，无果。",
+"site": "阿里巴格",
+"lon": 72.88,
+"lat": 18.64,
+"hz_en": "The pass",
+"tz_en": "Every ship took a token; without it, seizure. The English protested at Bombay, in vain."
 }
 ],
 "斯瓦蒂·蒂鲁纳尔": [
@@ -9561,28 +9783,6 @@
 "lat": 76.94,
 "hz_en": "Two tongues and more",
 "tz_en": "He knew Sanskrit, Malayalam, Tamil, English and Persian, and founded schools and a hospital."
-}
-],
-"拉尼·拉克什米拜": [
-{
-"y": 1857,
-"hz": "占西之旗",
-"tz": "起义之年据占西，训练女兵，亲执刀登城，后弃城走瓜利尔。",
-"site": "瓜利尔",
-"lon": 26.22,
-"lat": 78.18,
-"hz_en": "The flag at Jhansi",
-"tz_en": "She held Jhansi, drilled a women's corps, and left the city for Gwalior."
-},
-{
-"y": 1858,
-"hz": "死于阵",
-"tz": "于瓜利尔城外与英军战，马倒被杀，年二十九，其墓在瓜利尔。",
-"site": "瓜利尔",
-"lon": 26.22,
-"lat": 78.18,
-"hz_en": "Death in the field",
-"tz_en": "She fell at Gwalior at twenty-nine, and her tomb stands there."
 }
 ],
 "比尔萨·蒙达": [
@@ -9849,28 +10049,6 @@
 "tz_en": "Her river runs through Delhi, Lucknow and Hyderabad, a different note in partition writing."
 }
 ],
-"沙·贾汉": [
-{
-"y": 1632,
-"hz": "泰姬陵",
-"tz": "以白石建陵于亚穆纳河畔，为妻穆姆塔兹，历二十二年，匠二万。",
-"site": "阿格拉",
-"lon": 27.18,
-"lat": 78.02,
-"hz_en": "The Taj",
-"tz_en": "He raised the white marble tomb by the Yamuna for Mumtaz, twenty-two years in the building."
-},
-{
-"y": 1648,
-"hz": "红堡与贾玛寺",
-"tz": "迁都德里，建红堡与贾玛寺，以「黄金时代」自号，后为子囚于阿格拉堡。",
-"site": "德里",
-"lon": 28.61,
-"lat": 77.21,
-"hz_en": "Fort and mosque",
-"tz_en": "He moved the capital to Delhi, built the Red Fort and Jama Masjid, and died a prisoner at Agra."
-}
-],
 "维迪亚拉尼亚": [
 {
 "y": 1336,
@@ -10095,7 +10273,7 @@
 {
 "y": -1000,
 "hz": "晨祭起腔",
-"tz": "以「嗡」起，五音递升，至「 aba 」而落；错一音则全祭须重。",
+"tz": "以「嗡」起，五音递升，至末音而落；错一音则全祭须重。",
 "site": "般遮罗",
 "lon": 79.34,
 "lat": 27.9,
@@ -10375,28 +10553,6 @@
 "lat": 20.22,
 "hz_en": "Moving to the frontier",
 "tz_en": "North to the upper Ganga, south to the Mysore plateau: seed and cattle given, three years free of tax."
-}
-],
-"迦罗毗拉": [
-{
-"y": -190,
-"hz": "凿窟刻铭",
-"tz": "乌达亚吉里凿窟，铭以婆罗米体横刻于崖，字口深三分。",
-"site": "迦陵那伽",
-"lon": 85.85,
-"lat": 20.22,
-"hz_en": "Cutting the cave",
-"tz_en": "A cave cut in Udayagiri, the record incised across the rock in Brahmi, its strokes deep."
-},
-{
-"y": -175,
-"hz": "北征至华氏城",
-"tz": "铭称破摩揭陀军、取象与宝，然不守其地，旋师南归。",
-"site": "华氏城",
-"lon": 85.13,
-"lat": 25.6,
-"hz_en": "Riding north",
-"tz_en": "The text claims a broken Magadhan army and captured elephants; he does not hold the ground and turns south."
 }
 ],
 "阿波罗多托斯": [
@@ -10799,7 +10955,7 @@
 {
 "y": 710,
 "hz": "塑蜡敷泥",
-"tz": "蜡掺树脂，塑毕敷泥三层，留浇口与出蜡孔；泥干而 wax 出。",
+"tz": "蜡掺树脂，塑毕敷泥三层，留浇口与出蜡孔；泥干而蜡出。",
 "site": "建志补罗",
 "lon": 79.72,
 "lat": 12.84,
@@ -10903,6 +11059,688 @@
 "lat": 10.78,
 "hz_en": "Cutting the assessment",
 "tz_en": "Two hundred and fifty measures from this village, with the regnal year and the minister's name; cut deep enough to last a thousand years."
+}
+],
+"摩亨佐达罗司浴者": [
+{
+"y": -2550,
+"hz": "放水",
+"tz": "引井水入池，水深及腰；池畔小屋或为更衣之所。",
+"site": "摩亨佐达罗",
+"lon": 68.14,
+"lat": 27.33,
+"hz_en": "The flooding",
+"tz_en": "Well water let into the tank waist-deep; the small rooms beside it may have been for changing."
+},
+{
+"y": -2400,
+"hz": "修缝",
+"tz": "沥青补底，砖缝再抹；池不漏，则城之礼不废。",
+"site": "摩亨佐达罗",
+"lon": 68.14,
+"lat": 27.33,
+"hz_en": "Mending the seam",
+"tz_en": "Bitumen relaid, brick joints re-pointed; while the tank holds, the city's rite holds."
+}
+],
+"哈拉帕陶轮匠": [
+{
+"y": -2500,
+"hz": "立轮",
+"tz": "轮盘嵌轴，脚踏使转；一日可成器百件。",
+"site": "哈拉帕",
+"lon": 72.86,
+"lat": 30.63,
+"hz_en": "Setting the wheel",
+"tz_en": "A disc on an axle, spun by foot; a hundred vessels in a day."
+},
+{
+"y": -2200,
+"hz": "仿样",
+"tz": "按官样作杯，口径三寸；不合者退。",
+"site": "哈拉帕",
+"lon": 72.86,
+"lat": 30.63,
+"hz_en": "Copying the pattern",
+"tz_en": "Cups to the official gauge, three inches across; off-size work returned."
+}
+],
+"洛塔尔船工": [
+{
+"y": -2350,
+"hz": "候潮",
+"tz": "潮至则出，潮退则归；一潮可行四十里。",
+"site": "洛塔尔",
+"lon": 72.25,
+"lat": 22.52,
+"hz_en": "Waiting on the tide",
+"tz_en": "Out with the flood, home with the ebb; forty miles to a tide."
+},
+{
+"y": -2000,
+"hz": "闸门",
+"tz": "木闸启闭，坞中水落，船底可刷。",
+"site": "洛塔尔",
+"lon": 72.25,
+"lat": 22.52,
+"hz_en": "The gate",
+"tz_en": "Timber gate opened and shut, the dock drained, the hull scraped."
+}
+],
+"卡利班甘祭火僧": [
+{
+"y": -2800,
+"hz": "举火",
+"tz": "七坛并燃，牛骨为牲；烟向南，为丰年之兆。",
+"site": "卡利班甘",
+"lon": 74.13,
+"lat": 29.47,
+"hz_en": "Kindling",
+"tz_en": "Seven altars lit at once, cattle bone for offering; smoke southward read as a good year."
+},
+{
+"y": -2500,
+"hz": "封坛",
+"tz": "火灭则以砖封，再祭则另筑；坛不重用。",
+"site": "卡利班甘",
+"lon": 74.13,
+"lat": 29.47,
+"hz_en": "Sealing the altar",
+"tz_en": "When the fire died the altar was bricked up; a new rite meant a new altar."
+}
+],
+"多拉维拉蓄水官": [
+{
+"y": -2500,
+"hz": "分水",
+"tz": "东库给饮，西库给田；斗量而出，日有籍。",
+"site": "多拉维拉",
+"lon": 70.22,
+"lat": 23.89,
+"hz_en": "Dividing the water",
+"tz_en": "East tank for drinking, west for fields; measured out by the bucket, entered daily."
+},
+{
+"y": -2100,
+"hz": "旱年",
+"tz": "河改道，库浅；减半给田，民不散。",
+"site": "多拉维拉",
+"lon": 70.22,
+"lat": 23.89,
+"hz_en": "A dry year",
+"tz_en": "The river shifted, the tanks sank; field water halved, and the people stayed."
+}
+],
+"迈特雷伊": [
+{
+"y": -800,
+"hz": "问财",
+"tz": "「若此大地皆富，我可得不死否？」答：不能。",
+"site": "弥提罗",
+"lon": 86.0,
+"lat": 26.1,
+"hz_en": "On wealth",
+"tz_en": "Were the whole earth my wealth, would I be immortal? No."
+},
+{
+"y": -795,
+"hz": "受教",
+"tz": "「如盐溶于水，遍体皆味；自我亦遍一切。」",
+"site": "弥提罗",
+"lon": 86.0,
+"lat": 26.1,
+"hz_en": "On the self",
+"tz_en": "As salt dissolves and flavours all the water, so the self pervades all."
+}
+],
+"苏摩榨者": [
+{
+"y": -1250,
+"hz": "三榨",
+"tz": "晨榨给诸神，午榨给因陀罗，暮榨给双马童。",
+"site": "俱卢之野",
+"lon": 76.88,
+"lat": 29.97,
+"hz_en": "Three pressings",
+"tz_en": "Morning for the gods, noon for Indra, evening for the twins."
+},
+{
+"y": -1100,
+"hz": "滤汁",
+"tz": "羊毛为筛，汁清则味烈；浊者不为祭用。",
+"site": "俱卢之野",
+"lon": 76.88,
+"lat": 29.97,
+"hz_en": "Straining",
+"tz_en": "Wool for a sieve; clear juice is strong juice, cloudy is not offered."
+}
+],
+"战车匠": [
+{
+"y": -1050,
+"hz": "校轮",
+"tz": "十二辐等分，轮圆如月；偏一指则车倾。",
+"site": "俱卢",
+"lon": 77.0,
+"lat": 29.3,
+"hz_en": "Truing the wheel",
+"tz_en": "Twelve spokes at equal angles, the rim round as a moon; a finger's error and the car leans."
+},
+{
+"y": -1000,
+"hz": "试驾",
+"tz": "驾双马于野，三转而轴不响，乃献于王。",
+"site": "俱卢",
+"lon": 77.0,
+"lat": 29.3,
+"hz_en": "The trial",
+"tz_en": "Two horses in the field, three turns without a creak, and it went to the king."
+}
+],
+"林中苦行者": [
+{
+"y": -880,
+"hz": "入林",
+"tz": "弃家而去，携一钵一杖；村人岁送米一斗。",
+"site": "俱卢之野",
+"lon": 76.88,
+"lat": 29.97,
+"hz_en": "Into the forest",
+"tz_en": "Left house with a bowl and a staff; the village sent a measure of rice a year."
+},
+{
+"y": -820,
+"hz": "入定",
+"tz": "雨坐不动，蚁封其膝；出定则雨止。",
+"site": "俱卢之野",
+"lon": 76.88,
+"lat": 29.97,
+"hz_en": "Absorbed",
+"tz_en": "Sat through the rain unmoving, ants building over his knees; when he rose, the rain stopped."
+}
+],
+"摩揭陀税吏": [
+{
+"y": -480,
+"hz": "造籍",
+"tz": "丈田定等，上田六取一，下田十取一。",
+"site": "王舍城",
+"lon": 85.42,
+"lat": 25.02,
+"hz_en": "Making the register",
+"tz_en": "Fields graded; a sixth from the best, a tenth from the worst."
+},
+{
+"y": -450,
+"hz": "宽征",
+"tz": "荒年减半，欠籍挂帐；丰年补收，不加息。",
+"site": "王舍城",
+"lon": 85.42,
+"lat": 25.02,
+"hz_en": "A lean year",
+"tz_en": "Halved in famine, arrears carried; repaid in a good year without interest."
+}
+],
+"王舍城石匠": [
+{
+"y": -480,
+"hz": "开窟",
+"tz": "依崖凿室，方广各二丈；门向内，风不入。",
+"site": "王舍城",
+"lon": 85.42,
+"lat": 25.02,
+"hz_en": "Cutting the cell",
+"tz_en": "A chamber two fathoms each way, door inward so the wind stays out."
+},
+{
+"y": -450,
+"hz": "筑墙",
+"tz": "石垒不用灰，小石填缝；雨过而墙不塌。",
+"site": "王舍城",
+"lon": 85.42,
+"lat": 25.02,
+"hz_en": "Dry walling",
+"tz_en": "No mortar, chips in the joints; the wall stood through the rains."
+}
+],
+"罗刹娑": [
+{
+"y": -320,
+"hz": "结盟",
+"tz": "说合旃陀罗笈多与阇那迦，分掌军政。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "The alliance",
+"tz_en": "Brought Chandragupta and Chanakya together, dividing war and rule between them."
+},
+{
+"y": -305,
+"hz": "拒使",
+"tz": "塞琉古使至，罗刹娑主宾礼，不示国情。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "The envoy",
+"tz_en": "Seleucus's envoy received with every courtesy, and told nothing of the realm."
+}
+],
+"戴马科斯": [
+{
+"y": -305,
+"hz": "入使",
+"tz": "随和约至华氏城，献葡萄酒与铜像。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "Arriving",
+"tz_en": "Came with the treaty, wine and bronze in hand."
+},
+{
+"y": -295,
+"hz": "记路",
+"tz": "记「王道」自西北至都城，计程若干，日有驿。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "The royal road",
+"tz_en": "Set down the Great Road from the north-west to the capital, with its stages and posts."
+}
+],
+"阿育王石柱匠": [
+{
+"y": -255,
+"hz": "采石",
+"tz": "石取整块，无节无纹；凿成以砂磨，十日一面。",
+"site": "楚纳尔",
+"lon": 82.9,
+"lat": 25.13,
+"hz_en": "Quarrying",
+"tz_en": "One block without flaw; ground with sand, ten days a face."
+},
+{
+"y": -250,
+"hz": "立柱",
+"tz": "柱重数十吨，以绳与滚木移之；立处先筑台。",
+"site": "鹿野苑",
+"lon": 83.02,
+"lat": 25.38,
+"hz_en": "Raising it",
+"tz_en": "Tens of tons moved on ropes and rollers, set on a prepared platform."
+}
+],
+"驿路马夫": [
+{
+"y": -255,
+"hz": "受符",
+"tz": "验符而行，沿途给马；无符者虽急不得发。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "The token",
+"tz_en": "Rode on the token, horses supplied at each stage; without it, no speed availed."
+},
+{
+"y": -230,
+"hz": "夜行",
+"tz": "雨夜失道，循树号而行，达驿迟半日，自请罚。",
+"site": "华氏城",
+"lon": 85.14,
+"lat": 25.6,
+"hz_en": "Night ride",
+"tz_en": "Lost the road in rain, followed the tree marks, arrived half a day late and asked for the penalty."
+}
+],
+"桑奇栏楯匠": [
+{
+"y": -140,
+"hz": "凿门",
+"tz": "四门皆刻本生，象、猴、鹿各依其故事；不刻佛像，以法轮、足印代之。",
+"site": "桑奇",
+"lon": 77.74,
+"lat": 23.48,
+"hz_en": "The gateways",
+"tz_en": "Jataka scenes on four gates, elephant, monkey and deer; no Buddha in human form, only wheel and footprints."
+},
+{
+"y": -120,
+"hz": "上彩",
+"tz": "石面先粉，后施彩；红为底，白为光。",
+"site": "桑奇",
+"lon": 77.74,
+"lat": 23.48,
+"hz_en": "Painting",
+"tz_en": "Ground laid on the stone, colour over it; red beneath, white for light."
+}
+],
+"支娄迦谶": [
+{
+"y": 170,
+"hz": "至洛",
+"tz": "携梵本东行，居洛阳；译经十余部。",
+"site": "白沙瓦",
+"lon": 71.58,
+"lat": 34.01,
+"hz_en": "To Luoyang",
+"tz_en": "Carried Sanskrit east and settled in the capital; a dozen texts followed."
+},
+{
+"y": 185,
+"hz": "立译场",
+"tz": "口授而笔受，一偈三校；「本无」之译，后世争议百年。",
+"site": "白沙瓦",
+"lon": 71.58,
+"lat": 34.01,
+"hz_en": "The workshop",
+"tz_en": "Dictated, written down, checked thrice; the rendering of emptiness was argued for a century."
+}
+],
+"犍陀罗佛像作坊主": [
+{
+"y": 150,
+"hz": "接单",
+"tz": "僧团订立像一躯，高五尺；先画样，后凿石。",
+"site": "塔克西拉",
+"lon": 72.83,
+"lat": 33.75,
+"hz_en": "The commission",
+"tz_en": "A standing figure, five feet, ordered by a monastery; drawing first, chisel after."
+},
+{
+"y": 180,
+"hz": "合璧",
+"tz": "衣纹用罗马式，手印用印度式；一像二源，世称犍陀罗。",
+"site": "塔克西拉",
+"lon": 72.83,
+"lat": 33.75,
+"hz_en": "The blend",
+"tz_en": "Roman folds, Indian gestures; two sources in one image, and the style takes the region's name."
+}
+],
+"粟特商队头人": [
+{
+"y": 120,
+"hz": "立契",
+"tz": "与僧团立契：供酥油百斤，取布千匹，秋后交割。",
+"site": "塔克西拉",
+"lon": 72.83,
+"lat": 33.75,
+"hz_en": "The contract",
+"tz_en": "A hundred pounds of ghee for a thousand bolts of cloth, delivery after harvest."
+},
+{
+"y": 180,
+"hz": "改道",
+"tz": "北道乱，改走山口；驼死过半，货至而价三倍。",
+"site": "塔克西拉",
+"lon": 72.83,
+"lat": 33.75,
+"hz_en": "Changing the road",
+"tz_en": "The northern road closed; half the camels died, and the goods arrived at triple price."
+}
+],
+"阿旃陀画师": [
+{
+"y": 470,
+"hz": "制壁",
+"tz": "泥掺稻壳，粉刷七遍；湿壁作画，色入墙而不落。",
+"site": "阿旃陀",
+"lon": 75.7,
+"lat": 20.55,
+"hz_en": "Preparing the wall",
+"tz_en": "Mud with rice husk, seven coats of lime; painted while damp, the colour set into the wall."
+},
+{
+"y": 485,
+"hz": "画佛",
+"tz": "以青金石为蓝，以朱砂为红；一壁三年，灯油耗数十斤。",
+"site": "阿旃陀",
+"lon": 75.7,
+"lat": 20.55,
+"hz_en": "Painting the Buddha",
+"tz_en": "Lapis for blue, cinnabar for red; three years to a wall, and gallons of lamp oil."
+}
+],
+"巴达米窟匠": [
+{
+"y": 600,
+"hz": "开窟",
+"tz": "依崖凿进三丈，留柱承顶；柱头卷叶如希腊，像则印度。",
+"site": "巴达米",
+"lon": 75.68,
+"lat": 15.92,
+"hz_en": "Cutting in",
+"tz_en": "Three fathoms into the cliff, pillars left to carry the roof; Greek leaf, Indian image."
+},
+{
+"y": 630,
+"hz": "上手",
+"tz": "以细凿修面，砂磨至滑；不作彩，任石色。",
+"site": "巴达米",
+"lon": 75.68,
+"lat": 15.92,
+"hz_en": "Finishing",
+"tz_en": "Fine chisel, then sand; no paint, the stone's own colour."
+}
+],
+"波阇": [
+{
+"y": 1020,
+"hz": "修城",
+"tz": "筑达尔城，引水入园；立湿婆庙，柱皆刻经。",
+"site": "达尔",
+"lon": 75.3,
+"lat": 22.6,
+"hz_en": "Building Dhar",
+"tz_en": "Walled the city, brought water into the gardens; a Shiva temple with sutras cut on its pillars."
+},
+{
+"y": 1040,
+"hz": "遣医",
+"tz": "设医舍，给贫者药；僧、婆罗门、耆那皆得入。",
+"site": "达尔",
+"lon": 75.3,
+"lat": 22.6,
+"hz_en": "The hospital",
+"tz_en": "A house of medicine for the poor; Buddhist, Brahmin and Jain all admitted."
+}
+],
+"卡朱拉霍匠户": [
+{
+"y": 980,
+"hz": "起庙",
+"tz": "以砂岩垒塔，不用灰；石自重而合。",
+"site": "卡朱拉霍",
+"lon": 79.92,
+"lat": 24.85,
+"hz_en": "Raising the spire",
+"tz_en": "Sandstone laid without mortar; the weight holds the stone."
+},
+{
+"y": 1010,
+"hz": "刻像",
+"tz": "像高五尺，按「九分」定度；面上不刻喜怒。",
+"site": "卡朱拉霍",
+"lon": 79.92,
+"lat": 24.85,
+"hz_en": "Cutting the figures",
+"tz_en": "Five feet high, measured in nine parts; the face carries neither joy nor anger."
+}
+],
+"坎班": [
+{
+"y": 1200,
+"hz": "受命",
+"tz": "奉王命译写，聚学者于庙廊，日诵一章。",
+"site": "坦贾武尔",
+"lon": 79.13,
+"lat": 10.78,
+"hz_en": "The commission",
+"tz_en": "Commissioned by the king, scholars gathered in the temple colonnade, a canto a day."
+},
+{
+"y": 1230,
+"hz": "成书",
+"tz": "全书六篇，一万二千颂；泰米尔之「罗摩」自此有别。",
+"site": "坦贾武尔",
+"lon": 79.13,
+"lat": 10.78,
+"hz_en": "Completion",
+"tz_en": "Six books, twelve thousand verses; the Tamil Rama now stood apart."
+}
+],
+"古吉拉特海运商": [
+{
+"y": 1000,
+"hz": "立约",
+"tz": "十家共一船，货分十份；沉则均赔，不责一人。",
+"site": "坎贝",
+"lon": 72.6,
+"lat": 22.3,
+"hz_en": "The contract",
+"tz_en": "Ten houses to a ship, cargo in ten shares; if she sinks, all bear it."
+},
+{
+"y": 1100,
+"hz": "记账",
+"tz": "出入以「商码」记，非商人不能读。",
+"site": "坎贝",
+"lon": 72.6,
+"lat": 22.3,
+"hz_en": "The ledger",
+"tz_en": "Entries in a merchant's cipher that only merchants could read."
+}
+],
+"朱罗铸钟匠": [
+{
+"y": 1020,
+"hz": "制蜡",
+"tz": "蜂蜡掺树脂，塑形后包泥；泥干，蜡出，中空为型。",
+"site": "坦贾武尔",
+"lon": 79.13,
+"lat": 10.78,
+"hz_en": "The wax",
+"tz_en": "Beeswax with resin, modelled and cased in clay; dried, the wax runs out, the mould hollow."
+},
+{
+"y": 1060,
+"hz": "浇铜",
+"tz": "铜八锡二，火候以声辨；冷后凿去泥，像自泥出。",
+"site": "坦贾武尔",
+"lon": 79.13,
+"lat": 10.78,
+"hz_en": "The pour",
+"tz_en": "Eight parts copper, two tin; heat judged by the sound, the clay broken away and the god comes out."
+}
+],
+"纳加帕蒂南港吏": [
+{
+"y": 1040,
+"hz": "造册",
+"tz": "船至则记：国、货、人、税；一舶一页。",
+"site": "纳加帕蒂南",
+"lon": 79.85,
+"lat": 10.77,
+"hz_en": "The register",
+"tz_en": "On arrival: flag, cargo, crew, duty; one page to a ship."
+},
+{
+"y": 1100,
+"hz": "定泊",
+"tz": "外舶泊外港，本国船泊内港；雨夜以灯导之。",
+"site": "纳加帕蒂南",
+"lon": 79.85,
+"lat": 10.77,
+"hz_en": "Berths",
+"tz_en": "Foreign ships in the outer harbour, local in the inner; lamps guided them in on wet nights."
+}
+],
+"图格鲁克筑渠匠": [
+{
+"y": 1330,
+"hz": "开渠",
+"tz": "自河引水，渠宽二丈；每十里有闸，蓄泄以时。",
+"site": "德里",
+"lon": 77.21,
+"lat": 28.61,
+"hz_en": "Digging",
+"tz_en": "From the river, two fathoms wide; a sluice every ten miles, opened in season."
+},
+{
+"y": 1360,
+"hz": "改道",
+"tz": "河改，渠浅；改引井水，力倍而利半。",
+"site": "德里",
+"lon": 77.21,
+"lat": 28.61,
+"hz_en": "The river shifts",
+"tz_en": "The channel shallowed; well water took twice the labour for half the yield."
+}
+],
+"泰姬陵石匠": [
+{
+"y": 1640,
+"hz": "对纹",
+"tz": "两石相接，纹必相对；接缝不见，如水过石。",
+"site": "阿格拉",
+"lon": 78.02,
+"lat": 27.18,
+"hz_en": "Matching the vein",
+"tz_en": "Two blocks joined with the vein matched; the seam invisible, as water over stone."
+},
+{
+"y": 1650,
+"hz": "磨光",
+"tz": "以砂与水磨百日，石面映人；不用蜡。",
+"site": "阿格拉",
+"lon": 78.02,
+"lat": 27.18,
+"hz_en": "Polishing",
+"tz_en": "Sand and water for a hundred days until the stone showed a face; no wax."
+}
+],
+"潘迪塔·拉玛巴伊": [
+{
+"y": 1889,
+"hz": "立院",
+"tz": "于浦那设寡妇院，教织、教读；寡妇可再嫁。",
+"site": "浦那",
+"lon": 73.86,
+"lat": 18.52,
+"hz_en": "The home",
+"tz_en": "A home at Pune teaching weaving and letters; widows could remarry."
+},
+{
+"y": 1900,
+"hz": "著书",
+"tz": "以英文写《高种姓印度妇女》，列童婚、守寡之实。",
+"site": "浦那",
+"lon": 73.86,
+"lat": 18.52,
+"hz_en": "The book",
+"tz_en": "Wrote in English on child marriage and widowhood, case by case."
+}
+],
+"贾格迪什·钱德拉·玻色": [
+{
+"y": 1895,
+"hz": "示波",
+"tz": "于加尔各答演示毫米波，穿墙而不过人；不申请专利。",
+"site": "加尔各答",
+"lon": 88.36,
+"lat": 22.57,
+"hz_en": "The waves",
+"tz_en": "Demonstrated millimetre waves passing through walls and not through men; took no patent."
+},
+{
+"y": 1901,
+"hz": "测草",
+"tz": "以杠杆与烟纸记植物之动，叶触则颤，如动物之肌。",
+"site": "加尔各答",
+"lon": 88.36,
+"lat": 22.57,
+"hz_en": "Plants",
+"tz_en": "Levers and smoked paper recorded a leaf's tremor, like muscle."
 }
 ]
 }
