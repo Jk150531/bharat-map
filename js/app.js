@@ -688,7 +688,7 @@
     const used = [];
     siteBoxes = used;
     let shown = 0;
-    const MAXS = transform.k >= 2 ? 24 : 12;
+    const MAXS = transform.k >= 2.6 ? 40 : transform.k >= 2 ? 32 : transform.k >= 1.4 ? 22 : 16;
     const KIND_COLOR = { temple: "#7d3a22", city: "#3f3428", port: "#265a70" };
     SITES.slice().sort((a, b) => a.r - b.r).forEach(s => {
       if (shown >= MAXS) return;
