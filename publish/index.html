@@ -1026,6 +1026,23 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 
 /* 人物行迹 */
 .lore-count { margin-left: 6px; font-size: 11px; color: #9a7c56; }
+.lore-src { list-style: none; margin: 10px 0 0; padding: 0; }
+.lore-src li {
+  display: grid; grid-template-columns: 62px minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 4px 12px; padding: 9px 8px 8px; border-top: 1px solid var(--hairline);
+  cursor: pointer; border-radius: 4px;
+}
+.lore-src li:hover { background: rgba(180,150,100,.09); }
+.lore-src .sr-y { font-size: 11.4px; color: #a8623f; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lore-src .sr-q { font-family: var(--serif-stack); font-size: 13px; line-height: 1.85; color: #2f2419; }
+.lore-src .sr-n { font-size: 11.6px; line-height: 1.8; color: var(--text-secondary); border-left: 1px solid var(--hairline-strong); padding-left: 10px; }
+.lore-src .sr-n:empty { border-left: 0; }
+.lore-src .sr-src { grid-column: 2 / 4; font-style: normal; font-size: 10.4px; color: var(--text-muted); }
+@media (max-width: 900px) {
+  .lore-src li { grid-template-columns: 54px minmax(0, 1fr); }
+  .lore-src .sr-n { grid-column: 2; border-left: 0; padding-left: 0; }
+  .lore-src .sr-src { grid-column: 2; }
+}
 .lore-trail { list-style: none; margin: 8px 0 0; padding: 0; }
 .lore-trail li { position: relative; padding: 0 0 12px 16px; border-left: 1px solid rgba(150,110,70,.28); }
 .lore-trail li:last-child { padding-bottom: 2px; }
@@ -4175,10 +4192,19 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
         </li>`).join("")}</ul>`;
     } else if (kind === "quotelist") {
       const en2 = en;
-      h = `<div class="lore-kicker">${en2 ? "Sources" : "文献"}</div>
+      const rows = o.list.slice().sort((a, b) => a.y - b.y);
+      h = `<div class="lore-kicker">${en2 ? "Passages" : "文献"} · ${en2 ? "" : "对读"}</div>
         <h2>${en2 ? (o.st.en || o.st.zh) : o.st.zh}</h2>
-        <div class="lore-meta">${fmtSpan(o.st.from, o.st.to)}</div>
-        <ul class="lore-list lore-quotes">${o.list.map(qq => `<li><b>${qq.src}</b>${en2 ? qq.en : qq.zh}${qq.note ? `<i>${qq.note}</i>` : ""}</li>`).join("")}</ul>`;
+        <div class="lore-meta">${fmtSpan(o.st.from, o.st.to)} · ${rows.length} ${en2 ? "passages" : "条"}</div>
+        <p class="lore-lead">${en2
+          ? "The same age read from its own books: the passage on the left, the reading on the right. Click a line to go to its year."
+          : "同一断代，从它自己的书里读：左为文献引文，右为按语。点一行跳到那一年。"}</p>
+        <ul class="lore-src">${rows.map(qq => `<li data-src-year="${qq.y}">
+          <div class="sr-y">${fmtYear(qq.y)}</div>
+          <div class="sr-q">${en2 ? (qq.en || qq.zh) : qq.zh}</div>
+          <div class="sr-n">${qq.note ? (en2 ? (qq.note_en || "") : qq.note) : ""}</div>
+          <em class="sr-src">${qq.src}</em>
+        </li>`).join("")}</ul>`;
     } else if (kind === "place") {
       h = `<div class="lore-kicker">${en ? "Place" : "地名志"} · ${o.kind || ""}</div>
         <h2>${o.zh}</h2>
@@ -4227,6 +4253,12 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
         const q = ((snapCache.get(curFrame) || {}).polities || []).find(x => x.id === btn.dataset.lorePolity);
         const m = (DATA.polity_meta || {})[btn.dataset.lorePolity] || {};
         openLore("polity", q || { id: btn.dataset.lorePolity, zh: m.zh, en: m.en });
+      });
+    });
+    body.querySelectorAll(".lore-src li[data-src-year]").forEach(li => {
+      li.addEventListener("click", () => {
+        const y = parseFloat(li.dataset.srcYear);
+        if (!isNaN(y)) { jumpToYear(y); loreClose(); }
       });
     });
     body.querySelectorAll("[data-lore-frame]").forEach(bf => {

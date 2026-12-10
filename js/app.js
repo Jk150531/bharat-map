@@ -2614,10 +2614,19 @@
         </li>`).join("")}</ul>`;
     } else if (kind === "quotelist") {
       const en2 = en;
-      h = `<div class="lore-kicker">${en2 ? "Sources" : "文献"}</div>
+      const rows = o.list.slice().sort((a, b) => a.y - b.y);
+      h = `<div class="lore-kicker">${en2 ? "Passages" : "文献"} · ${en2 ? "" : "对读"}</div>
         <h2>${en2 ? (o.st.en || o.st.zh) : o.st.zh}</h2>
-        <div class="lore-meta">${fmtSpan(o.st.from, o.st.to)}</div>
-        <ul class="lore-list lore-quotes">${o.list.map(qq => `<li><b>${qq.src}</b>${en2 ? qq.en : qq.zh}${qq.note ? `<i>${qq.note}</i>` : ""}</li>`).join("")}</ul>`;
+        <div class="lore-meta">${fmtSpan(o.st.from, o.st.to)} · ${rows.length} ${en2 ? "passages" : "条"}</div>
+        <p class="lore-lead">${en2
+          ? "The same age read from its own books: the passage on the left, the reading on the right. Click a line to go to its year."
+          : "同一断代，从它自己的书里读：左为文献引文，右为按语。点一行跳到那一年。"}</p>
+        <ul class="lore-src">${rows.map(qq => `<li data-src-year="${qq.y}">
+          <div class="sr-y">${fmtYear(qq.y)}</div>
+          <div class="sr-q">${en2 ? (qq.en || qq.zh) : qq.zh}</div>
+          <div class="sr-n">${qq.note ? (en2 ? (qq.note_en || "") : qq.note) : ""}</div>
+          <em class="sr-src">${qq.src}</em>
+        </li>`).join("")}</ul>`;
     } else if (kind === "place") {
       h = `<div class="lore-kicker">${en ? "Place" : "地名志"} · ${o.kind || ""}</div>
         <h2>${o.zh}</h2>
@@ -2666,6 +2675,12 @@
         const q = ((snapCache.get(curFrame) || {}).polities || []).find(x => x.id === btn.dataset.lorePolity);
         const m = (DATA.polity_meta || {})[btn.dataset.lorePolity] || {};
         openLore("polity", q || { id: btn.dataset.lorePolity, zh: m.zh, en: m.en });
+      });
+    });
+    body.querySelectorAll(".lore-src li[data-src-year]").forEach(li => {
+      li.addEventListener("click", () => {
+        const y = parseFloat(li.dataset.srcYear);
+        if (!isNaN(y)) { jumpToYear(y); loreClose(); }
       });
     });
     body.querySelectorAll("[data-lore-frame]").forEach(bf => {
