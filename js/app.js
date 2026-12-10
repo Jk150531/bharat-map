@@ -22,6 +22,7 @@
   let PASSES = [];              // 关隘志
   let POEMS = [];               // 诗文选读
   let REGTRACK = {};            // 大区归属沿革
+  let POLTRACK = {};            // 政权沿革（逐帧面积与都城）
   let REGPOEMS = {};            // 大区题咏
   let ROUTES = [];              // 驿路志
   let REVOLTS = [];             // 民变志
@@ -435,7 +436,7 @@
     buildTimelineStatic();
     applyLang();
     const [stages, land, regions, rivers, figures, gene, paleo, sites, landFar,
-      persons, gaz, polnotes, quotes, evExtra, pBio, world, passes, poems, rtrack, chin, ports, btl, tmpl, frts, rpoem, rts, rvt] = await Promise.all([
+      persons, gaz, polnotes, quotes, evExtra, pBio, world, passes, poems, rtrack, chin, ports, btl, tmpl, frts, rpoem, rts, rvt, pTrack] = await Promise.all([
       fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
       fetch("data/land.json?b=" + BUILD).then(r => r.json()),
       fetch("data/regions.json?b=" + BUILD).then(r => r.json()).catch(() => null),
@@ -462,7 +463,8 @@
       fetch("data/forts.json?b=" + BUILD).then(r => r.json()).catch(() => []),
       fetch("data/region-poems.json?b=" + BUILD).then(r => r.json()).catch(() => ({})),
       fetch("data/routes.json?b=" + BUILD).then(r => r.json()).catch(() => []),
-      fetch("data/revolts.json?b=" + BUILD).then(r => r.json()).catch(() => [])
+      fetch("data/revolts.json?b=" + BUILD).then(r => r.json()).catch(() => []),
+      fetch("data/polity-track.json?b=" + BUILD).then(r => r.json()).catch(() => ({}))
     ]);
     DATA = stages;
     LAND = land;
@@ -480,6 +482,7 @@
     ROUTES = rts || [];
     REVOLTS = rvt || [];
     CHINAERA = chin || {};
+    POLTRACK = pTrack || {};
     PORTS = ports || [];
     BATTLES = btl || [];
     TEMPLES = tmpl || [];
@@ -2406,6 +2409,20 @@
         <div class="lore-meta">${m.cap ? (en ? m.capEn : m.cap) + " · " : ""}${pn.from != null ? fmtSpan(pn.from, pn.to) : ""}</div>
         <p class="lore-lead">${en ? (pn.note_en || "") : (pn.note || "")}</p>` +
         ((pn.more && pn.more.length) ? `<dl class="pol-sect">${pn.more.map(x => `<dt>${en ? x.en : x.zh}</dt><dd>${en ? (x.text_en || x.text) : x.text}</dd>`).join("")}</dl>` : "");
+      const tr = (POLTRACK[o.id] && POLTRACK[o.id].rows) || [];
+      if (tr.length > 1) {
+        const first = tr[0], last = tr[tr.length - 1];
+        const peak = tr.slice().sort((a, b) => b.pct - a.pct)[0];
+        h += `<h3 class="lore-sub">${en ? "Through the frames" : "政权沿革"}<span class="lore-count">${tr.length}</span></h3>
+          <p class="lore-lead">${en
+            ? `On the map in ${tr.length} frames, ${fmtYear(first.y)} to ${fmtYear(last.y)}; widest at ${fmtYear(peak.y)}, ${peak.pct}% of the coloured area.`
+            : `在本图 ${tr.length} 帧中出现，${fmtYear(first.y)} 至 ${fmtYear(last.y)}；${fmtYear(peak.y)} 时最盛，占着色面积 ${peak.pct}%。`}</p>
+          <ol class="lore-trail pol-track">${tr.map(r => `<li>
+            <b>${fmtYear(r.y)}</b>
+            <span class="tr-body"><em>${r.pct}%</em>${r.cap ? (en ? (r.capEn || r.cap) : r.cap) : ""}</span>
+            <button type="button" class="tk-go" data-lore-frame="${r.fid}">${en ? "frame" : "看这一帧"}</button>
+          </li>`).join("")}</ol>`;
+      }
       const sn = snapCache.get(curFrame);
       const others = sn ? (sn.polities || []).filter(q => q.id !== o.id && POLNOTES[q.id]).slice(0, 8) : [];
       if (others.length) {
@@ -3462,6 +3479,12 @@
     // 抽屉的开关不止一条路径（点空白、切语言），统一跟随
     new MutationObserver(syncChronLabel).observe($("#workspace-body"), { attributes: true, attributeFilter: ["class"] });
     $("#act-legend-collapse").addEventListener("click", () => $("#legend").classList.toggle("is-collapsed"));
+    const lgTip = $("#lg-tip");
+    if (lgTip) lgTip.addEventListener("click", () => {
+      const sn = snapCache.get(curFrame);
+      const first = sn && (sn.polities || [])[0];
+      if (first) openLore("polity", first);
+    });
     const grip = document.querySelector(".pane-grip");
     if (grip) grip.addEventListener("click", () => { $("#workspace-body").classList.remove("pane-open"); });
     const fs = $("#btn-fs");
