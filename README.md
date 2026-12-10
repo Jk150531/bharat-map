@@ -92,6 +92,25 @@ bharat-site/
 
 未对齐：原站的俳句、雅乐、家系、四十七国等日文专属模块不做；图层菜单未做「差异对比」。
 
+## 内容规模
+
+| 门类 | 数量 | 数据文件 |
+| --- | --- | --- |
+| 断代 / 帧 | 14 / 28 | `data/stages.json` |
+| 历史大区 | 51 | `data/regions.json`、`data/snap/*.json` |
+| 人物 / 行迹 | 577 / 1323 | `data/persons.json`、`data/person-bio.json` |
+| 政权志 | 52 家 92 条 | `data/polity-notes.json` |
+| 史事 | 356 | `data/events-extra.json` |
+| 引文 | 130 | `data/quotations.json` |
+| 诗文 / 大区题咏 | 38 / 51 | `data/poems.json`、`data/region-poems.json` |
+| 地名志 | 219 | `data/gazetteer.json` |
+| 关隘 / 海港 / 寺塔 / 城堡 | 23 / 22 / 26 / 20 | `passes` / `ports` / `temples` / `forts` |
+| 战役 / 驿路 / 民变 | 20 / 14 / 12 | `battles` / `routes` / `revolts` |
+| 同年中国 | 14 断代 71 条 | `data/china-era.json` |
+
+页面入口：浮层搜索（人物、政权、地名、诗文、史事一律可检索直达）、右栏编年、⋯ 菜单九类专志、底部年表播放、
+右缘全景与复位视图、寻址小测三式（寻址 / 排年代 / 接句）。
+
 ## 仓库与上线
 
 - 源码：<https://github.com/Jk150531/bharat-map>（GPL-3.0）
