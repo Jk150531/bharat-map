@@ -26,6 +26,7 @@
   let REGPOEMS = {};            // 大区题咏
   let ROUTES = [];              // 驿路志
   let REVOLTS = [];             // 民变志
+  let PHYSGEO = [];             // 海域名与山脉名
   let CHINAERA = {};            // 同期唐土
   let ESSAY = {};               // 断代史论（分段长文）
   let PORTS = [];               // 海港志
@@ -439,7 +440,7 @@
     buildTimelineStatic();
     applyLang();
     const [stages, land, regions, rivers, figures, gene, paleo, sites, landFar,
-      persons, gaz, polnotes, quotes, evExtra, pBio, world, passes, poems, rtrack, chin, ports, btl, tmpl, frts, rpoem, rts, rvt, pTrack, essay] = await Promise.all([
+      persons, gaz, polnotes, quotes, evExtra, pBio, world, passes, poems, rtrack, chin, ports, btl, tmpl, frts, rpoem, rts, rvt, pTrack, essay, phys] = await Promise.all([
       fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
       fetch("data/land.json?b=" + BUILD).then(r => r.json()),
       fetch("data/regions.json?b=" + BUILD).then(r => r.json()).catch(() => null),
@@ -468,7 +469,8 @@
       fetch("data/routes.json?b=" + BUILD).then(r => r.json()).catch(() => []),
       fetch("data/revolts.json?b=" + BUILD).then(r => r.json()).catch(() => []),
       fetch("data/polity-track.json?b=" + BUILD).then(r => r.json()).catch(() => ({})),
-      fetch("data/stage-essay.json?b=" + BUILD).then(r => r.json()).catch(() => ({}))
+      fetch("data/stage-essay.json?b=" + BUILD).then(r => r.json()).catch(() => ({})),
+      fetch("data/physgeo.json?b=" + BUILD).then(r => r.json()).catch(() => [])
     ]);
     DATA = stages;
     LAND = land;
@@ -488,6 +490,7 @@
     CHINAERA = chin || {};
     POLTRACK = pTrack || {};
     ESSAY = essay || {};
+    PHYSGEO = phys || [];
     PORTS = ports || [];
     BATTLES = btl || [];
     TEMPLES = tmpl || [];
@@ -532,6 +535,7 @@
     ri.setAttribute("width", (rx2 - rx1).toFixed(1)); ri.setAttribute("height", (ry2 - ry1).toFixed(1));
     buildSeaOrnament();
     buildCoastHatch();
+    buildPhysLabels();
     buildPaleo();
     if (regions) buildRegions(regions);
     if (rivers) buildRivers(rivers);
@@ -1285,6 +1289,11 @@
       if (lx == null) return;
       t.setAttribute("transform", `translate(${lx} ${ly}) scale(${s.toFixed(4)})`);
     });
+    document.querySelectorAll("#gl-phys text").forEach(t => {
+      const lx = t.dataset.lx, ly = t.dataset.ly;
+      if (lx == null) return;
+      t.setAttribute("transform", `translate(${lx} ${ly}) scale(${s.toFixed(4)})`);
+    });
     document.querySelectorAll("#gl-rivers .river-lbl").forEach(t => {
       const lx = t.dataset.lx, ly = t.dataset.ly;
       if (lx == null) return;
@@ -1307,6 +1316,28 @@
     const sd = Math.pow(k, -0.8);
     document.querySelectorAll("#gl-markers circle").forEach(c => {
       if (c.dataset.br) c.setAttribute("r", (parseFloat(c.dataset.br) * sd).toFixed(2));
+    });
+  }
+
+  function buildPhysLabels() {
+    const g = $("#gl-phys");
+    if (!g) return;
+    g.innerHTML = "";
+    if (!transform || !proj) return;
+    const en = LANG === "en";
+    PHYSGEO.forEach(it => {
+      const x = proj.x(it.lon), y = proj.y(it.lat);
+      if (!isFinite(x) || !isFinite(y)) return;
+      const t = document.createElementNS(NS, "text");
+      t.textContent = en ? it.en : it.zh;
+      t.setAttribute("class", "phys-lbl phys-" + (it.kind || "range"));
+      t.setAttribute("font-size", (en ? it.size * 0.92 : it.size).toFixed(1));
+      t.setAttribute("x", "0"); t.setAttribute("y", "0");
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("dominant-baseline", "middle");
+      t.dataset.lx = x.toFixed(1); t.dataset.ly = y.toFixed(1);
+      t.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      g.appendChild(t);
     });
   }
 
@@ -4169,6 +4200,7 @@
 
   function applyLang() {
     document.documentElement.lang = LANG === "en" ? "en" : "zh";
+    if (typeof buildPhysLabels === "function" && document.querySelector("#gl-phys")) buildPhysLabels();
     const t = T[LANG];
     $("#t-brand").textContent = t.brand;
     $("#t-sub").textContent = t.sub;

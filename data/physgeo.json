@@ -1,0 +1,170 @@
+[
+ {
+  "zh": "阿拉伯海",
+  "en": "Arabian Sea",
+  "lon": 63.5,
+  "lat": 15.5,
+  "kind": "sea",
+  "size": 20.2
+ },
+ {
+  "zh": "孟加拉湾",
+  "en": "Bay of Bengal",
+  "lon": 88.5,
+  "lat": 14.0,
+  "kind": "sea",
+  "size": 20.2
+ },
+ {
+  "zh": "印度洋",
+  "en": "Indian Ocean",
+  "lon": 76.0,
+  "lat": 4.5,
+  "kind": "sea",
+  "size": 18.9
+ },
+ {
+  "zh": "拉克代夫海",
+  "en": "Laccadive Sea",
+  "lon": 72.5,
+  "lat": 8.0,
+  "kind": "sea",
+  "size": 13.5
+ },
+ {
+  "zh": "安达曼海",
+  "en": "Andaman Sea",
+  "lon": 95.0,
+  "lat": 10.5,
+  "kind": "sea",
+  "size": 13.5
+ },
+ {
+  "zh": "波斯湾",
+  "en": "Persian Gulf",
+  "lon": 51.0,
+  "lat": 27.0,
+  "kind": "sea",
+  "size": 12.2
+ },
+ {
+  "zh": "喜马拉雅",
+  "en": "Himalaya",
+  "lon": 84.0,
+  "lat": 29.2,
+  "kind": "range",
+  "size": 18.9
+ },
+ {
+  "zh": "喀喇昆仑",
+  "en": "Karakoram",
+  "lon": 77.0,
+  "lat": 35.4,
+  "kind": "range",
+  "size": 13.5
+ },
+ {
+  "zh": "兴都库什",
+  "en": "Hindu Kush",
+  "lon": 68.5,
+  "lat": 35.2,
+  "kind": "range",
+  "size": 13.5
+ },
+ {
+  "zh": "苏莱曼山",
+  "en": "Sulaiman Range",
+  "lon": 69.6,
+  "lat": 30.2,
+  "kind": "range",
+  "size": 12.2
+ },
+ {
+  "zh": "盐岭",
+  "en": "Salt Range",
+  "lon": 72.2,
+  "lat": 32.6,
+  "kind": "range",
+  "size": 10.8
+ },
+ {
+  "zh": "阿拉瓦利",
+  "en": "Aravalli",
+  "lon": 73.6,
+  "lat": 25.2,
+  "kind": "range",
+  "size": 12.2
+ },
+ {
+  "zh": "温迪亚山",
+  "en": "Vindhya",
+  "lon": 78.0,
+  "lat": 23.2,
+  "kind": "range",
+  "size": 13.5
+ },
+ {
+  "zh": "萨特普拉",
+  "en": "Satpura",
+  "lon": 78.2,
+  "lat": 21.6,
+  "kind": "range",
+  "size": 12.2
+ },
+ {
+  "zh": "西高止",
+  "en": "Western Ghats",
+  "lon": 74.0,
+  "lat": 14.0,
+  "kind": "range",
+  "size": 13.5
+ },
+ {
+  "zh": "东高止",
+  "en": "Eastern Ghats",
+  "lon": 81.5,
+  "lat": 16.5,
+  "kind": "range",
+  "size": 12.2
+ },
+ {
+  "zh": "尼尔吉里",
+  "en": "Nilgiri",
+  "lon": 76.8,
+  "lat": 11.3,
+  "kind": "range",
+  "size": 10.8
+ },
+ {
+  "zh": "若开山",
+  "en": "Arakan Yoma",
+  "lon": 94.2,
+  "lat": 19.5,
+  "kind": "range",
+  "size": 10.8
+ },
+ {
+  "zh": "德干高原",
+  "en": "Deccan Plateau",
+  "lon": 77.5,
+  "lat": 18.2,
+  "kind": "plateau",
+  "size": 16.2
+ },
+ {
+  "zh": "塔尔沙漠",
+  "en": "Thar Desert",
+  "lon": 71.5,
+  "lat": 27.0,
+  "kind": "plateau",
+  "size": 13.5
+ },
+ {
+  "zh": "青藏高原",
+  "en": "Tibetan Plateau",
+  "lon": 86.0,
+  "lat": 33.0,
+  "kind": "plateau",
+  "size": 14.9
+ }
+]

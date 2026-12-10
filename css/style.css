@@ -1178,3 +1178,8 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 .lore-list.clist li.cjump .cjump-ext { flex: none; font-style: normal; font-size: 10px; color: #a8734c; opacity: .55; align-self: flex-start; margin-top: 3px; }
 .lore-list.clist li.cjump:hover .cjump-ext { opacity: 1; }
 .lore-acts button.cje-sheet { letter-spacing: .04em; }
+/* 海域名与山脉名（对齐原版的注记密度） */
+#gl-phys text { pointer-events: none; font-family: var(--serif-stack); font-style: italic; letter-spacing: .16em; paint-order: stroke; }
+#gl-phys .phys-sea { fill: #2f5570; fill-opacity: .62; stroke: rgba(246,242,231,.55); stroke-width: 2.6px; }
+#gl-phys .phys-range { fill: #6a563c; fill-opacity: .70; stroke: rgba(250,246,236,.6); stroke-width: 2.4px; }
+#gl-phys .phys-plateau { fill: #7a6849; fill-opacity: .52; stroke: rgba(250,246,236,.5); stroke-width: 2.4px; letter-spacing: .22em; }
