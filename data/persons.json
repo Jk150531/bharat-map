@@ -8211,5 +8211,145 @@
   "note_en": "A brief reign in the Gupta decline, following Purugupta; one or two inscriptions remain, and the frontier commands run affairs.",
   "anon": false,
   "site": "华氏城"
+ },
+ {
+  "s": "harsha",
+  "zh": "罗阇室利",
+  "en": "Rajyashri",
+  "y": [
+   590,
+   650
+  ],
+  "role": "王女",
+  "note": "曷利沙之妹，嫁摩腊婆王，夫死城破，被囚于毗底沙；兄破敌救之，她遂出家，为佛教施主。",
+  "note_en": "Sister of Harsha, married to the Maukhari king; widowed and imprisoned at Vidisha when the city fell, freed by her brother, and afterwards a Buddhist patron.",
+  "anon": false,
+  "site": "曲女城"
+ },
+ {
+  "s": "harsha",
+  "zh": "王玄策",
+  "en": "Wang Xuance",
+  "y": [
+   600,
+   670
+  ],
+  "role": "使节",
+  "note": "唐使，六四七年至天竺，遇阿罗那顺夺贡物，遂借吐蕃、泥婆罗兵破其城，俘王归长安。",
+  "note_en": "Tang envoy who reached India in 647, was robbed of his tribute by Arunasva, borrowed Tibetan and Nepalese troops, stormed his city and carried the king back to Chang'an.",
+  "anon": false,
+  "site": "曲女城"
+ },
+ {
+  "s": "harsha",
+  "zh": "阿罗那顺",
+  "en": "Arunasva",
+  "y": [
+   610,
+   670
+  ],
+  "role": "王",
+  "note": "曷利沙死后据曲女城，夺唐使贡物，兵败于王玄策所借吐蕃兵，被俘送长安。",
+  "note_en": "He holds Kanyakubja after Harsha's death, seizes the Tang tribute, is beaten by Wang Xuance's borrowed troops and sent captive to Chang'an.",
+  "anon": false,
+  "site": "曲女城"
+ },
+ {
+  "s": "harsha",
+  "zh": "婆什迦罗一世",
+  "en": "Bhaskara I",
+  "y": [
+   600,
+   680
+  ],
+  "role": "天文学家",
+  "note": "七世纪天文学家，注《阿耶波多历数书》，以分数表速算日行，用「」式记数，且见于其例。",
+  "note_en": "Seventh-century astronomer who wrote the earliest commentary on Aryabhata, gave the daily motion in fractions and used a place-value notation with a small circle for zero.",
+  "anon": false,
+  "site": "乌贾因"
+ },
+ {
+  "s": "harsha",
+  "zh": "地婆诃罗",
+  "en": "Divakara",
+  "y": [
+   610,
+   690
+  ],
+  "role": "译经僧",
+  "note": "中天竺僧，六五九年入唐，与道成等译《华严》支分与密典，后卒于洛阳。",
+  "note_en": "A monk of central India who came to Tang China in 659 and translated parts of the Avatamsaka and esoteric texts, dying at Luoyang.",
+  "anon": false,
+  "site": "那烂陀"
+ },
+ {
+  "s": "harsha",
+  "zh": "摩诃菩提寺的灯户",
+  "en": "Lamp-keepers of Bodh Gaya",
+  "y": [
+   600,
+   700
+  ],
+  "role": "寺户",
+  "note": "守菩提树与塔院灯火的世袭寺户，日添酥油两次，雨季以油布护灯；施主名录刻于石栏。",
+  "note_en": "Hereditary servants who keep the lamps at the Bodhi tree and the tower, filling them twice a day and roofing them with oilcloth in the rains; donors' names are cut on the railing.",
+  "anon": true,
+  "site": "菩提伽耶"
+ },
+ {
+  "s": "tripartite",
+  "zh": "那罗衍那波罗",
+  "en": "Narayanapala",
+  "y": [
+   850,
+   920
+  ],
+  "role": "王",
+  "note": "波罗王朝中期之主，在位时重修摩诃菩提寺，与波罗提诃罗、罗湿陀罗拘陀三方角力。",
+  "note_en": "A middle Pala king who restores the Mahabodhi temple and holds his own in the three-cornered contest with the Pratiharas and Rashtrakutas.",
+  "anon": false,
+  "site": "华氏城"
+ },
+ {
+  "s": "tripartite",
+  "zh": "因陀罗三世",
+  "en": "Indra III",
+  "y": [
+   880,
+   930
+  ],
+  "role": "王",
+  "note": "罗湿陀罗拘陀之主，九一五年南下破曲女城，取波罗提诃罗之都，德干与北印之势自此倒转。",
+  "note_en": "Rashtrakuta king who marched south in 915, broke Kanyakubja and took the Pratihara capital, turning the balance between the Deccan and the north.",
+  "anon": false,
+  "site": "埃洛拉"
+ },
+ {
+  "s": "tripartite",
+  "zh": "帕兰塔卡一世",
+  "en": "Parantaka I",
+  "y": [
+   907,
+   955
+  ],
+  "role": "王",
+  "note": "朱罗中兴之主，取马杜赖、败潘地亚，铸金币行于锡兰；晚年败于罗湿陀罗拘陀，子被俘。",
+  "note_en": "Chola king who revives the line, takes Madurai, defeats the Pandyas and strikes gold for Ceylon; late in life he loses to the Rashtrakutas and his son is taken.",
+  "anon": false,
+  "site": "坦贾武尔"
+ },
+ {
+  "s": "tripartite",
+  "zh": "纳曼迪瓦",
+  "en": "Nammalvar",
+  "y": [
+   800,
+   870
+  ],
+  "role": "诗人",
+  "note": "泰米尔阿尔瓦一派的圣者，其颂集《圣言》一千余首，以爱的口吻对毗湿奴说话，南印寺院至今唱之。",
+  "note_en": "Saint of the Tamil Alvar poets; his Thousand Songs speak to Vishnu in the voice of love and are still sung in southern temples.",
+  "anon": false,
+  "site": "阿拉格"
  }
 ]

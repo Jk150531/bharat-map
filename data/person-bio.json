@@ -14162,5 +14162,225 @@
    "hz_en": "What the inscription says",
    "tz_en": "The surviving grant records only fields and an image, no policy; the royal order hardly reaches beyond the two banks."
   }
+ ],
+ "罗阇室利": [
+  {
+   "y": 605,
+   "hz": "城破",
+   "tz": "摩腊婆与设赏迦合兵杀其夫，她自焚未遂，被拘于毗底沙地牢，日给一食。",
+   "site": "毗底沙",
+   "lon": 77.8,
+   "lat": 23.52,
+   "hz_en": "The city falls",
+   "tz_en": "The Malwa king and Shashanka join, her husband is killed, and she is held in a cell at Vidisha with one meal a day."
+  },
+  {
+   "y": 620,
+   "hz": "出家与施",
+   "tz": "兄救出后她削发居僧寺，以王族之资施灯油与药，铭文记其舍宅为寺。",
+   "site": "曲女城",
+   "lon": 79.92,
+   "lat": 27.05,
+   "hz_en": "Going forth and giving",
+   "tz_en": "Once freed she shaves her head and lives in a convent, giving oil and medicine from her own estate; a grant records her house turned to a monastery."
+  }
+ ],
+ "王玄策": [
+  {
+   "y": 646,
+   "hz": "贡物被夺",
+   "tz": "自吐蕃入天竺，至曲女城而戒日王已死，阿罗那顺发兵劫其使团，从者多死。",
+   "site": "曲女城",
+   "lon": 79.92,
+   "lat": 27.05,
+   "hz_en": "The tribute taken",
+   "tz_en": "He comes from Tibet to Kanyakubja and finds Harsha dead; Arunasva falls on the mission and most of the escort is killed."
+  },
+  {
+   "y": 648,
+   "hz": "借兵复城",
+   "tz": "走吐蕃与泥婆罗，借兵八千，围城二月而破，俘阿罗那顺与妃属，献于长安。",
+   "site": "曲女城",
+   "lon": 79.92,
+   "lat": 27.05,
+   "hz_en": "Borrowing an army",
+   "tz_en": "He rides to Tibet and Nepal, borrows eight thousand men, besieges the city two months and takes it, sending the king and his household to Chang'an."
+  }
+ ],
+ "阿罗那顺": [
+  {
+   "y": 646,
+   "hz": "据城",
+   "tz": "曷利沙死后王位虚，他据曲女城，逐戒日旧臣，改其号令。",
+   "site": "曲女城",
+   "lon": 79.92,
+   "lat": 27.05,
+   "hz_en": "Taking the city",
+   "tz_en": "With Harsha dead and the throne empty he holds Kanyakubja, drives out the old ministers and issues orders in his own name."
+  },
+  {
+   "y": 648,
+   "hz": "被俘",
+   "tz": "城破于围两月之后，他与妃属并执；唐史记其献俘于长安，此后不复见。",
+   "site": "曲女城",
+   "lon": 79.92,
+   "lat": 27.05,
+   "hz_en": "Taken",
+   "tz_en": "The city falls after two months and he is taken with his household; the Tang record has him presented at court and nothing after."
+  }
+ ],
+ "婆什迦罗一世": [
+  {
+   "y": 629,
+   "hz": "作注",
+   "tz": "于乌贾因观星，成《阿耶波多注》，以三段法算日月食，定长短月之数。",
+   "site": "乌贾因",
+   "lon": 75.78,
+   "lat": 23.18,
+   "hz_en": "Writing the commentary",
+   "tz_en": "He observes at Ujjain and writes the Aryabhatiya commentary, computing eclipses by the rule of three and fixing the lengths of months."
+  },
+  {
+   "y": 650,
+   "hz": "分数与日行",
+   "tz": "所记日行以分数相除，一步可得；后世南印历家多沿其法而少改。",
+   "site": "乌贾因",
+   "lon": 75.78,
+   "lat": 23.18,
+   "hz_en": "Fractions and the sun's pace",
+   "tz_en": "The daily motion is put as a fraction and reached in one step; southern astronomers follow him with little change."
+  }
+ ],
+ "地婆诃罗": [
+  {
+   "y": 650,
+   "hz": "那烂陀的学",
+   "tz": "在那烂陀从戒贤学，兼通经量，抄经至百卷，为入唐备。",
+   "site": "那烂陀",
+   "lon": 85.44,
+   "lat": 25.14,
+   "hz_en": "Study at Nalanda",
+   "tz_en": "He studies under Silabhadra, learns the logic of the texts, and copies a hundred rolls in preparation for China."
+  },
+  {
+   "y": 670,
+   "hz": "洛阳译场",
+   "tz": "至洛阳，与道成、薄尘等同译，所出十余部；后卒于翻经院，塔在龙门之南。",
+   "site": "曲女城",
+   "lon": 79.92,
+   "lat": 27.05,
+   "hz_en": "The Luoyang bureau",
+   "tz_en": "At Luoyang he translates with Dao-cheng and others, a dozen works; he dies at the bureau and his stupa stands south of Longmen."
+  }
+ ],
+ "摩诃菩提寺的灯户": [
+  {
+   "y": 640,
+   "hz": "日课",
+   "tz": "晨昏两次添油，灯芯以棉线手搓，火自长明，遇风则以瓦罩护。",
+   "site": "菩提伽耶",
+   "lon": 84.99,
+   "lat": 24.7,
+   "hz_en": "The daily round",
+   "tz_en": "Oil twice a day, wicks twisted from cotton, the flame never out, a tile hood against the wind."
+  },
+  {
+   "y": 690,
+   "hz": "施主之名",
+   "tz": "石栏刻施主名二百余，来自摩揭陀、室利佛逝与长安；灯户据册领油，册由寺主掌。",
+   "site": "菩提伽耶",
+   "lon": 84.99,
+   "lat": 24.7,
+   "hz_en": "Names of donors",
+   "tz_en": "More than two hundred names are cut on the railing, from Magadha, Srivijaya and Chang'an; oil is drawn by the register the abbot keeps."
+  }
+ ],
+ "那罗衍那波罗": [
+  {
+   "y": 880,
+   "hz": "修寺",
+   "tz": "施金重修摩诃菩提寺塔，镌铭于石，记工匠百人、历时六年。",
+   "site": "菩提伽耶",
+   "lon": 84.99,
+   "lat": 24.7,
+   "hz_en": "Restoring the temple",
+   "tz_en": "Gold given to rebuild the tower of Mahabodhi, a stone record naming a hundred craftsmen and six years' work."
+  },
+  {
+   "y": 900,
+   "hz": "三方的边",
+   "tz": "与波罗提诃罗争恒河上游，与罗湿陀罗拘陀争摩揭陀，边界数徙，终以婚盟定。",
+   "site": "华氏城",
+   "lon": 85.13,
+   "lat": 25.6,
+   "hz_en": "A three-sided border",
+   "tz_en": "He fights the Pratiharas for the upper Ganges and the Rashtrakutas for Magadha; the line shifts, then a marriage settles it."
+  }
+ ],
+ "因陀罗三世": [
+  {
+   "y": 915,
+   "hz": "破曲女城",
+   "tz": "以象军渡纳尔默达河，夜袭王城，焚其宫室，掠而归，不留戍。",
+   "site": "曲女城",
+   "lon": 79.92,
+   "lat": 27.05,
+   "hz_en": "Breaking Kanyakubja",
+   "tz_en": "Elephants cross the Narmada and the capital is stormed at night, its palaces burned; he takes the plunder and keeps no garrison."
+  },
+  {
+   "y": 925,
+   "hz": "埃洛拉的祠",
+   "tz": "以战利施于埃洛拉，凿新窟一层，刻其南征之图，为德干王功业之记。",
+   "site": "埃洛拉",
+   "lon": 75.18,
+   "lat": 20.03,
+   "hz_en": "A gift at Ellora",
+   "tz_en": "Spoils go to Ellora where a new storey is cut, with his southern march carved on the wall."
+  }
+ ],
+ "帕兰塔卡一世": [
+  {
+   "y": 920,
+   "hz": "取马杜赖",
+   "tz": "以象军南下，破潘地亚都城，取王冠与库藏，另立降王守之。",
+   "site": "马杜赖",
+   "lon": 78.12,
+   "lat": 9.93,
+   "hz_en": "Taking Madurai",
+   "tz_en": "Elephants go south, the Pandya capital falls, its crown and treasury are taken and a subject king set over it."
+  },
+  {
+   "y": 949,
+   "hz": "坦贾武尔的金",
+   "tz": "所铸金币一面为虎纹，一面为朱罗之弓，通行于锡兰与室利佛逝的港市。",
+   "site": "坦贾武尔",
+   "lon": 79.14,
+   "lat": 10.78,
+   "hz_en": "Gold at Thanjavur",
+   "tz_en": "Coins with a tiger on one face and the Chola bow on the other pass through Ceylonese and Srivijayan ports."
+  }
+ ],
+ "纳曼迪瓦": [
+  {
+   "y": 840,
+   "hz": "树下",
+   "tz": "于阿拉格寺旁的橄榄树下静坐十六年，不语不动，后以歌代言，弟子录之。",
+   "site": "阿拉格",
+   "lon": 78.68,
+   "lat": 9.82,
+   "hz_en": "Under the tree",
+   "tz_en": "Sixteen years of silence under a tamarind by the temple at Alagar; then he speaks in song and a pupil writes it down."
+  },
+  {
+   "y": 860,
+   "hz": "圣言",
+   "tz": "千余首分十组，末组以「我何所有，惟此身可献」为骨，后世注家数十。",
+   "site": "阿拉格",
+   "lon": 78.68,
+   "lat": 9.82,
+   "hz_en": "The Thousand",
+   "tz_en": "A thousand and more songs in ten groups, the last turning on the offering of the body; dozens of commentators follow."
+  }
  ]
 }
