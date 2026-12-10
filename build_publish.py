@@ -17,18 +17,13 @@ import base64
 _sea = os.path.join(ROOT, "assets/sea-tile.png")
 if os.path.exists(_sea):
     _b64 = base64.b64encode(open(_sea, "rb").read()).decode()
-    css = css.replace("url(../assets/sea-tile.png)", "url(data:image/png;base64,%s)" % _b64)
+    css = css.replace("url(../assets/sea-tile-in.png)", "url(data:image/png;base64,%s)" % _b64)
 
 js = read("js/app.js")
 
-# 版画浪图同样内联，避免发布链路抓不到 SVG image 的引用
-_wave = os.path.join(ROOT, "assets/wave.png")
-if os.path.exists(_wave):
-    _wb64 = base64.b64encode(open(_wave, "rb").read()).decode()
-    js = js.replace('"assets/wave.png"', '"data:image/png;base64,%s"' % _wb64)
 
 payload = {"stages": json.loads(read("data/stages.json")), "land": json.loads(read("data/land.json")), "snaps": {}}
-for extra in ("regions", "rivers", "figures", "genealogy", "corridors"):
+for extra in ("regions", "rivers", "figures", "genealogy", "corridors", "land-far", "paleo", "sites"):
     fp = "data/%s.json" % extra
     if os.path.exists(os.path.join(ROOT, fp)):
         payload[extra] = json.loads(read(fp))
@@ -59,6 +54,9 @@ shim = """
       else if (p === "figures") v = D.figures;
       else if (p === "genealogy") v = D.genealogy;
       else if (p === "corridors") v = D.corridors;
+      else if (p === "land-far") v = D["land-far"];
+      else if (p === "paleo") v = D.paleo;
+      else if (p === "sites") v = D.sites;
       else if (p.indexOf("snap/") === 0) v = D.snaps[p.slice(5)];
       if (v) return Promise.resolve(new Response(JSON.stringify(v), { headers: { "Content-Type": "application/json" } }));
     }

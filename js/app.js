@@ -308,106 +308,107 @@
   function buildSeaOrnament() {
     const g = $("#gl-sea-orn");
     if (!g) return;
-    const cx = proj.x(63.2), cy = proj.y(3.2);   // 阿拉伯海西南空白处
-    const R = 96;
-    const NS = "http://www.w3.org/2000/svg";
     const parts = [];
-    // 恒向线：十六向，极淡
+    const P = (lon, lat) => [proj.x(lon), proj.y(lat)];
+    const INK = "#f8f4e6", GOLD = "#ecd39d";
+
+    /* ================= 印度海图装饰 =================
+       罗盘改为莲花曼荼罗；浪头改为细密画卷云浪（megha-curl）；
+       辅以鱼（matsya）与莲（padma），全部为矢量细线。 */
+
+    const [cx, cy] = P(65.0, 12.2);
+    const R = 104;
+    // 恒向线：十六向，金褐细线
     for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2;
-      const L = 2600;
-      parts.push(`<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${(cx + Math.cos(a) * L).toFixed(1)}" y2="${(cy + Math.sin(a) * L).toFixed(1)}" stroke="#5a6f78" stroke-width="1.1" opacity="0.07"/>`);
+      const a = (i / 16) * Math.PI * 2, L = 2600;
+      parts.push(`<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${(cx + Math.cos(a) * L).toFixed(1)}" y2="${(cy + Math.sin(a) * L).toFixed(1)}" stroke="${INK}" stroke-width="1.05" opacity="0.10"/>`);
     }
-    // 罗盘玫瑰：8 长 8 短
-    const star = (r1, r2, n, rot, fill, op) => {
+    // 莲花曼荼罗：八瓣 + 外圈珠环 + 心点
+    let petals = "";
+    for (let i = 0; i < 8; i++) {
+      const r = R * 0.94;
+      petals += `<path d="M0 0C${(r * 0.18).toFixed(1)} ${(-r * 0.30).toFixed(1)} ${(r * 0.66).toFixed(1)} ${(-r * 0.25).toFixed(1)} ${r.toFixed(1)} 0C${(r * 0.66).toFixed(1)} ${(r * 0.25).toFixed(1)} ${(r * 0.18).toFixed(1)} ${(r * 0.30).toFixed(1)} 0 0Z" transform="rotate(${(i * 45).toFixed(1)})"/>`;
+    }
+    parts.push(`<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})" fill="none" stroke="${INK}" stroke-width="1.4" opacity="0.50">${petals}</g>`);
+    parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${R.toFixed(1)}" fill="none" stroke="${INK}" stroke-width="1.5" opacity="0.52"/>`);
+    parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(R * 1.08).toFixed(1)}" fill="none" stroke="${INK}" stroke-width="1" opacity="0.28"/>`);
+    parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(R * 0.17).toFixed(1)}" fill="${INK}" opacity="0.34"/>`);
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2, rr = R * 1.045;
+      parts.push(`<circle cx="${(cx + Math.cos(a) * rr).toFixed(1)}" cy="${(cy + Math.sin(a) * rr).toFixed(1)}" r="1.6" fill="${INK}" opacity="0.40"/>`);
+    }
+
+    // —— 卷云浪：螺旋头 + 上扬长尾。所有卷云合并进 3 条 path（按透明度分档），少 DOM、少重绘 ——
+    const curlD = (x0, y0, r, len, amp, rot, flip) => {
+      const turns = 2.05, N = 30, r0 = r * 0.10;
+      const ca = Math.cos(rot), sa = Math.sin(rot);
+      const T = (px, py) => {
+        const sx = flip * px;
+        return [(x0 + sx * ca - py * sa).toFixed(1), (y0 + sx * sa + py * ca).toFixed(1)];
+      };
       let d = "";
-      for (let i = 0; i < n * 2; i++) {
-        const a = rot + (i / (n * 2)) * Math.PI * 2;
-        const r = i % 2 === 0 ? r1 : r2;
-        d += `${i === 0 ? "M" : "L"}${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`;
-      }
-      return `<path d="${d}Z" fill="${fill}" opacity="${op}"/>`;
-    };
-    parts.push(star(R, R * 0.16, 8, -Math.PI / 2, "#4f6570", 0.14));
-    parts.push(star(R * 0.62, R * 0.1, 8, -Math.PI / 2 + Math.PI / 8, "#3f5560", 0.2));
-    parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${R.toFixed(1)}" fill="none" stroke="#4f6570" stroke-width="1.2" opacity="0.16"/>`);
-    parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(R * 1.06).toFixed(1)}" fill="none" stroke="#4f6570" stroke-width="0.8" opacity="0.1"/>`);
-    // —— 海面版画浪：起脊、翻卷、向内收的钩浪，一簇多条平行勾线 ——
-    // 一簇细浪：成片、参差，像老海图上手刻的波纹
-    const cluster = (lon, lat, len, amp, rot, rows, op) => {
-      const x0 = proj.x(lon), y0 = proj.y(lat);
-      const cos = Math.cos(rot), sin = Math.sin(rot);
-      let out = "";
-      for (let r = 0; r < rows; r++) {
-        const dy = r * amp * 1.85;
-        const ph = r * 1.13;                     // 行与行错开相位
-        const cut = (r % 3) * 0.11;              // 长短参差
-        let d = "";
-        const N = 46;
-        for (let i = 0; i <= N; i++) {
-          const t = i / N;
-          const u = -len * 0.5 + len * (t * (1 - cut) + cut * 0.5);
-          const v = Math.sin(t * Math.PI * 2.2 + ph) * amp * (1 - r * 0.06) + dy;
-          d += `${i === 0 ? "M" : "L"}${(x0 + u * cos - v * sin).toFixed(1)} ${(y0 + u * sin + v * cos).toFixed(1)}`;
-        }
-        out += `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="1.3" opacity="${(op * (1 - r * 0.07)).toFixed(3)}" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
-      }
-      return out;
-    };
-    // 细浪：远处海面的一点起伏
-    const ripple = (lon, lat, len, amp, rot, op) => {
-      const x0 = proj.x(lon), y0 = proj.y(lat);
-      const cos = Math.cos(rot), sin = Math.sin(rot);
-      let d = "";
-      const N = 40;
       for (let i = 0; i <= N; i++) {
         const t = i / N;
-        const u = -len * 0.5 + len * t;
-        const v = Math.sin(t * Math.PI * 2.2) * amp;
-        d += `${i === 0 ? "M" : "L"}${(x0 + u * cos - v * sin).toFixed(1)} ${(y0 + u * sin + v * cos).toFixed(1)}`;
+        const th = (1 - t) * turns * Math.PI * 2;
+        const rr = r0 + (r - r0) * t;
+        const pt = T(Math.cos(th) * rr, Math.sin(th) * rr);
+        d += `${i === 0 ? "M" : "L"}${pt[0]} ${pt[1]}`;
       }
-      return `<path d="${d}" fill="none" stroke="#f0f7f9" stroke-width="1.1" opacity="${op}" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
+      const c1 = T(r + len * 0.33, -amp * 1.18), c2 = T(r + len * 0.72, -amp * 1.02), c3 = T(r + len, -amp * 0.04);
+      d += `C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${c3[0]} ${c3[1]}`;
+      return d;
     };
-    // 版画浪：三处空海放浪头，取原站那种铜版/浮世的味
-    const wavePlate = (lon, lat, w, rot, flip, op) => {
-      const cx = proj.x(lon), cy = proj.y(lat);
-      const h = w * 0.614;
-      const fx = flip ? -1 : 1;
-      return `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot}) scale(${fx} 1) translate(${(-w / 2).toFixed(1)} ${(-h / 2).toFixed(1)})" opacity="${op}">`
-        + `<image href="assets/wave.png" width="${w.toFixed(0)}" height="${h.toFixed(0)}" preserveAspectRatio="none"/></g>`;
+    const seaBands = ["", "", ""];
+    const emit = (d, op) => { seaBands[op < 0.86 ? 0 : op < 0.98 ? 1 : 2] += d; };
+    const seaBand = (lonA, lonB, stepX, stepY, r, len, amp, op) => {
+      const [xa] = P(lonA, 0), [xb] = P(lonB, 0);
+      const yTop = proj.y(27), yBot = proj.y(-8);
+      let ri = 0;
+      for (let y = yTop; y < yBot; y += stepY, ri++) {
+        const flip = ri % 2 ? -1 : 1;
+        for (let x = xa, ci = 0; x < xb; x += stepX, ci++) {
+          if (((ci * 7 + ri * 13) % 9) < 2) continue;
+          const jx = Math.sin(ci * 2.7 + ri * 1.9) * stepX * 0.14;
+          const jy = Math.sin(ci * 1.3 + ri * 2.6) * stepY * 0.18;
+          const k = 1 + Math.sin(ci * 1.9 + ri * 0.7) * 0.14;
+          emit(curlD(x + jx, y + jy, r * k, len * k, amp * k, 0, flip), op * (0.86 + Math.sin(ci + ri) * 0.14));
+        }
+      }
     };
-    const wOp = window.innerWidth < 900 ? 0.62 : 1;
-    parts.push(wavePlate(60.4, 12.6, 1360, -8, false, 0.8 * wOp));
-    parts.push(wavePlate(91.8, 7.6, 1180, 7, true, 0.72 * wOp));
-    parts.push(wavePlate(77.0, -0.6, 1250, 2, false, 0.62 * wOp));
+    const wOp = window.innerWidth < 900 ? 0.76 : 1;
+    // 海面卷云：从阿拉伯海到孟加拉湾整片铺开，陆地会自然压住
+    seaBand(56, 101, 92, 46, 20, 104, 15, 0.30 * wOp);
+    const lw = window.innerWidth < 900 ? 1.1 : 1.25;
+    [0.20, 0.27, 0.34].forEach((o, i) => {
+      if (!seaBands[i]) return;
+      parts.push(`<path d="${seaBands[i]}" fill="none" stroke="${INK}" stroke-width="${lw}" opacity="${(o * wOp).toFixed(3)}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`);
+    });
 
-    // 海纹簇：经度、纬度、长度、振幅、倾角、行数、不透明度
-    const CLUSTERS = [
-      [62.4, 21.0, 380, 6.5, -0.12, 6, 0.3], [58.8, 17.4, 420, 6.8, -0.09, 6, 0.28],
-      [64.8, 13.6, 400, 6.6, -0.06, 6, 0.3], [58.0, 10.4, 380, 6.2, -0.03, 5, 0.26],
-      [65.2, 7.2, 400, 6.4, -0.01, 6, 0.28], [60.0, 3.6, 360, 6.0, 0.02, 5, 0.24],
-      [67.4, 1.6, 380, 6.2, 0.0, 5, 0.24], [73.2, 0.8, 420, 6.4, 0.01, 5, 0.24],
-      [87.0, 20.4, 380, 6.4, 0.1, 6, 0.28], [91.4, 17.0, 420, 6.6, 0.08, 6, 0.3],
-      [88.0, 13.2, 400, 6.4, 0.06, 6, 0.28], [93.6, 9.4, 400, 6.2, 0.05, 5, 0.26],
-      [90.2, 5.6, 380, 6.0, 0.03, 5, 0.24], [85.4, 3.0, 360, 5.8, 0.02, 4, 0.22],
-      [79.6, 0.8, 440, 6.6, 0.0, 5, 0.24], [70.2, 6.6, 340, 5.8, -0.02, 4, 0.2],
-      [96.4, 6.0, 320, 5.6, 0.05, 4, 0.2]
-    ];
-    CLUSTERS.slice(0, 8).forEach(c => parts.push(cluster(c[0], c[1], c[2] * 0.4, c[3], c[4], 2, c[6] * 0.4)));
+    // —— 鱼（matsya）：细密画里的水族，点两笔 ——
+    const fish = (lon, lat, s, rot, op) => {
+      const [x, y] = P(lon, lat);
+      const body = `M${(-0.30 * s).toFixed(1)} 0C${(-0.20 * s).toFixed(1)} ${(-0.20 * s).toFixed(1)} ${(0.16 * s).toFixed(1)} ${(-0.20 * s).toFixed(1)} ${(0.34 * s).toFixed(1)} 0C${(0.16 * s).toFixed(1)} ${(0.20 * s).toFixed(1)} ${(-0.20 * s).toFixed(1)} ${(0.20 * s).toFixed(1)} ${(-0.30 * s).toFixed(1)} 0Z`;
+      const tail = `M${(-0.28 * s).toFixed(1)} 0L${(-0.54 * s).toFixed(1)} ${(-0.17 * s).toFixed(1)}L${(-0.46 * s).toFixed(1)} 0L${(-0.54 * s).toFixed(1)} ${(0.17 * s).toFixed(1)}Z`;
+      return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})" fill="none" stroke="${INK}" stroke-width="1.1" opacity="${op}">`
+        + `<path d="${body}"/><path d="${tail}"/><circle cx="${(0.20 * s).toFixed(1)}" cy="${(-0.03 * s).toFixed(1)}" r="1.5" fill="${INK}" stroke="none"/></g>`;
+    };
+    // —— 莲（padma）：七瓣扇冠 ——
+    const lotus = (lon, lat, s, rot, op) => {
+      const [x, y] = P(lon, lat);
+      let pl = "";
+      for (let i = 0; i < 7; i++) {
+        const a = -90 + (i - 3) * 25;
+        pl += `<path d="M0 0C${(-s * 0.15).toFixed(1)} ${(-s * 0.40).toFixed(1)} ${(-s * 0.09).toFixed(1)} ${(-s * 0.84).toFixed(1)} 0 ${(-s).toFixed(1)}C${(s * 0.09).toFixed(1)} ${(-s * 0.84).toFixed(1)} ${(s * 0.15).toFixed(1)} ${(-s * 0.40).toFixed(1)} 0 0Z" transform="rotate(${a})"/>`;
+      }
+      return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})" fill="none" stroke="${GOLD}" stroke-width="1.05" opacity="${op}">${pl}<path d="M${(-s * 0.5).toFixed(1)} 0A${(s * 0.5).toFixed(1)} ${(s * 0.5).toFixed(1)} 0 0 0 ${(s * 0.5).toFixed(1)} 0" /></g>`;
+    };
+    const smallOp = window.innerWidth < 900 ? 0.17 : 0.26;
+    parts.push(fish(64.6, 11.4, 62, -9, 0.34));
+    parts.push(fish(92.6, 8.4, 54, 170, 0.30));
+    parts.push(fish(70.6, 2.2, 46, 4, 0.26));
+    parts.push(lotus(60.0, 4.2, 34, -6, 0.30));
+    parts.push(lotus(94.2, 12.8, 30, 9, 0.26));
 
-
-    const SEA_FIELDS = [
-      // 阿拉伯海
-      [65.0, 18.2, 250, 6.5, 46, -0.12], [63.8, 15.2, 280, 7.0, 52, -0.1],
-      [65.4, 12.2, 270, 6.2, 44, -0.08], [63.4, 9.0, 240, 6.6, 48, -0.06],
-      [62.0, 6.2, 210, 5.4, 40, -0.04],
-      // 孟加拉湾
-      [89.6, 15.6, 260, 6.4, 46, 0.1], [90.8, 12.4, 280, 7.0, 50, 0.08],
-      [91.6, 9.2, 250, 6.0, 44, 0.06], [90.0, 6.2, 220, 5.4, 40, 0.04],
-      // 南部印度洋
-      [79.0, 3.4, 380, 6.8, 54, 0.02], [70.6, 2.8, 320, 6.2, 48, 0.0]
-    ];
-    SEA_FIELDS.forEach((f, i) => parts.push(ripple(f[0], f[1], f[2], f[3], f[5], i % 2 ? 0.16 : 0.2)));
     g.innerHTML = parts.join("");
     const cb = $("#chk-sea-orn");
     g.style.display = (cb && !cb.checked) ? "none" : "";
@@ -417,7 +418,7 @@
     initProjection();
     buildTimelineStatic();
     applyLang();
-    const [stages, land, regions, rivers, figures, gene, corridors, paleo, sites] = await Promise.all([
+    const [stages, land, regions, rivers, figures, gene, corridors, paleo, sites, landFar] = await Promise.all([
       fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
       fetch("data/land.json?b=" + BUILD).then(r => r.json()),
       fetch("data/regions.json?b=" + BUILD).then(r => r.json()).catch(() => null),
@@ -426,7 +427,8 @@
       fetch("data/genealogy.json?b=" + BUILD).then(r => r.json()).catch(() => null),
       fetch("data/corridors.json?b=" + BUILD).then(r => r.json()).catch(() => null),
       fetch("data/paleo.json?b=" + BUILD).then(r => r.json()).catch(() => null),
-      fetch("data/sites.json?b=" + BUILD).then(r => r.json()).catch(() => null)
+      fetch("data/sites.json?b=" + BUILD).then(r => r.json()).catch(() => null),
+      fetch("data/land-far.json?b=" + BUILD).then(r => r.json()).catch(() => null)
     ]);
     DATA = stages;
     LAND = land;
@@ -436,7 +438,8 @@
     PALEO = paleo || null;
     SITES = (sites && sites.sites) || [];
     REGIONS = regions;
-    CONTENT_BOX = computeContentBox(land.geometry);
+    // 取景锁定次大陆主体（不随补全的周边陆地变化）
+    CONTENT_BOX = { x0: proj.x(60.5052), x1: proj.x(97.4152), y0: proj.y(38.4904), y1: proj.y(5.9185) };
     fitView();
     if (!applyPinFromUrl()) applyUrlView();
     $("#land").setAttribute("d", pathOf(land.geometry));
@@ -445,6 +448,7 @@
     const cfd = pathOf(land.geometry);
     ["coast-foam-a", "coast-foam-b", "coast-foam"].forEach(id => { const n = $("#" + id); if (n) n.setAttribute("d", cfd); });
     $("#land-clip").setAttribute("d", pathOf(land.geometry));
+    const lv = $("#land-veil"); if (lv && landFar) lv.setAttribute("d", pathOf(landFar.geometry));
     const ri = $("#relief-img");
     ri.setAttribute("href", "assets/relief.jpg?b=" + BUILD);
     ri.setAttribute("clip-path", "url(#landClip)");

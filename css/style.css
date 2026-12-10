@@ -137,12 +137,12 @@ ul { list-style: none; }
 #viewport-frame { position: relative; flex: 1 1 auto; display: flex; min-width: 0; }
 #svg-stage-wrap {
   position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden;
-  background-color: #9aadb7;
+  background-color: #8ba0af;
   background-image:
-    radial-gradient(120% 88% at 46% 42%, rgba(214, 227, 231, .55) 0%, rgba(178, 198, 206, .28) 42%, rgba(120, 143, 155, .3) 78%, rgba(96, 118, 132, .42) 100%),
-    url(../assets/sea-tile.png);
+    radial-gradient(120% 88% at 46% 42%, rgba(205, 221, 227, .46) 0%, rgba(158, 180, 192, .26) 42%, rgba(104, 128, 145, .34) 78%, rgba(80, 103, 121, .48) 100%),
+    url(../assets/sea-tile-in.png);
   background-repeat: no-repeat, repeat;
-  background-size: 100% 100%, 214px 214px;
+  background-size: 100% 100%, 206px 206px;
   background-blend-mode: normal, normal;
   cursor: grab; touch-action: none;
 }
