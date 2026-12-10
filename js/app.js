@@ -2343,6 +2343,16 @@
     }
   }
 
+  /* 跳去「江山时序」，带上同年份（原站支持 ?year=<公元年，负数公元前>） */
+  const JIANGSHAN_BASE = "https://jiangshan-map-epp.pages.dev/";
+  function jiangshanUrl(y) {
+    const n = Math.round(Number(y));
+    return JIANGSHAN_BASE + "?year=" + (isFinite(n) ? n : 0);
+  }
+  function openJiangshan(y) {
+    window.open(jiangshanUrl(y), "_blank", "noopener");
+  }
+
   function renderWorld(st) {
     const ul = $("#p-world");
     if (!ul) return;
@@ -2355,9 +2365,13 @@
     if (ch) {
       const head = document.createElement("li");
       head.className = "wd-china";
-      head.title = en ? "Open the China reference" : "展开同期中国对照";
-      head.addEventListener("click", () => openLore("chinalist", { st }));
-      head.innerHTML = `<b>${en ? "China, same centuries" : "同期唐土"}</b><i class="wd-where">${en ? (ch.dyn_en || ch.dyn) : ch.dyn} · ${en ? (ch.span_en || ch.span) : ch.span}</i><span>${ch.items.map(x => (en ? x.text_en : x.text)).join("；")}</span>`;
+      const yy = (st && st.from != null) ? st.from : 0;
+      head.title = en ? "Open the China map at this year" : "在江山时序上看这一年";
+      head.addEventListener("click", ev => {
+        if (ev.target.closest(".wd-more")) { openLore("chinalist", { st }); return; }
+        openJiangshan(yy);
+      });
+      head.innerHTML = `<b>${en ? "China, same centuries" : "同期唐土"}<span class="wd-ext">↗</span></b><i class="wd-where">${en ? (ch.dyn_en || ch.dyn) : ch.dyn} · ${en ? (ch.span_en || ch.span) : ch.span}</i><span>${ch.items.map(x => (en ? x.text_en : x.text)).join("；")}</span><button type="button" class="wd-more">${en ? "all fourteen ages" : "十四代全表"}</button>`;
       ul.appendChild(head);
     }
     list.forEach(it => {
@@ -2379,16 +2393,18 @@
     let h = "";
     if (kind === "chinalist") {
       const stages = (DATA.stages || []).filter(x => CHINAERA[x.id]);
-      const focus = o && o.st ? o.st.id : null;
+      const focusStage = o && o.st ? o.st : null;
+      const focus = focusStage ? focusStage.id : null;
       const rows = stages.map(st => {
         const ch = CHINAERA[st.id];
         const its = (ch.items || []).slice().sort((a, b) => a.y - b.y);
         return `<div class="chead${st.id === focus ? " is-now" : ""}"><b>${en ? (ch.dyn_en || ch.dyn) : ch.dyn}</b><i>${en ? (ch.span_en || ch.span) : ch.span}</i>${st.id === focus ? `<em class="chead-now">${en ? "this age" : "此代"}</em>` : ""}</div>
-          <ul class="lore-list clist">` + its.map(it => `<li><b>${fmtYear(it.y)}</b><span>${en ? (it.text_en || it.text) : it.text}</span></li>`).join("") + `</ul>`;
+          <ul class="lore-list clist">` + its.map(it => `<li class="cjump" data-jy="${it.y}" title="${en ? "Open the China map at " : "在江山时序上看 "}${fmtYear(it.y)}"><b>${fmtYear(it.y)}</b><span>${en ? (it.text_en || it.text) : it.text}</span><i class="cjump-ext">↗</i></li>`).join("") + `</ul>`;
       }).join("");
       h = `<div class="lore-kicker">${en ? "China · parallel record" : "同年中国 · 对照"}</div>
         <h2>${en ? "China, century by century" : "同期中国"}</h2>
-        <p class="lore-lead">${en ? "What was being written, built and fought over in China while each age of India ran its course. This is a reading table, not a border map." : "印度每一断代前后，中国正在发生的事。此为对照表，不是疆域图。"}</p>
+        <p class="lore-lead">${en ? "What was being written, built and fought over in China while each age of India ran its course. Tap any year to open the China map at that same year." : "印度每一断代前后，中国正在发生的事。点任一行，即在「江山时序」上打开同年地图。"}</p>
+        <div class="lore-acts"><button type="button" data-jy="${(focusStage && focusStage.from != null) ? focusStage.from : 0}" class="cje-sheet">${en ? "Open this year in the China atlas ↗" : "在江山时序上打开这一年 ↗"}</button></div>
         ${rows}`;
     } else if (kind === "person") {
       const span = o.y && o.y[0] != null ? fmtSpan(o.y[0], o.y[1]) : "";
@@ -2664,6 +2680,12 @@
         ${o.note ? `<p class="lore-lead lore-note">${o.note}</p>` : ""}`;
     }
     body.innerHTML = h;
+    body.querySelectorAll("[data-jy]").forEach(el => {
+      el.addEventListener("click", ev => {
+        ev.stopPropagation();
+        openJiangshan(Number(el.getAttribute("data-jy")));
+      });
+    });
     if (kind === "poemlist") {
       const chips = body.querySelectorAll(".pm-chip");
       chips.forEach(ch => ch.addEventListener("click", () => {
@@ -3543,6 +3565,20 @@
     const mPrev = $("#m-frame-prev"), mNext = $("#m-frame-next");
     if (mPrev) mPrev.addEventListener("click", () => stepTo(-1));
     if (mNext) mNext.addEventListener("click", () => stepTo(1));
+    let installEvt = null;
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault(); installEvt = e;
+      const b = $("#install-app"); if (b) { b.style.display = ""; }
+    });
+    const btnInstall = $("#install-app");
+    if (btnInstall) btnInstall.addEventListener("click", async () => {
+      if (!installEvt) return;
+      installEvt.prompt();
+      try { await installEvt.userChoice; } catch (_) {}
+      installEvt = null; btnInstall.style.display = "none";
+    });
+    const btnJS = $("#open-jiangshan");
+    if (btnJS) btnJS.addEventListener("click", () => openJiangshan(focusYear));
     $("#inp-year").addEventListener("change", e => {
       const raw = e.target.value.replace(/\s/g, "");
       const m = raw.match(/^(前|BCE?|bc|e?)/i);

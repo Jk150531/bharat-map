@@ -7,7 +7,12 @@
 <meta name="description" content="印度次大陆历史地图时间轴：前2600年印度河文明至1947年印巴分治，十四断代二十八帧，五十一历史大区。">
 <meta name="theme-color" content="#f3eee4">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/icons/seal_192.png">
+<link rel="apple-touch-icon" href="assets/icons/seal_180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/seal_180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="五天竺图谱">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23a8402c'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23f6ecd8' font-family='serif'%3E竺%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
@@ -1183,6 +1188,16 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 .po-btn span:last-child { line-height: 1.72; }
 #quiz-verdict .qv-full { display: block; margin-top: 5px; font-size: 11.4px; line-height: 1.75; color: var(--text-secondary); }
 
+/* 跳转「江山时序」同年 */
+.world-list li.wd-china b .wd-ext { display: inline-block; margin-left: 5px; font-size: 10px; opacity: .62; transform: translateY(-1px); }
+.world-list li.wd-china:hover { background: rgba(150,70,45,.10); }
+.world-list li.wd-china .wd-more { display: inline-block; margin-top: 5px; padding: 0; border: none; border-bottom: 1px dotted rgba(150,70,45,.5); background: none; color: #96653f; font: inherit; font-size: 10.6px; letter-spacing: .06em; cursor: pointer; }
+.lore-list.clist li.cjump { cursor: pointer; }
+.lore-list.clist li.cjump:hover { background: rgba(150,70,45,.07); }
+.lore-list.clist li.cjump .cjump-ext { flex: none; font-style: normal; font-size: 10px; color: #a8734c; opacity: .55; align-self: flex-start; margin-top: 3px; }
+.lore-list.clist li.cjump:hover .cjump-ext { opacity: 1; }
+.lore-acts button.cje-sheet { letter-spacing: .04em; }
+
 </style>
 </head>
 <body>
@@ -1288,6 +1303,14 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
       <button class="more-pop-link" type="button" data-open-lore="chinalist">
         <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.4 12.8c2-1.2 3.6-1.2 5.6 0 2-1.2 3.6-1.2 5.6 0" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M4.2 3.2v6.4M8 2.6v7M11.8 3.6v6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
         <span class="more-link-text"><span class="more-link-title">同年中国 · 对照</span><span class="more-link-sub">十四断代，华夏同时在做什么</span></span>
+      </button>
+      <button class="more-pop-link" type="button" id="open-jiangshan">
+        <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.4 12.8c2-1.2 3.6-1.2 5.6 0 2-1.2 3.6-1.2 5.6 0" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M4.2 3.2v6.4M8 2.6v7M11.8 3.6v6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        <span class="more-link-text"><span class="more-link-title">在江山时序上看同年 ↗</span><span class="more-link-sub">跳去中国历史地图，定位到当前年份</span></span>
+      </button>
+      <button class="more-pop-link" type="button" id="install-app" style="display:none">
+        <svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="4" y="1.8" width="8" height="12.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 12.2h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        <span class="more-link-text"><span class="more-link-title">把图谱装到桌面</span><span class="more-link-sub">离网也能开，独立窗口</span></span>
       </button>
       <div class="more-hint" data-en="← → frames · space play · + − zoom · 0 reset · / search">← → 逐帧 · 空格 播放 · + − 缩放 · 0 复位 · / 搜索</div>
     </div>
@@ -3939,6 +3962,16 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     }
   }
 
+  /* 跳去「江山时序」，带上同年份（原站支持 ?year=<公元年，负数公元前>） */
+  const JIANGSHAN_BASE = "https://jiangshan-map-epp.pages.dev/";
+  function jiangshanUrl(y) {
+    const n = Math.round(Number(y));
+    return JIANGSHAN_BASE + "?year=" + (isFinite(n) ? n : 0);
+  }
+  function openJiangshan(y) {
+    window.open(jiangshanUrl(y), "_blank", "noopener");
+  }
+
   function renderWorld(st) {
     const ul = $("#p-world");
     if (!ul) return;
@@ -3951,9 +3984,13 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     if (ch) {
       const head = document.createElement("li");
       head.className = "wd-china";
-      head.title = en ? "Open the China reference" : "展开同期中国对照";
-      head.addEventListener("click", () => openLore("chinalist", { st }));
-      head.innerHTML = `<b>${en ? "China, same centuries" : "同期唐土"}</b><i class="wd-where">${en ? (ch.dyn_en || ch.dyn) : ch.dyn} · ${en ? (ch.span_en || ch.span) : ch.span}</i><span>${ch.items.map(x => (en ? x.text_en : x.text)).join("；")}</span>`;
+      const yy = (st && st.from != null) ? st.from : 0;
+      head.title = en ? "Open the China map at this year" : "在江山时序上看这一年";
+      head.addEventListener("click", ev => {
+        if (ev.target.closest(".wd-more")) { openLore("chinalist", { st }); return; }
+        openJiangshan(yy);
+      });
+      head.innerHTML = `<b>${en ? "China, same centuries" : "同期唐土"}<span class="wd-ext">↗</span></b><i class="wd-where">${en ? (ch.dyn_en || ch.dyn) : ch.dyn} · ${en ? (ch.span_en || ch.span) : ch.span}</i><span>${ch.items.map(x => (en ? x.text_en : x.text)).join("；")}</span><button type="button" class="wd-more">${en ? "all fourteen ages" : "十四代全表"}</button>`;
       ul.appendChild(head);
     }
     list.forEach(it => {
@@ -3975,16 +4012,18 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     let h = "";
     if (kind === "chinalist") {
       const stages = (DATA.stages || []).filter(x => CHINAERA[x.id]);
-      const focus = o && o.st ? o.st.id : null;
+      const focusStage = o && o.st ? o.st : null;
+      const focus = focusStage ? focusStage.id : null;
       const rows = stages.map(st => {
         const ch = CHINAERA[st.id];
         const its = (ch.items || []).slice().sort((a, b) => a.y - b.y);
         return `<div class="chead${st.id === focus ? " is-now" : ""}"><b>${en ? (ch.dyn_en || ch.dyn) : ch.dyn}</b><i>${en ? (ch.span_en || ch.span) : ch.span}</i>${st.id === focus ? `<em class="chead-now">${en ? "this age" : "此代"}</em>` : ""}</div>
-          <ul class="lore-list clist">` + its.map(it => `<li><b>${fmtYear(it.y)}</b><span>${en ? (it.text_en || it.text) : it.text}</span></li>`).join("") + `</ul>`;
+          <ul class="lore-list clist">` + its.map(it => `<li class="cjump" data-jy="${it.y}" title="${en ? "Open the China map at " : "在江山时序上看 "}${fmtYear(it.y)}"><b>${fmtYear(it.y)}</b><span>${en ? (it.text_en || it.text) : it.text}</span><i class="cjump-ext">↗</i></li>`).join("") + `</ul>`;
       }).join("");
       h = `<div class="lore-kicker">${en ? "China · parallel record" : "同年中国 · 对照"}</div>
         <h2>${en ? "China, century by century" : "同期中国"}</h2>
-        <p class="lore-lead">${en ? "What was being written, built and fought over in China while each age of India ran its course. This is a reading table, not a border map." : "印度每一断代前后，中国正在发生的事。此为对照表，不是疆域图。"}</p>
+        <p class="lore-lead">${en ? "What was being written, built and fought over in China while each age of India ran its course. Tap any year to open the China map at that same year." : "印度每一断代前后，中国正在发生的事。点任一行，即在「江山时序」上打开同年地图。"}</p>
+        <div class="lore-acts"><button type="button" data-jy="${(focusStage && focusStage.from != null) ? focusStage.from : 0}" class="cje-sheet">${en ? "Open this year in the China atlas ↗" : "在江山时序上打开这一年 ↗"}</button></div>
         ${rows}`;
     } else if (kind === "person") {
       const span = o.y && o.y[0] != null ? fmtSpan(o.y[0], o.y[1]) : "";
@@ -4260,6 +4299,12 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
         ${o.note ? `<p class="lore-lead lore-note">${o.note}</p>` : ""}`;
     }
     body.innerHTML = h;
+    body.querySelectorAll("[data-jy]").forEach(el => {
+      el.addEventListener("click", ev => {
+        ev.stopPropagation();
+        openJiangshan(Number(el.getAttribute("data-jy")));
+      });
+    });
     if (kind === "poemlist") {
       const chips = body.querySelectorAll(".pm-chip");
       chips.forEach(ch => ch.addEventListener("click", () => {
@@ -5139,6 +5184,20 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     const mPrev = $("#m-frame-prev"), mNext = $("#m-frame-next");
     if (mPrev) mPrev.addEventListener("click", () => stepTo(-1));
     if (mNext) mNext.addEventListener("click", () => stepTo(1));
+    let installEvt = null;
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault(); installEvt = e;
+      const b = $("#install-app"); if (b) { b.style.display = ""; }
+    });
+    const btnInstall = $("#install-app");
+    if (btnInstall) btnInstall.addEventListener("click", async () => {
+      if (!installEvt) return;
+      installEvt.prompt();
+      try { await installEvt.userChoice; } catch (_) {}
+      installEvt = null; btnInstall.style.display = "none";
+    });
+    const btnJS = $("#open-jiangshan");
+    if (btnJS) btnJS.addEventListener("click", () => openJiangshan(focusYear));
     $("#inp-year").addEventListener("change", e => {
       const raw = e.target.value.replace(/\s/g, "");
       const m = raw.match(/^(前|BCE?|bc|e?)/i);

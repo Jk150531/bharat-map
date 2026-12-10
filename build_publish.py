@@ -129,7 +129,7 @@ for extra in ("manifest.webmanifest", "sw.js", "version.json"):
     if os.path.exists(os.path.join(ROOT, extra)):
         shutil.copy(os.path.join(ROOT, extra), os.path.join(OUT, extra))
 os.makedirs(os.path.join(OUT, "assets/icons"), exist_ok=True)
-for icon in ("seal_192.png", "seal_512.png"):
+for icon in ("seal_180.png", "seal_192.png", "seal_512.png"):
     src = os.path.join(ROOT, "assets/icons", icon)
     if os.path.exists(src):
         shutil.copy(src, os.path.join(OUT, "assets/icons", icon))

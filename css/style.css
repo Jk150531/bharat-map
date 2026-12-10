@@ -1168,3 +1168,13 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
   font-size: 10.6px; color: var(--text-secondary); }
 .po-btn span:last-child { line-height: 1.72; }
 #quiz-verdict .qv-full { display: block; margin-top: 5px; font-size: 11.4px; line-height: 1.75; color: var(--text-secondary); }
+
+/* 跳转「江山时序」同年 */
+.world-list li.wd-china b .wd-ext { display: inline-block; margin-left: 5px; font-size: 10px; opacity: .62; transform: translateY(-1px); }
+.world-list li.wd-china:hover { background: rgba(150,70,45,.10); }
+.world-list li.wd-china .wd-more { display: inline-block; margin-top: 5px; padding: 0; border: none; border-bottom: 1px dotted rgba(150,70,45,.5); background: none; color: #96653f; font: inherit; font-size: 10.6px; letter-spacing: .06em; cursor: pointer; }
+.lore-list.clist li.cjump { cursor: pointer; }
+.lore-list.clist li.cjump:hover { background: rgba(150,70,45,.07); }
+.lore-list.clist li.cjump .cjump-ext { flex: none; font-style: normal; font-size: 10px; color: #a8734c; opacity: .55; align-self: flex-start; margin-top: 3px; }
+.lore-list.clist li.cjump:hover .cjump-ext { opacity: 1; }
+.lore-acts button.cje-sheet { letter-spacing: .04em; }
