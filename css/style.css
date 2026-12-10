@@ -1008,3 +1008,32 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 
 /* —— 区域题咏 —— */
 .lore-regpoem { margin: 4px 0 12px; padding-left: 10px; border-left: 2px solid rgba(150,110,70,.4); font-family: var(--serif-stack, serif); font-size: 13px; line-height: 1.9; color: #6b5540; }
+
+/* 小测：模式切换与年代排序 */
+.quiz-modes { margin-top: 9px; display: flex; gap: 6px; }
+.quiz-chip { font: inherit; font-size: 11.4px; letter-spacing: .04em; color: var(--text-secondary);
+  background: rgba(255,255,255,.55); border: 1px solid rgba(60,40,20,.18); border-radius: 999px;
+  padding: 3px 11px; cursor: pointer; transition: color .15s, background .15s, border-color .15s; }
+.quiz-chip:hover { color: var(--text-main); border-color: rgba(60,40,20,.34); }
+.quiz-chip.is-on { color: #fffdf6; background: var(--vermilion); border-color: var(--vermilion); }
+.quiz-order { margin: 11px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.quiz-order.is-hidden { display: none; }
+.quiz-order li { position: relative; }
+.qo-btn { width: 100%; display: flex; align-items: baseline; gap: 9px; text-align: left; font: inherit;
+  font-family: var(--serif-stack); font-size: 14.2px; color: var(--text-main); cursor: pointer;
+  background: rgba(255,253,246,.72); border: 1px solid rgba(60,40,20,.16); border-radius: 7px;
+  padding: 7px 10px 7px 40px; transition: border-color .15s, background .15s; }
+.qo-btn:hover { border-color: rgba(60,40,20,.32); background: #fffdf6; }
+.qo-btn .qo-rank { position: absolute; left: 9px; top: 8px; width: 20px; height: 20px; line-height: 20px;
+  text-align: center; border-radius: 50%; font-size: 11.5px; font-family: var(--sans-stack);
+  color: #fffdf6; background: var(--vermilion); opacity: 0; transform: scale(.7); transition: opacity .15s, transform .15s; }
+.qo-btn.is-picked .qo-rank,
+.qo-btn.is-right .qo-rank,
+.qo-btn.is-wrong .qo-rank { opacity: 1; transform: scale(1); }
+.qo-btn.is-right .qo-rank { background: #3f6d3a; }
+.qo-btn.is-wrong .qo-rank { background: #7a6a58; }
+.qo-btn.is-picked { border-color: rgba(168,64,44,.5); background: rgba(168,64,44,.06); }
+.qo-btn.is-right { border-color: #3f6d3a; background: rgba(63,109,58,.1); }
+.qo-btn.is-wrong { border-color: #a8402c; background: rgba(168,64,44,.1); }
+.qo-btn .qo-role { margin-left: auto; font-family: var(--sans-stack); font-size: 10.8px; color: var(--text-secondary); }
+.qo-btn:disabled { cursor: default; }

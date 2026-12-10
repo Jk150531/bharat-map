@@ -13238,5 +13238,159 @@
    "hz_en": "Taking orders",
    "tz_en": "In old age she shaved her head and took the robe, and is said to have become an arhat, honoured among the nuns."
   }
+ ],
+ "洛塔尔的船埠工头": [
+  {
+   "y": -2400,
+   "hz": "管船坞",
+   "tz": "以砖砌坞壁，设闸门两道，候潮启闭；坞旁筑仓，货以绳捆、封泥钤印。",
+   "site": "洛塔尔",
+   "lon": 72.25,
+   "lat": 22.52,
+   "hz_en": "Working the dock",
+   "tz_en": "Brick walls, two gates worked with the tide, warehouses beside; cargo was roped and sealed with stamped clay."
+  },
+  {
+   "y": -2300,
+   "hz": "记货",
+   "tz": "以立方砝码与刻尺度货，出入皆书于签；签上字少而数多，今不能尽读。",
+   "site": "洛塔尔",
+   "lon": 72.25,
+   "lat": 22.52,
+   "hz_en": "Tallying cargo",
+   "tz_en": "Goods were measured by cubical weights and a marked rod and entered on tags whose few signs are still unread."
+  }
+ ],
+ "昌胡达罗的珠匠": [
+  {
+   "y": -2500,
+   "hz": "钻孔",
+   "tz": "以燧石钻头双面钻孔，孔道直而细；玉髓先埋沙中焙烧，色由灰转红。",
+   "site": "昌胡达罗",
+   "lon": 68.32,
+   "lat": 26.15,
+   "hz_en": "Drilling",
+   "tz_en": "Chert drills bitten from both faces made a straight narrow hole; carnelian was baked in sand until grey turned red."
+  },
+  {
+   "y": -2400,
+   "hz": "外运",
+   "tz": "珠与贝壳镯装箱，经洛塔尔出港；两河的王陵与波斯湾的村落皆见其物。",
+   "site": "昌胡达罗",
+   "lon": 68.32,
+   "lat": 26.15,
+   "hz_en": "Shipping out",
+   "tz_en": "Beads and shell bangles went out through Lothal, and are found in Mesopotamian tombs and Gulf villages."
+  }
+ ],
+ "哈拉帕的度量衡检定者": [
+  {
+   "y": -2500,
+   "hz": "校砝码",
+   "tz": "以最小单位为准，逐级累加校验；误差逾一克者磨去重刻。",
+   "site": "哈拉帕",
+   "lon": 72.63,
+   "lat": 30.63,
+   "hz_en": "Proving the weights",
+   "tz_en": "He checked each against the smallest unit and ground down and recut any that ran over a gram out."
+  },
+  {
+   "y": -2400,
+   "hz": "钤印入市",
+   "tz": "校毕钤以方印，印记与印章文字同系；无印者不得入市交易。",
+   "site": "哈拉帕",
+   "lon": 72.63,
+   "lat": 30.63,
+   "hz_en": "Stamped for market",
+   "tz_en": "Passed weights were stamped with a square seal of the same script; unstamped ones could not be used in trade."
+  }
+ ],
+ "《梨俱吠陀》的编订者": [
+  {
+   "y": -1200,
+   "hz": "编次",
+   "tz": "以家族传本为主，另收仪式用赞；每卷首列火神，末卷收创造与哲思之诗。",
+   "site": "俱卢之野",
+   "lon": 76.9,
+   "lat": 29.4,
+   "hz_en": "Arranging the books",
+   "tz_en": "Family collections came first, ritual hymns added; each book opens with Agni, and the last gathers creation poems."
+  },
+  {
+   "y": -1100,
+   "hz": "定诵法",
+   "tz": "标出重音、音节与调式，以「三声」诵之；口传不失一字，师徒相承至写本时代。",
+   "site": "俱卢之野",
+   "lon": 77.5,
+   "lat": 29.0,
+   "hz_en": "Fixing the recitation",
+   "tz_en": "Accent, syllable and melody were marked for the three-tone chant, and the text passed word for word until writing."
+  }
+ ],
+ "支谦": [
+  {
+   "y": 220,
+   "hz": "入吴",
+   "tz": "自洛阳南下至建业，孙权礼之，使译经于宫中；与支亮、支谦并称「三支」。",
+   "site": "建业",
+   "lon": 118.8,
+   "lat": 32.06,
+   "hz_en": "To Wu",
+   "tz_en": "He came south from Luoyang to Jianye, was received by Sun Quan and translated at court, one of the three Zhi."
+  },
+  {
+   "y": 240,
+   "hz": "译《大明度经》",
+   "tz": "改前译之质直，删复句、增虚字，使可诵读；后世以「谦译」为文质之准。",
+   "site": "建业",
+   "lon": 118.8,
+   "lat": 32.06,
+   "hz_en": "The Mingdu sutra",
+   "tz_en": "He smoothed earlier versions, cut repetition and added particles so the text could be chanted, a standard for later translators."
+  }
+ ],
+ "毗底沙的象牙匠": [
+  {
+   "y": -150,
+   "hz": "刻小像",
+   "tz": "以象牙段刻供养人与药叉女，面不过豆大，目与唇以锥点成。",
+   "site": "毗底沙",
+   "lon": 77.81,
+   "lat": 23.52,
+   "hz_en": "Carving figurines",
+   "tz_en": "From ivory blocks they cut donors and yakshis, faces the size of a bean, eyes and lips pricked in with an awl."
+  },
+  {
+   "y": -100,
+   "hz": "供桑奇",
+   "tz": "成品入桑奇塔门之龛，与石雕并存；塔门铭文列匠户名，可与之对照。",
+   "site": "毗底沙",
+   "lon": 77.74,
+   "lat": 23.48,
+   "hz_en": "For Sanchi",
+   "tz_en": "The pieces went into the niches of the Sanchi gateways beside the stone carving, and the gateway inscriptions name the workshops."
+  }
+ ],
+ "华氏城的记数吏": [
+  {
+   "y": -280,
+   "hz": "造册",
+   "tz": "逐户记田亩、耕牛、井数，三年一造；逃亡者注「绝」，田归公。",
+   "site": "华氏城",
+   "lon": 85.13,
+   "lat": 25.6,
+   "hz_en": "Making the rolls",
+   "tz_en": "Field, oxen and wells were entered house by house every three years; runaways were marked lapsed and their land resumed."
+  },
+  {
+   "y": -250,
+   "hz": "征赋",
+   "tz": "按册征六分之一，另征草料与力役；遇灾则请免，须以上年账为证。",
+   "site": "华氏城",
+   "lon": 85.13,
+   "lat": 25.6,
+   "hz_en": "Collecting",
+   "tz_en": "A sixth by the roll, with fodder and labour besides; remissions in bad years had to be proved from the previous roll."
+  }
  ]
 }

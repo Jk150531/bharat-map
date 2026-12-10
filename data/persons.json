@@ -7640,5 +7640,96 @@
   "note": "吠舍离的名妓，以芒果园献佛与僧团，园遂为精舍。巴利律中记其容貌之咏，后出家证果；一说她即结集时诵律者之一。",
   "note_en": "The famous courtesan of Vesali who gave her mango grove to the Buddha and the order, and it became a monastery. The Pali discipline keeps verses on her beauty; she later took orders.",
   "site": "吠舍离"
+ },
+ {
+  "s": "sindhu",
+  "zh": "洛塔尔的船埠工头",
+  "en": "Harbour foreman of Lothal",
+  "y": [
+   -2450,
+   -2000
+  ],
+  "role": "匠头",
+  "note": "洛塔尔砖砌船坞的管工。坞长二百余米，设进出水闸与系缆石，潮涨入船、潮落修船；旁有仓房与作坊，货签以印玺封泥。",
+  "note_en": "Foreman of the brick dock at Lothal: over two hundred metres long, with inlet and outlet channels and mooring stones, ships floated in on the tide and repaired at the ebb, warehouses and workshops alongside.",
+  "site": "洛塔尔"
+ },
+ {
+  "s": "sindhu",
+  "zh": "昌胡达罗的珠匠",
+  "en": "Bead-makers of Chanhudaro",
+  "y": [
+   -2600,
+   -1900
+  ],
+  "role": "匠师",
+  "note": "信德的小城，以珠与贝壳器著称。匠人以燧石钻钻孔，红玉髓先烧后磨，珠长不过数毫米；成品散至两河与波斯湾。",
+  "note_en": "A small Sindhi town known for beads and shell work: chert drills, carnelian baked then ground, beads a few millimetres long, sent as far as Mesopotamia and the Gulf.",
+  "site": "昌胡达罗"
+ },
+ {
+  "s": "sindhu",
+  "zh": "哈拉帕的度量衡检定者",
+  "en": "Weight-checker of Harappa",
+  "y": [
+   -2600,
+   -1900
+  ],
+  "role": "吏",
+  "note": "城中的砝码以燧石磨成，按 1、2、4、8、16、32 倍递增，单位约十三点六克。检定者校其轻重，钤印而后入市。",
+  "note_en": "Weights of chert cut in ratios of 1, 2, 4, 8, 16 and 32, the unit about 13.6 grams; the checker proved them, stamped them, and they went to market.",
+  "site": "哈拉帕"
+ },
+ {
+  "s": "vedic",
+  "zh": "《梨俱吠陀》的编订者",
+  "en": "Editors of the Rigveda",
+  "y": [
+   -1400,
+   -1000
+  ],
+  "role": "祭司",
+  "note": "把口传的一千零二十八首赞歌编为十卷：卷二至七为家族旧集，卷一、八、九、十为后增。编次以神系与仪式为序，非以年代。",
+  "note_en": "Those who set the 1,028 hymns in ten books: families in books two to seven, later additions in one, eight, nine and ten, ordered by deity and rite, not by date.",
+  "site": "俱卢之野"
+ },
+ {
+  "s": "kushan",
+  "zh": "支谦",
+  "en": "Zhi Qian",
+  "y": [
+   200,
+   252
+  ],
+  "role": "译经僧",
+  "note": "月支后裔，汉末入吴，孙权拜为博士。译经数十部，改梵语长句为汉文短句，开「文质兼顾」一途；《大明度经》为其代表。",
+  "note_en": "Of Yuezhi descent, he came to Wu at the end of the Han and was made a court scholar by Sun Quan. He turned long Sanskrit periods into short Chinese ones, some dozens of texts, the Da Mingdu Jing chief among them.",
+  "site": "建业"
+ },
+ {
+  "s": "shunga",
+  "zh": "毗底沙的象牙匠",
+  "en": "Ivory-carvers of Vidisha",
+  "y": [
+   -200,
+   -50
+  ],
+  "role": "匠师",
+  "note": "毗底沙的象牙作坊，为桑奇塔门刻象牙小像与梳篦。匠人以弓钻与细锯，人物不过数寸，衣纹以刻线代色。",
+  "note_en": "Ivory workshops at Vidisha that cut figurines and combs for the Sanchi gateways: bow drills and fine saws, figures a few inches high, drapery drawn in incised lines.",
+  "site": "毗底沙"
+ },
+ {
+  "s": "maurya",
+  "zh": "华氏城的记数吏",
+  "en": "Tally-clerk of Pataliputra",
+  "y": [
+   -300,
+   -185
+  ],
+  "role": "吏",
+  "note": "孔雀朝的地方会计，掌一村的田亩、牛数与人丁。税以六分之一为率，另征劳役；账以布帛记数，绳结为符。",
+  "note_en": "A Mauryan local accountant keeping a village's fields, cattle and people: tax at a sixth, labour service besides, accounts kept on cloth with knots as tallies.",
+  "site": "华氏城"
  }
 ]

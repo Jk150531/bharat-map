@@ -203,7 +203,12 @@
           <span class="score-readout" id="quiz-score">得分 0</span>
           <button class="icon-close" id="quiz-close" type="button" title="退出小测" aria-label="退出小测">×</button>
         </div>
+        <div class="quiz-modes" id="quiz-modes">
+          <button class="quiz-chip is-on" data-quiz-mode="find" type="button">寻址</button>
+          <button class="quiz-chip" data-quiz-mode="order" type="button">排年代</button>
+        </div>
         <div class="challenge-prompt" id="quiz-prompt"></div>
+        <ol class="quiz-order is-hidden" id="quiz-order"></ol>
         <div class="challenge-feedback is-hidden" id="quiz-result">
           <span id="quiz-verdict"></span>
           <button class="action-btn accent sm" id="quiz-next" type="button">下一题</button>

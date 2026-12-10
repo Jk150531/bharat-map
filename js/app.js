@@ -1521,7 +1521,7 @@
 
   /* ---------------- 舆图寻址小测 ---------------- */
   const QUIZ_N = 8;
-  const quiz = { on: false, order: [], i: 0, score: 0, target: null, answered: false };
+  const quiz = { on: false, mode: "find", order: [], i: 0, score: 0, target: null, answered: false, picks: [], ranks: [] };
 
   function regionName(f) {
     return LANG === "en" ? (f.properties.en || f.properties.zh) : f.properties.zh;
@@ -1556,7 +1556,9 @@
   }
 
   function quizStart() {
+    if (quiz.mode === "order") { quizStartOrder(); return; }
     if (!REGIONS) return;
+    $("#quiz-order")?.classList.add("is-hidden");
     quiz.on = true; quiz.i = 0; quiz.score = 0; quiz.answered = false;
     const pool = REGIONS.features.filter(f => (f.properties.zh || f.properties.en));
     quiz.order = pool.sort(() => Math.random() - 0.5).slice(0, QUIZ_N);
@@ -1564,6 +1566,92 @@
     const lg = $("#legend"); if (lg) { lg.classList.add("is-collapsed"); lg.style.display = "none"; }
     quizBuild();
     quizRound();
+  }
+
+  /* 排年代：四人为一组，按生年由早到晚点选 */
+  function quizStartOrder() {
+    $("#challenge-card").classList.remove("is-hidden");
+    const lg = $("#legend"); if (lg) { lg.classList.add("is-collapsed"); lg.style.display = "none"; }
+    const g = $("#gl-quiz"); if (g) { g.innerHTML = ""; g.style.pointerEvents = "none"; }
+    quiz.on = true; quiz.i = 0; quiz.score = 0;
+    quizOrderRound();
+  }
+
+  function quizOrderPool() {
+    const pool = PERSONS.filter(p => p && p.y && p.y[0] != null && p.y[1] != null && p.zh);
+    const picked = [];
+    let guard = 0;
+    while (picked.length < 4 && guard < 400) {
+      guard += 1;
+      const cand = pool[Math.floor(Math.random() * pool.length)];
+      if (!cand || picked.some(x => x.zh === cand.zh)) continue;
+      if (picked.some(x => Math.abs(x.y[0] - cand.y[0]) < 60)) continue;
+      picked.push(cand);
+    }
+    return picked;
+  }
+
+  function quizOrderRound() {
+    quiz.answered = false;
+    const picks = quizOrderPool();
+    quiz.picks = picks;
+    quiz.ranks = picks.map(() => 0);
+    $("#quiz-step").textContent = LANG === "en" ? `Q ${quiz.i + 1} / ${QUIZ_N}` : `第 ${quiz.i + 1} / ${QUIZ_N} 题`;
+    $("#quiz-score").textContent = LANG === "en" ? `Score ${quiz.score}` : `得分 ${quiz.score}`;
+    $("#quiz-prompt").innerHTML = LANG === "en"
+      ? "Click these four in order, <em>earliest first</em>."
+      : "把这四人按生年<em>由早到晚</em>依次点选。";
+    const ol = $("#quiz-order");
+    if (ol) {
+      ol.innerHTML = "";
+      ol.classList.remove("is-hidden");
+      const view = picks.map((p, idx) => ({ p, idx })).sort(() => Math.random() - 0.5);
+      view.forEach(({ p, idx }) => {
+        const li = document.createElement("li");
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "qo-btn"; b.dataset.qo = String(idx);
+        b.innerHTML = `<span class="qo-rank"></span><span class="qo-name">${p.zh}</span><span class="qo-role">${p.role || ""}</span>`;
+        b.addEventListener("click", () => quizOrderPick(idx, b));
+        li.appendChild(b); ol.appendChild(li);
+      });
+    }
+    const res = $("#quiz-result"); if (res) res.classList.add("is-hidden");
+  }
+
+  function quizOrderPick(idx, btn) {
+    if (!quiz.on || quiz.answered || quiz.ranks.some(r => r > 0) && quiz.ranks[idx] > 0) return;
+    if (quiz.ranks[idx] > 0) return;
+    const next = quiz.ranks.filter(r => r > 0).length + 1;
+    quiz.ranks[idx] = next;
+    if (btn) { btn.classList.add("is-picked"); btn.querySelector(".qo-rank").textContent = String(next); }
+    if (next === 4) quizOrderEval();
+  }
+
+  function quizOrderEval() {
+    quiz.answered = true;
+    const right = quiz.picks.map((p, i) => i).sort((a, b) => (quiz.picks[a].y[0] - quiz.picks[b].y[0]) || (quiz.picks[a].y[1] - quiz.picks[b].y[1]));
+    let hit = 0;
+    right.forEach((idx, pos) => { if (quiz.ranks[idx] === pos + 1) hit += 1; });
+    quiz.score += hit;
+    const ol = $("#quiz-order");
+    if (ol) {
+      ol.querySelectorAll(".qo-btn").forEach(b => {
+        const i = +b.dataset.qo;
+        b.classList.remove("is-picked");
+        b.classList.add(quiz.ranks[i] === right.indexOf(i) + 1 ? "is-right" : "is-wrong");
+        b.disabled = true;
+        b.querySelector(".qo-rank").textContent = String(right.indexOf(i) + 1);
+      });
+    }
+    const yr = y => y < 0 ? (LANG === "en" ? `${-y} BCE` : `前 ${-y}`) : (LANG === "en" ? `${y}` : `${y}`);
+    const seq = right.map((idx, pos) => `${pos + 1}. ${quiz.picks[idx].zh}（${yr(quiz.picks[idx].y[0])}）`).join(LANG === "en" ? " · " : "、");
+    $("#quiz-verdict").innerHTML = (LANG === "en"
+      ? `Right order: ${seq}. ${hit} of 4 in place.`
+      : `正确次序：${seq}。对 ${hit} 位。`);
+    $("#quiz-result").classList.remove("is-hidden");
+    $("#quiz-score").textContent = LANG === "en" ? `Score ${quiz.score}` : `得分 ${quiz.score}`;
+    const btn = $("#quiz-next");
+    btn.textContent = quiz.i + 1 >= QUIZ_N ? (LANG === "en" ? "Finish" : "看结果") : (LANG === "en" ? "Next" : "下一题");
   }
 
   function quizRound() {
@@ -1631,15 +1719,17 @@
     if (!quiz.answered) return;
     if (quiz.i + 1 >= QUIZ_N) { quizFinish(); return; }
     quiz.i += 1;
-    quizRound();
+    if (quiz.mode === "order") quizOrderRound(); else quizRound();
   }
 
   function quizFinish() {
     const n = quiz.score;
     const txt = LANG === "en"
-      ? (n >= 7 ? "Excellent — you read this map well." : n >= 4 ? "Not bad. Try another round?" : "Keep going; the regions will settle in.")
-      : (n >= 7 ? "很准，这张图你已经读熟了。" : n >= 4 ? "还不错，再来一轮？" : "多看两轮就熟了。");
-    $("#quiz-prompt").innerHTML = (LANG === "en" ? `Score ${n} / ${QUIZ_N}. ` : `得分 ${n} / ${QUIZ_N}。`) + txt;
+      ? (n >= (quiz.mode === "order" ? 26 : 7) ? "Excellent — you read this map well." : n >= (quiz.mode === "order" ? 16 : 4) ? "Not bad. Try another round?" : "Keep going; the regions will settle in.")
+      : (n >= (quiz.mode === "order" ? 26 : 7) ? "很准，这张图你已经读熟了。" : n >= (quiz.mode === "order" ? 16 : 4) ? "还不错，再来一轮？" : "多看两轮就熟了。");
+    const denom = quiz.mode === "order" ? QUIZ_N * 4 : QUIZ_N;
+    $("#quiz-prompt").innerHTML = (LANG === "en" ? `Score ${n} / ${denom}. ` : `得分 ${n} / ${denom}。`) + txt;
+    $("#quiz-order")?.classList.add("is-hidden");
     const res = $("#quiz-result");
     res.classList.remove("is-hidden");
     $("#quiz-verdict").textContent = "";
@@ -1650,6 +1740,7 @@
 
   function quizClose() {
     quiz.on = false;
+    $("#quiz-order")?.classList.add("is-hidden");
     $("#challenge-card").classList.add("is-hidden");
     const g = $("#gl-quiz"); if (g) { g.innerHTML = ""; g.style.pointerEvents = "none"; }
     const lg = $("#legend"); if (lg) { lg.classList.remove("is-collapsed"); lg.style.display = ""; }
@@ -1661,13 +1752,23 @@
     if (!card) return;
     document.addEventListener("pointerdown", e => { quizDown = [e.clientX, e.clientY]; }, true);
     document.addEventListener("click", e => {
-      if (!quiz.on || quiz.answered) return;
+      if (!quiz.on || quiz.answered || quiz.mode !== "find") return;
       if (e.target.closest && e.target.closest("#challenge-card")) return;
       if (quizDown && (Math.abs(e.clientX - quizDown[0]) > 6 || Math.abs(e.clientY - quizDown[1]) > 6)) return;
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const p = el && el.closest && el.closest("[data-key]");
       if (p) quizAnswer(p.getAttribute("data-key"));
     }, true);
+    document.querySelectorAll("[data-quiz-mode]").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const m = chip.dataset.quizMode;
+        if (quiz.mode === m) { if (!quiz.on) quizStart(); return; }
+        quiz.mode = m;
+        document.querySelectorAll("[data-quiz-mode]").forEach(c => c.classList.toggle("is-on", c === chip));
+        $("#quiz-order")?.classList.add("is-hidden");
+        quizStart();
+      });
+    });
     $("#quiz-close").addEventListener("click", quizClose);
     $("#quiz-next").addEventListener("click", () => {
       const btn = $("#quiz-next");
@@ -3630,8 +3731,8 @@
   /* ---------------- 长文档（原 about.html / story.html，收进单文件） ---------------- */
   const DOC_PAGES = {
  "guide": {
-  "zh": "<div class=\"doc-body\">\n  <div class=\"doc-kicker\" style=\"margin-top:22px\">五天竺图谱 · FIVE INDIAS ATLAS</div>\n  <h1>使用说明与凡例</h1>\n  <p class=\"doc-lead\">一张可拖动、可按年推进的印度次大陆历史地图。五十一历史大区为最小着色单元，二十八帧覆盖前 3300 年至 1947 年。</p>\n  <h2>一 · 怎么操作</h2>\n  <ul>\n    <li>拖动地图平移，滚轮或双指缩放，双击放大，松手带一点惯性；右下角「复位视图」回到全图，比例尺随缩放换算。</li>\n    <li>拖动底部色带、点击某一段断代，或在右侧输入年份，都可切换帧。</li>\n    <li>播放钮从当前年份连续推进，点击倍速可在 0.5× / 1× / 2× / 4× 间切换。</li>\n    <li>键盘：<code>←</code> <code>→</code> 逐节点跳转，<code>空格</code> 播放或暂停，<code>+</code> <code>-</code> 缩放，<code>0</code> 复位，<code>/</code> 聚焦搜索；搜索结果用 <code>↑</code> <code>↓</code> 选、<code>回车</code> 跳、<code>Esc</code> 收起。</li>\n    <li>点击地图上的势力色块或图例条目可高亮；点击右栏事件会定位到该地点。</li>\n    <li>右上「图层」八类开关：势力疆域、国名、大区界线、河川、圣迹地名、史迹、地形晕渲、旧岸古港；海纹为底图装饰，不单列开关。</li>\n    <li>地图右缘「全图」标签收起右栏；手机上点地图空白处可收起史志抽屉。</li>\n    <li>右上 <code>⋯</code>：「复制此刻的链接」把当前帧做成可分享的地址，「存下这一帧 · 图片」把眼前这幅图连同题签导出为 PNG。</li>\n    <li>右栏首段为「帧记」，随每一帧更换：同一断代的两帧，所记的事也不同；其下才是这一断代的总述。</li>\n    <li>右栏「人物 · 略传」每人可点开：生卒、身份、小传、关联史事、同代人物；点同代人物换人，点「跳到这一年」把年表拨到该年。</li>\n    <li>图例每个政权名后的小「志」，可读该政权的本末；侧栏「文献 · 引文」点开可见出处与按语。</li>\n    <li>放大后地图上会出现历史大区名（如摩揭陀、哲罗），点它可读该区两千余年的归属沿革。</li>\n  </ul>\n  <h2>二 · 什么是「大区」</h2>\n  <p>以摩揭陀、憍萨罗、羯陵伽、哲罗、朱罗、潘地亚等五十一个大区为最小单元，把每个断代的势力归属折算为整块色块。同一帧内一个大区只归一个势力，因此不会出现叠色、飞地或界线穿插。大区边界取现代行政单元的归并，不是历史疆界。</p>\n  <h2>三 · 断代与帧</h2>\n  <p>十四断代、二十八帧。首段自前 3300 年始，1947 年终。年表为线性刻度，近世断代在幅度上被压缩，这是刻度的代价，不是史实的比例。</p>\n  <h2>四 · 边界性质</h2>\n  <p>古代王朝没有现代国界。色块表示「势力所及」，河间、丛林、边地往往只是羁縻或朝贡；着色深浅与面积都不表示控制强度。近现代帧的土邦与英属省亦按大区归并，仅作示意。</p>\n  <h2>五 · 数据与许可</h2>\n  <ul>\n    <li>行政底图：GADM 4.1（印度到县，邻国到一级），经合并、简化后归并为五十一大区。</li>\n    <li>地形：AWS Open Data Terrain Tiles（SRTM / GMTED2010 / ETOPO 合成），hillshade 315°/45°。</li>\n    <li>年代与事件：《政事论》《大唐西域记》、各家印度史及维基百科年表校订。</li>\n    <li>本项目为独立的历史地图习作，版式与引擎参考「大和物语」日本令制国图。</li>\n  </ul>\n  <h2>六 · 志书</h2>\n  <p>地图之外另立十四部志书，或随断代更换，或通览全图：</p>\n  <ul>\n    <li><b>人物志</b>五百二十五人，分属十四代，各记生卒、身份、小传；五百二十五人皆有行迹，共一千二百一十九条，逐年系事、可点地定位。</li>\n    <li><b>地名志</b>二百一十九条，古称与今地对校：梵名、巴利名、汉译名并列，附今属与词源。</li>\n    <li><b>政权志</b>九十二条，记都城、起讫与制度大略；其中五十二家另分「立国、极盛、亡」三段细述，同一帧并存诸政权可互跳。</li>\n    <li><b>文献</b>一百三十条，自《梨俱吠陀》至宪法序言与真纳十四点，均附原文对照与按语。</li>\n    <li><b>区域沿革</b>五十一大区各一条：点地图上的大区名，或搜区名，可读此区二十八帧换了几个主人、各在哪一年、最长一段属谁，「看这一帧」直接跳到那一帧。</li>\n    <li><b>关隘志</b>二十三处山口，自开伯尔、波伦至帕尔加特，记海拔、所属与扼守之要；点「定位」可落到图上。</li>\n    <li><b>寺塔志</b>二十六处，自桑奇、摩诃菩提、阿旃陀、埃洛拉至坦贾武尔、科纳拉克、卡朱拉霍、贾玛清真寺、果阿仁慈耶稣堂，记起讫、宗派与存毁。</li>\n    <li><b>城堡志</b>二十座，自奇托尔、贡布尔加尔、瓜利尔至赖格尔、戈尔孔达、拉合尔堡，记筑者、扼守之要与几次易手。</li>\n    <li><b>海港志</b>二十二处码头，自罗塔尔、穆吉里斯至卡利卡特、苏拉特、孟买，记开港年代、所属与兴废；点「定位」可落到图上。</li>\n    <li><b>战役志</b>二十役，自跋阇之役至德里之围，记年份、双方与何以改图；点「定位」落到战场。</li>\n    <li><b>诗文</b>三十八段，自《梨俱吠陀》创造之歌至一九四七年的午夜演说，梵、巴利、泰米尔、印地、乌尔都、孟加拉诸语并列拉丁转写、中译与按语。关隘、海港、战役、寺塔、城堡与诗文在右上 <code>⋯</code> 中打开，亦可搜索直达。</li><li><b>驿路</b>十四条，自北方大道、南方大道至大干道、中国海路与茶马道，各记起讫、里程与道上所见；每条可在地图上定位。</li><li><b>民变</b>十二起，自一七六〇年桑亚西起义至一九四六年特伦甘纳与皇家海军起义，各记缘由、经过与结局；每起可在地图上定位。</li>\n  </ul>\n  <p>史事三百五十六条，较初版增一倍余，多补社会、工艺、海贸与地方之变，不专记征伐。</p>\n  <p>右栏末尾另有「同期寰宇」与「同期唐土」两段：「同期唐土」每代三四条，列中国同时之大事，自良渚、殷墟甲骨至洋务、辛亥；「同期寰宇」每代四至五条，自亚历山大东征至联合国成立，以便与印度之变对照。</p>\n  <p class=\"doc-note\">所有边界均为据史籍的示意性复原，不可用作权威或测绘依据。若发现年代或归属有误，请以史料为据指出，图上可改。</p>\n</div>",
-  "en": "<div class=\"doc-body\">\n<p class=\"doc-kicker\">FIVE INDIAS ATLAS</p>\n<h1>How to read this map</h1>\n<p class=\"doc-lead\">A draggable, year-by-year historical atlas of the Indian subcontinent. Fifty-one historical regions are the smallest unit of colour; twenty-eight frames run from 3300 BCE to 1947.</p>\n<h2>1 · Moving about</h2>\n<ul>\n<li>Drag to pan, scroll or pinch to zoom, double-click to zoom in. <em>Reset view</em> returns to the whole map; the scale bar follows the zoom.</li>\n<li>Drag the bottom band, click a period, or type a year to change frame.</li>\n<li>Play advances year by year; the speed button cycles 0.5× / 1× / 2× / 4×.</li>\n<li>Keys: <code>←</code> <code>→</code> step frames, <code>space</code> plays, <code>+</code> <code>-</code> zoom, <code>0</code> resets, <code>/</code> focuses search.</li>\n<li>Click a coloured region, a legend entry or an event to highlight or locate it.</li>\n<li><em>Layers</em> holds eight switches: polity fills, names, region outlines, rivers, sites and shrines, milestones, hillshade, and old shores. The sea ornament belongs to the base plate and is always on.</li>\n<li>In <em>⋯</em>: copy the link to this frame, or save the frame as a PNG plate.</li>\n<li>Every name under <em>Persons</em> opens a note: dates, office, life, related events, contemporaries. Contemporaries switch the panel; <em>Go to this year</em> moves the timeline.</li>\n<li>The small “note” after a polity in the legend opens its account; quotations in the side column open with source and comment.</li>\n<li>Zoom in and the historical region names appear; click one to read how that region changed hands over two thousand years.</li>\n</ul>\n<h2>2 · What a “region” is</h2>\n<p>Magadha, Koshala, Kalinga, Chera, Chola, Pandya and their neighbours: fifty-one blocks with stable geographic meaning. Every frame assigns each block to one power, so one colour means one ruler. The lines follow modern administrative unions, not historical frontiers.</p>\n<h2>3 · Periods and frames</h2>\n<p>Fourteen periods, twenty-eight frames, on a linear scale. Later centuries are compressed by the scale itself — a cost of the ruler, not a claim about history.</p>\n<h2>4 · What the borders mean</h2>\n<p>Ancient states had no borders in the modern sense. A colour means “influence reached here”; riverine, forested and frontier tracts were often tributary at most. Depth of colour and size of area say nothing about how tightly a place was held.</p>\n<h2>5 · Data</h2>\n<ul>\n<li>Base: GADM 4.1, merged and simplified into fifty-one regions.</li>\n<li>Terrain: AWS Open Data Terrain Tiles, hillshade 315°/45°.</li>\n<li>Dates and events: Arthashastra, the Great Tang Records, standard histories and Wikipedia chronologies, cross-checked.</li>\n<li>An independent exercise in historical cartography; layout and engine follow the Nihon map of “Yamato Monogatari”.</li>\n</ul>\n<h2>6 · The registers</h2>\n<p>Fourteen registers: a few change with the period, the rest span the whole map.</p>\n<ul>\n<li><b>Persons</b>, 525 across fourteen periods, each with dates, office and a short life, plus two stops apiece on the map.</li>\n<li><b>Places</b>, 219 entries pairing the old name with the modern site, with etymology.</li>\n<li><b>Persons in motion</b>: all 525 carry dated itineraries, 1219 stops in all, each locatable on the map.</li>\n<li><b>Polities</b>, 92 accounts of seat and span, of which 52 add separate sections on foundation, height and fall; powers of the same frame link to one another.</li>\n<li><b>Sources</b>, 130 passages from the Rigveda to the Constitution and the Fourteen Points, each with text and comment.</li>\n<li><b>Region through time</b>, one account for each of the 51 regions: click a region name on the map, or search it, to see how many powers held it across the 28 frames, in which years, and which held it longest.</li>\n<li><b>Temples</b>, 26 shrines from Sanchi and Bodh Gaya through Ajanta and Ellora to Thanjavur, Konark, Khajuraho, the Jama Masjid and Bom Jesus, with dates, faith and what survives.</li>\n<li><b>Forts</b>, 20 strongholds from Chittor and Kumbhalgarh to Raigad, Golconda and Lahore, with builder, site and the hands they passed through.</li>\n<li><b>Ports</b>, 22 harbours from Lothal and Muziris to Calicut, Surat and Bombay, with their opening years and fortunes; each can be located.</li>\n<li><b>Battles</b>, 20 fields from the Vajji war to the siege of Delhi, with the year, the sides and how the map changed after; each can be located.</li>\n<li><b>Passes</b>, 23 mountain gates from the Khyber and the Bolan to the Palghat, with altitude and what they commanded; each can be located on the map.</li>\n<li><b>Poetry</b>, 38 passages from the Hymn of Creation to the midnight speech of 1947, in Sanskrit, Pali, Tamil, Hindi, Urdu and Bengali, each with transliteration, translation and a note. Passes, ports, battles, temples, forts and poetry open from <code>⋯</code> and are searchable.</li>\n</ul>\n<p>Events now number 356, more than twice the first edition, weighted towards craft, trade and local change rather than battles alone.</p>\n<p>Each period also carries a short <b>world chronicle</b>, four or five dated entries from Alexander's march to the founding of the United Nations, so that Indian change can be read against events abroad.</p>\n<p class=\"doc-note\">All boundaries are schematic reconstructions, not survey data. Point out a wrong date or owner and it can be fixed: one frame lives in one line of the data pipeline.</p>\n</div>"
+  "zh": "<div class=\"doc-body\">\n  <div class=\"doc-kicker\" style=\"margin-top:22px\">五天竺图谱 · FIVE INDIAS ATLAS</div>\n  <h1>使用说明与凡例</h1>\n  <p class=\"doc-lead\">一张可拖动、可按年推进的印度次大陆历史地图。五十一历史大区为最小着色单元，二十八帧覆盖前 3300 年至 1947 年。</p>\n  <h2>一 · 怎么操作</h2>\n  <ul>\n    <li>拖动地图平移，滚轮或双指缩放，双击放大，松手带一点惯性；右下角「复位视图」回到全图，比例尺随缩放换算。</li>\n    <li>拖动底部色带、点击某一段断代，或在右侧输入年份，都可切换帧。</li>\n    <li>播放钮从当前年份连续推进，点击倍速可在 0.5× / 1× / 2× / 4× 间切换。</li>\n    <li>「寻址小测」有两种玩法：<b>寻址</b>给大区名，在地图上点出来，答错会标出方位；<b>排年代</b>给四个人名，按生年由早到晚依次点选，交卷后标出正确次序。两式各八题。</li>\n    <li>键盘：<code>←</code> <code>→</code> 逐节点跳转，<code>空格</code> 播放或暂停，<code>+</code> <code>-</code> 缩放，<code>0</code> 复位，<code>/</code> 聚焦搜索；搜索结果用 <code>↑</code> <code>↓</code> 选、<code>回车</code> 跳、<code>Esc</code> 收起。</li>\n    <li>点击地图上的势力色块或图例条目可高亮；点击右栏事件会定位到该地点。</li>\n    <li>右上「图层」八类开关：势力疆域、国名、大区界线、河川、圣迹地名、史迹、地形晕渲、旧岸古港；海纹为底图装饰，不单列开关。</li>\n    <li>地图右缘「全图」标签收起右栏；手机上点地图空白处可收起史志抽屉。</li>\n    <li>右上 <code>⋯</code>：「复制此刻的链接」把当前帧做成可分享的地址，「存下这一帧 · 图片」把眼前这幅图连同题签导出为 PNG。</li>\n    <li>右栏首段为「帧记」，随每一帧更换：同一断代的两帧，所记的事也不同；其下才是这一断代的总述。</li>\n    <li>右栏「人物 · 略传」每人可点开：生卒、身份、小传、关联史事、同代人物；点同代人物换人，点「跳到这一年」把年表拨到该年。</li>\n    <li>图例每个政权名后的小「志」，可读该政权的本末；侧栏「文献 · 引文」点开可见出处与按语。</li>\n    <li>放大后地图上会出现历史大区名（如摩揭陀、哲罗），点它可读该区两千余年的归属沿革。</li>\n  </ul>\n  <h2>二 · 什么是「大区」</h2>\n  <p>以摩揭陀、憍萨罗、羯陵伽、哲罗、朱罗、潘地亚等五十一个大区为最小单元，把每个断代的势力归属折算为整块色块。同一帧内一个大区只归一个势力，因此不会出现叠色、飞地或界线穿插。大区边界取现代行政单元的归并，不是历史疆界。</p>\n  <h2>三 · 断代与帧</h2>\n  <p>十四断代、二十八帧。首段自前 3300 年始，1947 年终。年表为线性刻度，近世断代在幅度上被压缩，这是刻度的代价，不是史实的比例。</p>\n  <h2>四 · 边界性质</h2>\n  <p>古代王朝没有现代国界。色块表示「势力所及」，河间、丛林、边地往往只是羁縻或朝贡；着色深浅与面积都不表示控制强度。近现代帧的土邦与英属省亦按大区归并，仅作示意。</p>\n  <h2>五 · 数据与许可</h2>\n  <ul>\n    <li>行政底图：GADM 4.1（印度到县，邻国到一级），经合并、简化后归并为五十一大区。</li>\n    <li>地形：AWS Open Data Terrain Tiles（SRTM / GMTED2010 / ETOPO 合成），hillshade 315°/45°。</li>\n    <li>年代与事件：《政事论》《大唐西域记》、各家印度史及维基百科年表校订。</li>\n    <li>本项目为独立的历史地图习作，版式与引擎参考「大和物语」日本令制国图。</li>\n  </ul>\n  <h2>六 · 志书</h2>\n  <p>地图之外另立十四部志书，或随断代更换，或通览全图：</p>\n  <ul>\n    <li><b>人物志</b>五百三十二人，分属十四代，各记生卒、身份、小传；五百三十二人皆有行迹，共一千二百三十三条，逐年系事、可点地定位。</li>\n    <li><b>地名志</b>二百一十九条，古称与今地对校：梵名、巴利名、汉译名并列，附今属与词源。</li>\n    <li><b>政权志</b>九十二条，记都城、起讫与制度大略；其中五十二家另分「立国、极盛、亡」三段细述，同一帧并存诸政权可互跳。</li>\n    <li><b>文献</b>一百三十条，自《梨俱吠陀》至宪法序言与真纳十四点，均附原文对照与按语。</li>\n    <li><b>区域沿革</b>五十一大区各一条：点地图上的大区名，或搜区名，可读此区二十八帧换了几个主人、各在哪一年、最长一段属谁，「看这一帧」直接跳到那一帧。</li>\n    <li><b>关隘志</b>二十三处山口，自开伯尔、波伦至帕尔加特，记海拔、所属与扼守之要；点「定位」可落到图上。</li>\n    <li><b>寺塔志</b>二十六处，自桑奇、摩诃菩提、阿旃陀、埃洛拉至坦贾武尔、科纳拉克、卡朱拉霍、贾玛清真寺、果阿仁慈耶稣堂，记起讫、宗派与存毁。</li>\n    <li><b>城堡志</b>二十座，自奇托尔、贡布尔加尔、瓜利尔至赖格尔、戈尔孔达、拉合尔堡，记筑者、扼守之要与几次易手。</li>\n    <li><b>海港志</b>二十二处码头，自罗塔尔、穆吉里斯至卡利卡特、苏拉特、孟买，记开港年代、所属与兴废；点「定位」可落到图上。</li>\n    <li><b>战役志</b>二十役，自跋阇之役至德里之围，记年份、双方与何以改图；点「定位」落到战场。</li>\n    <li><b>诗文</b>三十八段，自《梨俱吠陀》创造之歌至一九四七年的午夜演说，梵、巴利、泰米尔、印地、乌尔都、孟加拉诸语并列拉丁转写、中译与按语。关隘、海港、战役、寺塔、城堡与诗文在右上 <code>⋯</code> 中打开，亦可搜索直达。</li><li><b>驿路</b>十四条，自北方大道、南方大道至大干道、中国海路与茶马道，各记起讫、里程与道上所见；每条可在地图上定位。</li><li><b>民变</b>十二起，自一七六〇年桑亚西起义至一九四六年特伦甘纳与皇家海军起义，各记缘由、经过与结局；每起可在地图上定位。</li>\n  </ul>\n  <p>史事三百五十六条，较初版增一倍余，多补社会、工艺、海贸与地方之变，不专记征伐。</p>\n  <p>右栏末尾另有「同期寰宇」与「同期唐土」两段：「同期唐土」每代三四条，列中国同时之大事，自良渚、殷墟甲骨至洋务、辛亥；「同期寰宇」每代四至五条，自亚历山大东征至联合国成立，以便与印度之变对照。</p>\n  <p class=\"doc-note\">所有边界均为据史籍的示意性复原，不可用作权威或测绘依据。若发现年代或归属有误，请以史料为据指出，图上可改。</p>\n</div>",
+  "en": "<div class=\"doc-body\">\n<p class=\"doc-kicker\">FIVE INDIAS ATLAS</p>\n<h1>How to read this map</h1>\n<p class=\"doc-lead\">A draggable, year-by-year historical atlas of the Indian subcontinent. Fifty-one historical regions are the smallest unit of colour; twenty-eight frames run from 3300 BCE to 1947.</p>\n<h2>1 · Moving about</h2>\n<ul>\n<li>Drag to pan, scroll or pinch to zoom, double-click to zoom in. <em>Reset view</em> returns to the whole map; the scale bar follows the zoom.</li>\n<li>Drag the bottom band, click a period, or type a year to change frame.</li>\n<li>Play advances year by year; the speed button cycles 0.5× / 1× / 2× / 4×.</li>\n<li>Keys: <code>←</code> <code>→</code> step frames, <code>space</code> plays, <code>+</code> <code>-</code> zoom, <code>0</code> resets, <code>/</code> focuses search.</li>\n<li>Click a coloured region, a legend entry or an event to highlight or locate it.</li>\n<li><em>Layers</em> holds eight switches: polity fills, names, region outlines, rivers, sites and shrines, milestones, hillshade, and old shores. The sea ornament belongs to the base plate and is always on.</li>\n<li>In <em>⋯</em>: copy the link to this frame, or save the frame as a PNG plate.</li>\n<li>Every name under <em>Persons</em> opens a note: dates, office, life, related events, contemporaries. Contemporaries switch the panel; <em>Go to this year</em> moves the timeline.</li>\n<li>The small “note” after a polity in the legend opens its account; quotations in the side column open with source and comment.</li>\n<li>Zoom in and the historical region names appear; click one to read how that region changed hands over two thousand years.</li>\n</ul>\n<h2>2 · What a “region” is</h2>\n<p>Magadha, Koshala, Kalinga, Chera, Chola, Pandya and their neighbours: fifty-one blocks with stable geographic meaning. Every frame assigns each block to one power, so one colour means one ruler. The lines follow modern administrative unions, not historical frontiers.</p>\n<h2>3 · Periods and frames</h2>\n<p>Fourteen periods, twenty-eight frames, on a linear scale. Later centuries are compressed by the scale itself — a cost of the ruler, not a claim about history.</p>\n<h2>4 · What the borders mean</h2>\n<p>Ancient states had no borders in the modern sense. A colour means “influence reached here”; riverine, forested and frontier tracts were often tributary at most. Depth of colour and size of area say nothing about how tightly a place was held.</p>\n<h2>5 · Data</h2>\n<ul>\n<li>Base: GADM 4.1, merged and simplified into fifty-one regions.</li>\n<li>Terrain: AWS Open Data Terrain Tiles, hillshade 315°/45°.</li>\n<li>Dates and events: Arthashastra, the Great Tang Records, standard histories and Wikipedia chronologies, cross-checked.</li>\n<li>An independent exercise in historical cartography; layout and engine follow the Nihon map of “Yamato Monogatari”.</li>\n</ul>\n<h2>6 · The registers</h2>\n<p>Fourteen registers: a few change with the period, the rest span the whole map.</p>\n<ul>\n<li><b>Persons</b>, 532 across fourteen periods, each with dates, office and a short life, plus two stops apiece on the map.</li>\n<li><b>Places</b>, 219 entries pairing the old name with the modern site, with etymology.</li>\n<li><b>Persons in motion</b>: all 532 carry dated itineraries, 1233 stops in all, each locatable on the map.</li>\n<li><b>Polities</b>, 92 accounts of seat and span, of which 52 add separate sections on foundation, height and fall; powers of the same frame link to one another.</li>\n<li><b>Sources</b>, 130 passages from the Rigveda to the Constitution and the Fourteen Points, each with text and comment.</li>\n<li><b>Region through time</b>, one account for each of the 51 regions: click a region name on the map, or search it, to see how many powers held it across the 28 frames, in which years, and which held it longest.</li>\n<li><b>Temples</b>, 26 shrines from Sanchi and Bodh Gaya through Ajanta and Ellora to Thanjavur, Konark, Khajuraho, the Jama Masjid and Bom Jesus, with dates, faith and what survives.</li>\n<li><b>Forts</b>, 20 strongholds from Chittor and Kumbhalgarh to Raigad, Golconda and Lahore, with builder, site and the hands they passed through.</li>\n<li><b>Ports</b>, 22 harbours from Lothal and Muziris to Calicut, Surat and Bombay, with their opening years and fortunes; each can be located.</li>\n<li><b>Battles</b>, 20 fields from the Vajji war to the siege of Delhi, with the year, the sides and how the map changed after; each can be located.</li>\n<li><b>Passes</b>, 23 mountain gates from the Khyber and the Bolan to the Palghat, with altitude and what they commanded; each can be located on the map.</li>\n<li><b>Poetry</b>, 38 passages from the Hymn of Creation to the midnight speech of 1947, in Sanskrit, Pali, Tamil, Hindi, Urdu and Bengali, each with transliteration, translation and a note. Passes, ports, battles, temples, forts and poetry open from <code>⋯</code> and are searchable.</li>\n</ul>\n<p>Events now number 356, more than twice the first edition, weighted towards craft, trade and local change rather than battles alone.</p>\n<p>Each period also carries a short <b>world chronicle</b>, four or five dated entries from Alexander's march to the founding of the United Nations, so that Indian change can be read against events abroad.</p>\n<p class=\"doc-note\">All boundaries are schematic reconstructions, not survey data. Point out a wrong date or owner and it can be fixed: one frame lives in one line of the data pipeline.</p>\n</div>"
  },
  "story": {
   "zh": "<div class=\"doc-body\">\n  <div class=\"doc-kicker\" style=\"margin-top:22px\">制作笔记 · MAKING OF</div>\n  <h1>为什么按「大区」着色</h1>\n  <p class=\"doc-lead\">做印度历史地图，绕不开一个麻烦：孔雀、笈多、莫卧儿这类帝国，从来没有现代意义上的边界。史书给的是「某王征服某地」，考古给的是文化分布，行政档案只有近两百年。三条线对不上。</p>\n  <h2>一 · 放弃画边界线</h2>\n  <p>最早试过按史料逐段手绘，结果同一位王在不同书里疆域差出一倍，图上一层一层的套色也读不出信息。于是改成：先把次大陆切成五十一片有稳定地理含义的大区，再判断每一帧里这块地归谁。色块只有归属，没有强弱，读者不会把推定的边界误当成测绘结果。</p>\n  <h2>二 · 一区一主</h2>\n  <p>同一帧内一个大区只能归一个势力。这条硬约束在生成脚本里校验，冲突直接报错。好处是图上永远不会出现叠色、飞地、界线互相穿插；代价是藩属、羁縻、双主之地只能择一。取舍写在每一帧的旁注里。</p>\n  <h2>三 · 地形不是装饰</h2>\n  <p>底图用 AWS 公开高程瓦片拼成，重投影到墨卡托后做 315°/45° 晕渲，再按高程分层配色。开伯尔山口、波伦山口、德干高原的雨影带、恒河与印度河的冲积平原，这些决定了军队和商队怎么走，比任何一条国界线都稳定。</p>\n  <h2>四 · 与「大和物语」的关系</h2>\n  <p>版式取自日本令制国那张图：米纸底、朱砂、细字标、右栏编年、底部比例色带。同一套视觉语言换一片大陆，读者不必重新学怎么读图。引擎与数据结构重写，只保留设计约定。</p>\n  <h2>五 · 还没做完的</h2>\n  <ul>\n    <li>海岸线在 GADM 县级单元并集处留有五到十公里的缝隙，现以地形本色呈现。</li>\n    <li>小国在默认缩放下只显示都城点，需放大才见国名。</li>\n    <li>二十八帧的势力归属仍在逐帧复核，尤其德干与东北部。</li>\n  </ul>\n  <p class=\"doc-note\">发现错误请直接指出具体帧与区块，改起来很快：一帧的归属写在数据管线里，重跑一次即可重建全站。</p>\n</div>",
