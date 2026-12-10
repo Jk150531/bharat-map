@@ -1,0 +1,469 @@
+{
+ "sindhu": {
+  "dyn": "新石器晚期 — 商",
+  "dyn_en": "Neolithic — Shang",
+  "span": "约前 3300 — 前 1300",
+  "span_en": "c. 3300 — 1300 BCE",
+  "items": [
+   {
+    "y": -2600,
+    "text": "良渚古城筑水利，玉琮行于太湖",
+    "text_en": "Liangzhu raises its water works and jade goes round Taihu"
+   },
+   {
+    "y": -1900,
+    "text": "二里头筑宫室，青铜礼器成形",
+    "text_en": "Erlitou raises its palace and bronze ritual vessels take shape"
+   },
+   {
+    "y": -1600,
+    "text": "商汤立国，二里冈铸铜",
+    "text_en": "The Shang found their state and cast bronze at Erligang"
+   },
+   {
+    "y": -1500,
+    "text": "郑州商城筑城垣，早商都邑宏阔",
+    "text_en": "A walled city at Zhengzhou, the early Shang capital writ large"
+   },
+   {
+    "y": -1300,
+    "text": "殷墟甲骨，中国有当时之文书",
+    "text_en": "Oracle bones at Yinxu give China its contemporary records"
+   }
+  ]
+ },
+ "vedic": {
+  "dyn": "商后期 — 春秋",
+  "dyn_en": "Late Shang — Spring and Autumn",
+  "span": "约前 1500 — 前 600",
+  "span_en": "c. 1500 — 600 BCE",
+  "items": [
+   {
+    "y": -1046,
+    "text": "武王伐纣，西周立",
+    "text_en": "The Zhou overthrow the Shang and found the western capital"
+   },
+   {
+    "y": -900,
+    "text": "周室东迁后诸侯并峙，礼乐下移",
+    "text_en": "After the move east the lords stand equal and rites descend"
+   },
+   {
+    "y": -841,
+    "text": "共和行政，中国确切纪年自此始",
+    "text_en": "The Gonghe regency begins China's continuous dating"
+   },
+   {
+    "y": -771,
+    "text": "犬戎破镐京，周室东迁",
+    "text_en": "The Quanrong sack Haojing and the Zhou move east"
+   },
+   {
+    "y": -700,
+    "text": "管仲相齐，通货积财，霸业始",
+    "text_en": "Guan Zhong serves Qi, moves goods and coin, and the first hegemony begins"
+   }
+  ]
+ },
+ "mahajanapada": {
+  "dyn": "春秋 — 战国",
+  "dyn_en": "Spring and Autumn — Warring States",
+  "span": "前 600 — 前 345",
+  "span_en": "600 — 345 BCE",
+  "items": [
+   {
+    "y": -551,
+    "text": "孔子生，鲁国讲学",
+    "text_en": "Confucius is born and teaches in Lu"
+   },
+   {
+    "y": -475,
+    "text": "战国始，诸子并起",
+    "text_en": "The Warring States begin and the schools multiply"
+   },
+   {
+    "y": -403,
+    "text": "三家分晋，七雄之局定",
+    "text_en": "Han, Zhao and Wei partition Jin, and the seven powers take shape"
+   },
+   {
+    "y": -400,
+    "text": "墨子倡兼爱，工技与守城之说兴",
+    "text_en": "Mozi teaches universal care, and craft and siegecraft are written down"
+   },
+   {
+    "y": -350,
+    "text": "商鞅变法于秦，耕战之制立",
+    "text_en": "Shang Yang reforms Qin: farming and war become the state"
+   }
+  ]
+ },
+ "maurya": {
+  "dyn": "战国 — 西汉初",
+  "dyn_en": "Warring States — early Han",
+  "span": "前 322 — 前 185",
+  "span_en": "322 — 185 BCE",
+  "items": [
+   {
+    "y": -221,
+    "text": "秦并六国，书同文、车同轨",
+    "text_en": "Qin unites China, standardising script and axles"
+   },
+   {
+    "y": -213,
+    "text": "焚书，典籍散佚",
+    "text_en": "The books are burned and the classics scattered"
+   },
+   {
+    "y": -204,
+    "text": "南越立国于番禺，海路南通",
+    "text_en": "Nanyue is founded at Panyu, opening the sea road south"
+   },
+   {
+    "y": -202,
+    "text": "汉立，长安为都",
+    "text_en": "The Han found their dynasty at Chang'an"
+   },
+   {
+    "y": -200,
+    "text": "汉初行黄老，与民休息，府库渐实",
+    "text_en": "Han keeps to Laozi's way, taxes light, and the granaries fill"
+   }
+  ]
+ },
+ "shunga": {
+  "dyn": "西汉",
+  "dyn_en": "Western Han",
+  "span": "前 185 — 30",
+  "span_en": "185 BCE — 30 CE",
+  "items": [
+   {
+    "y": -138,
+    "text": "张骞使西域，通中亚诸国",
+    "text_en": "Zhang Qian goes west and opens the Central Asian road"
+   },
+   {
+    "y": -104,
+    "text": "太初历行，定岁首与节气",
+    "text_en": "The Taichu calendar fixes the year's beginning and the solar terms"
+   },
+   {
+    "y": -91,
+    "text": "司马迁《史记》成，通史之体立",
+    "text_en": "Sima Qian finishes the Records, and universal history begins"
+   },
+   {
+    "y": -60,
+    "text": "西域都护置，丝绸之路有官守",
+    "text_en": "The Protectorate of the Western Regions guards the silk road"
+   },
+   {
+    "y": 9,
+    "text": "王莽篡汉，改币制，天下骚然",
+    "text_en": "Wang Mang takes the throne, reforms the coinage and unsettles the realm"
+   }
+  ]
+ },
+ "kushan": {
+  "dyn": "东汉 — 西晋",
+  "dyn_en": "Eastern Han — Western Jin",
+  "span": "30 — 320",
+  "span_en": "30 — 320 CE",
+  "items": [
+   {
+    "y": 67,
+    "text": "佛教入华，白马寺立",
+    "text_en": "Buddhism reaches China and the White Horse Temple is founded"
+   },
+   {
+    "y": 105,
+    "text": "蔡伦造纸，简帛渐废",
+    "text_en": "Cai Lun's paper begins to displace bamboo and silk"
+   },
+   {
+    "y": 148,
+    "text": "安世高至洛阳，译经数十部",
+    "text_en": "An Shigao reaches Luoyang and translates some dozens of texts"
+   },
+   {
+    "y": 220,
+    "text": "汉亡，三国鼎立",
+    "text_en": "The Han fall and three kingdoms stand"
+   },
+   {
+    "y": 280,
+    "text": "晋灭吴，三国归一",
+    "text_en": "Jin takes Wu and the three kingdoms become one"
+   }
+  ]
+ },
+ "gupta": {
+  "dyn": "东晋 — 南北朝",
+  "dyn_en": "Eastern Jin — Northern and Southern Dynasties",
+  "span": "320 — 550",
+  "span_en": "320 — 550 CE",
+  "items": [
+   {
+    "y": 399,
+    "text": "法显自长安西行求法",
+    "text_en": "Faxian leaves Chang'an for India"
+   },
+   {
+    "y": 440,
+    "text": "北魏太武帝毁佛，沙门北走",
+    "text_en": "The Northern Wei emperor proscribes Buddhism and monks flee north"
+   },
+   {
+    "y": 460,
+    "text": "云冈凿窟，佛像东传之形",
+    "text_en": "The Yungang caves are cut, the Buddha's form in China"
+   },
+   {
+    "y": 495,
+    "text": "少林寺建，禅法有居",
+    "text_en": "The Shaolin monastery is founded"
+   },
+   {
+    "y": 547,
+    "text": "《洛阳伽蓝记》成，记寺塔之盛",
+    "text_en": "The Record of Luoyang's Monasteries sets down its towers and halls"
+   }
+  ]
+ },
+ "harsha": {
+  "dyn": "隋 — 唐",
+  "dyn_en": "Sui — Tang",
+  "span": "550 — 750",
+  "span_en": "550 — 750 CE",
+  "items": [
+   {
+    "y": 618,
+    "text": "唐立，长安为天下都会",
+    "text_en": "The Tang is founded and Chang'an becomes the world's capital"
+   },
+   {
+    "y": 629,
+    "text": "玄奘西行，历五天竺",
+    "text_en": "Xuanzang goes west and crosses the five Indias"
+   },
+   {
+    "y": 645,
+    "text": "玄奘归长安，译经于慈恩寺",
+    "text_en": "Xuanzang returns and translates at Ci'en Temple"
+   },
+   {
+    "y": 690,
+    "text": "武则天称帝，科举广开",
+    "text_en": "Wu Zetian takes the throne and the examinations widen"
+   },
+   {
+    "y": 713,
+    "text": "开元之治，海舶至广州",
+    "text_en": "The Kaiyuan peace, and sea ships reach Guangzhou"
+   }
+  ]
+ },
+ "tripartite": {
+  "dyn": "唐中 — 北宋初",
+  "dyn_en": "Mid-Tang — early Northern Song",
+  "span": "750 — 1000",
+  "span_en": "750 — 1000 CE",
+  "items": [
+   {
+    "y": 751,
+    "text": "怛罗斯之战，造纸术西传",
+    "text_en": "At Talas paper-making passes westward"
+   },
+   {
+    "y": 755,
+    "text": "安史之乱起，西域路断",
+    "text_en": "The An Lushan rebellion cuts the road west"
+   },
+   {
+    "y": 845,
+    "text": "会昌灭佛，寺院财产入官",
+    "text_en": "The Huichang persecution takes the monasteries' wealth"
+   },
+   {
+    "y": 907,
+    "text": "唐亡，五代更迭",
+    "text_en": "The Tang falls and five dynasties follow in turn"
+   },
+   {
+    "y": 960,
+    "text": "宋立，汴京为都",
+    "text_en": "The Song found their dynasty at Kaifeng"
+   }
+  ]
+ },
+ "chola": {
+  "dyn": "北宋 — 南宋",
+  "dyn_en": "Northern — Southern Song",
+  "span": "1000 — 1200",
+  "span_en": "1000 — 1200 CE",
+  "items": [
+   {
+    "y": 971,
+    "text": "广州设市舶司，海贸有官",
+    "text_en": "A maritime trade office is set up at Guangzhou"
+   },
+   {
+    "y": 1023,
+    "text": "交子行于蜀，纸币之始",
+    "text_en": "Paper money circulates in Sichuan for the first time"
+   },
+   {
+    "y": 1088,
+    "text": "沈括《梦溪笔谈》成",
+    "text_en": "Shen Kuo finishes his brush talks"
+   },
+   {
+    "y": 1127,
+    "text": "宋室南渡，临安为都",
+    "text_en": "The Song court crosses the river and rules from Lin'an"
+   },
+   {
+    "y": 1175,
+    "text": "朱熹集理学，书院大兴",
+    "text_en": "Zhu Xi sets the school of principle, and academies spread"
+   }
+  ]
+ },
+ "sultanate": {
+  "dyn": "南宋 — 明中",
+  "dyn_en": "Southern Song — mid-Ming",
+  "span": "1206 — 1526",
+  "span_en": "1206 — 1526 CE",
+  "items": [
+   {
+    "y": 1279,
+    "text": "元灭宋，海贸总于泉州",
+    "text_en": "The Yuan take the Song and Quanzhou becomes the great port"
+   },
+   {
+    "y": 1368,
+    "text": "明立，南京为都",
+    "text_en": "The Ming is founded with its capital at Nanjing"
+   },
+   {
+    "y": 1405,
+    "text": "郑和首下西洋，至古里",
+    "text_en": "Zheng He sails, reaching Calicut on the Malabar coast"
+   },
+   {
+    "y": 1433,
+    "text": "郑和末航，宝船不复出",
+    "text_en": "The last voyage returns and the treasure fleets stop"
+   },
+   {
+    "y": 1500,
+    "text": "海禁渐弛，私商出海贸易",
+    "text_en": "The sea ban loosens and private merchants sail abroad"
+   }
+  ]
+ },
+ "mughal": {
+  "dyn": "明中 — 清初",
+  "dyn_en": "Mid-Ming — early Qing",
+  "span": "1526 — 1707",
+  "span_en": "1526 — 1707 CE",
+  "items": [
+   {
+    "y": 1582,
+    "text": "利玛窦入华，西学东渐",
+    "text_en": "Matteo Ricci enters China and European learning follows"
+   },
+   {
+    "y": 1644,
+    "text": "明亡，清入关",
+    "text_en": "The Ming fall and the Qing enter the pass"
+   },
+   {
+    "y": 1662,
+    "text": "郑成功取台湾，驱荷兰",
+    "text_en": "Zheng Chenggong takes Taiwan from the Dutch"
+   },
+   {
+    "y": 1683,
+    "text": "清收台湾，海禁复开",
+    "text_en": "The Qing take Taiwan and the sea ban is lifted again"
+   },
+   {
+    "y": 1689,
+    "text": "《尼布楚条约》定北界",
+    "text_en": "The Treaty of Nerchinsk fixes the northern border"
+   }
+  ]
+ },
+ "maratha": {
+  "dyn": "清",
+  "dyn_en": "Qing",
+  "span": "1707 — 1857",
+  "span_en": "1707 — 1857 CE",
+  "items": [
+   {
+    "y": 1757,
+    "text": "广州一口通商，十三行独任",
+    "text_en": "Guangzhou becomes the single port, run by the thirteen houses"
+   },
+   {
+    "y": 1793,
+    "text": "马戛尔尼使华，礼仪之争",
+    "text_en": "Macartney's embassy and the dispute over ceremony"
+   },
+   {
+    "y": 1839,
+    "text": "林则徐销烟于虎门",
+    "text_en": "Lin Zexu burns the opium at Humen"
+   },
+   {
+    "y": 1840,
+    "text": "鸦片战争起，五口通商",
+    "text_en": "The Opium War opens five ports"
+   },
+   {
+    "y": 1851,
+    "text": "太平天国起于金田",
+    "text_en": "The Taiping rising begins at Jintian"
+   }
+  ]
+ },
+ "raj": {
+  "dyn": "清 — 民国",
+  "dyn_en": "Qing — Republic",
+  "span": "1858 — 1947",
+  "span_en": "1858 — 1947 CE",
+  "items": [
+   {
+    "y": 1861,
+    "text": "洋务运动，设厂造械",
+    "text_en": "The self-strengthening movement builds arsenals and mills"
+   },
+   {
+    "y": 1895,
+    "text": "甲午战败，割台湾",
+    "text_en": "Defeat by Japan costs China Taiwan"
+   },
+   {
+    "y": 1905,
+    "text": "废科举，新学制立",
+    "text_en": "The examinations end and schools take their place"
+   },
+   {
+    "y": 1911,
+    "text": "辛亥革命，帝制终",
+    "text_en": "The revolution of 1911 ends the empire"
+   },
+   {
+    "y": 1919,
+    "text": "五四运动起，新思潮涌入",
+    "text_en": "The May Fourth movement brings a flood of new thought"
+   },
+   {
+    "y": 1945,
+    "text": "抗战胜利，五强之一",
+    "text_en": "Victory in 1945, and China sits among the five powers"
+   }
+  ]
+ }
+}

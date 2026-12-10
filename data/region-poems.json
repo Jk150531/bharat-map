@@ -1,0 +1,206 @@
+{
+ "afghan": {
+  "zh": "两山夹一谷，驼铃向北；佛影西去，马队东来。",
+  "en": "Two ranges, one valley; camel bells north, Buddha's shadow west, horsemen east."
+ },
+ "andaman": {
+  "zh": "椰影覆滩，潮来无名；船过不泊，火起不熄。",
+  "en": "Palm shade on the beach, the tide comes unnamed; ships pass without anchoring, fires that never go out."
+ },
+ "andhra": {
+  "zh": "大河入海，三角洲如掌；稻熟三季，帆泊一湾。",
+  "en": "The great river enters the sea, delta like a palm; three rice harvests, one bay of sails."
+ },
+ "anga": {
+  "zh": "恒河南岸，稻与甘蔗；城小而市大，僧自东方来。",
+  "en": "South bank of the Ganges, rice and cane; a small town with a great market, monks come from the east."
+ },
+ "assam": {
+  "zh": "雨打茶园，山断成门；象道南去，经卷北来。",
+  "en": "Rain on the tea gardens, hills break into a gate; the elephant road goes south, scriptures come north."
+ },
+ "awadh": {
+  "zh": "萨拉育河缓行，城郭在岸；一王祷于神，一僧说法于林。",
+  "en": "The Sarayu moves slowly, the city on its bank; a king prays to a god, a monk teaches in the grove."
+ },
+ "baghelkhand": {
+  "zh": "丘陵如脊，林间有堡；路窄而险，商队结伴。",
+  "en": "Hills like a spine, forts among the woods; the road narrow and steep, caravans keep together."
+ },
+ "baloch": {
+  "zh": "沙海抵海，风刻石；井皆咸，路皆远。",
+  "en": "Desert to the sea, wind carves the stone; every well salt, every road long."
+ },
+ "bengal_e": {
+  "zh": "大河分汊，舟如梭；一雨成泽，一晴成田。",
+  "en": "The great river splits into channels, boats like shuttles; one rain makes a flood, one clear day a field."
+ },
+ "bengal_w": {
+  "zh": "河慢而宽，岸有桑；织机声与诵经声相和。",
+  "en": "The river slow and wide, mulberry on the bank; the loom and the recitation keep time."
+ },
+ "bhutan": {
+  "zh": "云在山腰，寺在崖；南向一谷，通印之市。",
+  "en": "Cloud at the mountain's waist, the monastery on the cliff; one valley southward, to the Indian fairs."
+ },
+ "bundelkhand": {
+  "zh": "石多土薄，堡立于石；王与王争，民守其井。",
+  "en": "More stone than soil, forts built on rock; king contends with king, the people keep their wells."
+ },
+ "chhattisgarh": {
+  "zh": "林密而雨多，铁与稻并出；路通四方，山为其屏。",
+  "en": "Dense forest, heavy rain, iron and rice together; roads run four ways, the hills their screen."
+ },
+ "desh": {
+  "zh": "高原当道，浦那居中；马自北来，粮自南来。",
+  "en": "The plateau holds the road, Pune at its centre; horses from the north, grain from the south."
+ },
+ "doab": {
+  "zh": "两河之间，土最肥；一犁之下，皆是旧城。",
+  "en": "Between two rivers, the richest soil; beneath one plough, all of it old cities."
+ },
+ "gandhara": {
+  "zh": "山口当道，石崖凿像；希腊的衣，印度的面。",
+  "en": "A pass on the road, images cut in the cliff; Greek drapery, Indian face."
+ },
+ "gujarat": {
+  "zh": "海退成陆，盐白如雪；港多而商众，船通西海。",
+  "en": "The sea withdrawn into land, salt white as snow; many ports and merchants, ships to the western sea."
+ },
+ "haryana": {
+  "zh": "平原无险，古战场在；一井一树，皆有名。",
+  "en": "No defence on the plain, and the old battlefields are here; every well and tree has a name."
+ },
+ "himachal": {
+  "zh": "雪线在上，河谷在下；一寺据山，半山是路。",
+  "en": "Snowline above, river valley below; one temple holds the hill, half the slope is road."
+ },
+ "jharkhand": {
+  "zh": "高原多石，林中有铁；路不直，人善走。",
+  "en": "A stony plateau, iron in the woods; the road is not straight, and the people walk well."
+ },
+ "karnataka_n": {
+  "zh": "黑土宜棉，石山多堡；北向德干，南通海港。",
+  "en": "Black soil for cotton, stone hills with forts; north to the Deccan, south to the ports."
+ },
+ "karnataka_s": {
+  "zh": "雨多林深，寺在溪边；檀香与米，皆出此山。",
+  "en": "Heavy rain, deep woods, temples by the stream; sandalwood and rice both from these hills."
+ },
+ "kashi": {
+  "zh": "石阶入水，火在河边；生者沐浴，死者焚。",
+  "en": "Steps go down into the water, fire on the bank; the living bathe, the dead are burned."
+ },
+ "kashmir": {
+  "zh": "雪山围一湖，舟在莲间；丝与纸，皆自此出。",
+  "en": "Snow peaks around a lake, boats among lotuses; silk and paper both go out from here."
+ },
+ "kerala": {
+  "zh": "河海交错，舟即其路；雨自六月至，稻自水上生。",
+  "en": "Rivers and sea interlaced, boats are the road; rain from June, and rice growing out of water."
+ },
+ "khandesh": {
+  "zh": "两河上游，棉与罂粟；路通德干，关在峡中。",
+  "en": "Headwaters of two rivers, cotton and poppy; the road to the Deccan, the gate in the gorge."
+ },
+ "konkan": {
+  "zh": "海崖如墙，港在崖下；盐、椰、米，皆以舟运。",
+  "en": "Sea cliffs like a wall, harbours beneath; salt, coconut and rice all moved by boat."
+ },
+ "ladakh": {
+  "zh": "高处无树，石垒为寺；路只夏通，冬则雪封。",
+  "en": "No trees at this height, monasteries of stone; the road opens in summer, snow closes it in winter."
+ },
+ "magadha": {
+  "zh": "五山环一城，河在其北；第一帝国自此出，第一寺自此起。",
+  "en": "Five hills around one city, the river to its north; the first empire went out from here, the first monastery too."
+ },
+ "malwa": {
+  "zh": "高原之中，水向北流；城在坡上，路在坡下。",
+  "en": "Middle of the plateau, water running north; the city on the slope, the road below it."
+ },
+ "marathwada": {
+  "zh": "德干腹地，石窟成群；马与粮，皆集于此。",
+  "en": "Heart of the Deccan, caves in clusters; horses and grain both gather here."
+ },
+ "matsya": {
+  "zh": "沙与山之间，牧与耕并行；王在此会盟，僧在此结集。",
+  "en": "Between sand and hill, herding beside ploughing; kings met here, and monks assembled."
+ },
+ "nepal": {
+  "zh": "一谷一城，三面皆山；南通平原，北通雪。",
+  "en": "One valley, one city, mountains on three sides; south to the plain, north to the snow."
+ },
+ "odisha": {
+  "zh": "海在其东，山在其西；塔高而庙大，盐船成队。",
+  "en": "Sea to the east, hills to the west; tall stupas and great temples, lines of salt boats."
+ },
+ "punjab_in": {
+  "zh": "五河之地，渠如网；麦黄时，车马塞道。",
+  "en": "Land of five rivers, canals like a net; when the wheat yellows, the roads are full."
+ },
+ "punjab_pk": {
+  "zh": "五河合流，土最厚；一城当道，兵家必争。",
+  "en": "Five rivers join, the soil deepest; one city on the road, and every army must have it."
+ },
+ "rajasthan_e": {
+  "zh": "沙丘之间，井最深；堡在丘顶，水在丘下。",
+  "en": "Among the dunes the deepest wells; the fort on the crest, the water below it."
+ },
+ "rajasthan_w": {
+  "zh": "沙海无路，唯星为导；商队夜行，昼伏其帐。",
+  "en": "No road in the sand, only stars to guide; caravans move by night, by day they keep their tents."
+ },
+ "sikkim": {
+  "zh": "一岭分水，两谷相对；寺在云中，路在云下。",
+  "en": "One ridge divides the waters, two valleys face each other; the monastery in the cloud, the road beneath it."
+ },
+ "sindh": {
+  "zh": "河低而缓，泥岸无石；舟载棉与麦，南入海。",
+  "en": "The river low and slow, mud banks without stone; boats carry cotton and wheat south to the sea."
+ },
+ "srilanka": {
+  "zh": "一岛如泪，山在中央；北为旱地，南为雨林。",
+  "en": "An island like a tear, the mountain at its centre; dry land north, rainforest south."
+ },
+ "surasena": {
+  "zh": "河与路交，市在中；佛像自石出，商自四方来。",
+  "en": "River and road cross, the market in the middle; images out of stone, merchants from four quarters."
+ },
+ "tamil_c": {
+  "zh": "河三角洲，稻与庙；王以石记功，匠以铜铸神。",
+  "en": "River delta, rice and temples; kings record merit in stone, smiths cast gods in bronze."
+ },
+ "tamil_n": {
+  "zh": "沿海一线，港与盐；北通德干，南通岛。",
+  "en": "A line along the coast, harbours and salt; north to the Deccan, south to the island."
+ },
+ "tamil_s": {
+  "zh": "南端多山，雨影之地；珠与椒，皆自海出。",
+  "en": "Mountains at the southern end, a rain-shadow land; pearls and pepper both go out by sea."
+ },
+ "telangana": {
+  "zh": "高原多石，湖在其中；城以石立，井以石砌。",
+  "en": "A stony plateau with a lake at its middle; the city built of stone, the wells walled with it."
+ },
+ "upper_doab": {
+  "zh": "两河上游，古国林立；一村一井，皆有其名。",
+  "en": "Upper reaches of two rivers, old kingdoms everywhere; every village and well has its name."
+ },
+ "uttarakhand": {
+  "zh": "山门在此，河自此出；香客上行，商队下行。",
+  "en": "The gate of the mountains is here, the rivers issue from here; pilgrims go up, caravans come down."
+ },
+ "vajji": {
+  "zh": "河与山之间，诸族共议；一树为会，一鼓为令。",
+  "en": "Between river and hill, the clans deliberate; one tree for the assembly, one drum for the summons."
+ },
+ "vatsa": {
+  "zh": "河曲之地，城在其内；王好论议，僧常往来。",
+  "en": "A bend of the river with the city inside; the king fond of debate, monks forever coming and going."
+ },
+ "vidarbha": {
+  "zh": "德干北缘，棉与林；路在山口，货在其市。",
+  "en": "Northern rim of the Deccan, cotton and forest; the road at the pass, goods in its market."
+ }
+}
