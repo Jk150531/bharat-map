@@ -873,7 +873,10 @@
     // 左卡
     const li = st.frames.findIndex(f => f.id === fid);
     $("#lg-stage").textContent = LANG === "en" ? st.en : st.zh;
-    $("#lg-idx").textContent = `${li + 1} / ${totalFrames()}`;
+    const gi = (DATA.stages || []).findIndex(x => x.id === st.id);
+    $("#lg-idx").textContent = LANG === "en"
+      ? `${li + 1}/${st.frames.length} · ${gi + 1}/${DATA.stages.length}`
+      : `${li + 1}/${st.frames.length} · 第${gi + 1}期`;
     const tlc = $("#tl-cur");
     if (tlc) tlc.textContent = `${fmtSpan(st.from, st.to)} · ${LANG === "en" ? st.en : st.zh}`;
     const dots = $("#lg-dots");
@@ -991,8 +994,26 @@
     const p = posOfYear(y);
     const pct = Math.max(0, Math.min(100, tlPct(p) * 100));
     $("#tl-playhead").style.left = `${pct.toFixed(3)}%`;
+    const inView = !(p < tlView.a - 1e-4 || p > tlView.b + 1e-4);
     const ph = $("#tl-playhead");
-    if (ph) ph.style.opacity = (p < tlView.a - 1e-4 || p > tlView.b + 1e-4) ? "0" : "1";
+    if (ph) ph.style.opacity = inView ? "1" : "0";
+    // 原版式样：年份气泡常显在游标上方，并夹在轨道内
+    const b = $("#scrubber-Bubble");
+    if (b) {
+      const fr = frameForYear(y);
+      setBubble(y, (fr && fr.stage) || curStage);
+      b.classList.toggle("is-on", inView);
+      if (inView) {
+        const tr = $("#tl-track"), rw = $("#scrubber-rail-wrap");
+        if (tr && rw) {
+          const a = tr.getBoundingClientRect(), c = rw.getBoundingClientRect();
+          const x = a.left - c.left + a.width * pct / 100;
+          b.style.left = x + "px";
+          const bw = b.offsetWidth;
+          if (bw) b.style.left = Math.min(c.width - 8 - bw / 2, Math.max(8 + bw / 2, x)) + "px";
+        }
+      }
+    }
   }
 
   /* ---------------- 绘制势力 ---------------- */
@@ -1504,7 +1525,9 @@
     const ys = LANG === "en" ? (y < 0 ? `${-y} BCE` : `${y} CE`) : fmtYear(y);
     const sh = v => (LANG === "en" ? (v < 0 ? `${-v} BCE` : `${v} CE`) : (v < 0 ? `前${-v}` : `${v}`));
     const span = st ? `${sh(st.from)}—${sh(st.to)}` : "";
-    if (t) t.textContent = stageName ? `${ys} · ${stageName}（${span}）` : ys;
+    const ce = (typeof CHINAERA !== "undefined" && CHINAERA && st) ? CHINAERA[st.id] : null;
+    const cn = (ce && window.innerWidth > 900) ? (LANG === "en" ? (ce.dyn_en || "") : (ce.dyn || "")) : "";
+    if (t) t.textContent = stageName ? `${ys} · ${stageName}${cn ? ` · ${LANG === "en" ? "China " : "同期 "}${cn}` : ""}` : ys;
   }
 
   function curFrameObj() {

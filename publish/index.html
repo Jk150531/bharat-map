@@ -266,8 +266,8 @@ ul { list-style: none; }
 .promo-close { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--text-muted); line-height: 1; padding: 2px 4px; }
 @media (max-width: 900px) { .promo-pill { display: none; } }
 #legend {
-  position: absolute; left: 14px; top: 60px; width: 296px; z-index: 11;
-  display: flex; flex-direction: column; max-height: calc(100% - 110px);
+  position: absolute; left: 14px; top: auto; bottom: 96px; width: 340px; z-index: 11;
+  display: flex; flex-direction: column; max-height: min(58vh, 540px);
   background: rgba(247, 242, 231, .96); border: 1px solid var(--hairline);
   border-radius: var(--corner-radius); box-shadow: var(--card-shadow); overflow: hidden;
 }
@@ -287,7 +287,7 @@ ul { list-style: none; }
 .lg-idx { font-size: 10.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; flex: 0 0 auto; }
 #lg-caption { margin-top: 5px; font-family: var(--serif-stack); font-size: 15.5px; font-weight: 700; letter-spacing: .02em; line-height: 1.36; }
 #lg-years { margin-top: 3px; font-size: 10.8px; color: var(--text-muted); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-.legend-list { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 4px; padding: 5px 7px 7px; overflow: auto; }
+.legend-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px 3px; padding: 5px 7px 7px; overflow: auto; }
 .legend-list li {
   display: flex; align-items: center; gap: 5px; padding: 3px 4px; border-radius: 4px;
   font-size: 11.4px; line-height: 1.3; cursor: pointer; min-width: 0;
@@ -295,18 +295,19 @@ ul { list-style: none; }
 .legend-list li.is-dim { opacity: .35; }
 .legend-list li:hover, .legend-list li.is-on { background: rgba(180, 150, 100, .18); }
 .legend-list li i {
-  width: 8px; height: 8px; border-radius: 1.5px; flex: 0 0 auto; display: block;
+  width: 7px; height: 7px; border-radius: 1.5px; flex: 0 0 auto; display: block;
   box-shadow: inset 0 0 0 1px rgba(43, 38, 34, .3);
 }
 .legend-list li b { font-weight: 400; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-main); }
 .legend-list li em { display: none; }
+.legend-list .lg-lore { display: none; }
 .legend-note { padding: 0 12px 10px; font-size: 10.2px; line-height: 1.7; color: var(--text-secondary); }
 #legend.is-collapsed .legend-list, #legend.is-collapsed .legend-note, #legend.is-collapsed .legend-delta { display: none; }
 /* 较上一帧：与江山时序同款的势力增减清单 */
-.legend-delta { margin: 0 12px 10px; padding-top: 8px; border-top: 1px dashed var(--hairline-strong); font-size: 10.2px; line-height: 1.75; color: var(--text-secondary); }
+.legend-delta { margin: 0 12px 10px; padding-top: 6px; font-size: 10.2px; line-height: 1.78; color: var(--text-secondary); }
 .legend-delta[hidden] { display: none; }
 .legend-delta .ld-head { display: block; margin-bottom: 2px; color: var(--text-main); letter-spacing: .04em; }
-.legend-delta .ld-head b { color: var(--vermilion); font-weight: 700; margin-right: 5px; }
+.legend-delta .ld-head b { display: inline-block; color: var(--vermilion); font-weight: 700; margin-right: 5px; padding: 0 5px; border: 1px solid rgba(181,69,47,.45); border-radius: 3px; font-size: 9.6px; line-height: 1.5; letter-spacing: .06em; }
 .legend-delta .ld-row { display: block; }
 .legend-delta .ld-add { color: #4d6f57; }
 .legend-delta .ld-del { color: #8c5343; }
@@ -534,16 +535,17 @@ html:has(body:not(.doc-page)) { overflow: hidden; }
 #scrubber-viewport { overflow: hidden; }
 #scrubber-content { position: relative; }
 #scrubber-Bubble {
-  position: absolute; top: -2px; left: 0; transform: translateX(-50%);
-  background: var(--text-main); color: #f8f3e8;
-  font-family: var(--serif-stack); font-size: 12px; padding: 2px 9px; border-radius: 5px;
+  position: absolute; top: -4px; left: 0; transform: translateX(-50%);
+  background: rgba(249, 244, 234, .98); color: var(--text-main);
+  border: 1px solid rgba(43, 38, 34, .24);
+  font-family: var(--serif-stack); font-size: 11.4px; padding: 2px 9px; border-radius: 5px;
   white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .18); z-index: 3;
+  box-shadow: 0 3px 9px rgba(43, 38, 34, .14); z-index: 3;
 }
 #scrubber-Bubble::after {
   content: ""; position: absolute; left: 50%; bottom: -4px; margin-left: -4px;
   width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent;
-  border-top: 4px solid var(--text-main);
+  border-top: 4px solid rgba(249, 244, 234, .98);
 }
 #scrubber-Bubble.is-on { opacity: 1; }
 #tl-track { position: relative; height: 31px; touch-action: none; }
@@ -678,7 +680,9 @@ html:has(body:not(.doc-page)) { overflow: hidden; }
   .tl-ticks em { font-size: 8.6px; }
   .tl-ticks em.is-major { font-size: 9.2px; }
   #lg-caption { font-size: 13.4px; }
+  .legend-list { grid-template-columns: 1fr 1fr; gap: 1px 4px; }
   .legend-list li { font-size: 10.2px; padding: 2px 3px; }
+  #legend { bottom: auto; }
   .legend-note { display: none; }
   #legend.is-collapsed #lg-caption,
   #legend.is-collapsed .lg-dots { display: none; }
@@ -2421,7 +2425,10 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     // 左卡
     const li = st.frames.findIndex(f => f.id === fid);
     $("#lg-stage").textContent = LANG === "en" ? st.en : st.zh;
-    $("#lg-idx").textContent = `${li + 1} / ${totalFrames()}`;
+    const gi = (DATA.stages || []).findIndex(x => x.id === st.id);
+    $("#lg-idx").textContent = LANG === "en"
+      ? `${li + 1}/${st.frames.length} · ${gi + 1}/${DATA.stages.length}`
+      : `${li + 1}/${st.frames.length} · 第${gi + 1}期`;
     const tlc = $("#tl-cur");
     if (tlc) tlc.textContent = `${fmtSpan(st.from, st.to)} · ${LANG === "en" ? st.en : st.zh}`;
     const dots = $("#lg-dots");
@@ -2539,8 +2546,26 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     const p = posOfYear(y);
     const pct = Math.max(0, Math.min(100, tlPct(p) * 100));
     $("#tl-playhead").style.left = `${pct.toFixed(3)}%`;
+    const inView = !(p < tlView.a - 1e-4 || p > tlView.b + 1e-4);
     const ph = $("#tl-playhead");
-    if (ph) ph.style.opacity = (p < tlView.a - 1e-4 || p > tlView.b + 1e-4) ? "0" : "1";
+    if (ph) ph.style.opacity = inView ? "1" : "0";
+    // 原版式样：年份气泡常显在游标上方，并夹在轨道内
+    const b = $("#scrubber-Bubble");
+    if (b) {
+      const fr = frameForYear(y);
+      setBubble(y, (fr && fr.stage) || curStage);
+      b.classList.toggle("is-on", inView);
+      if (inView) {
+        const tr = $("#tl-track"), rw = $("#scrubber-rail-wrap");
+        if (tr && rw) {
+          const a = tr.getBoundingClientRect(), c = rw.getBoundingClientRect();
+          const x = a.left - c.left + a.width * pct / 100;
+          b.style.left = x + "px";
+          const bw = b.offsetWidth;
+          if (bw) b.style.left = Math.min(c.width - 8 - bw / 2, Math.max(8 + bw / 2, x)) + "px";
+        }
+      }
+    }
   }
 
   /* ---------------- 绘制势力 ---------------- */
@@ -3052,7 +3077,9 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
     const ys = LANG === "en" ? (y < 0 ? `${-y} BCE` : `${y} CE`) : fmtYear(y);
     const sh = v => (LANG === "en" ? (v < 0 ? `${-v} BCE` : `${v} CE`) : (v < 0 ? `前${-v}` : `${v}`));
     const span = st ? `${sh(st.from)}—${sh(st.to)}` : "";
-    if (t) t.textContent = stageName ? `${ys} · ${stageName}（${span}）` : ys;
+    const ce = (typeof CHINAERA !== "undefined" && CHINAERA && st) ? CHINAERA[st.id] : null;
+    const cn = (ce && window.innerWidth > 900) ? (LANG === "en" ? (ce.dyn_en || "") : (ce.dyn || "")) : "";
+    if (t) t.textContent = stageName ? `${ys} · ${stageName}${cn ? ` · ${LANG === "en" ? "China " : "同期 "}${cn}` : ""}` : ys;
   }
 
   function curFrameObj() {
