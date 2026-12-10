@@ -989,7 +989,7 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 .pol-sect dd { margin: 2px 0 0; font-size: 12.4px; line-height: 1.78; color: var(--text-secondary); }
 
 /* —— 同期唐土（右栏世界段之首条） —— */
-.world-list li.wd-china { display: block; margin: 0 0 10px; padding: 7px 9px 8px; border-bottom: none; border-left: 2px solid var(--vermilion); background: rgba(150,70,45,.05); }
+.world-list li.wd-china { cursor: pointer; display: block; margin: 0 0 10px; padding: 7px 9px 8px; border-bottom: none; border-left: 2px solid var(--vermilion); background: rgba(150,70,45,.05); }
 .world-list li.wd-china b { display: block; flex: none; font-family: var(--serif-stack); font-size: 11px; letter-spacing: .12em; color: var(--vermilion); margin-bottom: 2px; }
 .world-list li.wd-china i.wd-where { display: block; flex: none; font-style: normal; font-size: 10.6px; color: #8a6a44; margin-bottom: 3px; }
 .world-list li.wd-china span { display: block; font-size: 12.2px; line-height: 1.68; color: #4a3b2c; }
@@ -1037,3 +1037,13 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 .qo-btn.is-wrong { border-color: #a8402c; background: rgba(168,64,44,.1); }
 .qo-btn .qo-role { margin-left: auto; font-family: var(--sans-stack); font-size: 10.8px; color: var(--text-secondary); }
 .qo-btn:disabled { cursor: default; }
+
+/* 同期中国对照浮层 */
+.lore-card .chead { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 16px 0 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(120,86,52,.18); }
+.lore-card .chead b { font-family: var(--serif-stack); font-size: 13.6px; letter-spacing: .06em; color: #5a3d24; font-weight: 600; }
+.lore-card .chead i { font-style: normal; font-size: 11px; color: #8a6a44; letter-spacing: .04em; }
+.lore-card .chead.is-now b { color: var(--vermilion); }
+.lore-card .chead .chead-now { font-style: normal; font-size: 9.6px; color: var(--vermilion); border: 1px solid rgba(150,70,45,.45); border-radius: 2px; padding: 0 3px; }
+.lore-card .clist li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; border-bottom: 1px dotted rgba(120,86,52,.14); }
+.lore-card .clist li b { flex: none; width: 62px; font-family: var(--serif-stack); font-size: 11.4px; color: #8a6a44; }
+.lore-card .clist li span { font-size: 12.6px; line-height: 1.7; color: #3f3226; }
