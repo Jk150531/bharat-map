@@ -7861,5 +7861,355 @@
   "note": "一九三〇年随甘地食盐进军，为被拒于队外的妇女争得入列；后主手工业复兴，建全印手工业委员会，使织、染、木作诸业复起。",
   "note_en": "She joined the Salt March in 1930 and won the women's place in it when they were turned back, then devoted herself to craft revival and the All India Handicrafts Board.",
   "site": "孟买"
+ },
+ {
+  "s": "sindhu",
+  "zh": "哈拉帕的印匠",
+  "en": "Seal engravers of Harappa",
+  "y": [
+   -2700,
+   -1900
+  ],
+  "role": "匠师",
+  "note": "在城北工坊以铜锥刻滑石方印，印面一侧牲畜、一侧短铭，字未可读。同类印章见于两河口岸，货随商路远行。",
+  "note_en": "North of the citadel they cut steatite squares with copper burins, a beast on one side and a brief unread text on the other. Siblings of these seals turn up in Mesopotamian ports.",
+  "anon": true,
+  "site": "哈拉帕"
+ },
+ {
+  "s": "sindhu",
+  "zh": "摩亨佐达罗的水道匠",
+  "en": "Drain-layers of Mohenjo-daro",
+  "y": [
+   -2600,
+   -1900
+  ],
+  "role": "匠师",
+  "note": "主街两侧砖砌暗沟，家家出水口对准沟心，沟上有可启的石盖。坡度以水准槽校准，全城污水不出街面。",
+  "note_en": "Brick drains run under both sides of the main streets, each house outlet aligned to the channel, with liftable stone lids. Slopes were set by a levelling trough, so no waste stood in the street.",
+  "anon": true,
+  "site": "摩亨佐达罗"
+ },
+ {
+  "s": "sindhu",
+  "zh": "多拉维拉的珠匠",
+  "en": "Bead-makers of Dholavira",
+  "y": [
+   -2600,
+   -1800
+  ],
+  "role": "匠师",
+  "note": "以玛瑙、红玉髓与滑石制珠，先锯条、再研磨、后穿孔，孔道细直，需双面钻通。成品串成长链，通行于卡奇一带。",
+  "note_en": "Beads of agate, carnelian and steatite: sawn into rods, ground, then drilled from both faces so the bore meets true. Strung long, they passed all round Kutch.",
+  "anon": true,
+  "site": "多拉维拉"
+ },
+ {
+  "s": "sindhu",
+  "zh": "科特迪吉的陶匠",
+  "en": "Potters of Kot Diji",
+  "y": [
+   -2800,
+   -2200
+  ],
+  "role": "匠师",
+  "note": "以快轮拉坯，器壁薄而匀，肩部划黑彩纹；窑为升焰式，火口在下，烟道在顶，一窑可出百余件。",
+  "note_en": "Wheel-thrown pots with thin even walls and black-painted shoulders, fired in up-draught kilns with the fire below and the flue above; a hundred pieces to a load.",
+  "anon": true,
+  "site": "科特迪吉"
+ },
+ {
+  "s": "vedic",
+  "zh": "投山仙人",
+  "en": "Agastya",
+  "y": [
+   -1000,
+   -700
+  ],
+  "role": "仙人",
+  "note": "《梨俱吠陀》数颂归于其名，传说他南越温迪亚山，把吠陀与文法带到南方。哥达瓦里河畔的祠庙至今奉之。",
+  "note_en": "Several Rigvedic hymns carry his name. Legend has him cross the Vindhya and carry the Veda and grammar south; temples on the Godavari still keep him.",
+  "anon": false,
+  "site": "纳西克"
+ },
+ {
+  "s": "vedic",
+  "zh": "鸯耆罗",
+  "en": "Angiras",
+  "y": [
+   -1200,
+   -900
+  ],
+  "role": "仙人",
+  "note": "火祭世家之祖，诸颂多归于其族；《阿闼婆吠陀》的咒法与火之赞歌并出其门，后世祭司谱系皆引之。",
+  "note_en": "Forefather of a family of fire-priests to whom many hymns are ascribed. The Atharvaveda's charms and the praise of fire both come from his house, and later genealogies cite him.",
+  "anon": false,
+  "site": "俱卢之野"
+ },
+ {
+  "s": "vedic",
+  "zh": "迦叶波仙人",
+  "en": "Kashyapa",
+  "y": [
+   -1000,
+   -700
+  ],
+  "role": "仙人",
+  "note": "名见于《梨俱吠陀》数颂，传说其入喜马拉雅山谷结茅，后世以迦湿弥罗为其所居，佛教谱系亦列为古佛之师。",
+  "note_en": "Named in several Rigvedic hymns. Legend takes him into the Himalayan valleys; Kashmir is called his dwelling, and Buddhist lineages list him among the teachers of old.",
+  "anon": false,
+  "site": "迦湿弥罗"
+ },
+ {
+  "s": "vedic",
+  "zh": "毗诃波提",
+  "en": "Brihaspati",
+  "y": [
+   -1200,
+   -900
+  ],
+  "role": "仙人",
+  "note": "祭司之主，诸神之师，颂中常以口才与祷辞称之；后世法论以「毗诃波提之法」指王者之治术。",
+  "note_en": "Lord of priests and teacher of the gods, praised in the hymns for eloquence and prayer. Later law-books call kingly statecraft 'the way of Brihaspati'.",
+  "anon": false,
+  "site": "俱卢之野"
+ },
+ {
+  "s": "mahajanapada",
+  "zh": "毗琉璃",
+  "en": "Virudhaka",
+  "y": [
+   -520,
+   -480
+  ],
+  "role": "王",
+  "note": "波斯匿王之子，弑父自立，与释迦族结怨，举兵破迦毗罗卫，屠释种。归途遇暴雨与洪水，军尽没。",
+  "note_en": "Son of Prasenajit, he kills his father, takes the throne, and turns on the Shakya clan, storming Kapilavastu and slaughtering its people. On the march home storm and flood drown his army.",
+  "anon": false,
+  "site": "舍卫城"
+ },
+ {
+  "s": "mahajanapada",
+  "zh": "摩利迦",
+  "en": "Mallika",
+  "y": [
+   -560,
+   -500
+  ],
+  "role": "王后",
+  "note": "频毗娑罗的王后、阿阇世之母，佛典称其以一问启王，使施食于佛僧；后其子囚父，她往来探视。",
+  "note_en": "Queen of Bimbisara and mother of Ajatashatru. In the texts her one question turns the king to feeding the monks; when her son imprisons his father she goes to him still.",
+  "anon": false,
+  "site": "舍卫城"
+ },
+ {
+  "s": "mahajanapada",
+  "zh": "摩诃男",
+  "en": "Mahanama",
+  "y": [
+   -520,
+   -470
+  ],
+  "role": "族长",
+  "note": "释迦族的执政者，阿阇世来攻时主张不战；城破后随众出降，佛典记其忍辱之语。",
+  "note_en": "Head of the Shakya clan, urging no battle when Ajatashatru comes. After the city falls he goes out with the others; the texts remember his words on forbearance.",
+  "anon": false,
+  "site": "迦毗罗卫"
+ },
+ {
+  "s": "maurya",
+  "zh": "拘那罗",
+  "en": "Kunala",
+  "y": [
+   -300,
+   -260
+  ],
+  "role": "王子",
+  "note": "阿育王之子，貌美，为继母所忌，遣往塔克西拉平乱；途中被诬去目，后归华氏城，父悔而厚待之。",
+  "note_en": "Son of Ashoka, whose beauty draws his stepmother's hatred; sent to quiet Taxila, he is tricked and blinded on the road, and returns to Pataliputra where his father receives him with remorse.",
+  "anon": false,
+  "site": "华氏城"
+ },
+ {
+  "s": "maurya",
+  "zh": "提娑罗叉",
+  "en": "Tishyaraksha",
+  "y": [
+   -290,
+   -240
+  ],
+  "role": "王后",
+  "note": "阿育王晚年之后，因忌菩提树之荣，遣人伐之；又构陷王子拘那罗，史家多记其妒。",
+  "note_en": "Ashoka's queen in his last years. Jealous of the Bodhi tree's glory she has it cut, and contrives the blinding of Kunala; the chronicles remember her jealousy.",
+  "anon": false,
+  "site": "华氏城"
+ },
+ {
+  "s": "maurya",
+  "zh": "毗多输迦",
+  "en": "Vitashoka",
+  "y": [
+   -300,
+   -260
+  ],
+  "role": "王子",
+  "note": "阿育王之兄，初争位而败，后出家为僧；传说他先在俗而多欲，闻法乃改。",
+  "note_en": "Elder brother of Ashoka, beaten in the contest for the throne and afterwards a monk; the story has him worldly and appetitive until the teaching turns him.",
+  "anon": false,
+  "site": "华氏城"
+ },
+ {
+  "s": "shunga",
+  "zh": "提婆菩提",
+  "en": "Devabhuti",
+  "y": [
+   -120,
+   -60
+  ],
+  "role": "王",
+  "note": "巽伽末王，好色而疏于政，为大臣婆苏提婆所弑；巽伽自此而终，甘婆代之。",
+  "note_en": "Last Shunga king, given to pleasure and slack in rule; his minister Vasudeva kills him and the Kanva line takes the throne.",
+  "anon": false,
+  "site": "华氏城"
+ },
+ {
+  "s": "shunga",
+  "zh": "婆苏提婆·甘婆",
+  "en": "Vasudeva Kanva",
+  "y": [
+   -120,
+   -60
+  ],
+  "role": "大臣",
+  "note": "巽伽朝末年的婆罗门大臣，弑君自立，开甘婆一系；其治承巽伽之制，而国势已弱。",
+  "note_en": "Brahmin minister at the end of the Shunga line, he kills his king and founds the Kanva house, keeping the old forms while the state weakens.",
+  "anon": false,
+  "site": "华氏城"
+ },
+ {
+  "s": "shunga",
+  "zh": "优波笈多",
+  "en": "Upagupta",
+  "y": [
+   -280,
+   -200
+  ],
+  "role": "僧人",
+  "note": "阿育王以后的上座，传说为商人之子，于秣菟罗受度；后世以之为付法藏第四祖，禅法之始。",
+  "note_en": "Elder after Ashoka's time, said to be a merchant's son ordained at Mathura; later lineages count him fourth in the transmission of the law.",
+  "anon": false,
+  "site": "秣菟罗"
+ },
+ {
+  "s": "kushan",
+  "zh": "丘就却",
+  "en": "Kujula Kadphises",
+  "y": [
+   -30,
+   80
+  ],
+  "role": "王",
+  "note": "贵霜的开国之君，并五翕侯为一，取犍陀罗与喀布尔，钱币仿希腊式而铸佛像之始。",
+  "note_en": "Founder of the Kushan state, uniting the five yabghus, taking Gandhara and Kabul; his coinage copies Greek types and begins to carry the Buddha.",
+  "anon": false,
+  "site": "白沙瓦"
+ },
+ {
+  "s": "kushan",
+  "zh": "阎膏珍",
+  "en": "Vima Takto",
+  "y": [
+   20,
+   90
+  ],
+  "role": "王",
+  "note": "丘就却之子，扩张至印度河以东，取呾叉始罗与秣菟罗；其钱币铭文简率，后世一度失其名。",
+  "note_en": "Son of Kujula, pushing east of the Indus to Taxila and Mathura; his coins are spare in legend and his name was long forgotten.",
+  "anon": false,
+  "site": "白沙瓦"
+ },
+ {
+  "s": "kushan",
+  "zh": "威玛·卡德菲塞斯",
+  "en": "Vima Kadphises",
+  "y": [
+   90,
+   130
+  ],
+  "role": "王",
+  "note": "贵霜第三代，首铸金币，币面湿婆与公牛；其治下商路税制整一，罗马商人至印度河口。",
+  "note_en": "Third Kushan ruler, first to strike gold, with Shiva and the bull on his coins; under him the road tolls are unified and Roman traders reach the Indus mouths.",
+  "anon": false,
+  "site": "秣菟罗"
+ },
+ {
+  "s": "kushan",
+  "zh": "迦腻色伽二世",
+  "en": "Kanishka II",
+  "y": [
+   230,
+   280
+  ],
+  "role": "王",
+  "note": "贵霜后期之王，名与迦腻色伽一世相袭；其在位时国势已蹙，萨珊与笈多两面受压。",
+  "note_en": "A later Kushan king carrying the great name; by his time the state is shrinking between the Sasanians and the rising Guptas.",
+  "anon": false,
+  "site": "白沙瓦"
+ },
+ {
+  "s": "gupta",
+  "zh": "补罗笈多",
+  "en": "Purugupta",
+  "y": [
+   467,
+   500
+  ],
+  "role": "王",
+  "note": "斯干达笈多之后继位，笈多中叶之主；其在位时白匈奴屡犯西北，国用日绌。",
+  "note_en": "He follows Skandagupta in the middle Gupta years, when the Huna raids on the north-west drain the treasury.",
+  "anon": false,
+  "site": "华氏城"
+ },
+ {
+  "s": "gupta",
+  "zh": "佛陀笈多",
+  "en": "Budhagupta",
+  "y": [
+   476,
+   510
+  ],
+  "role": "王",
+  "note": "笈多晚期之王，据铭文仍领恒河一线；其在位时那烂陀与桑奇皆有施舍之记。",
+  "note_en": "A late Gupta king still holding the Ganges line by inscription; his reign is recorded in gifts at Nalanda and Sanchi.",
+  "anon": false,
+  "site": "华氏城"
+ },
+ {
+  "s": "gupta",
+  "zh": "毗湿奴笈多",
+  "en": "Vishnugupta",
+  "y": [
+   540,
+   570
+  ],
+  "role": "王",
+  "note": "笈多末王，为其臣所逼而让位；帝国自此分崩，北印度复归小国并立。",
+  "note_en": "Last Gupta ruler, pressed by his own officers into abdication; the empire breaks into small states again.",
+  "anon": false,
+  "site": "华氏城"
+ },
+ {
+  "s": "gupta",
+  "zh": "迦摩罗笈多二世",
+  "en": "Kumaragupta II",
+  "y": [
+   473,
+   476
+  ],
+  "role": "王",
+  "note": "笈多中衰之际的短祚之主，继补罗笈多而立；铭文仅存一二，国事多由边将。",
+  "note_en": "A brief reign in the Gupta decline, following Purugupta; one or two inscriptions remain, and the frontier commands run affairs.",
+  "anon": false,
+  "site": "华氏城"
  }
 ]

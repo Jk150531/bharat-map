@@ -13612,5 +13612,555 @@
    "hz_en": "Reviving crafts",
    "tz_en": "She chaired the handicrafts board, set up design centres and markets, and weavers and carvers took up work again."
   }
+ ],
+ "哈拉帕的印匠": [
+  {
+   "y": -2600,
+   "hz": "刻印的次序",
+   "tz": "先磨平印面，再以铜锥划牲畜四足，末刻五字短铭；印背穿孔，便于系绳。",
+   "site": "哈拉帕",
+   "lon": 72.86,
+   "lat": 30.63,
+   "hz_en": "Order of the cut",
+   "tz_en": "The face is ground flat, the beast's four legs scored with a burin, five signs added last, and the back pierced for a cord."
+  },
+  {
+   "y": -2100,
+   "hz": "印章随货出港",
+   "tz": "成品沿河下至洛塔尔，装入木箱转海船，两河口岸的泥封上可见同类印痕。",
+   "site": "洛塔尔",
+   "lon": 72.25,
+   "lat": 22.52,
+   "hz_en": "Seals go downriver",
+   "tz_en": "Finished seals go downriver to Lothal, boxed for sea freight; their impressions survive on clay at Mesopotamian wharves."
+  }
+ ],
+ "摩亨佐达罗的水道匠": [
+  {
+   "y": -2550,
+   "hz": "砖渠的铺法",
+   "tz": "先夯土槽，再以熟砖侧砌渠壁，底铺一层沥青防渗，接口抹泥。",
+   "site": "摩亨佐达罗",
+   "lon": 68.14,
+   "lat": 27.33,
+   "hz_en": "Laying the channel",
+   "tz_en": "A rammed trench first, then burnt brick on edge for the walls, a bitumen bed against seepage, and mud mortar at the joints."
+  },
+  {
+   "y": -2000,
+   "hz": "淤塞与重修",
+   "tz": "河改道后水势缓，泥沙积于渠底；住户自行起盖清淤，官署只在主街一段重铺。",
+   "site": "摩亨佐达罗",
+   "lon": 68.14,
+   "lat": 27.33,
+   "hz_en": "Silt and repair",
+   "tz_en": "After the river shifted the current slackened and silt filled the beds; households cleared their own lengths, while the authorities relaid only the main street."
+  }
+ ],
+ "多拉维拉的珠匠": [
+  {
+   "y": -2500,
+   "hz": "钻孔的难处",
+   "tz": "玉髓硬度高，钻头以燧石尖配弓弦，加水与砂，一寸之珠需半日。",
+   "site": "多拉维拉",
+   "lon": 70.21,
+   "lat": 23.88,
+   "hz_en": "The difficulty of the bore",
+   "tz_en": "Carnelian is hard; a flint point on a bow drill, water and grit, takes half a day to pierce one bead."
+  },
+  {
+   "y": -2200,
+   "hz": "珠串的去处",
+   "tz": "长串经卡奇盐道西出信德，短串留于本城，随葬者多置于左手腕。",
+   "site": "多拉维拉",
+   "lon": 70.21,
+   "lat": 23.88,
+   "hz_en": "Where the strings went",
+   "tz_en": "Long strings went west by the Kutch salt road into Sindh; short ones stayed, buried at the left wrist."
+  }
+ ],
+ "科特迪吉的陶匠": [
+  {
+   "y": -2700,
+   "hz": "轮与彩",
+   "tz": "轮盘以石轴承木盘，转速靠手推；黑彩取氧化锰矿，画于半干之坯。",
+   "site": "科特迪吉",
+   "lon": 68.86,
+   "lat": 27.35,
+   "hz_en": "Wheel and paint",
+   "tz_en": "A wooden disc on a stone pivot, spun by hand; the black is manganese ore laid on a half-dry body."
+  },
+  {
+   "y": -2300,
+   "hz": "窑与市",
+   "tz": "窑场在城东低地，取水与取土皆便；器成即于城门口换粮，不设专肆。",
+   "site": "科特迪吉",
+   "lon": 68.86,
+   "lat": 27.35,
+   "hz_en": "Kiln and market",
+   "tz_en": "The kilns sit in the low ground east of the town, near water and clay; pots are traded for grain at the gate, with no shop of their own."
+  }
+ ],
+ "投山仙人": [
+  {
+   "y": -900,
+   "hz": "南越温迪亚",
+   "tz": "以苦行之力度山，山低首让路，自此南北相通；随行者携火与苏摩祭器。",
+   "site": "温迪亚山",
+   "lon": 78.5,
+   "lat": 23.5,
+   "hz_en": "Crossing the Vindhya",
+   "tz_en": "By the force of austerity he makes the mountain bow and the road south opens; the party carries fire and the soma vessels."
+  },
+  {
+   "y": -800,
+   "hz": "哥达瓦里的居所",
+   "tz": "于河湾结茅，教弟子读颂与行祭；后世以此地为南学之源。",
+   "site": "纳西克",
+   "lon": 73.79,
+   "lat": 19.99,
+   "hz_en": "A hermitage on the Godavari",
+   "tz_en": "A leaf hut at the river bend, pupils reciting hymns and performing rites; later ages call this the source of the southern school."
+  }
+ ],
+ "鸯耆罗": [
+  {
+   "y": -1100,
+   "hz": "火之赞",
+   "tz": "以酥油三杓浇于祭火，口诵火神之名，烟起而颂不止；此法传于家族，不外授。",
+   "site": "俱卢之野",
+   "lon": 76.8,
+   "lat": 29.9,
+   "hz_en": "Praise of fire",
+   "tz_en": "Three ladles of ghee on the fire, the god's name recited until the smoke rises; the method stays in the family."
+  },
+  {
+   "y": -950,
+   "hz": "咒法与医",
+   "tz": "《阿闼婆吠陀》收咒病、求雨、护宅之文，行术者以水、草与火三物为用。",
+   "site": "俱卢之野",
+   "lon": 76.8,
+   "lat": 29.9,
+   "hz_en": "Charms and healing",
+   "tz_en": "The Atharvaveda gathers spells against illness, for rain and for the house; the practitioner works with water, herb and fire."
+  }
+ ],
+ "迦叶波仙人": [
+  {
+   "y": -950,
+   "hz": "入山结茅",
+   "tz": "沿河谷上行，于湖口择地立火坛，以石垒墙御雪，弟子随居者数十。",
+   "site": "迦湿弥罗",
+   "lon": 74.8,
+   "lat": 34.08,
+   "hz_en": "A hut in the mountains",
+   "tz_en": "Up the valley to a terrace by the lake, a fire altar raised, stone walls against the snow, some dozens of pupils about him."
+  },
+  {
+   "y": -850,
+   "hz": "山谷的传承",
+   "tz": "其法以火祭为主，兼授医草；后世迦湿弥罗诸寺皆引此为始。",
+   "site": "迦湿弥罗",
+   "lon": 74.8,
+   "lat": 34.08,
+   "hz_en": "What the valley kept",
+   "tz_en": "Fire sacrifice first, healing herbs besides; the monasteries of Kashmir later trace their beginning here."
+  }
+ ],
+ "毗诃波提": [
+  {
+   "y": -1100,
+   "hz": "祷辞之效",
+   "tz": "祭前先定辞，辞定则神降；王有争讼，亦请其断，以誓代刑。",
+   "site": "俱卢之野",
+   "lon": 76.8,
+   "lat": 29.9,
+   "hz_en": "The weight of the word",
+   "tz_en": "The formula is fixed before the rite, and the god comes when it is fixed; kings ask him to judge disputes, oath standing in for punishment."
+  },
+  {
+   "y": -900,
+   "hz": "师与王",
+   "tz": "为王师而不居官，教以政、刑、战三事；其说后世收入法论，为治国之常谈。",
+   "site": "俱卢之野",
+   "lon": 76.8,
+   "lat": 29.9,
+   "hz_en": "Teacher and king",
+   "tz_en": "He teaches the king without taking office: policy, punishment, war. The teaching enters the law-books and becomes common form."
+  }
+ ],
+ "毗琉璃": [
+  {
+   "y": -500,
+   "hz": "破迦毗罗卫",
+   "tz": "以四兵围城，释种不战而降；城破之日，街巷积尸，佛典记此为释族之终。",
+   "site": "迦毗罗卫",
+   "lon": 83.05,
+   "lat": 27.5,
+   "hz_en": "The fall of Kapilavastu",
+   "tz_en": "Four arms ring the city and the Shakyas yield without battle; on the day it falls the lanes fill with bodies, and Buddhist texts mark the end of the clan."
+  },
+  {
+   "y": -490,
+   "hz": "归途的洪水",
+   "tz": "军还至阿致罗伐底河，暴雨夜至，营帐尽没，王与余众漂没，舍卫城无主。",
+   "site": "舍卫城",
+   "lon": 82.05,
+   "lat": 27.51,
+   "hz_en": "Flood on the way home",
+   "tz_en": "At the Aciravati the storm comes at night, the camp is swept, and king and remnant drown; Shravasti is left without a master."
+  }
+ ],
+ "摩利迦": [
+  {
+   "y": -540,
+   "hz": "一问之施",
+   "tz": "于宫中设食，问王「施者与受者，谁得福」，王遂许僧众入宫受供。",
+   "site": "王舍城",
+   "lon": 85.42,
+   "lat": 25.03,
+   "hz_en": "A question and a gift",
+   "tz_en": "A meal laid in the palace, and her question, who gains by giving, wins the monks leave to eat within the walls."
+  },
+  {
+   "y": -500,
+   "hz": "狱中的探视",
+   "tz": "阿阇世幽父于狱，她携食往见，为守者所阻，遂于狱外遥拜而返。",
+   "site": "王舍城",
+   "lon": 85.42,
+   "lat": 25.03,
+   "hz_en": "Visits to the prison",
+   "tz_en": "Ajatashatru walls his father up; she comes with food, is turned back at the gate, salutes from outside and returns."
+  }
+ ],
+ "摩诃男": [
+  {
+   "y": -500,
+   "hz": "不战之议",
+   "tz": "城中议战守，他说释种以射术自矜而兵少，战则族灭，宁降而存人。",
+   "site": "迦毗罗卫",
+   "lon": 83.05,
+   "lat": 27.5,
+   "hz_en": "Counsel against battle",
+   "tz_en": "The city debates defence; he answers that the clan boasts archers but has few men, and that battle means extinction, surrender the saving of lives."
+  },
+  {
+   "y": -490,
+   "hz": "城破之后",
+   "tz": "随众出降，为阿阇世所拘；后释族余众散于尼泊尔山麓，另立小邑。",
+   "site": "迦毗罗卫",
+   "lon": 83.05,
+   "lat": 27.5,
+   "hz_en": "After the fall",
+   "tz_en": "He goes out with the rest and is taken; the remnant of the Shakyas scatters to the Nepal foothills and founds small towns."
+  }
+ ],
+ "拘那罗": [
+  {
+   "y": -280,
+   "hz": "塔克西拉的乱",
+   "tz": "奉命率军西行，至城下而乱已平；军中无战，惟受降与赈粟。",
+   "site": "塔克西拉",
+   "lon": 72.83,
+   "lat": 33.75,
+   "hz_en": "The trouble at Taxila",
+   "tz_en": "Sent west with an army, he finds the rising over before he arrives; no battle, only surrender and grain relief."
+  },
+  {
+   "y": -270,
+   "hz": "失目与归国",
+   "tz": "继母伪作王书，命取双目；行刑于途，他携琴入城乞食，父闻声而识之。",
+   "site": "华氏城",
+   "lon": 85.13,
+   "lat": 25.6,
+   "hz_en": "Blindness and return",
+   "tz_en": "A forged order takes his eyes on the road; he enters the capital with a lute, begging, and his father knows the voice."
+  }
+ ],
+ "提娑罗叉": [
+  {
+   "y": -270,
+   "hz": "伐树",
+   "tz": "以巫术为名，命人夜伐菩提树，火焚其根；数日后树自萌新枝，僧众以为异。",
+   "site": "菩提伽耶",
+   "lon": 84.99,
+   "lat": 24.7,
+   "hz_en": "Cutting the tree",
+   "tz_en": "Under cover of a rite she has the Bodhi tree felled at night and its roots burned; days later it sprouts again and the monks call it a sign."
+  },
+  {
+   "y": -265,
+   "hz": "宫中之谋",
+   "tz": "以伪书付使者，取王子双目；事发后王怒，废其后位，然子已盲。",
+   "site": "华氏城",
+   "lon": 85.13,
+   "lat": 25.6,
+   "hz_en": "The plot indoors",
+   "tz_en": "A forged letter goes with the courier and takes the prince's eyes; the king strips her of her place, but the eyes are gone."
+  }
+ ],
+ "毗多输迦": [
+  {
+   "y": -290,
+   "hz": "争位",
+   "tz": "父丧之后与弟争立，兵败被执，阿育王不加刑，只取其从者与封邑。",
+   "site": "华氏城",
+   "lon": 85.13,
+   "lat": 25.6,
+   "hz_en": "The contest",
+   "tz_en": "After their father's death he stands against his younger brother, is beaten and taken; Ashoka spares him and takes only his following and estate."
+  },
+  {
+   "y": -280,
+   "hz": "出家",
+   "tz": "于鸡园寺受戒，日扫塔院，不预国事；后往迦湿弥罗，终老于山中。",
+   "site": "桑奇",
+   "lon": 77.74,
+   "lat": 23.48,
+   "hz_en": "Going forth",
+   "tz_en": "Ordained at Kukkutarama, he sweeps the court and keeps clear of politics; later to Kashmir, where he ends his days in the hills."
+  }
+ ],
+ "提婆菩提": [
+  {
+   "y": -100,
+   "hz": "宫中之变",
+   "tz": "婆苏提婆使其近侍易服，伪装宫女入宫，弑王于内殿。",
+   "site": "华氏城",
+   "lon": 85.13,
+   "lat": 25.6,
+   "hz_en": "The murder indoors",
+   "tz_en": "Vasudeva dresses his men as women of the palace; they enter the inner hall and kill the king."
+  },
+  {
+   "y": -90,
+   "hz": "巽伽之终",
+   "tz": "王死无嗣，宗室离散；旧都毗底沙的祠庙亦渐废，甘婆氏徙治华氏城。",
+   "site": "毗底沙",
+   "lon": 77.8,
+   "lat": 23.52,
+   "hz_en": "The end of a house",
+   "tz_en": "No heir remains and the kin scatter; the shrines at Vidisha fall quiet, and the Kanvas rule from Pataliputra."
+  }
+ ],
+ "婆苏提婆·甘婆": [
+  {
+   "y": -90,
+   "hz": "受禅与立国",
+   "tz": "既弑提婆菩提，遂以大臣之望受朝，仍都华氏城，官制不改。",
+   "site": "华氏城",
+   "lon": 85.13,
+   "lat": 25.6,
+   "hz_en": "Taking the seat",
+   "tz_en": "Having killed Devabhuti he takes the court on the strength of his office, keeps Pataliputra and changes nothing in the administration."
+  },
+  {
+   "y": -70,
+   "hz": "甘婆之世",
+   "tz": "在位十余年，北有希腊诸王压境，南有百乘崛起，惟守恒河一线。",
+   "site": "华氏城",
+   "lon": 85.13,
+   "lat": 25.6,
+   "hz_en": "The Kanva years",
+   "tz_en": "Barely a decade and a half: Greek kings press from the north, the Satavahanas rise in the south, and he holds the Ganges line alone."
+  }
+ ],
+ "优波笈多": [
+  {
+   "y": -260,
+   "hz": "秣菟罗的度化",
+   "tz": "于城北石室说法，听众以商旅与匠人为主；其教重持戒与观息，不尚神通。",
+   "site": "秣菟罗",
+   "lon": 77.67,
+   "lat": 27.49,
+   "hz_en": "Teaching at Mathura",
+   "tz_en": "In a rock cell north of the city he speaks to traders and craftsmen, putting conduct and breath-watching before wonders."
+  },
+  {
+   "y": -240,
+   "hz": "付法之传",
+   "tz": "以法付弟子，自往摩偷罗山中；后世禅宗谱系列其为第四祖，画像多持经卷。",
+   "site": "秣菟罗",
+   "lon": 77.67,
+   "lat": 27.49,
+   "hz_en": "Handing on the law",
+   "tz_en": "He hands the law to a pupil and withdraws to the hills; later lineages place him fourth, a scroll in his hand."
+  }
+ ],
+ "丘就却": [
+  {
+   "y": 20,
+   "hz": "并五翕侯",
+   "tz": "以大月氏之众抚诸小侯，先取喀布尔河谷，再下犍陀罗，诸部以盟不以战。",
+   "site": "白沙瓦",
+   "lon": 71.58,
+   "lat": 34.01,
+   "hz_en": "Uniting the five",
+   "tz_en": "He binds the small lords by pact before war, takes the Kabul valley first, then Gandhara."
+  },
+  {
+   "y": 60,
+   "hz": "钱与路",
+   "tz": "铸金铜二币，正面王像、背面希腊神与佛像并列；丝路南道的商队以其币为准。",
+   "site": "白沙瓦",
+   "lon": 71.58,
+   "lat": 34.01,
+   "hz_en": "Coin and road",
+   "tz_en": "Gold and bronze both: the king on one face, Greek gods and the Buddha on the other; caravans price by his coin."
+  }
+ ],
+ "阎膏珍": [
+  {
+   "y": 60,
+   "hz": "渡印度河",
+   "tz": "以象兵与弓骑并进，先取咀叉始罗，再沿河南下至秣菟罗，置戍守于诸道口。",
+   "site": "塔克西拉",
+   "lon": 72.83,
+   "lat": 33.75,
+   "hz_en": "Across the Indus",
+   "tz_en": "Elephants and horse archers together: Taxila first, then downriver to Mathura, garrisons set at the road heads."
+  },
+  {
+   "y": 80,
+   "hz": "秣菟罗的佛像",
+   "tz": "此地作坊以红砂岩刻佛像，衣纹细密；其在位时佛像始脱希腊样式而立本地之形。",
+   "site": "秣菟罗",
+   "lon": 77.67,
+   "lat": 27.49,
+   "hz_en": "The Mathura image",
+   "tz_en": "Red sandstone workshops cut the Buddha with fine pleats; under him the image leaves Greek models and takes a local form."
+  }
+ ],
+ "威玛·卡德菲塞斯": [
+  {
+   "y": 110,
+   "hz": "金币之始",
+   "tz": "以罗马金为料，铸重一第纳尔之币，行于陆路；商队以金易丝与香料。",
+   "site": "秣菟罗",
+   "lon": 77.67,
+   "lat": 27.49,
+   "hz_en": "The first gold",
+   "tz_en": "Roman metal melted and struck to a denarius weight for the land roads; caravans take gold for silk and spice."
+  },
+  {
+   "y": 120,
+   "hz": "湿婆之像",
+   "tz": "币背刻湿婆持三叉，旁有公牛；此像随商路南传，德干诸窟亦仿其式。",
+   "site": "乌贾因",
+   "lon": 75.78,
+   "lat": 23.18,
+   "hz_en": "Shiva on the coin",
+   "tz_en": "Shiva with the trident, the bull beside him; the type travels south with trade and the Deccan caves copy it."
+  }
+ ],
+ "迦腻色伽二世": [
+  {
+   "y": 250,
+   "hz": "西境的守",
+   "tz": "萨珊取巴克特里亚，他退守喀布尔与白沙瓦，沿山口置堡，岁输以缓兵。",
+   "site": "白沙瓦",
+   "lon": 71.58,
+   "lat": 34.01,
+   "hz_en": "Holding the west",
+   "tz_en": "The Sasanians take Bactria; he falls back on Kabul and Peshawar, fortifies the passes and pays tribute to buy time."
+  },
+  {
+   "y": 270,
+   "hz": "钱币的减色",
+   "tz": "金币成色渐低，铜币增铸；铭文由巴克特里亚文改书婆罗米，示其治已入印度。",
+   "site": "秣菟罗",
+   "lon": 77.67,
+   "lat": 27.49,
+   "hz_en": "Thinning gold",
+   "tz_en": "The gold grows base and bronze multiplies; the legends turn from Bactrian to Brahmi, a sign the rule has moved into India."
+  }
+ ],
+ "补罗笈多": [
+  {
+   "y": 475,
+   "hz": "西北之警",
+   "tz": "白匈奴破犍陀罗，他遣兵守曲女城与华氏城两道，不战而守。",
+   "site": "曲女城",
+   "lon": 79.92,
+   "lat": 27.05,
+   "hz_en": "Alarm in the north-west",
+   "tz_en": "The Huna break Gandhara; he garrisons the two roads at Kanyakubja and Pataliputra, holding without battle."
+  },
+  {
+   "y": 490,
+   "hz": "金与像",
+   "tz": "减铸金币，多以铜代；寺塔之施亦减，铭文记「国用不足」之语。",
+   "site": "华氏城",
+   "lon": 85.13,
+   "lat": 25.6,
+   "hz_en": "Gold and images",
+   "tz_en": "Gold coinage falls off and bronze takes its place; temple gifts shrink, and a grant records that the treasury is short."
+  }
+ ],
+ "佛陀笈多": [
+  {
+   "y": 490,
+   "hz": "桑奇的施",
+   "tz": "于桑奇施田与灯油，铭文刻于塔栏；僧众为其祈福，愿国界安宁。",
+   "site": "桑奇",
+   "lon": 77.74,
+   "lat": 23.48,
+   "hz_en": "A gift at Sanchi",
+   "tz_en": "Fields and lamp oil given at Sanchi, the grant cut on the railing; the monks pray for peace on the borders."
+  },
+  {
+   "y": 505,
+   "hz": "那烂陀的僧",
+   "tz": "施寺舍与食，供夏安居三月；其时寺中讲《瑜伽师地》，学徒数百。",
+   "site": "那烂陀",
+   "lon": 85.44,
+   "lat": 25.14,
+   "hz_en": "Monks at Nalanda",
+   "tz_en": "Cells and food for the three months' rains; the Yogacarabhumi is taught there to several hundred students."
+  }
+ ],
+ "毗湿奴笈多": [
+  {
+   "y": 550,
+   "hz": "逼让",
+   "tz": "白匈奴残部与地方守将合势，入华氏城，王出奔，退居恒河南岸小邑。",
+   "site": "华氏城",
+   "lon": 85.13,
+   "lat": 25.6,
+   "hz_en": "Pressed to yield",
+   "tz_en": "Huna remnants and local commanders join and enter the capital; the king flees to a small town south of the river."
+  },
+  {
+   "y": 560,
+   "hz": "旧都的余烬",
+   "tz": "城中所存典籍多散，寺塔失供；此后百年，曲女城代之为北印之枢。",
+   "site": "曲女城",
+   "lon": 79.92,
+   "lat": 27.05,
+   "hz_en": "The old capital after",
+   "tz_en": "The libraries scatter and the shrines lose their gifts; within a century Kanyakubja takes its place as the northern hinge."
+  }
+ ],
+ "迦摩罗笈多二世": [
+  {
+   "y": 474,
+   "hz": "短祚",
+   "tz": "即位未及三年而崩，边将与宗室共立其子，朝政出于军府。",
+   "site": "华氏城",
+   "lon": 85.13,
+   "lat": 25.6,
+   "hz_en": "A short reign",
+   "tz_en": "Less than three years and he is dead; officers and kin raise his son, and the army office governs."
+  },
+  {
+   "y": 475,
+   "hz": "铭文所记",
+   "tz": "所存铭文只记施田与铸像，不及政事；可见其时王令不出恒河两岸。",
+   "site": "秣菟罗",
+   "lon": 77.67,
+   "lat": 27.49,
+   "hz_en": "What the inscription says",
+   "tz_en": "The surviving grant records only fields and an image, no policy; the royal order hardly reaches beyond the two banks."
+  }
  ]
 }
