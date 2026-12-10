@@ -151,7 +151,7 @@ ul { list-style: none; }
   content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
   background: radial-gradient(125% 95% at 50% 44%, rgba(255,251,240,0) 52%, rgba(58,48,34,.13) 100%);
 }
-#atlas { display: block; width: 100%; height: 100%; will-change: transform; backface-visibility: hidden; }
+#atlas { display: block; width: 100%; height: 100%; }
 #atlas.is-fly { transition: transform .46s cubic-bezier(.22, .68, .25, 1); }
 .polity.is-flash path { stroke: #a63f2e; stroke-width: 2.4; stroke-opacity: .9; animation: atFlash 2.4s ease-out forwards; }
 @keyframes atFlash {
@@ -740,7 +740,7 @@ body.is-gene-mode #atlas { cursor: crosshair; }
 }
 
 /* ---------- 移动视图时卸载重绘层，保证拖动跟手 ---------- */
-#atlas.is-camera-moving { will-change: transform; }
+#atlas.is-camera-moving, #atlas.is-cam-anim { will-change: transform; }
 /* 实测：拖动时整层隐藏会强制 SVG 局部重建，反而掉到 10fps，只保留必要项 */
 #atlas.is-camera-moving #veil,
 #atlas.is-camera-moving #gl-coast-hatch,
@@ -751,8 +751,8 @@ body.is-gene-mode #atlas { cursor: crosshair; }
 #atlas.is-camera-moving #gl-rivers path,
 #atlas.is-camera-moving #gl-regions path { shape-rendering: optimizeSpeed; }
 
-/* 位移缩放在合成层完成，拖动不再逐帧重绘整幅 SVG */
-#atlas { will-change: transform; backface-visibility: hidden; }
+/* 位移缩放走矢量重绘，放大后文字保持锐利；仅在拖动中临时合成 */
+/* #atlas 不再常驻 will-change，否则整体被位图化放大发虚 */
 #atlas.dragging { cursor: grabbing; }
 
 /* 换帧：地图图层轻微浮起（只在不播放时触发） */

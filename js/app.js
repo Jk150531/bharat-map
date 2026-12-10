@@ -1220,7 +1220,7 @@
     const k = transform.k;
     if (!force && Math.abs(k - lastLabelK) / Math.max(0.001, lastLabelK) < 0.02) return;
     lastLabelK = k;
-    const s = Math.pow(k, -0.66);
+    const s = Math.pow(k, -0.58);
     document.querySelectorAll("#gl-labels text").forEach(t => {
       const lx = t.dataset.lx, ly = t.dataset.ly;
       if (lx == null) return;
@@ -1942,6 +1942,8 @@
   function animateCamera(target, dur) {
     cancelAnimationFrame(animateCamera._raf || 0);
     const from = { k: transform.k, x: transform.x, y: transform.y };
+    const atlas = $("#atlas");
+    if (atlas) atlas.classList.add("is-cam-anim");
     const t0 = performance.now();
     const ease = p => (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
     const step = () => {
@@ -1952,6 +1954,7 @@
       transform.y = from.y + (target.y - from.y) * e;
       applyTransform();
       if (p < 1) animateCamera._raf = requestAnimationFrame(step);
+      else if (atlas) { atlas.classList.remove("is-cam-anim"); applyTransform(); }
     };
     step();
   }
@@ -2243,7 +2246,11 @@
     if (!stage) return;
     clampTransform();
     stage.style.transformOrigin = "0 0";
-    stage.style.transform = `translate3d(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px, 0) scale(${transform.k.toFixed(3)})`;
+    // 拖动/补间中用合成层保帧率；静止后回到 2D transform，令浏览器按屏幕分辨率矢量重绘
+    const moving = stage.classList.contains("is-camera-moving") || stage.classList.contains("is-cam-anim");
+    stage.style.transform = moving
+      ? `translate3d(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px, 0) scale(${transform.k.toFixed(3)})`
+      : `translate(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px) scale(${transform.k.toFixed(3)})`;
     applyLabelScale(false);
     updateScaleBar(false);
     if (typeof syncViewUrl === "function") syncViewUrl();
@@ -2278,7 +2285,7 @@
       transform.k = k0 + (k1 - k0) * e;
       applyTransform();
       if (t < 1) requestAnimationFrame(step);
-      else atlas.classList.remove("is-camera-moving");
+      else { atlas.classList.remove("is-camera-moving"); applyTransform(); }
     };
     requestAnimationFrame(step);
   }
@@ -2291,7 +2298,7 @@
     function markMoving() {
       svg.classList.add("is-camera-moving");
       clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => { svg.classList.remove("is-camera-moving"); }, 90);
+      idleTimer = setTimeout(() => { svg.classList.remove("is-camera-moving"); applyTransform(); }, 90);
     }
 
     /* 指针登记：单指拖动 / 双指捏合 / 松手惯性 */
