@@ -992,3 +992,6 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 .world-list li.wd-china b { display: block; flex: none; font-family: var(--serif-stack); font-size: 11px; letter-spacing: .12em; color: var(--vermilion); margin-bottom: 2px; }
 .world-list li.wd-china i.wd-where { display: block; flex: none; font-style: normal; font-size: 10.6px; color: #8a6a44; margin-bottom: 3px; }
 .world-list li.wd-china span { display: block; font-size: 12.2px; line-height: 1.68; color: #4a3b2c; }
+
+/* —— 帧记（右栏描述首段，随帧更换） —— */
+#p-desc p.frame-note { font-family: var(--serif-stack); font-size: 12.6px; line-height: 1.85; color: #5b4632; margin: 0 0 9px; padding: 0 0 9px; border-bottom: 1px dotted rgba(150,110,70,.3); }
