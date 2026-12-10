@@ -145,13 +145,8 @@ ul { list-style: none; }
 #viewport-frame { position: relative; flex: 1 1 auto; display: flex; min-width: 0; }
 #svg-stage-wrap {
   position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden;
-  background-color: #8ba0af;
-  background-image:
-    radial-gradient(120% 88% at 46% 42%, rgba(205, 221, 227, .46) 0%, rgba(158, 180, 192, .26) 42%, rgba(104, 128, 145, .34) 78%, rgba(80, 103, 121, .48) 100%),
-    url(../assets/sea-tile-in.png);
-  background-repeat: no-repeat, repeat;
-  background-size: 100% 100%, 206px 206px;
-  background-blend-mode: normal, normal;
+  background-color: #dfe0da;
+  background-image: none;
   cursor: grab; touch-action: none;
 }
 #svg-stage-wrap.dragging { cursor: grabbing; }
@@ -167,13 +162,17 @@ ul { list-style: none; }
   60% { stroke-opacity: .55; }
   100% { stroke-opacity: 0; }
 }
-#relief-img { filter: saturate(.8) hue-rotate(-8deg) brightness(1.04) contrast(1.12); }
+#relief-img { filter: saturate(.7) hue-rotate(-4deg) brightness(1.07) contrast(1.1); }
+/* 海岸：纸色海面下不用蓝灰光晕，只留极淡的潮线 */
+#coast-foam-a { stroke: #f4eedd; stroke-width: 12; opacity: .10; }
+#coast-foam-b { stroke: #f2ebd8; stroke-width: 7; opacity: .13; }
+#coast-foam { stroke: #f7f2e4; stroke-width: 3.2; opacity: .18; }
 #veil { pointer-events: none; }
-.graticule { opacity: .15; }
+.graticule { opacity: .11; }
 .graticule line { stroke: #5d554c; stroke-width: .7; stroke-dasharray: 3 5; }
-#coast { fill: none; stroke: rgba(72, 62, 46, .5); stroke-width: .9; }
-#gl-polities { filter: saturate(.86); }
-#gl-polities path { stroke: rgba(43, 38, 34, .28); stroke-width: .7; stroke-linejoin: round; }
+#coast { fill: none; stroke: rgba(78, 66, 48, .58); stroke-width: 1; }
+#gl-polities { filter: saturate(1.02); }
+#gl-polities path { stroke: rgba(43, 38, 34, .34); stroke-width: .8; stroke-linejoin: round; }
 #gl-labels text {
   fill: #1e1a15; fill-opacity: 1; font-family: var(--serif-stack); font-weight: 700;
   paint-order: stroke; stroke: rgba(249, 244, 233, .96); stroke-width: 4.1px; stroke-linejoin: round;
@@ -395,7 +394,9 @@ ul { list-style: none; }
 .dynasty-title-row h2 { font-family: var(--serif-stack); font-size: 22px; font-weight: 700; letter-spacing: .03em; line-height: 1.3; flex: 1 1 auto; min-width: 0; }
 .dynasty-title-row .span-label { flex: 0 0 auto; }
 .span-label { font-family: var(--serif-stack); font-size: 13.4px; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.seat-row { margin-top: 8px; display: flex; align-items: baseline; gap: 8px; font-size: 13.6px; }
+.seat-row { margin-top: 8px; display: flex; align-items: flex-start; gap: 8px; font-size: 13.6px; }
+.seat-row .seat-tag { margin-top: 3px; }
+#p-seat { font-size: 12.5px; line-height: 1.74; letter-spacing: .01em; }
 .seat-tag {
   color: var(--vermilion); font-size: 10.5px; letter-spacing: .1em;
   border: 1px solid rgba(181, 69, 47, .4); border-radius: 3px; padding: 0 4px; flex: 0 0 auto;

@@ -310,16 +310,17 @@
     if (!g || !land) return;
     const d = land.getAttribute("d");
     if (!d) return;
+    /* 纸色海面下不再用蓝灰晕，改为极淡的墨色退晕（远岸淡、近岸略深） */
     const RINGS = [
-      [52, 0.1],
-      [36, 0.13],
-      [23, 0.17],
-      [12, 0.24],
-      [5, 0.36]
+      [44, 0.035],
+      [30, 0.045],
+      [19, 0.058],
+      [10, 0.082],
+      [4.5, 0.12]
     ];
     let out = "";
     RINGS.forEach(([w, op]) => {
-      out += `<path d="${d}" fill="none" stroke="#33505b" stroke-width="${w}" opacity="${op}" stroke-linejoin="round"/>`;
+      out += `<path d="${d}" fill="none" stroke="#6a6558" stroke-width="${w}" opacity="${op}" stroke-linejoin="round"/>`;
     });
     g.innerHTML = out;
   }
@@ -329,7 +330,7 @@
     if (!g) return;
     const parts = [];
     const P = (lon, lat) => [proj.x(lon), proj.y(lat)];
-    const INK = "#f8f4e6", GOLD = "#ecd39d";
+    const INK = "#7a6f5b", GOLD = "#8a6a3e";   // 纸面锡色：浅海改纸色后，纹样以淡墨压印而非白线
 
     /* ================= 印度海图装饰 =================
        罗盘改为莲花曼荼罗；浪头改为细密画卷云浪（megha-curl）；
@@ -429,6 +430,7 @@
     parts.push(lotus(94.2, 12.8, 30, 9, 0.26));
 
     g.innerHTML = parts.join("");
+    g.setAttribute("opacity", "0.30");
     g.style.display = "";
   }
 
@@ -1206,8 +1208,8 @@
       else h = (r - g) / d + 4;
       h /= 6;
     }
-    sat *= 0.46;
-    const L2 = Math.min(0.88, l * 0.8 + 0.17);
+    sat *= 0.64;
+    const L2 = Math.min(0.86, l * 0.84 + 0.11);
     const hue2 = (p2, q2, t) => {
       if (t < 0) t += 1; if (t > 1) t -= 1;
       if (t < 1 / 6) return p2 + (q2 - p2) * 6 * t;
@@ -1250,7 +1252,7 @@
       const path = document.createElementNS(NS, "path");
       path.setAttribute("d", d);
       path.setAttribute("fill", softenTint(p.tint));
-      path.setAttribute("fill-opacity", "0.62");
+      path.setAttribute("fill-opacity", "0.71");
       grp.appendChild(path);
       grp.addEventListener("mouseenter", e => showTip(e, p));
       grp.addEventListener("mousemove", moveTip);
@@ -1512,15 +1514,24 @@
   function updateSeat(snap, st) {
     const el = $("#p-seat");
     if (!el) return;
+    /* 与原版同构：都城不止一座，按本帧面积取四家，写成「城（政权）」 */
+    const ps = (snap && snap.polities ? snap.polities : []).filter(p => (LANG === "en" ? p.capEn : p.cap));
+    if (ps.length) {
+      const tot = ps.reduce((n, p) => n + (p.area || 0), 0) || 1;
+      const rows = ps.slice().sort((a, b) => (b.area || 0) - (a.area || 0))
+        .filter((p, i) => i === 0 || (p.area || 0) / tot >= 0.08)
+        .slice(0, 2);
+      const capOf = p => (LANG === "en" ? p.capEn : p.cap);
+      const nameOf = p => (LANG === "en" ? (p.en || p.zh) : p.zh);
+      if (rows.length === 1) { el.textContent = capOf(rows[0]); return; }
+      const seen = new Set();
+      el.textContent = rows.filter(p => { const k = capOf(p); if (seen.has(k)) return false; seen.add(k); return true; })
+        .map(p => LANG === "en" ? `${capOf(p)} (${nameOf(p)})` : `${capOf(p)}（${nameOf(p)}）`).join(" · ");
+      return;
+    }
     const stage = st || curStage;
     const rec = stage && SEAT[stage.id];
-    if (rec) { el.textContent = LANG === "en" ? rec[1] : rec[0]; return; }
-    let best = null, bestA = 0;
-    (snap && snap.polities ? snap.polities : []).forEach(p => {
-      const a = p.area || 0;
-      if (a >= bestA) { bestA = a; best = p; }
-    });
-    el.textContent = best ? (LANG === "en" ? best.capEn : best.cap) : "—";
+    el.textContent = rec ? (LANG === "en" ? rec[1] : rec[0]) : "—";
   }
 
   function setBubble(y, st) {
