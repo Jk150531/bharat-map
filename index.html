@@ -93,14 +93,10 @@
         <label class="layer-chip"><input type="checkbox" id="chk-labels" checked><span data-en="Names">国名</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-regions" checked><span data-en="Regions">大区界线</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-rivers" checked><span data-en="Rivers">河川</span></label>
-        <label class="layer-chip"><input type="checkbox" id="chk-ghost"><span data-en="Ghost of previous era">前代轮廓</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-sites" checked><span data-en="Sites &amp; Shrines">圣迹地名</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-events"><span data-en="Milestones">史迹</span></label>
-        <label class="layer-chip"><input type="checkbox" id="chk-corridors"><span data-en="Routes">商道</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-terrain" checked><span data-en="Terrain">地形晕渲</span></label>
         <label class="layer-chip"><input type="checkbox" id="chk-paleo"><span data-en="Old shores">旧岸古港</span></label>
-        <label class="layer-chip"><input type="checkbox" id="chk-sea-orn" checked><span data-en="Sea motifs">海纹</span></label>
-        <label class="layer-chip"><input type="checkbox" id="chk-graticule"><span data-en="Graticule">经纬网</span></label>
       </div>
     </div>
   </div>
@@ -122,8 +118,7 @@
         <rect id="sea-rect" x="-2400" y="-2400" width="7200" height="7200" fill="none"></rect>
         <g id="gl-sea-orn" pointer-events="none" aria-hidden="true"></g>
         <g id="viewport">
-          <g id="gl-graticule" class="graticule"></g>
-          <g id="gl-coast-hatch" pointer-events="none"></g>
+            <g id="gl-coast-hatch" pointer-events="none"></g>
           <g id="gl-land">
             <image id="relief-img" href="assets/relief.jpg" preserveAspectRatio="none" clip-path="url(#landClip)" opacity="0.95"></image>
             <rect id="veil" x="0" y="0" width="100%" height="100%" fill="#f3eee4" opacity="0.14" clip-path="url(#landClip)" pointer-events="none"></rect>
@@ -139,8 +134,6 @@
           <g id="gl-changes" pointer-events="none"></g>
           <g id="gl-paleo" pointer-events="none"></g>
           <g id="gl-rivers" pointer-events="none" clip-path="url(#landClip)"></g>
-          <g id="gl-corridors"></g>
-          <g id="gl-ghost" pointer-events="none" clip-path="url(#landClip)"></g>
           <g id="gl-quiz" pointer-events="none" clip-path="url(#landClip)"></g>
           <g id="gl-sites" pointer-events="none" clip-path="url(#landClip)"></g>
           <g id="gl-events" clip-path="url(#landClip)"></g>
@@ -257,6 +250,10 @@
       <div class="milestone-section quote-section" id="quote-section">
         <h3 id="t-quotes">文献 · 引文</h3>
         <ul id="p-quotes" class="quote-list"></ul>
+      </div>
+      <div class="milestone-section world-section" id="world-section">
+        <h3 id="t-world">同期寰宇</h3>
+        <ul id="p-world" class="world-list"></ul>
       </div>
       <div class="disclaimer-box" id="p-src"></div>
     </aside>
