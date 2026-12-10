@@ -986,3 +986,9 @@ html[lang="en"] .stage-menu .sm-name { letter-spacing: 0; }
 .pol-sect dt { font-family: var(--serif-stack); font-size: 11.2px; letter-spacing: .08em; color: var(--vermilion); margin-top: 7px; }
 .pol-sect dt:first-child { margin-top: 0; }
 .pol-sect dd { margin: 2px 0 0; font-size: 12.4px; line-height: 1.78; color: var(--text-secondary); }
+
+/* —— 同期唐土（右栏世界段之首条） —— */
+.world-list li.wd-china { display: block; margin: 0 0 10px; padding: 7px 9px 8px; border-bottom: none; border-left: 2px solid var(--vermilion); background: rgba(150,70,45,.05); }
+.world-list li.wd-china b { display: block; flex: none; font-family: var(--serif-stack); font-size: 11px; letter-spacing: .12em; color: var(--vermilion); margin-bottom: 2px; }
+.world-list li.wd-china i.wd-where { display: block; flex: none; font-style: normal; font-size: 10.6px; color: #8a6a44; margin-bottom: 3px; }
+.world-list li.wd-china span { display: block; font-size: 12.2px; line-height: 1.68; color: #4a3b2c; }

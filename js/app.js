@@ -22,6 +22,9 @@
   let PASSES = [];              // 关隘志
   let POEMS = [];               // 诗文选读
   let REGTRACK = {};            // 大区归属沿革
+  let CHINAERA = {};            // 同期唐土
+  let PORTS = [];               // 海港志
+  let BATTLES = [];             // 战役志
   let PALEO = null;             // paleo.json：旧岸线与没入海中的港口
   let SITES = null;
   const BIG_H = 21;   // 只避让这一档以上的大字国名，小国名压得住             // sites.json，历史地标
@@ -426,7 +429,7 @@
     buildTimelineStatic();
     applyLang();
     const [stages, land, regions, rivers, figures, gene, paleo, sites, landFar,
-      persons, gaz, polnotes, quotes, evExtra, pBio, world, passes, poems, rtrack] = await Promise.all([
+      persons, gaz, polnotes, quotes, evExtra, pBio, world, passes, poems, rtrack, chin, ports, btl] = await Promise.all([
       fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
       fetch("data/land.json?b=" + BUILD).then(r => r.json()),
       fetch("data/regions.json?b=" + BUILD).then(r => r.json()).catch(() => null),
@@ -445,7 +448,10 @@
       fetch("data/world.json?b=" + BUILD).then(r => r.json()).catch(() => ({})),
       fetch("data/passes.json?b=" + BUILD).then(r => r.json()).catch(() => []),
       fetch("data/poems.json?b=" + BUILD).then(r => r.json()).catch(() => []),
-      fetch("data/region-tracks.json?b=" + BUILD).then(r => r.json()).catch(() => ({}))
+      fetch("data/region-tracks.json?b=" + BUILD).then(r => r.json()).catch(() => ({})),
+      fetch("data/china-era.json?b=" + BUILD).then(r => r.json()).catch(() => ({})),
+      fetch("data/ports.json?b=" + BUILD).then(r => r.json()).catch(() => []),
+      fetch("data/battles.json?b=" + BUILD).then(r => r.json()).catch(() => [])
     ]);
     DATA = stages;
     LAND = land;
@@ -459,6 +465,9 @@
     PASSES = passes || [];
     POEMS = poems || [];
     REGTRACK = rtrack || {};
+    CHINAERA = chin || {};
+    PORTS = ports || [];
+    BATTLES = btl || [];
     // 合并增补史事（去重：同断代同年代同地点）
     if (evExtra) {
       Object.keys(evExtra).forEach(sid => {
@@ -1970,6 +1979,13 @@
     const sec = $("#world-section");
     if (sec) sec.style.display = list.length ? "" : "none";
     const en = LANG === "en";
+    const ch = CHINAERA[st.id];
+    if (ch) {
+      const head = document.createElement("li");
+      head.className = "wd-china";
+      head.innerHTML = `<b>${en ? "China, same centuries" : "同期唐土"}</b><i class="wd-where">${en ? (ch.dyn_en || ch.dyn) : ch.dyn} · ${en ? (ch.span_en || ch.span) : ch.span}</i><span>${ch.items.map(x => (en ? x.text_en : x.text)).join("；")}</span>`;
+      ul.appendChild(head);
+    }
     list.forEach(it => {
       const li = document.createElement("li");
       li.innerHTML = `<b>${fmtYear(it.y)}</b><i class="wd-where">${it.where}</i><span>${en ? it.text_en : it.text}</span>`;
@@ -2061,6 +2077,44 @@
         <p class="lore-lead" style="color:var(--text-muted);font-size:11.4px">${en
           ? "Ownership follows the colouring of this atlas, not a settled verdict; a gap means the frame leaves the region uncoloured, or it belonged to a power this atlas does not map. Overlaps under fifteen per cent are ignored."
           : "归属只据本图着色，不作史学定论；「图上无主色」表示该帧此区未着色，或属本图未列的势力。重叠不足本区一成半者不计。"}</p>`;
+    } else if (kind === "portx") {
+      const q = o;
+      h = `<div class="lore-kicker">${en ? "Port" : "海港"}</div>
+        <h2>${en ? q.en : q.zh}</h2>
+        <div class="lore-meta">${fmtSpan(q.from, q.to)}${q.era ? " · " + q.era : ""}</div>
+        <p class="lore-lead">${en ? q.note_en : q.note}</p>
+        <button type="button" class="tr-site" data-lore-go="${q.lon},${q.lat}">${en ? "Locate on map" : "在地图上定位"}</button>`;
+    } else if (kind === "portlist") {
+      h = `<div class="lore-kicker">${en ? "Ports" : "海港志"}</div>
+        <h2>${en ? "The doors to the sea" : "向海之门"}</h2>
+        <div class="lore-meta">${en ? PORTS.length + " harbours, from Lothal to Tuticorin" : PORTS.length + " 处港口，自罗塔尔至图蒂科林"}</div>
+        <p class="lore-lead">${en
+          ? "Rome paid for pepper at Muziris, China came for it at Calicut, and the Company took Bengal through Hughli. Every change of power on this map shows first at a quay."
+          : "罗马在穆吉里斯付胡椒的钱，中国在卡利卡特来买，公司由胡格利取孟加拉。图上每一次易主，最先动的都是码头。"}</p>
+        <ul class="lore-list lore-passes">${PORTS.slice().sort((a, b) => a.from - b.from).map(q => `<li>
+          <b>${en ? q.en : q.zh}</b><em>${fmtSpan(q.from, q.to)} · ${q.era}</em>
+          <span class="ps-note">${en ? q.note_en : q.note}</span>
+          <button type="button" class="tr-site" data-lore-go="${q.lon},${q.lat}">${en ? "Locate" : "定位"}</button>
+        </li>`).join("")}</ul>`;
+    } else if (kind === "battlex") {
+      const q = o;
+      h = `<div class="lore-kicker">${en ? "Battle" : "战役"} · ${fmtYear(q.y)}</div>
+        <h2>${en ? q.site : q.zh}</h2>
+        <div class="lore-meta">${q.sides}</div>
+        <p class="lore-lead">${en ? q.note_en : q.note}</p>
+        <button type="button" class="tr-site" data-lore-go="${q.lon},${q.lat}">${en ? "Locate on map" : "在地图上定位"}</button>`;
+    } else if (kind === "battlelist") {
+      h = `<div class="lore-kicker">${en ? "Battles" : "战役志"}</div>
+        <h2>${en ? "Twenty fields that moved the map" : "改图之阵"}</h2>
+        <div class="lore-meta">${en ? BATTLES.length + " engagements, 484 BCE to 1858" : BATTLES.length + " 役，自前 484 年至 1858 年"}</div>
+        <p class="lore-lead">${en
+          ? "Few of these were decided by numbers. Guns, horses, river water, a bridge held or a defection at noon did the work; the colouring of this atlas changes where they changed it."
+          : "这些仗少有靠人多取胜的。炮、马、河水、一座守住的桥、正午时的一次倒戈，才是分晓；本图的着色，就是跟着它们改的。"}</p>
+        <ul class="lore-list lore-passes">${BATTLES.slice().sort((a, b) => a.y - b.y).map(q => `<li>
+          <b>${fmtYear(q.y)} · ${q.zh}</b><em>${q.sides}</em>
+          <span class="ps-note">${en ? q.note_en : q.note}</span>
+          <button type="button" class="tr-site" data-lore-go="${q.lon},${q.lat}">${en ? "Locate" : "定位"}</button>
+        </li>`).join("")}</ul>`;
     } else if (kind === "passx") {
       const p2 = o;
       h = `<div class="lore-kicker">${en ? "Pass" : "关隘"}</div>
@@ -3358,7 +3412,17 @@
       if (((q2.zh || "") + " " + (q2.en || "") + " " + (q2.by || "") + " " + (q2.text || "")).toLowerCase().includes(q))
         hits.push({ label: LANG === "en" ? q2.en : q2.zh, sub: `${q2.by} · ${q2.when}`, kind: "poemx", q: q2 });
     });
-    const PRI = { year: -1, passx: 0.5, poemx: 0.6, regionx: 1.4, polityjump: 0, stage: 1, frame: 2, polityx: 2.5, figure: 3, bio: 3.2, personx: 3.5, site: 4, placex: 4.5, river: 5, polity: 6, quotex: 6.5, paleo: 7, event: 8 };
+    // 海港志
+    PORTS.forEach(q3 => {
+      if (((q3.zh || "") + " " + (q3.en || "") + " " + (q3.note || "") + " " + (q3.era || "")).toLowerCase().includes(q))
+        hits.push({ label: LANG === "en" ? q3.en : q3.zh, sub: `${LANG === "en" ? "port" : "海港"} · ${q3.era}`, kind: "portx", q: q3 });
+    });
+    // 战役志
+    BATTLES.forEach(q4 => {
+      if (((q4.zh || "") + " " + (q4.site || "") + " " + (q4.sides || "") + " " + (q4.note || "")).toLowerCase().includes(q))
+        hits.push({ label: LANG === "en" ? q4.site : q4.zh, sub: `${fmtYear(q4.y)} · ${q4.sides}`, kind: "battlex", q: q4 });
+    });
+    const PRI = { year: -1, passx: 0.5, portx: 0.55, battlex: 0.58, poemx: 0.6, regionx: 1.4, polityjump: 0, stage: 1, frame: 2, polityx: 2.5, figure: 3, bio: 3.2, personx: 3.5, site: 4, placex: 4.5, river: 5, polity: 6, quotex: 6.5, paleo: 7, event: 8 };
     hits.sort((a, b) => (PRI[a.kind] ?? 9) - (PRI[b.kind] ?? 9));
     if (!hits.length) { ul.innerHTML = `<li class="empty">${T[LANG].empty}</li>`; return; }
     hits.slice(0, 30).forEach(h => {
@@ -3377,6 +3441,8 @@
         }
         else if (h.kind === "regionx") openLore("regionx", h.k);
         else if (h.kind === "passx") openLore("passx", h.p);
+        else if (h.kind === "portx") openLore("portx", h.q);
+        else if (h.kind === "battlex") openLore("battlex", h.q);
         else if (h.kind === "poemx") openLore("poemx", h.q);
         else if (h.kind === "river") {
           focusSite({ lon: h.lon, lat: h.lat, site: h.name });
@@ -3414,8 +3480,8 @@
   /* ---------------- 长文档（原 about.html / story.html，收进单文件） ---------------- */
   const DOC_PAGES = {
  "guide": {
-  "zh": "<div class=\"doc-body\">\n  <div class=\"doc-kicker\" style=\"margin-top:22px\">五天竺图谱 · FIVE INDIAS ATLAS</div>\n  <h1>使用说明与凡例</h1>\n  <p class=\"doc-lead\">一张可拖动、可按年推进的印度次大陆历史地图。五十一历史大区为最小着色单元，二十八帧覆盖前 3300 年至 1947 年。</p>\n  <h2>一 · 怎么操作</h2>\n  <ul>\n    <li>拖动地图平移，滚轮或双指缩放，双击放大，松手带一点惯性；右下角「复位视图」回到全图，比例尺随缩放换算。</li>\n    <li>拖动底部色带、点击某一段断代，或在右侧输入年份，都可切换帧。</li>\n    <li>播放钮从当前年份连续推进，点击倍速可在 0.5× / 1× / 2× / 4× 间切换。</li>\n    <li>键盘：<code>←</code> <code>→</code> 逐节点跳转，<code>空格</code> 播放或暂停，<code>+</code> <code>-</code> 缩放，<code>0</code> 复位，<code>/</code> 聚焦搜索；搜索结果用 <code>↑</code> <code>↓</code> 选、<code>回车</code> 跳、<code>Esc</code> 收起。</li>\n    <li>点击地图上的势力色块或图例条目可高亮；点击右栏事件会定位到该地点。</li>\n    <li>右上「图层」八类开关：势力疆域、国名、大区界线、河川、圣迹地名、史迹、地形晕渲、旧岸古港；海纹为底图装饰，不单列开关。</li>\n    <li>地图右缘「全图」标签收起右栏；手机上点地图空白处可收起史志抽屉。</li>\n    <li>右上 <code>⋯</code>：「复制此刻的链接」把当前帧做成可分享的地址，「存下这一帧 · 图片」把眼前这幅图连同题签导出为 PNG。</li>\n    <li>右栏「人物 · 略传」每人可点开：生卒、身份、小传、关联史事、同代人物；点同代人物换人，点「跳到这一年」把年表拨到该年。</li>\n    <li>图例每个政权名后的小「志」，可读该政权的本末；侧栏「文献 · 引文」点开可见出处与按语。</li>\n    <li>放大后地图上会出现历史大区名（如摩揭陀、哲罗），点它可读该区两千余年的归属沿革。</li>\n  </ul>\n  <h2>二 · 什么是「大区」</h2>\n  <p>以摩揭陀、憍萨罗、羯陵伽、哲罗、朱罗、潘地亚等五十一个大区为最小单元，把每个断代的势力归属折算为整块色块。同一帧内一个大区只归一个势力，因此不会出现叠色、飞地或界线穿插。大区边界取现代行政单元的归并，不是历史疆界。</p>\n  <h2>三 · 断代与帧</h2>\n  <p>十四断代、二十八帧。首段自前 3300 年始，1947 年终。年表为线性刻度，近世断代在幅度上被压缩，这是刻度的代价，不是史实的比例。</p>\n  <h2>四 · 边界性质</h2>\n  <p>古代王朝没有现代国界。色块表示「势力所及」，河间、丛林、边地往往只是羁縻或朝贡；着色深浅与面积都不表示控制强度。近现代帧的土邦与英属省亦按大区归并，仅作示意。</p>\n  <h2>五 · 数据与许可</h2>\n  <ul>\n    <li>行政底图：GADM 4.1（印度到县，邻国到一级），经合并、简化后归并为五十一大区。</li>\n    <li>地形：AWS Open Data Terrain Tiles（SRTM / GMTED2010 / ETOPO 合成），hillshade 315°/45°。</li>\n    <li>年代与事件：《政事论》《大唐西域记》、各家印度史及维基百科年表校订。</li>\n    <li>本项目为独立的历史地图习作，版式与引擎参考「大和物语」日本令制国图。</li>\n  </ul>\n  <h2>六 · 志书</h2>\n  <p>地图之外另立六部志书，一半随断代更换，一半通览全图：</p>\n  <ul>\n    <li><b>人物志</b>四百零一人，分属十四代，各记生卒、身份、小传；四百零一人皆有行迹，共九百一十八条，逐年系事、可点地定位。</li>\n    <li><b>地名志</b>一百八十六条，古称与今地对校：梵名、巴利名、汉译名并列，附今属与词源。</li>\n    <li><b>政权志</b>九十二条，记都城、起讫与制度大略；其中五十二家另分「立国、极盛、亡」三段细述，同一帧并存诸政权可互跳。</li>\n    <li><b>文献</b>七十九条，自《梨俱吠陀》至宪法序言与真纳十四点，均附原文对照与按语。</li>\n    <li><b>区域沿革</b>五十一大区各一条：点地图上的大区名，或搜区名，可读此区二十八帧换了几个主人、各在哪一年、最长一段属谁，「看这一帧」直接跳到那一帧。</li>\n    <li><b>关隘志</b>二十三处山口，自开伯尔、波伦至帕尔加特，记海拔、所属与扼守之要；点「定位」可落到图上。</li>\n    <li><b>诗文</b>十七段，自《梨俱吠陀》创造之歌至一九四七年的午夜演说，梵、巴利、泰米尔、印地、乌尔都、孟加拉诸语并列拉丁转写、中译与按语。关隘与诗文在右上 <code>⋯</code> 中打开，亦可搜索直达。</li>\n  </ul>\n  <p>史事三百五十六条，较初版增一倍余，多补社会、工艺、海贸与地方之变，不专记征伐。</p>\n  <p>右栏末尾另有「同期寰宇」，每代四至五条，列同时期域外大事，自亚历山大东征至联合国成立，以便与印度之变对照。</p>\n  <p class=\"doc-note\">所有边界均为据史籍的示意性复原，不可用作权威或测绘依据。若发现年代或归属有误，请以史料为据指出，图上可改。</p>\n</div>",
-  "en": "<div class=\"doc-body\">\n<p class=\"doc-kicker\">FIVE INDIAS ATLAS</p>\n<h1>How to read this map</h1>\n<p class=\"doc-lead\">A draggable, year-by-year historical atlas of the Indian subcontinent. Fifty-one historical regions are the smallest unit of colour; twenty-eight frames run from 3300 BCE to 1947.</p>\n<h2>1 · Moving about</h2>\n<ul>\n<li>Drag to pan, scroll or pinch to zoom, double-click to zoom in. <em>Reset view</em> returns to the whole map; the scale bar follows the zoom.</li>\n<li>Drag the bottom band, click a period, or type a year to change frame.</li>\n<li>Play advances year by year; the speed button cycles 0.5× / 1× / 2× / 4×.</li>\n<li>Keys: <code>←</code> <code>→</code> step frames, <code>space</code> plays, <code>+</code> <code>-</code> zoom, <code>0</code> resets, <code>/</code> focuses search.</li>\n<li>Click a coloured region, a legend entry or an event to highlight or locate it.</li>\n<li><em>Layers</em> holds eight switches: polity fills, names, region outlines, rivers, sites and shrines, milestones, hillshade, and old shores. The sea ornament belongs to the base plate and is always on.</li>\n<li>In <em>⋯</em>: copy the link to this frame, or save the frame as a PNG plate.</li>\n<li>Every name under <em>Persons</em> opens a note: dates, office, life, related events, contemporaries. Contemporaries switch the panel; <em>Go to this year</em> moves the timeline.</li>\n<li>The small “note” after a polity in the legend opens its account; quotations in the side column open with source and comment.</li>\n<li>Zoom in and the historical region names appear; click one to read how that region changed hands over two thousand years.</li>\n</ul>\n<h2>2 · What a “region” is</h2>\n<p>Magadha, Koshala, Kalinga, Chera, Chola, Pandya and their neighbours: fifty-one blocks with stable geographic meaning. Every frame assigns each block to one power, so one colour means one ruler. The lines follow modern administrative unions, not historical frontiers.</p>\n<h2>3 · Periods and frames</h2>\n<p>Fourteen periods, twenty-eight frames, on a linear scale. Later centuries are compressed by the scale itself — a cost of the ruler, not a claim about history.</p>\n<h2>4 · What the borders mean</h2>\n<p>Ancient states had no borders in the modern sense. A colour means “influence reached here”; riverine, forested and frontier tracts were often tributary at most. Depth of colour and size of area say nothing about how tightly a place was held.</p>\n<h2>5 · Data</h2>\n<ul>\n<li>Base: GADM 4.1, merged and simplified into fifty-one regions.</li>\n<li>Terrain: AWS Open Data Terrain Tiles, hillshade 315°/45°.</li>\n<li>Dates and events: Arthashastra, the Great Tang Records, standard histories and Wikipedia chronologies, cross-checked.</li>\n<li>An independent exercise in historical cartography; layout and engine follow the Nihon map of “Yamato Monogatari”.</li>\n</ul>\n<h2>6 · The registers</h2>\n<p>Six registers: four change with the period, two span the whole map.</p>\n<ul>\n<li><b>Persons</b>, 401 across fourteen periods, each with dates, office and a short life, plus two stops apiece on the map.</li>\n<li><b>Places</b>, 186 entries pairing the old name with the modern site, with etymology.</li>\n<li><b>Persons in motion</b>: all 401 carry dated itineraries, 918 stops in all, each locatable on the map.</li>\n<li><b>Polities</b>, 92 accounts of seat and span, of which 52 add separate sections on foundation, height and fall; powers of the same frame link to one another.</li>\n<li><b>Sources</b>, 79 passages from the Rigveda to the Constitution and the Fourteen Points, each with text and comment.</li>\n<li><b>Region through time</b>, one account for each of the 51 regions: click a region name on the map, or search it, to see how many powers held it across the 28 frames, in which years, and which held it longest.</li>\n<li><b>Passes</b>, 23 mountain gates from the Khyber and the Bolan to the Palghat, with altitude and what they commanded; each can be located on the map.</li>\n<li><b>Poetry</b>, 17 passages from the Hymn of Creation to the midnight speech of 1947, in Sanskrit, Pali, Tamil, Hindi, Urdu and Bengali, each with transliteration, translation and a note. Passes and poetry open from <code>⋯</code> and are searchable.</li>\n</ul>\n<p>Events now number 356, more than twice the first edition, weighted towards craft, trade and local change rather than battles alone.</p>\n<p>Each period also carries a short <b>world chronicle</b>, four or five dated entries from Alexander's march to the founding of the United Nations, so that Indian change can be read against events abroad.</p>\n<p class=\"doc-note\">All boundaries are schematic reconstructions, not survey data. Point out a wrong date or owner and it can be fixed: one frame lives in one line of the data pipeline.</p>\n</div>"
+  "zh": "<div class=\"doc-body\">\n  <div class=\"doc-kicker\" style=\"margin-top:22px\">五天竺图谱 · FIVE INDIAS ATLAS</div>\n  <h1>使用说明与凡例</h1>\n  <p class=\"doc-lead\">一张可拖动、可按年推进的印度次大陆历史地图。五十一历史大区为最小着色单元，二十八帧覆盖前 3300 年至 1947 年。</p>\n  <h2>一 · 怎么操作</h2>\n  <ul>\n    <li>拖动地图平移，滚轮或双指缩放，双击放大，松手带一点惯性；右下角「复位视图」回到全图，比例尺随缩放换算。</li>\n    <li>拖动底部色带、点击某一段断代，或在右侧输入年份，都可切换帧。</li>\n    <li>播放钮从当前年份连续推进，点击倍速可在 0.5× / 1× / 2× / 4× 间切换。</li>\n    <li>键盘：<code>←</code> <code>→</code> 逐节点跳转，<code>空格</code> 播放或暂停，<code>+</code> <code>-</code> 缩放，<code>0</code> 复位，<code>/</code> 聚焦搜索；搜索结果用 <code>↑</code> <code>↓</code> 选、<code>回车</code> 跳、<code>Esc</code> 收起。</li>\n    <li>点击地图上的势力色块或图例条目可高亮；点击右栏事件会定位到该地点。</li>\n    <li>右上「图层」八类开关：势力疆域、国名、大区界线、河川、圣迹地名、史迹、地形晕渲、旧岸古港；海纹为底图装饰，不单列开关。</li>\n    <li>地图右缘「全图」标签收起右栏；手机上点地图空白处可收起史志抽屉。</li>\n    <li>右上 <code>⋯</code>：「复制此刻的链接」把当前帧做成可分享的地址，「存下这一帧 · 图片」把眼前这幅图连同题签导出为 PNG。</li>\n    <li>右栏「人物 · 略传」每人可点开：生卒、身份、小传、关联史事、同代人物；点同代人物换人，点「跳到这一年」把年表拨到该年。</li>\n    <li>图例每个政权名后的小「志」，可读该政权的本末；侧栏「文献 · 引文」点开可见出处与按语。</li>\n    <li>放大后地图上会出现历史大区名（如摩揭陀、哲罗），点它可读该区两千余年的归属沿革。</li>\n  </ul>\n  <h2>二 · 什么是「大区」</h2>\n  <p>以摩揭陀、憍萨罗、羯陵伽、哲罗、朱罗、潘地亚等五十一个大区为最小单元，把每个断代的势力归属折算为整块色块。同一帧内一个大区只归一个势力，因此不会出现叠色、飞地或界线穿插。大区边界取现代行政单元的归并，不是历史疆界。</p>\n  <h2>三 · 断代与帧</h2>\n  <p>十四断代、二十八帧。首段自前 3300 年始，1947 年终。年表为线性刻度，近世断代在幅度上被压缩，这是刻度的代价，不是史实的比例。</p>\n  <h2>四 · 边界性质</h2>\n  <p>古代王朝没有现代国界。色块表示「势力所及」，河间、丛林、边地往往只是羁縻或朝贡；着色深浅与面积都不表示控制强度。近现代帧的土邦与英属省亦按大区归并，仅作示意。</p>\n  <h2>五 · 数据与许可</h2>\n  <ul>\n    <li>行政底图：GADM 4.1（印度到县，邻国到一级），经合并、简化后归并为五十一大区。</li>\n    <li>地形：AWS Open Data Terrain Tiles（SRTM / GMTED2010 / ETOPO 合成），hillshade 315°/45°。</li>\n    <li>年代与事件：《政事论》《大唐西域记》、各家印度史及维基百科年表校订。</li>\n    <li>本项目为独立的历史地图习作，版式与引擎参考「大和物语」日本令制国图。</li>\n  </ul>\n  <h2>六 · 志书</h2>\n  <p>地图之外另立八部志书，一半随断代更换，一半通览全图：</p>\n  <ul>\n    <li><b>人物志</b>四百零一人，分属十四代，各记生卒、身份、小传；四百零一人皆有行迹，共九百一十八条，逐年系事、可点地定位。</li>\n    <li><b>地名志</b>一百八十六条，古称与今地对校：梵名、巴利名、汉译名并列，附今属与词源。</li>\n    <li><b>政权志</b>九十二条，记都城、起讫与制度大略；其中五十二家另分「立国、极盛、亡」三段细述，同一帧并存诸政权可互跳。</li>\n    <li><b>文献</b>七十九条，自《梨俱吠陀》至宪法序言与真纳十四点，均附原文对照与按语。</li>\n    <li><b>区域沿革</b>五十一大区各一条：点地图上的大区名，或搜区名，可读此区二十八帧换了几个主人、各在哪一年、最长一段属谁，「看这一帧」直接跳到那一帧。</li>\n    <li><b>关隘志</b>二十三处山口，自开伯尔、波伦至帕尔加特，记海拔、所属与扼守之要；点「定位」可落到图上。</li>\n    <li><b>海港志</b>二十二处码头，自罗塔尔、穆吉里斯至卡利卡特、苏拉特、孟买，记开港年代、所属与兴废；点「定位」可落到图上。</li>\n    <li><b>战役志</b>二十役，自跋阇之役至德里之围，记年份、双方与何以改图；点「定位」落到战场。</li>\n    <li><b>诗文</b>十七段，自《梨俱吠陀》创造之歌至一九四七年的午夜演说，梵、巴利、泰米尔、印地、乌尔都、孟加拉诸语并列拉丁转写、中译与按语。关隘、海港、战役与诗文在右上 <code>⋯</code> 中打开，亦可搜索直达。</li>\n  </ul>\n  <p>史事三百五十六条，较初版增一倍余，多补社会、工艺、海贸与地方之变，不专记征伐。</p>\n  <p>右栏末尾另有「同期寰宇」与「同期唐土」两段：「同期唐土」每代三四条，列中国同时之大事，自良渚、殷墟甲骨至洋务、辛亥；「同期寰宇」每代四至五条，自亚历山大东征至联合国成立，以便与印度之变对照。</p>\n  <p class=\"doc-note\">所有边界均为据史籍的示意性复原，不可用作权威或测绘依据。若发现年代或归属有误，请以史料为据指出，图上可改。</p>\n</div>",
+  "en": "<div class=\"doc-body\">\n<p class=\"doc-kicker\">FIVE INDIAS ATLAS</p>\n<h1>How to read this map</h1>\n<p class=\"doc-lead\">A draggable, year-by-year historical atlas of the Indian subcontinent. Fifty-one historical regions are the smallest unit of colour; twenty-eight frames run from 3300 BCE to 1947.</p>\n<h2>1 · Moving about</h2>\n<ul>\n<li>Drag to pan, scroll or pinch to zoom, double-click to zoom in. <em>Reset view</em> returns to the whole map; the scale bar follows the zoom.</li>\n<li>Drag the bottom band, click a period, or type a year to change frame.</li>\n<li>Play advances year by year; the speed button cycles 0.5× / 1× / 2× / 4×.</li>\n<li>Keys: <code>←</code> <code>→</code> step frames, <code>space</code> plays, <code>+</code> <code>-</code> zoom, <code>0</code> resets, <code>/</code> focuses search.</li>\n<li>Click a coloured region, a legend entry or an event to highlight or locate it.</li>\n<li><em>Layers</em> holds eight switches: polity fills, names, region outlines, rivers, sites and shrines, milestones, hillshade, and old shores. The sea ornament belongs to the base plate and is always on.</li>\n<li>In <em>⋯</em>: copy the link to this frame, or save the frame as a PNG plate.</li>\n<li>Every name under <em>Persons</em> opens a note: dates, office, life, related events, contemporaries. Contemporaries switch the panel; <em>Go to this year</em> moves the timeline.</li>\n<li>The small “note” after a polity in the legend opens its account; quotations in the side column open with source and comment.</li>\n<li>Zoom in and the historical region names appear; click one to read how that region changed hands over two thousand years.</li>\n</ul>\n<h2>2 · What a “region” is</h2>\n<p>Magadha, Koshala, Kalinga, Chera, Chola, Pandya and their neighbours: fifty-one blocks with stable geographic meaning. Every frame assigns each block to one power, so one colour means one ruler. The lines follow modern administrative unions, not historical frontiers.</p>\n<h2>3 · Periods and frames</h2>\n<p>Fourteen periods, twenty-eight frames, on a linear scale. Later centuries are compressed by the scale itself — a cost of the ruler, not a claim about history.</p>\n<h2>4 · What the borders mean</h2>\n<p>Ancient states had no borders in the modern sense. A colour means “influence reached here”; riverine, forested and frontier tracts were often tributary at most. Depth of colour and size of area say nothing about how tightly a place was held.</p>\n<h2>5 · Data</h2>\n<ul>\n<li>Base: GADM 4.1, merged and simplified into fifty-one regions.</li>\n<li>Terrain: AWS Open Data Terrain Tiles, hillshade 315°/45°.</li>\n<li>Dates and events: Arthashastra, the Great Tang Records, standard histories and Wikipedia chronologies, cross-checked.</li>\n<li>An independent exercise in historical cartography; layout and engine follow the Nihon map of “Yamato Monogatari”.</li>\n</ul>\n<h2>6 · The registers</h2>\n<p>Six registers: four change with the period, two span the whole map.</p>\n<ul>\n<li><b>Persons</b>, 401 across fourteen periods, each with dates, office and a short life, plus two stops apiece on the map.</li>\n<li><b>Places</b>, 186 entries pairing the old name with the modern site, with etymology.</li>\n<li><b>Persons in motion</b>: all 401 carry dated itineraries, 918 stops in all, each locatable on the map.</li>\n<li><b>Polities</b>, 92 accounts of seat and span, of which 52 add separate sections on foundation, height and fall; powers of the same frame link to one another.</li>\n<li><b>Sources</b>, 79 passages from the Rigveda to the Constitution and the Fourteen Points, each with text and comment.</li>\n<li><b>Region through time</b>, one account for each of the 51 regions: click a region name on the map, or search it, to see how many powers held it across the 28 frames, in which years, and which held it longest.</li>\n<li><b>Ports</b>, 22 harbours from Lothal and Muziris to Calicut, Surat and Bombay, with their opening years and fortunes; each can be located.</li>\n<li><b>Battles</b>, 20 fields from the Vajji war to the siege of Delhi, with the year, the sides and how the map changed after; each can be located.</li>\n<li><b>Passes</b>, 23 mountain gates from the Khyber and the Bolan to the Palghat, with altitude and what they commanded; each can be located on the map.</li>\n<li><b>Poetry</b>, 17 passages from the Hymn of Creation to the midnight speech of 1947, in Sanskrit, Pali, Tamil, Hindi, Urdu and Bengali, each with transliteration, translation and a note. Passes, ports, battles and poetry open from <code>⋯</code> and are searchable.</li>\n</ul>\n<p>Events now number 356, more than twice the first edition, weighted towards craft, trade and local change rather than battles alone.</p>\n<p>Each period also carries a short <b>world chronicle</b>, four or five dated entries from Alexander's march to the founding of the United Nations, so that Indian change can be read against events abroad.</p>\n<p class=\"doc-note\">All boundaries are schematic reconstructions, not survey data. Point out a wrong date or owner and it can be fixed: one frame lives in one line of the data pipeline.</p>\n</div>"
  },
  "story": {
   "zh": "<div class=\"doc-body\">\n  <div class=\"doc-kicker\" style=\"margin-top:22px\">制作笔记 · MAKING OF</div>\n  <h1>为什么按「大区」着色</h1>\n  <p class=\"doc-lead\">做印度历史地图，绕不开一个麻烦：孔雀、笈多、莫卧儿这类帝国，从来没有现代意义上的边界。史书给的是「某王征服某地」，考古给的是文化分布，行政档案只有近两百年。三条线对不上。</p>\n  <h2>一 · 放弃画边界线</h2>\n  <p>最早试过按史料逐段手绘，结果同一位王在不同书里疆域差出一倍，图上一层一层的套色也读不出信息。于是改成：先把次大陆切成五十一片有稳定地理含义的大区，再判断每一帧里这块地归谁。色块只有归属，没有强弱，读者不会把推定的边界误当成测绘结果。</p>\n  <h2>二 · 一区一主</h2>\n  <p>同一帧内一个大区只能归一个势力。这条硬约束在生成脚本里校验，冲突直接报错。好处是图上永远不会出现叠色、飞地、界线互相穿插；代价是藩属、羁縻、双主之地只能择一。取舍写在每一帧的旁注里。</p>\n  <h2>三 · 地形不是装饰</h2>\n  <p>底图用 AWS 公开高程瓦片拼成，重投影到墨卡托后做 315°/45° 晕渲，再按高程分层配色。开伯尔山口、波伦山口、德干高原的雨影带、恒河与印度河的冲积平原，这些决定了军队和商队怎么走，比任何一条国界线都稳定。</p>\n  <h2>四 · 与「大和物语」的关系</h2>\n  <p>版式取自日本令制国那张图：米纸底、朱砂、细字标、右栏编年、底部比例色带。同一套视觉语言换一片大陆，读者不必重新学怎么读图。引擎与数据结构重写，只保留设计约定。</p>\n  <h2>五 · 还没做完的</h2>\n  <ul>\n    <li>海岸线在 GADM 县级单元并集处留有五到十公里的缝隙，现以地形本色呈现。</li>\n    <li>小国在默认缩放下只显示都城点，需放大才见国名。</li>\n    <li>二十八帧的势力归属仍在逐帧复核，尤其德干与东北部。</li>\n  </ul>\n  <p class=\"doc-note\">发现错误请直接指出具体帧与区块，改起来很快：一帧的归属写在数据管线里，重跑一次即可重建全站。</p>\n</div>",
