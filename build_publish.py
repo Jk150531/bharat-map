@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v306"
+BUILDNO = "v307"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -58,6 +58,16 @@ blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<
 # 实测（1.6 Mbps / 4x CPU）：样式外置后首帧从 1.1 s 掉到 3.7 s —— 首包变小了，但渲染要等 CSS 那一趟，
 # 用户体感反而更慢。所以样式仍内联，只把首屏 JSON 外置。
 html = html.replace('<link rel="stylesheet" href="css/style.css">', "<style>\n" + css + "\n</style>")
+
+# ---- 国内 CDN：构建前若存在 cdn.json（文件名 → aka.doubaocdn 短链），首包大文件走它
+CDN = {}
+try:
+    import json as _json
+    if os.path.exists(os.path.join(ROOT, "cdn.json")):
+        CDN = _json.load(open(os.path.join(ROOT, "cdn.json"), encoding="utf-8")) or {}
+except Exception as e:
+    print("cdn.json 读取失败:", e)
+CDN_JS = CDN.get("js/app.js", "")
 # 主脚本（约 318 KB）也放在 github.io 上，国内这条链路一旦卡住，HTML 已到、脚本还在路上，
 # 页面就是一片骨架屏。这里改成内联引导：主源与 jsDelivr 镜像并行取源码文本，谁先到先跑，
 # 另一个 abort（只传了一小段）。执行时机仍与原来的 defer 对齐：DOM 就绪后再注入。
@@ -65,7 +75,10 @@ BOOTJS = """<script>
 (function () {
   var B = "%s", done = false, acs = [];
   var MIR = /(^|\\.)github\\.io$/i.test(location.hostname) ? "https://cdn.jsdelivr.net/gh/Jk150531/bharat-map@main/" : "";
-  var urls = ["js/app.js?v=" + B];
+  var CDNU = "%s";
+  var urls = [];
+  if (CDNU) urls.push(CDNU);
+  urls.push("js/app.js?v=" + B);
   // ---- 本地存档：主脚本 344 KB，微信/豆包这类内置 WebView 里 Service Worker 常常装不上，
   // 每次打开都要从 github.io 重新拉一遍，就是「卡的动不了」的来源。这里按构建号把源码文本
   // 存进 localStorage：同一次发布内再打开直接就地执行，一个字节都不走网络；发新版时
@@ -112,7 +125,7 @@ BOOTJS = """<script>
     }).catch(function () { clearTimeout(t); if (!done && --pend <= 0) bad(); });
   });
 })();
-</script>""" % BUILDNO
+</script>""" % (BUILDNO, CDN_JS)
 html = html.replace('<script src="js/app.js"></script>', BOOTJS)
 
 # 首屏 JSON 也外置：HTML 只剩结构（约 40 KB），boot.json 与主脚本并行下载。
@@ -150,9 +163,11 @@ shim = """
   var BOOTREL = "data/boot.json?b=" + (window.__BUILD || "0");
   var MIR = /(^|\.)github\.io$/i.test(location.hostname) ? "https://cdn.jsdelivr.net/gh/Jk150531/bharat-map@main/" : "";
   function raceBoot() {
-    if (!MIR) return real(BOOTREL, { cache: "force-cache" });
+    // 国内主源之外再加两路：jsDelivr 镜像 + aka.doubaocdn 短链（构建时注入），三路竞速谁先回谁算
+    var CDNC = (window.__CDN && window.__CDN["data/boot.json"]) || "";
+    if (!MIR && !CDNC) return real(BOOTREL, { cache: "force-cache" });
     return new Promise(function (res, rej) {
-      var done = false, pend = 2, kids = [];
+      var done = false, pend = (MIR ? 1 : 0) + (CDNC ? 1 : 0) + 1, kids = [];
       function fail(e) { if (done) return; if (--pend <= 0) { done = true; rej(e); } }
       function go(u, ms, isMir) {
         var kid = { ac: null, mir: !!isMir };
@@ -175,7 +190,8 @@ shim = """
         }, function (e) { clearTimeout(t); fail(e); });
       }
       go(BOOTREL, 8000, false);
-      go(MIR + BOOTREL, 15000, true);
+      if (MIR) go(MIR + BOOTREL, 15000, true);
+      if (CDNC) go(CDNC, 9000, true);
     });
   }
   var BK = LSN + "data/boot.json";
@@ -318,7 +334,9 @@ FONTCSS = ("https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;60
            "&family=Noto+Sans+SC:wght@300;400;500;700"
            "&family=Noto+Serif+Devanagari:wght@400;600;700"
            "&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap")
-LOADER = '<script>window.__BUILD = "%s";window.__FONT_CSS__ = "' % BUILDNO + FONTCSS + '";</script>'
+LOADER = ('<script>window.__BUILD = "%s";window.__FONT_CSS__ = "' % BUILDNO) + FONTCSS + '";' \
+  + ('window.__CDN = ' + __import__("json").dumps(CDN, ensure_ascii=False) + ';' if CDN else '') \
+  + '</script>'
 LOADER += """
 <script>
 (function () {
@@ -385,7 +403,7 @@ LOADER += """
 """
 # 首屏三段并行走：脚本、底图、首帧数据都提前开下，别等 360KB HTML 解析到底再排队
 _PRE = ('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' +
-  '<link rel="preload" as="script" href="js/app.js?v=%s">' % BUILDNO +
+  ('<link rel="preload" as="script" href="%s" crossorigin>' % CDN_JS if CDN_JS else '<link rel="preload" as="script" href="js/app.js?v=%s">' % BUILDNO) +
 
         '<link rel="preload" as="image" fetchpriority="low" href="assets/relief.jpg?b=%s" media="(min-width:901px)">' % BUILDNO +
         '<link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=%s">' % BUILDNO)

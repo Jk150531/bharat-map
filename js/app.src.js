@@ -855,6 +855,18 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   }
   function syncLegendExtras() { try { Promise.resolve(getSnap(curFrame)).then(sn => { if (sn && sn.polities) renderLegend(sn); }).catch(() => {}); } catch (e) {} }
 
+  // ---- CDN 加速：首包里的几个大文件在国内走 aka.doubaocdn（构建时注入地址），
+  // 拿不到就退回 github.io 同源，功能不受影响。
+  function cdnU(u) {
+    const m = window.__CDN; if (!m) return u;
+    const k = u.split("?")[0];
+    return m[k] || u;
+  }
+  function jget(rel) {
+    const rel2 = rel + "?b=" + BUILD;
+    return fetch(cdnU(rel2)).then(r => { if (!r.ok) throw 0; return r.json(); })
+      .catch(() => fetch(rel2).then(r => r.json()));
+  }
   const PERF = n => { try { performance.mark("b:" + n); } catch (e) {} };
   async function boot() {
     PERF("start");
@@ -873,14 +885,14 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     })();
     const [stages, land, regions, rivers, figures, gene, paleo, sites, landFar,
       persons, gaz, polnotes, quotes, evExtra, pBio, world, passes, poems, rtrack, chin, ports, btl, tmpl, frts, rpoem, rts, rvt, pTrack, essay, phys, rnotes, jvia] = await Promise.all([
-      fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
-      fetch("data/land.json?b=" + BUILD).then(r => r.json()),
+      jget("data/stages.json"),
+      jget("data/land.json"),
       Promise.resolve(null),
       Promise.resolve(null),   // rivers：只给首帧后的装饰层，移出关键路径
       Promise.resolve(null),
       Promise.resolve(null),
       Promise.resolve(null),   // paleo：同上
-      fetch("data/sites.json?b=" + BUILD).then(r => r.json()).catch(() => null),
+      jget("data/sites.json").catch(() => null),
       Promise.resolve(null),   // land-far：周边陆地遮罩，首帧后再补
       // 人物/小传走 people-*.json 分片（见 build 的 LOADER）；此处只在没有分片时才回退整库
       (typeof window.__peopleStage === "function")
@@ -971,7 +983,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
                      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
       if (lowEnd) { document.body.classList.add("rid-flat", "is-lowend"); }
     } catch (e) {}
-    ri.setAttribute("href", (narrowImg ? "assets/relief-m.jpg" : "assets/relief.jpg") + "?b=" + BUILD); // 立刻开下，别等渐显
+    ri.setAttribute("href", cdnU((narrowImg ? "assets/relief-m.jpg" : "assets/relief.jpg") + "?b=" + BUILD)); // 立刻开下，别等渐显
     setTimeout(() => ri.setAttribute("opacity", "1"), 260);
     const rx1 = proj.x(45.0), rx2 = proj.x(112.5);
     const ry1 = proj.y(45.06), ry2 = proj.y(-5.57);
@@ -986,12 +998,12 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     PERF("layers");
     // 首帧之外的数据（河网/古岸/周边陆地/地文注记）在首帧渲染完再拉，关键路径只留 stages/land/sites
     const lazyGeo = () => {
-      fetch("data/rivers.json?b=" + BUILD).then(r => r.json()).then(v => { if (v && v.features) { buildRivers(v); try { applyLabelScale(true); } catch (e) {} } }).catch(() => {});
+      jget("data/rivers.json").then(v => { if (v && v.features) { buildRivers(v); try { applyLabelScale(true); } catch (e) {} } }).catch(() => {});
       fetch("data/paleo.json?b=" + BUILD).then(r => r.json()).then(v => { PALEO = v; buildPaleo(); }).catch(() => {});
       fetch("data/land-far.json?b=" + BUILD).then(r => r.json()).then(v => {
         const lv = $("#land-veil"); if (lv && v && v.geometry) lv.setAttribute("d", pathOf(v.geometry));
       }).catch(() => {});
-      fetch("data/physgeo.json?b=" + BUILD).then(r => r.json()).then(v => { if (v) { PHYSGEO = v; buildPhysLabels(); try { applyLabelScale(true); } catch (e) {} } }).catch(() => {});
+      jget("data/physgeo.json").then(v => { if (v) { PHYSGEO = v; buildPhysLabels(); try { applyLabelScale(true); } catch (e) {} } }).catch(() => {});
     };
     requestAnimationFrame(() => setTimeout(lazyGeo, window.innerWidth < 900 ? 320 : 140));
     bindUI();
