@@ -2043,22 +2043,55 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       document.querySelectorAll("#gl-phys text"),
       document.querySelectorAll("#gl-rivers .river-lbl")
     ];
-    groups.forEach(g => g.forEach(el => { if (el.__cl) { el.__cl = 0; el.style.visibility = ""; } }));
-    const kept = [];
-    groups.forEach(g => g.forEach(el => {
-      const r = el.getBoundingClientRect();
-      if (r.width < 2 || r.height < 2) return;
-      const box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
-      let bad = false;
-      for (let i = 0; i < kept.length; i++) {
-        const k = kept[i];
-        const ix = Math.min(box.r, k.r) - Math.max(box.l, k.l);
-        const iy = Math.min(box.b, k.b) - Math.max(box.t, k.t);
-        if (ix > 6 && iy > 3) { bad = true; break; }
+    // 每一帧都要跑一次，原来对每个标签都 getBoundingClientRect()：500 多个元素、每读一次
+    // 强制一次布局，手机上是 100–300 ms 的大头。现在改成「本地包围盒缓存 + 一次矩阵换算」，
+    // 每帧只读 4 次矩阵，其余全是算术。
+    const kept = [], hid = [];
+    for (let gi = 0; gi < groups.length; gi++) {
+      const els = groups[gi];
+      const n = els.length;
+      if (!n) continue;
+      let A = 1, ox = 0, oy = 0;
+      const host = els[0].ownerSVGElement;
+      const m = host && host.getScreenCTM ? host.getScreenCTM() : null;
+      if (m) { A = Math.abs(m.a) || 1; ox = m.e; oy = m.f; }
+      for (let ei = 0; ei < n; ei++) {
+        const el = els[ei];
+        if (el.__cl) { el.__cl = 0; el.style.visibility = ""; }
+        let box = null;
+        let lx = el.__lx, ly = el.__ly, sc = el.__sc;
+        if (lx == null || sc == null) {
+          // 换帧时这些节点是新建的，put() 还没来得及派生。直接解析 transform 属性，避开来回读布局。
+          const ta = el.getAttribute && el.getAttribute("transform");
+          const mm = ta && /translate\(\s*([-\d.]+)[ ,]+([-\d.]+)\s*\)\s*scale\(\s*([-\d.]+)\s*\)/.exec(ta);
+          if (mm) { lx = el.__lx = +mm[1]; ly = el.__ly = +mm[2]; sc = el.__sc = +mm[3]; }
+        }
+        if (lx != null && sc != null) {
+          if (!el.__bb) {
+            try { const b = el.getBBox(); el.__bb = [b.x, b.y, b.width, b.height]; } catch (e) { el.__bb = [0, 0, 0, 0]; }
+          }
+          const b = el.__bb;
+          const x0 = ox + A * (lx + b[0] * sc), y0 = oy + A * (ly + b[1] * sc);
+          const w = A * b[2] * sc, h = A * b[3] * sc;
+          if (w >= 2 && h >= 2) box = { l: x0, t: y0, r: x0 + w, b: y0 + h };
+        } else {
+          const r = el.getBoundingClientRect();
+          if (r.width >= 2 && r.height >= 2) box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+        }
+        if (!box) continue;
+        let bad = false;
+        for (let i = 0; i < kept.length; i++) {
+          const k = kept[i];
+          const ix = Math.min(box.r, k.r) - Math.max(box.l, k.l);
+          const iy = Math.min(box.b, k.b) - Math.max(box.t, k.t);
+          if (ix > 6 && iy > 3) { bad = true; break; }
+        }
+        if (bad) hid.push(el);
+        else kept.push(box);
       }
-      if (bad) { el.__cl = 1; el.style.visibility = "hidden"; }
-      else kept.push(box);
-    }));
+    }
+    // 写入统一放到最后：读布局与写样式分开，避免每写一次就让下一次读重新排版
+    for (let i = 0; i < hid.length; i++) { hid[i].__cl = 1; hid[i].style.visibility = "hidden"; }
   }
   function applyLabelScale(force) {
     const k = transform.k;
@@ -2077,6 +2110,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       if (lx == null) return;
       const sc = lblScale(t, kind, s);
       t.setAttribute("transform", `translate(${lx} ${ly}) scale(${sc.toFixed(4)})`);
+      t.__lx = +lx; t.__ly = +ly; t.__sc = sc;
       if (sc > s * 1.02) t.__big = 1; else if (t.__big) t.__big = 0;
     });
     put("#gl-labels text", "labels");

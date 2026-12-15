@@ -444,7 +444,11 @@ LOADER += """
 # 首屏三段并行走：脚本、底图、首帧数据都提前开下，别等 360KB HTML 解析到底再排队
 _PRE = ('<link rel="preconnect" href="https://aka.doubaocdn.com" crossorigin><link rel="dns-prefetch" href="https://p3-flow-sign.byteimg.com">' +
   '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' +
-  ('<link rel="preload" as="script" href="%s" crossorigin>' % CDN_JS if CDN_JS else '<link rel="preload" as="script" href="js/app.js?v=%s">' % BUILDNO) +
+  # CDN 上的 app.js 是 .gz，加载器要用 fetch 拉下来自己解压；此时 as="script" 的预载会被浪费
+  # （预载走 script 通道，fetch 再下一遍 = 白拉 147 KB）。所以 gz 时改成 as="fetch"。
+  ('<link rel="preload" as="fetch" crossorigin href="%s">' % CDN_JS if (CDN_JS and "gz=1" in CDN_JS)
+   else ('<link rel="preload" as="script" href="%s" crossorigin>' % CDN_JS if CDN_JS
+         else '<link rel="preload" as="script" href="js/app.js?v=%s">' % BUILDNO)) +
 
         '<link rel="preload" as="image" fetchpriority="low" href="assets/relief.jpg?b=%s" media="(min-width:901px)">' % BUILDNO +
         '<link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=%s">' % BUILDNO)

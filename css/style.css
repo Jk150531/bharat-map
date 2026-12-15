@@ -1827,3 +1827,11 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
   #ms-years { font-size: 9.4px; }
   #m-events-btn { height: 20px; padding: 0 7px; font-size: 10px; }
 }
+
+/* 手机端：整组滤镜（#gl-polities 的 saturate、底图的 hue-rotate/contrast）会让
+   SVG 组和全屏底图各自成为一个滤镜层，换帧/拖动时每次重绘都要过一遍 GPU。
+   实测这层色彩修饰在窄屏几乎看不出来，成本却是每帧几十毫秒，窄屏直接关掉。 */
+@media (max-width: 760px) {
+  #gl-polities { filter: none; }
+  #relief-img { filter: none; }
+}
