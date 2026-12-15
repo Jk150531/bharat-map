@@ -1,8 +1,7 @@
-/* 缓存哨兵：外壳网络优先（更新及时、离线回落缓存），帧数据按需回填。
-   旧清单里有 css/style.css、data/stages.json、data/land.json 等**单页构建根本不存在**的路径，
-   而 addAll 只要一个 404 就整体失败 —— 也就是说此前 SW 从未装成功过，每次打开都是全新下载。
-   这里改成逐个 add 并忽略失败。 */
-const CACHE = "bharat-v266-1";
+/* 缓存哨兵：外壳「先给缓存、后台更新」，二次打开基本瞬开；帧数据按需回填。
+   之前导航是网络优先 —— 每次打开都要先等海外节点 TTFB（实测 1.6–5s），
+   缓存再全也没用。改成 stale-while-revalidate 后，第二次起直接吃本地副本。 */
+const CACHE = "bharat-v267-1";
 const SHELL = ["./", "index.html", "js/app.js", "manifest.webmanifest", "assets/relief-m.jpg", "assets/relief.jpg", "data/rivers.json", "data/physgeo.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
@@ -17,13 +16,16 @@ self.addEventListener("fetch", e => {
   if (u.origin !== location.origin) return;
   // 人物库/小传体量大，交给浏览器 HTTP 缓存，不塞进 CacheStorage
   if (/\/data\/(people-|persons-|bio-)/.test(u.pathname)) return;
-  // 页面导航：网络优先，弱网/离线回落缓存
   if (req.mode === "navigate" || /\/$|index\.html$/.test(u.pathname)) {
-    e.respondWith(fetch(req).then(r => {
-      const cp = r.clone();
-      caches.open(CACHE).then(c => c.put("index.html", cp)).catch(() => null);
-      return r;
-    }).catch(() => caches.match("index.html").then(hit => hit || caches.match("./"))));
+    // 先给本地副本（有的话），同时后台拉新版回填：这次看到的是旧的，但绝不再等网络
+    e.respondWith(caches.open(CACHE).then(c => c.match("index.html").then(hit => {
+      const net = fetch(req, { cache: "no-store" }).then(r => {
+        if (r && r.ok) c.put("index.html", r.clone()).catch(() => null);
+        return r;
+      }).catch(() => null);
+      if (hit) { e.waitUntil(net); return hit; }
+      return net.then(r => r || c.match("./"));
+    })));
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
