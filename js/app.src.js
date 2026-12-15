@@ -2324,6 +2324,18 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       <div class="mb-head"><b>${fmtYear(e.year)}</b>${site ? `<button type="button" class="mb-site" title="${L3("定位到此地","Locate this place","इस स्थल पर जाएँ")}">${site}${LANG === "zh" ? " ›" : " ›"}</button>` : ""}${regTag}</div>
       <p class="mb-text">${text}</p>${mbNav}`;
     el.classList.remove("is-hidden");
+    // 手机：气泡默认只露三行，别把北印度整块盖掉；真要看全文再点「展开」
+    if (window.innerWidth < 700) {
+      el.classList.remove("is-open");
+      const pt = el.querySelector(".mb-text");
+      if (pt && pt.scrollHeight > pt.clientHeight + 4) {
+        const more = document.createElement("button");
+        more.type = "button";
+        more.className = "mb-more";
+        more.textContent = L3("展开", "More", "और दिखाएँ");
+        pt.after(more);
+      }
+    }
     positionEventBalloon();
   }
   function hideEventBalloon() {
@@ -2582,6 +2594,14 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       // 气泡里的地名：先把地图飞到这座城，别一下推到右栏去
       if (ev.target.closest(".mb-site")) { if (balloonEvt) focusSite(balloonEvt); return; }
       if (ev.target.closest(".mb-src")) { const bq2 = balloonEvt ? eventQuote(balloonEvt) : null; if (bq2) { bq2._near = balloonEvt.year; openLore("quote", bq2); } return; }
+      const moreBtn = ev.target.closest(".mb-more");
+      if (moreBtn) {
+        const open = mbEl.classList.toggle("is-open");
+        moreBtn.textContent = open ? L3("收起", "Less", "कम दिखाएँ") : L3("展开", "More", "और दिखाएँ");
+        resetBalloonBox();
+        positionEventBalloon();
+        return;
+      }
       if (ev.target.closest(".mb-prev")) { balloonStep(-1); return; }
       if (ev.target.closest(".mb-next")) { balloonStep(1); return; }
       const e = balloonEvt;

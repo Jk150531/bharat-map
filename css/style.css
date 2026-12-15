@@ -1744,3 +1744,18 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
   border: 1px solid var(--hairline-strong); background: transparent;
   color: var(--text-secondary); font-size: 15px; line-height: 1; cursor: pointer;
 }
+
+/* 手机气泡：默认三行，可展开；宽度收窄，避免盖住北印度与东北那块陆地 */
+@media (max-width: 700px) {
+  #milestone-balloon { width: min(64%, 248px) !important; padding: 8px 10px 9px; }
+  #milestone-balloon .mb-text {
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    font-size: 11.6px; line-height: 1.5;
+  }
+  #milestone-balloon.is-open .mb-text { display: block; -webkit-line-clamp: 999; }
+  #milestone-balloon .mb-more {
+    display: inline-block; margin: 2px 0 0; padding: 1px 7px; font: inherit; font-size: 10.6px;
+    color: var(--vermilion); background: none; border: 1px solid var(--hairline-strong);
+    border-radius: 999px; cursor: pointer;
+  }
+}
