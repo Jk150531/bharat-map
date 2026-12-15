@@ -1052,7 +1052,12 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       if (window.innerWidth <= 900) setTimeout(() => {
         try {
           if (localStorage.getItem("bharat:a2hs")) return;
+          // 装过的、不支持的浏览器、看过三回的都不再弹：这条栏会压住时间轴，能不出现就不出现
           if (window.matchMedia("(display-mode: standalone)").matches) return;
+          if (!window.__bip) return;
+          let v = 0; try { v = +(localStorage.getItem("bharat:visits") || 0); } catch (e) {}
+          try { localStorage.setItem("bharat:visits", String(v + 1)); } catch (e) {}
+          if (v >= 2) return;
           if (document.getElementById("a2hs-tip")) return;
           const d = document.createElement("div");
           d.id = "a2hs-tip";
@@ -2033,7 +2038,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     put("#gl-rivers .river-lbl", "river");
     put("#gl-sites g.site-tag", "site");
     put("#gl-markers text", "marker");
-    declashLabelsNow();
+    const _cam = document.getElementById("atlas");
+    if (!_cam || !_cam.classList.contains("is-camera-moving")) declashLabelsNow();
     if (lastRegionWide !== null && (k >= 1.8) !== lastRegionWide) {
       clearTimeout(renderRegionNames._t);
       renderRegionNames._t = setTimeout(() => renderRegionNames(), 170);
@@ -5898,7 +5904,7 @@ const POL_HI = {
     lab.textContent = (LANG !== "zh" ? `${best} km` : `${best} 公里`);
   }
 
-  let cameraLightT = 0;
+  let cameraLightT = 0, labelT = 0;
   function cameraLightSync() {
     clearTimeout(cameraLightT);
     try { updateScaleBar(false); } catch (e) {}
@@ -5916,7 +5922,11 @@ const POL_HI = {
     stage.style.transform = moving
       ? `translate3d(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px, 0) scale(${transform.k.toFixed(3)})`
       : `translate(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px) scale(${transform.k.toFixed(3)})`;
-    applyLabelScale(false);
+    // 字号缩放要逐元素量框（还有避让），拖动/捏合时逐帧跑等于每帧强制同步布局：移动中改成停手补一次
+    if (moving) {
+      clearTimeout(labelT);
+      labelT = setTimeout(() => applyLabelScale(false), 120);
+    } else applyLabelScale(false);
     // 气泡定位 / 比例尺 / URL 同步都要读布局或写 history，逐帧跑会把主线程拖死：移动中只在停手后补一次
     if (moving) {
       clearTimeout(cameraLightT);
@@ -6512,7 +6522,7 @@ const POL_HI = {
     if (mAll) mAll.addEventListener("click", () => { applyTlView(0, 1); });
     let installEvt = null;
     window.addEventListener("beforeinstallprompt", e => {
-      e.preventDefault(); installEvt = e;
+      e.preventDefault(); installEvt = e; window.__bip = true;
       const b = $("#install-app"); if (b) { b.style.display = ""; }
     });
     const btnInstall = $("#install-app");
