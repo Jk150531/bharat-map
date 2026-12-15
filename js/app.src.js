@@ -776,6 +776,15 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     g.style.display = "";
   }
 
+  // 事件增量按断代分文件（data/evx-<断代>.json，约 30KB），只取当前与相邻断代
+  const EVX_ASKED = new Set();
+  function ensureEvExtra(sid) {
+    if (!sid || EVX_ASKED.has(sid)) return Promise.resolve();
+    EVX_ASKED.add(sid);
+    return fetch("data/evx-" + sid + ".json?b=" + BUILD).then(r => r.ok ? r.json() : null)
+      .then(arr => { if (arr && arr.length) applyEvExtra({ [sid]: arr }); }).catch(() => {});
+  }
+
   function applyEvExtra(evExtra) {
     if (!evExtra) return;
 
@@ -794,38 +803,57 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
 
   }
 
+  // 首屏真正要用的：区域晕渲、政体配色、城址坐标、人物索引、事件。合计约 1.3MB
   async function hydrateExtras() {
     const g = (n, d) => fetch("data/" + n + ".json?b=" + BUILD).then(r => r.json()).catch(() => d);
-    const [rg, fig, gen, gaz, pn, ev, ps, pm, rt, ch, po, bp, tm, ft, rp, rs, rv, pt, es, rn, jv, pc, sc] = await Promise.all([
-      g("regions", null), g("figures", null), g("genealogy", null), g("gazetteer", []), g("polity-notes", {}),
-      g("events-extra", {}), g("passes", []), g("poems", []), g("region-tracks", {}), g("china-era", {}),
-      g("ports", []), g("battles", []), g("temples", []), g("forts", []), g("region-poems", {}), g("routes", []),
-      g("revolts", []), g("polity-track", {}), g("stage-essay", {}), g("role-notes", {}), g("journey-via", {}),
+    const [rg, fig, pc, sc] = await Promise.all([
+      g("regions", null), g("figures", null),
       g("polity-colors", {}), g("site-coords", {})
     ]);
     if (rg) { REGIONS = rg; try { buildRegions(rg); } catch (e) {} }
-    FIGURES = fig || {}; GENE = gen || null; GAZ = gaz || []; POLNOTES = pn || {};
-    WORLD = {}; PASSES = ps || []; POEMS = pm || []; REGTRACK = rt || {}; CHINAERA = ch || {};
-    PORTS = po || []; BATTLES = bp || []; TEMPLES = tm || []; FORTS = ft || []; REGPOEMS = rp || {};
-    ROUTES = rs || []; REVOLTS = rv || []; if (REVOLTS.forEach) REVOLTS.forEach((v, i) => { const h = REVOLT_HI[i]; if (h) { v.hi = h[0]; v.out_hi = h[1]; } }); POLTRACK = pt || {}; ESSAY = es || {}; ROLE_NOTES = rn || {}; VIA = jv || {}; POLCOL = pc || {}; SITECOORD = sc || {};
-    applyEvExtra(ev);
+    FIGURES = fig || {}; POLCOL = pc || {}; SITECOORD = sc || {};
     try { gotoFrame(curFrame, { silent: true }); } catch (e) {}
-    // 引文与「同期寰宇」只在面板里读，首屏不占带宽：等地图落定、空闲再补
-    panelExtras(g);
+    // 面板专用的 1.4MB + 引文/寰宇 640KB 都不跟首屏：等用户真去开面板，或者空闲后补
+    schedulePanelData();
   }
 
-  // 面板专用的大块数据（引文 355KB、同期寰宇 304KB）延后拉，手机首屏省掉 660KB
-  let panelExtrasIn = false;
-  function panelExtras(g) {
-    if (panelExtrasIn) return;
-    panelExtrasIn = true;
-    const run = () => {
-      g("quotations", []).then(v => { QUOTES = v || []; }).catch(() => {});
-      g("world", {}).then(v => { WORLD = v || {}; }).catch(() => {});
-    };
-    const go = () => { if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 5000 }); else setTimeout(run, 900); };
-    setTimeout(go, window.innerWidth < 900 ? 1800 : 700);
+  // 面板专用数据（地名志/世系/诗文/寺塔志/海港志/驿路/民变/同期唐土…）约 1.4MB。
+  // 手机上先把首屏让出来，等第一次空闲或用户点开面板再取；取回后不再重绘地图，只补面板。
+  let PANEL_DATA = null, PANEL_READY = false;
+  function panelData(g) {
+    if (PANEL_DATA) return PANEL_DATA;
+    const gg = g || (n => fetch("data/" + n + ".json?b=" + BUILD).then(r => r.json()).catch(() => null));
+    PANEL_DATA = Promise.all([
+      gg("genealogy"), gg("gazetteer"), gg("polity-notes"), gg("poems"), gg("region-tracks"), gg("china-era"),
+      gg("ports"), gg("battles"), gg("temples"), gg("forts"), gg("region-poems"), gg("routes"), gg("revolts"),
+      gg("polity-track"), gg("stage-essay"), gg("role-notes"), gg("journey-via"), gg("passes"),
+      gg("quotations"), gg("world")
+    ]).then(v => {
+      const [gen, gaz, pn, pm, rt, ch, po, bp, tm, ft, rp, rs, rv, pt, es, rn, jv, ps, qt, wd] = v;
+      QUOTES = qt || []; WORLD = wd || {};
+      GENE = gen || null; GAZ = gaz || []; POLNOTES = pn || {}; POEMS = pm || []; REGTRACK = rt || {}; CHINAERA = ch || {};
+      PORTS = po || []; BATTLES = bp || []; TEMPLES = tm || []; FORTS = ft || []; REGPOEMS = rp || {};
+      ROUTES = rs || []; REVOLTS = rv || [];
+      if (REVOLTS.forEach) REVOLTS.forEach((v, i) => { const h = REVOLT_HI[i]; if (h) { v.hi = h[0]; v.out_hi = h[1]; } });
+      POLTRACK = pt || {}; ESSAY = es || {}; ROLE_NOTES = rn || {}; VIA = jv || {}; PASSES = ps || [];
+      PANEL_READY = true;
+      try { syncLegendExtras(); } catch (e) {}
+      // 数据到齐后把右栏重画一次：否则首帧渲染时还没拿到阶段述评，会露出英文回退稿
+      try {
+        const st = curStage, fr = st && (st.frames || []).find(f => f.id === curFrame);
+        if (st && fr) { renderPanel(st, fr); localizeSections(); }
+      } catch (e) {}
+      return true;
+    }).catch(() => { PANEL_READY = true; return true; });
+    return PANEL_DATA;
   }
+  function schedulePanelData() {
+    if (PANEL_DATA) return;
+    const go = () => { if (!PANEL_DATA) panelData().catch(() => {}); };
+    if (window.innerWidth < 900) setTimeout(go, 5000);
+    else (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 1800));
+  }
+  function syncLegendExtras() { try { Promise.resolve(getSnap(curFrame)).then(sn => { if (sn && sn.polities) renderLegend(sn); }).catch(() => {}); } catch (e) {} }
 
   const PERF = n => { try { performance.mark("b:" + n); } catch (e) {} };
   async function boot() {
@@ -1381,6 +1409,20 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const frame = st.frames.find(f => f.id === fid);
     if (!frame) return;
     curStage = st; curFrame = fid;
+    // 事件按断代现取：取回来只补事件相关的三处（计数、右栏、气泡），不整帧重绘
+    if (opt.evOnly) {
+      const n0 = $("#ms-evt-n"); if (n0) n0.textContent = "(" + ((st.events || []).length) + ")";
+      try { if (window.innerWidth > 900) renderPanel(st, frame); } catch (e) {}
+      try {
+        const bl = $("#milestone-balloon");
+        if (bl && !bl.classList.contains("is-hidden") && balloonEvt) {
+          const same = (st.events || []).find(e => e.year === balloonEvt.year && (e.site || "") === (balloonEvt.site || ""));
+          if (same) showEventBalloon(same);
+        }
+      } catch (e) {}
+      return;
+    }
+    if (!EVX_ASKED.has(st.id)) ensureEvExtra(st.id).then(() => { try { if (curStage === st) gotoFrame(fid, { silent: true, evOnly: true }); } catch (e) {} });
     focusYear = frame.year;
     syncGeneCurrent();
     prefetchSnap();
@@ -2907,6 +2949,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   }
 
   function renderGenealogy(key) {
+    if (!PANEL_READY) { panelData().then(() => renderGenealogy(key)).catch(() => {}); return; }
     if (!GENE || !GENE[key]) return;
     geneKey = key;
     const rec = GENE[key];
@@ -4612,6 +4655,8 @@ const POL_HI = {
   let LAST_LORE = null, TOWN_MORE = 0;
   const PEOPLE_ASKED = new Set();
   function openLore(kind, o) {
+    // 面板数据（地名志/世系/诗文/寺塔志…）改成按需拉：第一次点开面板时补，补完再渲染
+    if (!PANEL_READY) { panelData().then(() => openLore(kind, o)).catch(() => {}); return; }
     // 人物卡与城址榜只加载所在断代的人名表（整库 50 MB 不随首屏）
     if (kind === "person" && o && o.s && !PEOPLE_ASKED.has(o.s)) {
       PEOPLE_ASKED.add(o.s);

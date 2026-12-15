@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v267"
+BUILDNO = "v268"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -28,7 +28,7 @@ js = read("js/app.js")
 
 
 payload = {"stages": json.loads(read("data/stages.json")), "land": json.loads(read("data/land.json")), "snaps": {}}
-DEFER = ("regions", "figures", "genealogy", "gazetteer", "polity-notes", "quotations", "events-extra", "world", "passes", "people-index",
+DEFER = ("regions", "figures", "genealogy", "gazetteer", "polity-notes", "quotations", "world", "passes", "people-index",
          "poems", "region-tracks", "china-era", "ports", "battles", "temples", "forts", "region-poems", "routes",
          "revolts", "polity-track", "stage-essay", "role-notes", "journey-via", "polity-colors", "site-coords")
 # 只有首屏必需的 sites 内联；河网/周边陆地/古岸/地文注记由 app 在首帧后单独 fetch 真实文件
@@ -210,7 +210,7 @@ FONTCSS = ("https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;60
            "&family=Noto+Sans+SC:wght@300;400;500;700"
            "&family=Noto+Serif+Devanagari:wght@400;600;700"
            "&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap")
-LOADER = '<script>window.__BUILD = "v267";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
+LOADER = '<script>window.__BUILD = "v268";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
 LOADER += """
 <script>
 (function () {
@@ -284,10 +284,34 @@ html = html.replace("</head>", _PRE + "</head>", 1)
 SHARD_TAGS = LOADER
 html = html.replace("__SHARD_TAGS__", SHARD_TAGS)
 os.makedirs(os.path.join(OUT, "data", "snap"), exist_ok=True)
+# 几何坐标量化到两位小数（约 1km），画面看不出来，体积掉三分之一：
+# regions 479→325KB、rivers 79→53KB、land-far 20→10KB
+_GEOQ = {"regions", "rivers", "land-far", "paleo"}
+def _q(o):
+    if isinstance(o, float): return round(o, 2)
+    if isinstance(o, list): return [_q(x) for x in o]
+    if isinstance(o, dict): return {k: _q(v) for k, v in o.items()}
+    return o
 for n in DEFER:
     fp = os.path.join(ROOT, "data", n + ".json")
-    if os.path.exists(fp):
+    if not os.path.exists(fp):
+        continue
+    if n in _GEOQ:
+        with open(fp, encoding="utf-8") as f:
+            d = _q(json.load(f))
+        with open(os.path.join(OUT, "data", n + ".json"), "w", encoding="utf-8") as f:
+            f.write(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
+    else:
         shutil.copy(fp, os.path.join(OUT, "data", n + ".json"))
+# 首屏不再整包下 events-extra（540KB），按断代拆成 evx-<断代>.json（每份 ~30KB），换帧时才取
+_evx = json.loads(read("data/events-extra.json"))
+for _k, _v in _evx.items():
+    with open(os.path.join(OUT, "data", "evx-%s.json" % _k), "w", encoding="utf-8") as f:
+        f.write(json.dumps(_v, ensure_ascii=False, separators=(",", ":")))
+_stale = os.path.join(OUT, "data", "events-extra.json")
+if os.path.exists(_stale):
+    os.remove(_stale)
+
 with open(os.path.join(OUT, "data", "people-manifest.json"), "w", encoding="utf-8") as f:
     f.write(json.dumps(manifest, ensure_ascii=False, separators=(",", ":")))
 for fn, body in files_all:

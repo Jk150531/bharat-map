@@ -1,7 +1,7 @@
 /* 缓存哨兵：外壳「先给缓存、后台更新」，二次打开基本瞬开；帧数据按需回填。
    之前导航是网络优先 —— 每次打开都要先等海外节点 TTFB（实测 1.6–5s），
    缓存再全也没用。改成 stale-while-revalidate 后，第二次起直接吃本地副本。 */
-const CACHE = "bharat-v267-1";
+const CACHE = "bharat-v268-1";
 const SHELL = ["./", "index.html", "js/app.js", "manifest.webmanifest", "assets/relief-m.jpg", "assets/relief.jpg", "data/rivers.json", "data/physgeo.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
