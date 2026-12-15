@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v307"
+BUILDNO = "v308"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -107,8 +107,16 @@ BOOTJS = """<script>
     if (h) h.innerHTML = '<span style="display:block;margin-bottom:10px">\\u5730\\u56fe\\u811a\\u672c\\u6ca1\\u4e0b\\u8f7d\\u6210\\u529f\\uff0c\\u8bf7\\u91cd\\u65b0\\u52a0\\u8f7d</span>' +
       '<button type="button" id="bs-retry2" style="border:1px solid rgba(181,69,47,.5);background:#fbf5e6;color:#8d3524;border-radius:999px;padding:6px 18px;font:inherit;cursor:pointer" onclick="location.reload()">\\u91cd\\u65b0\\u52a0\\u8f7d</button>';
   }
+  // 错峰：CDN 立刻起，同源 1.2 s 后补，jsDelivr 再晚 2 s。快网下只花一路流量，
+  // 慢网下后两路照样是兜底，不会三份都下满。
   var pend = urls.length;
   urls.forEach(function (u, i) {
+    var wait = (i === 0 && CDNU) ? 0 : (i === 0 ? 0 : (i === 1 ? 1200 : 3200));
+    if (wait) setTimeout(function () { go(u, i); }, wait);
+    else go(u, i);
+  });
+  function go(u, i) {
+    if (done) return;
     var ac = null;
     try { ac = new AbortController(); } catch (e) {}
     if (ac) acs.push(ac);
@@ -123,7 +131,7 @@ BOOTJS = """<script>
       lsPut(LSK, code);
       run(code);
     }).catch(function () { clearTimeout(t); if (!done && --pend <= 0) bad(); });
-  });
+  }
 })();
 </script>""" % (BUILDNO, CDN_JS)
 html = html.replace('<script src="js/app.js"></script>', BOOTJS)
@@ -189,9 +197,9 @@ shim = """
           res(r);
         }, function (e) { clearTimeout(t); fail(e); });
       }
-      go(BOOTREL, 8000, false);
-      if (MIR) go(MIR + BOOTREL, 15000, true);
       if (CDNC) go(CDNC, 9000, true);
+      setTimeout(function () { if (!done) go(BOOTREL, 8000, false); }, CDNC ? 1200 : 0);
+      if (MIR) setTimeout(function () { if (!done) go(MIR + BOOTREL, 15000, true); }, CDNC ? 3200 : 1200);
     });
   }
   var BK = LSN + "data/boot.json";
