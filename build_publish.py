@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v310"
+BUILDNO = "v313"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -68,6 +68,12 @@ try:
 except Exception as e:
     print("cdn.json 读取失败:", e)
 CDN_JS = CDN.get("js/app.js", "")
+try:
+    import os as _os
+    if CDN_JS and _os.path.getmtime("cdn.json") < _os.path.getmtime("js/app.js"):
+        print("!! cdn.json 比 js/app.js 旧：线上会先加载 CDN 上的旧脚本，记得重传 gz 并更新 cdn.json")
+except Exception:
+    pass
 # 主脚本（约 318 KB）也放在 github.io 上，国内这条链路一旦卡住，HTML 已到、脚本还在路上，
 # 页面就是一片骨架屏。这里改成内联引导：主源与 jsDelivr 镜像并行取源码文本，谁先到先跑，
 # 另一个 abort（只传了一小段）。执行时机仍与原来的 defer 对齐：DOM 就绪后再注入。

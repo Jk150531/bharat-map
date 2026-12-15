@@ -1986,6 +1986,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   // 「看不清」就是这么来的。这里给屏幕上的「实际字号」兜个底——不够大就让该标签
   // 单独多放大一点，宁可少画几个字，也不要一堆灰点。桌面不受影响。
   const LBL_FLOOR = { labels: 10.6, phys: 9.2, river: 8.2, site: 9.2, marker: 10.2 };
+  // 手机竖屏 393 px 下 8 px 的河名照样费眼，窄屏整体再抬一档（重叠交给 declashLabelsNow 收拾）
+  const LBL_FLOOR_N = { labels: 11.8, phys: 10.8, river: 10.8, site: 10.8, marker: 11.6 };
   // 视口系数：优先用「屏幕框宽 / viewBox 宽」，它不依赖 CTM 是否已经算好样式；
   // 冷启动时 getScreenCTM 有可能在布局前就返回 1，那样字号下限会全部失效（线上确实撞到过）。
   function rootScaleA() {
@@ -2002,8 +2004,10 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   function lblScale(t, kind, s) {
     // 桌面也吃同一条下限：1440 宽下河名原来只有 7 px 高，一样看不清。
     // 地点名在手机上本来就够大（13–17 px），再兜底会压过国名；桌面 7–8 px 才需要提上来
-    if (kind === "site" && window.innerWidth < 760) return s;
-    const floor = LBL_FLOOR[kind];
+    const narrow = window.innerWidth < 760;
+    // 地点名在手机上本来就有 13–17 px，再兜底会把 site-tag 抬到 21–26 px、压过国名（v303 实测过）
+    if (kind === "site" && narrow) return s;
+    const floor = (narrow ? LBL_FLOOR_N : LBL_FLOOR)[kind];
     if (!floor) return s;
     let fs = t.__fs;
     if (!fs) { try { fs = parseFloat(getComputedStyle(t).fontSize) || 12; } catch (e) { fs = 12; } t.__fs = fs; }
