@@ -521,3 +521,11 @@ if os.path.exists(_doc):
 with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
     f.write(html)
 print("ok %.2f MB html" % (len(html.encode("utf-8")) / 1048576))
+
+
+# CDN 入口页（publish/fast.html）：首页搬去 CDN 也能独立起站，见 make_fast.py
+try:
+    import subprocess as _sp
+    _sp.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_fast.py")], check=False)
+except Exception as _e:
+    print("fast.html 跳过：", _e)
