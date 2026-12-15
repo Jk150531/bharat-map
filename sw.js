@@ -1,8 +1,9 @@
 /* 缓存哨兵：外壳「先给缓存、后台更新」，二次打开基本瞬开；帧数据按需回填。
    之前导航是网络优先 —— 每次打开都要先等海外节点 TTFB（实测 1.6–5s），
    缓存再全也没用。改成 stale-while-revalidate 后，第二次起直接吃本地副本。 */
-const CACHE = "bharat-v268-1";
-const SHELL = ["./", "index.html", "js/app.js", "manifest.webmanifest", "assets/relief-m.jpg", "assets/relief.jpg", "data/rivers.json", "data/physgeo.json"];
+const CACHE = "bharat-v269-1";
+const SHELL = ["./", "index.html", "js/app.js", "manifest.webmanifest", "assets/relief-m.jpg", "assets/relief.jpg",
+  "data/rivers.json", "data/physgeo.json", "data/snap/f_harappa_2600.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
 });
@@ -18,17 +19,19 @@ self.addEventListener("fetch", e => {
   if (/\/data\/(people-|persons-|bio-)/.test(u.pathname)) return;
   if (req.mode === "navigate" || /\/$|index\.html$/.test(u.pathname)) {
     // 先给本地副本（有的话），同时后台拉新版回填：这次看到的是旧的，但绝不再等网络
-    e.respondWith(caches.open(CACHE).then(c => c.match("index.html").then(hit => {
+    e.respondWith(caches.open(CACHE).then(c => c.match("index.html", { ignoreSearch: true }).then(hit => {
       const net = fetch(req, { cache: "no-store" }).then(r => {
         if (r && r.ok) c.put("index.html", r.clone()).catch(() => null);
         return r;
       }).catch(() => null);
       if (hit) { e.waitUntil(net); return hit; }
-      return net.then(r => r || c.match("./"));
+      return net.then(r => r || c.match("./", { ignoreSearch: true }));
     })));
     return;
   }
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
+  // 页面给资源带 ?b=<构建号>，外壳清单里没这个参数：ignoreSearch 才能命中同一份缓存，
+  // 否则二次打开仍要为底图/河网再等一次海外节点。
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => {
     if (r && r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)).catch(() => null); }
     return r;
   })));
