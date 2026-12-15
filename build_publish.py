@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v284"
+BUILDNO = "v285"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -278,7 +278,7 @@ FONTCSS = ("https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;60
            "&family=Noto+Sans+SC:wght@300;400;500;700"
            "&family=Noto+Serif+Devanagari:wght@400;600;700"
            "&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap")
-LOADER = '<script>window.__BUILD = "v284";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
+LOADER = '<script>window.__BUILD = "v285";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
 LOADER += """
 <script>
 (function () {

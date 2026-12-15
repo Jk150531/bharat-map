@@ -2047,6 +2047,35 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
 
   // 缩放时让字号/圆点保持在屏幕上的稳定大小（0.66 次幂，既收敛又不至于太小）
   let lastLabelK = -1;
+  /* 窄屏小字补偿：svg 缩到 393px 宽时 1 个单位只剩 0.38px，
+     地貌名（23 单位）落到 9px、河名落到 4px，手机上等于看不见。
+     这里按「目标屏幕上多少 px」反推每组的额外缩放，只在窗口宽度变化时重算一次。 */
+  let lfCache = { w: 0, phys: 1, riv: 1 };
+  function labelFactors() {
+    if (lfCache.w === window.innerWidth) return lfCache;
+    const svg = $("#atlas");
+    const vb = (svg.getAttribute("viewBox") || "").split(/\s+/).map(Number);
+    const sw = (svg.getBoundingClientRect && svg.getBoundingClientRect().width) || window.innerWidth;
+    const pxu = vb[2] ? sw / vb[2] : 1;
+    const med = sel => {
+      const a = Array.from(document.querySelectorAll(sel)).slice(0, 6)
+        .map(t => parseFloat(t.getAttribute("font-size")) || 0).filter(v => v > 0).sort((x, y) => x - y);
+      return a.length ? a[Math.floor(a.length / 2)] : 0;
+    };
+    const f = (sel, target, cap) => {
+      const fs = med(sel);
+      if (!fs) return 0;   // 该组还没建出来，别把 1 缓存成结论
+      return Math.max(1, Math.min(cap, target / Math.max(0.1, fs * pxu)));
+    };
+    const fp = f("#gl-phys text", 11.5, 2.4), fr = f("#gl-rivers .river-lbl", 8.5, 2.4);
+    lfCache = {
+      w: (fp && fr) ? window.innerWidth : 0,   // 任一组缺失就不锁定，下次再算
+      phys: fp || 1,
+      riv: fr || 1
+    };
+    return lfCache;
+  }
+
   function applyLabelScale(force) {
     const k = transform.k;
     const ts = trailScale();
@@ -2063,15 +2092,27 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       if (lx == null) return;
       t.setAttribute("transform", `translate(${lx} ${ly}) scale(${s.toFixed(4)})`);
     });
+    const LF = labelFactors();
+    const sp = s * LF.phys, srv = s * LF.riv;
+    const bx = $("#atlas").viewBox.baseVal;
+    // 补偿放大后靠边的名会顶出画布，只剩半个字；越界就收起来，回到画面内再显示
+    // 靠边的名放大后会顶出画布只剩半个字：把它推回画布内，而不是整条藏掉
+    const fitX = (t, sc) => {
+      const lx = +t.dataset.lx;
+      if (!bx || !bx.width) return lx;
+      const fs = parseFloat(t.getAttribute("font-size")) || 14;
+      const half = (t.textContent || "").length * fs * 0.34 * sc;
+      return Math.max(bx.x + half + 2, Math.min(bx.x + bx.width - half - 2, lx));
+    };
     document.querySelectorAll("#gl-phys text").forEach(t => {
       const lx = t.dataset.lx, ly = t.dataset.ly;
       if (lx == null) return;
-      t.setAttribute("transform", `translate(${lx} ${ly}) scale(${s.toFixed(4)})`);
+      t.setAttribute("transform", `translate(${fitX(t, sp).toFixed(1)} ${ly}) scale(${sp.toFixed(4)})`);
     });
     document.querySelectorAll("#gl-rivers .river-lbl").forEach(t => {
       const lx = t.dataset.lx, ly = t.dataset.ly;
       if (lx == null) return;
-      t.setAttribute("transform", `translate(${lx} ${ly}) scale(${s.toFixed(4)})`);
+      t.setAttribute("transform", `translate(${fitX(t, srv).toFixed(1)} ${ly}) scale(${srv.toFixed(4)})`);
     });
     document.querySelectorAll("#gl-sites g.site-tag").forEach(t => {
       const lx = t.dataset.lx, ly = t.dataset.ly;
