@@ -1720,3 +1720,9 @@ html[lang="hi"] .i18-hi, html[lang="en"] .i18-en, html[lang="zh"] .i18-zh { disp
     margin: 2px 0 9px; padding: 7px 9px; border: 1px solid var(--hairline); border-radius: 6px; background: rgba(255,253,246,.5); }
   .pane-delta[hidden] { display: none; }
 }
+
+/* 低端机 / 省流模式：不铺经纬网、不给大位图叠滤镜，把每帧的合成开销压到最低 */
+body.is-lowend .graticule { display: none; }
+body.is-lowend #gl-polities { filter: none; }
+body.is-lowend #relief-img { filter: none; }
+body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }

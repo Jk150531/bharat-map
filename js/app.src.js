@@ -850,7 +850,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   function schedulePanelData() {
     if (PANEL_DATA) return;
     const go = () => { if (!PANEL_DATA) panelData().catch(() => {}); };
-    if (window.innerWidth < 900) setTimeout(go, 5000);
+    if (window.innerWidth < 900) setTimeout(go, 9000);
     else (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 1800));
   }
   function syncLegendExtras() { try { Promise.resolve(getSnap(curFrame)).then(sn => { if (sn && sn.polities) renderLegend(sn); }).catch(() => {}); } catch (e) {} }
@@ -964,6 +964,12 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     // 那一层 saturate+hue-rotate 会在大位图上反复重算，是手机切帧与滚动的主要开销之一
     const narrowImg = window.innerWidth < 760;
     if (narrowImg) document.body.classList.add("rid-flat");
+    try {
+      const c = navigator.connection || {};
+      const lowEnd = c.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+                     (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+      if (lowEnd) { document.body.classList.add("rid-flat", "is-lowend"); }
+    } catch (e) {}
     ri.setAttribute("href", (narrowImg ? "assets/relief-m.jpg" : "assets/relief.jpg") + "?b=" + BUILD); // 立刻开下，别等渐显
     setTimeout(() => ri.setAttribute("opacity", "1"), 260);
     const rx1 = proj.x(45.0), rx2 = proj.x(112.5);
@@ -1373,6 +1379,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const i = ids.indexOf(fid);
     if (i < 0) return;
     clearTimeout(prefetchTimer);
+    // 手机上一帧 210 KB：首屏刚出图就预取会把带宽抢走，体感反而慢半拍。等画面稳住再取。
+    const wait = window.innerWidth < 900 ? 2200 : 320;
     prefetchTimer = setTimeout(() => {
       const want = [];
       for (let d = 1; d <= (n || 3); d++) {
@@ -1380,7 +1388,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         if (ids[i - d]) want.push(ids[i - d]);
       }
       want.forEach(id => { if (!snapCache.has(id)) getSnap(id).catch(() => {}); });
-    }, 320);
+    }, wait);
   }
 
   async function getSnap(fid) {

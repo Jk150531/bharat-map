@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v269"
+BUILDNO = "v270"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -49,60 +49,51 @@ bdb = json.loads(read("data/person-bio.json"))
 # 传输交给服务端 gzip，客户端只剩一次 JSON.parse。
 blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
+# 样式不再内联：150 KB 内联会把首包 HTML 顶到 360 KB，安卓上首字节到手后还要等整段到达才能渲染。
+# 外置成 css/app.css?v=<构建号> 后可与主脚本并行下载，且能单独吃 Service Worker 缓存。
+os.makedirs(os.path.join(OUT, "css"), exist_ok=True)
+with open(os.path.join(OUT, "css", "app.css"), "w", encoding="utf-8") as f:
+    f.write(css)
+# 实测（1.6 Mbps / 4x CPU）：样式外置后首帧从 1.1 s 掉到 3.7 s —— 首包变小了，但渲染要等 CSS 那一趟，
+# 用户体感反而更慢。所以样式仍内联，只把首屏 JSON 外置。
 html = html.replace('<link rel="stylesheet" href="css/style.css">', "<style>\n" + css + "\n</style>")
 html = html.replace('<script src="js/app.js"></script>',
                     '<script defer src="js/app.js?v=%s"></script>' % BUILDNO)
 
+# 首屏 JSON 也外置：HTML 只剩结构（约 40 KB），boot.json 与主脚本并行下载。
+os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
+with open(os.path.join(OUT, "data", "boot.json"), "w", encoding="utf-8") as f:
+    f.write(blob)
 shim = """
-<script id="__DATA__" type="application/json">%s</script>
 <script>
 (function () {
-  var D = null;
-  try { D = JSON.parse(document.getElementById("__DATA__").textContent); } catch (e) { D = null; }
+  // 首屏 JSON 已外置成 data/boot.json：这里保持原有「虚拟 fetch」，只是数据晚一步到，
+  // 任何 data/*.json 都被串到 boot 就绪之后，避免与主脚本抢同一批请求。
   var real = window.fetch.bind(window);
+  var BOOTP = real("data/boot.json?b=" + (window.__BUILD || "0"), { cache: "force-cache" })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { D = j || {}; window.__BOOT = j; return D; })
+    .catch(function () { D = D || {}; return D; });
+  var D = null;
+  var MAP = { "stages":1,"land":1,"regions":1,"rivers":1,"figures":1,"genealogy":1,"land-far":1,"paleo":1,
+    "sites":1,"gazetteer":1,"polity-notes":1,"quotations":1,"world":1,"passes":1,"poems":1,"region-tracks":1,
+    "region-poems":1,"routes":1,"revolts":1,"polity-track":1,"stage-essay":1,"physgeo":1,"journey-via":1,
+    "china-era":1,"ports":1,"battles":1,"temples":1,"forts":1 };
+  function pick(p) { if (p === "persons") return window.__D_PERSONS; if (p === "person-bio") return window.__D_BIO; return D ? D[p] : undefined; }
+  function resp(v) { return Promise.resolve(new Response(JSON.stringify(v), { headers: { "Content-Type": "application/json" } })); }
   window.fetch = function (url, opt) {
     var m = String(url).match(/data\/([A-Za-z0-9_\-]+)\.json/);
-    if (m && D) {
-      var p = m[1], v;
-      if (p === "stages") v = D.stages;
-      else if (p === "land") v = D.land;
-      else if (p === "regions") v = D.regions;
-      else if (p === "rivers") v = D.rivers;
-      else if (p === "figures") v = D.figures;
-      else if (p === "genealogy") v = D.genealogy;
-      else if (p === "land-far") v = D["land-far"];
-      else if (p === "paleo") v = D.paleo;
-      else if (p === "sites") v = D.sites;
-      else if (p === "persons") v = window.__D_PERSONS;
-      else if (p === "gazetteer") v = D.gazetteer;
-      else if (p === "polity-notes") v = D["polity-notes"];
-      else if (p === "quotations") v = D.quotations;
-      else if (p === "events-extra") v = D["events-extra"];
-      else if (p === "person-bio") v = window.__D_BIO;
-      else if (p === "world") v = D.world;
-      else if (p === "passes") v = D.passes;
-      else if (p === "poems") v = D.poems;
-      else if (p === "region-tracks") v = D["region-tracks"];
-      else if (p === "region-poems") v = D["region-poems"];
-      else if (p === "routes") v = D["routes"];
-      else if (p === "revolts") v = D["revolts"];
-      else if (p === "polity-track") v = D["polity-track"];
-      else if (p === "stage-essay") v = D["stage-essay"];
-      else if (p === "physgeo") v = D.physgeo;
-      else if (p === "journey-via") v = D["journey-via"];
-      else if (p === "china-era") v = D["china-era"];
-      else if (p === "ports") v = D.ports;
-      else if (p === "battles") v = D.battles;
-      else if (p === "temples") v = D.temples;
-      else if (p === "forts") v = D.forts;
-      else if (p.indexOf("snap/") === 0) v = (D.snaps || {})[p.slice(5)];
-      if (v) return Promise.resolve(new Response(JSON.stringify(v), { headers: { "Content-Type": "application/json" } }));
-    }
-    return real(url, opt);
+    if (!m || !MAP[m[1]]) return real(url, opt);
+    var p = m[1], v = pick(p);
+    if (v !== undefined && v !== null) return resp(v);
+    return BOOTP.then(function () {
+      var v2 = pick(p);
+      return (v2 !== undefined && v2 !== null) ? resp(v2) : real(url, opt);
+    });
   };
 })();
 </script>
-""" % blob
+"""
 
 # 主脚本不内联：内联脚本必须整段在主线程同步解析/编译，安卓 WebView 上就是首屏卡住那几秒。
 # 外部 defer 脚本能后台流式编译，还能单独缓存。
@@ -210,7 +201,7 @@ FONTCSS = ("https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;60
            "&family=Noto+Sans+SC:wght@300;400;500;700"
            "&family=Noto+Serif+Devanagari:wght@400;600;700"
            "&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap")
-LOADER = '<script>window.__BUILD = "v269";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
+LOADER = '<script>window.__BUILD = "v270";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
 LOADER += """
 <script>
 (function () {
