@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v274"
+BUILDNO = "v275"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -78,15 +78,15 @@ shim = """
   function raceBoot() {
     if (!MIR) return real(BOOTREL, { cache: "force-cache" });
     return new Promise(function (res, rej) {
-      var done = false, pend = 2, acs = [];
+      var done = false, pend = 2, kids = [];
       function fail(e) { if (done) return; if (--pend <= 0) { done = true; rej(e); } }
       function go(u, ms) {
-        var ac = null;
-        try { ac = new AbortController(); } catch (e) {}
-        if (ac) acs.push(ac);
+        var kid = { ac: null };
+        kids.push(kid);
+        try { kid.ac = new AbortController(); } catch (e) {}
         var opt = { cache: "force-cache" };
-        if (ac) opt.signal = ac.signal;
-        var t = setTimeout(function () { try { ac && ac.abort(); } catch (e) {} }, ms);
+        if (kid.ac) opt.signal = kid.ac.signal;
+        var t = setTimeout(function () { try { kid.ac && kid.ac.abort(); } catch (e) {} }, ms);
         real(u, opt).then(function (r) {
           clearTimeout(t);
           if (!r.ok) throw new Error("HTTP " + r.status);
@@ -94,7 +94,8 @@ shim = """
         }).then(function (r) {
           if (done) return;
           done = true;
-          acs.forEach(function (a) { try { a.abort(); } catch (e) {} });
+          // 只砍掉输的那一路；赢家必须留着，否则 body 流会被一起 abort
+          kids.forEach(function (k) { if (k !== kid && k.ac) { try { k.ac.abort(); } catch (e) {} } });
           res(r);
         }, function (e) { clearTimeout(t); fail(e); });
       }
@@ -233,7 +234,7 @@ FONTCSS = ("https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;60
            "&family=Noto+Sans+SC:wght@300;400;500;700"
            "&family=Noto+Serif+Devanagari:wght@400;600;700"
            "&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap")
-LOADER = '<script>window.__BUILD = "v274";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
+LOADER = '<script>window.__BUILD = "v275";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
 LOADER += """
 <script>
 (function () {
