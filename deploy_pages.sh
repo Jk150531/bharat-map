@@ -27,8 +27,10 @@ mkdir -p "$WORK/assets" "$WORK/data"
 rsync -a "$ROOT/publish/assets/" "$WORK/assets/"
 rsync -a "$ROOT/publish/data/" "$WORK/data/"
 
-# 3) 源码一并留档（不含 168MB 原始图层数据）
-rsync -a "$ROOT/js/" "$WORK/js/"
+# 3) 站点脚本（构建产物，index.html 直接引用 js/app.js）+ 源码留档为 app.src.js
+mkdir -p "$WORK/js"
+rsync -a "$ROOT/publish/js/" "$WORK/js/"
+cp "$ROOT/js/app.js" "$WORK/js/app.src.js"
 rsync -a "$ROOT/css/" "$WORK/css/"
 for f in build_publish.py deploy_pages.sh README.md; do
   [ -f "$ROOT/$f" ] && cp "$ROOT/$f" "$WORK/$f"

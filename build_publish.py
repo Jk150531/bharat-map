@@ -2,6 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
+BUILDNO = "v265"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -30,7 +31,8 @@ payload = {"stages": json.loads(read("data/stages.json")), "land": json.loads(re
 DEFER = ("regions", "figures", "genealogy", "gazetteer", "polity-notes", "quotations", "events-extra", "world", "passes", "people-index",
          "poems", "region-tracks", "china-era", "ports", "battles", "temples", "forts", "region-poems", "routes",
          "revolts", "polity-track", "stage-essay", "role-notes", "journey-via", "polity-colors", "site-coords")
-for extra in ("rivers", "land-far", "paleo", "sites", "physgeo"):
+# 只有首屏必需的 sites 内联；河网/周边陆地/古岸/地文注记由 app 在首帧后单独 fetch 真实文件
+for extra in ("sites",):
     fp = "data/%s.json" % extra
     if os.path.exists(os.path.join(ROOT, fp)):
         payload[extra] = json.loads(read(fp))
@@ -42,34 +44,25 @@ for fn in sorted(os.listdir(os.path.join(ROOT, "data/snap"))):
 pdb = json.loads(read("data/persons.json"))
 bdb = json.loads(read("data/person-bio.json"))
 
-blob = base64.b64encode(gzip.compress(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), 9)).decode("ascii")
+# 内联数据不再走 gzip+base64：那要 atob + DecompressionStream（旧 WebView 没有就直接不显示），
+# 安卓上 inflate 是首屏最贵的一笔主线程开销。改成裸 JSON 塞进 <script type="application/json">，
+# 传输交给服务端 gzip，客户端只剩一次 JSON.parse。
+blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 html = html.replace('<link rel="stylesheet" href="css/style.css">', "<style>\n" + css + "\n</style>")
-html = html.replace('<script src="js/app.js"></script>', "")
+html = html.replace('<script src="js/app.js"></script>',
+                    '<script defer src="js/app.js?v=%s"></script>' % BUILDNO)
 
 shim = """
-<script id="__DATA__" type="application/gzip-b64">%s</script>
+<script id="__DATA__" type="application/json">%s</script>
 <script>
 (function () {
-  var raw = document.getElementById("__DATA__").textContent;
   var D = null;
-  function b64(u8) { var n = u8.length, i = 0; return function () { while (i < n) { while (i < n && (u8[i] === 10 || u8[i] === 13)) i++; if (i >= n) return null; var c = u8[i++]; if (c === 61) return null; if (c === 43) return 62; if (c === 47) return 63; if (c < 58) return c - 48 + 62 - 10; if (c < 91) return c - 65; return c - 97 + 26; } return null; }; }
-  var DREADY = (function () {
-    try {
-      var bin = atob(raw.replace(/\s+/g, ""));
-      var bytes = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      if (!window.DecompressionStream) return Promise.reject(new Error("no DecompressionStream"));
-      var ds = new DecompressionStream("gzip");
-      var stream = new Blob([bytes]).stream().pipeThrough(ds);
-      return new Response(stream).text().then(function (t) { D = JSON.parse(t); });
-    } catch (e) { return Promise.reject(e); }
-  })();
+  try { D = JSON.parse(document.getElementById("__DATA__").textContent); } catch (e) { D = null; }
   var real = window.fetch.bind(window);
   window.fetch = function (url, opt) {
-    var m = String(url).match(/data\\/([A-Za-z0-9_\\-\\/]+)\\.json/);
-    if (m && !D) return DREADY.then(function () { return window.fetch(url, opt); });
-    if (m) {
+    var m = String(url).match(/data\/([A-Za-z0-9_\-]+)\.json/);
+    if (m && D) {
       var p = m[1], v;
       if (p === "stages") v = D.stages;
       else if (p === "land") v = D.land;
@@ -111,10 +104,40 @@ shim = """
 </script>
 """ % blob
 
-html = html.replace("</body>",  "__SHARD_TAGS__" + shim + "<script>\n" + js + "\n</script>\n</body>")
+# 主脚本不内联：内联脚本必须整段在主线程同步解析/编译，安卓 WebView 上就是首屏卡住那几秒。
+# 外部 defer 脚本能后台流式编译，还能单独缓存。
+def minify(src):
+    out, in_block = [], False
+    for line in src.split("\n"):
+        t = line.strip()
+        if in_block:
+            if "*/" in t: in_block = False
+            continue
+        if t.startswith("/*"):
+            if "*/" not in t: in_block = True
+            continue
+        if t.startswith("//") or not t:
+            continue
+        out.append(t)
+    return "\n".join(out)
+
+os.makedirs(os.path.join(OUT, "js"), exist_ok=True)
+_jsmin = minify(js)
+with open(os.path.join(OUT, "js", "app.js"), "w", encoding="utf-8") as f:
+    f.write(_jsmin)
+print("js %.0f KB inline -> %.0f KB external (-%.0f%%)" % (len(js)/1024, len(_jsmin)/1024, 100 - 100*len(_jsmin)/max(1,len(js))))
+
+html = html.replace("</body>",  "__SHARD_TAGS__" + shim + "</body>")
 
 # 单页发布：about/story 已由 js/app.js 的 T[lang].guide/story 渲染进 #doc-body，
 # 此处不再注入中文静态副本（旧副本造成重复 #doc-sheet 与 hi 模式中文残留）。
+
+# 首帧后才拉的地理数据必须作为真实文件发布（不再内联）
+os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
+for _g in ("rivers", "land-far", "paleo", "physgeo"):
+    _src = os.path.join(ROOT, "data", _g + ".json")
+    if os.path.exists(_src):
+        shutil.copy(_src, os.path.join(OUT, "data", _g + ".json"))
 
 os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
 # 手机底图与桌面底图都要随包：部署只认目录里真实存在的文件
@@ -163,7 +186,7 @@ for k, v in bdb.items():
     for ch in k: h = (h * 31 + ord(ch)) & 0xFFFFFFFF
     BIOB[h % BIO_N][k] = v
 BPARTS = [json.dumps(b, ensure_ascii=False, separators=(",", ":")) for b in BIOB]
-LOADER = """<script>window.__BUILD = "v264";</script>
+LOADER = """<script>window.__BUILD = "v265";</script>
 <script>
 (function () {
   var MAN = null, LOADED = {}, PART = {}, REQ = {}, WANT = [];
