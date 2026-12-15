@@ -2107,8 +2107,12 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     document.querySelectorAll("#gl-phys text").forEach(t => {
       const lx = t.dataset.lx, ly = t.dataset.ly;
       if (lx == null) return;
-      t.setAttribute("transform", `translate(${fitX(t, sp).toFixed(1)} ${ly}) scale(${sp.toFixed(4)})`);
+      const fxx = fitX(t, sp);
+      t.dataset.fx = fxx.toFixed(1); t.dataset.bs = sp.toFixed(4); t.dataset.df = "";
+      t.style.display = ""; t.style.opacity = "";
+      t.setAttribute("transform", `translate(${fxx.toFixed(1)} ${ly}) scale(${sp.toFixed(4)})`);
     });
+    scheduleDeclash();
     document.querySelectorAll("#gl-rivers .river-lbl").forEach(t => {
       const lx = t.dataset.lx, ly = t.dataset.ly;
       if (lx == null) return;
@@ -2132,6 +2136,98 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     document.querySelectorAll("#gl-markers circle").forEach(c => {
       if (c.dataset.br) c.setAttribute("r", (parseFloat(c.dataset.br) * sd).toFixed(2));
     });
+  }
+
+  /* 地貌名压住政权名：v285 把地貌名放大到屏幕上 11.5px 以后，
+     德干高原这类大字名常和政权名、大区名叠在一起，两行字糊成一团。
+     停手后做一次避让。为了不把主线程拖住，候选位置全部用几何推算，
+     全程只读两次布局（自己的包围盒 + 别人的包围盒），不逐格 getBoundingClientRect。
+     顺序：上下左右挪一格 → 缩到 0.8 → 0.66，实在放不下才收起。
+     大区名若压住政权名，则让大区名退场（政权名信息密度更高）。 */
+  let declashT = 0, declashBusy = false;
+  function scheduleDeclash() {
+    clearTimeout(declashT);
+    declashT = setTimeout(declashPhysNow, 260);
+  }
+  function physPlace(t) {
+    const lx = +(t.dataset.fx || t.dataset.lx || 0), ly = +(t.dataset.ly || 0);
+    const bx2 = lx + (+(t.dataset.dxx || 0)), by = ly + (+(t.dataset.dyy || 0));
+    const bs = +(t.dataset.bs || 1), df = !t.dataset.df ? 1 : +t.dataset.df;
+    if (!df) { t.style.display = "none"; return; }
+    t.style.display = "";
+    t.setAttribute("transform", `translate(${bx2.toFixed(1)} ${by.toFixed(1)}) scale(${(bs * df).toFixed(4)})`);
+  }
+  function declashPhysNow() {
+    const g = $("#gl-phys"), svg = $("#atlas");
+    if (!g || !svg || declashBusy) return;
+    if (svg.classList.contains("is-camera-moving") || svg.classList.contains("is-cam-anim")) return;
+    const phys = Array.from(g.querySelectorAll("text")).filter(t => t.dataset.lx != null);
+    const rgn = Array.from(document.querySelectorAll("#gl-region-labels text")).filter(t => t.dataset.lx != null);
+    if (!phys.length && !rgn.length) return;
+    const grab = sel => Array.from(document.querySelectorAll(sel))
+      .filter(e => e.getClientRects().length)
+      .map(e => e.getBoundingClientRect())
+      .filter(b => b.width > 1 && b.height > 1);
+    const others = grab("#gl-labels text, #gl-region-labels text, #gl-sites .site-tag text");
+    if (!others.length) return;
+    // 每投影单位对应的屏幕像素：k × 本组缩放 × viewBox→CSS 的折算，无需读布局
+    const vbW = (svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 1;
+    const sc = (svg.clientWidth || 1) / vbW;
+    const box = svg.getBoundingClientRect();
+    declashBusy = true;
+    const hits = r => {
+      for (let i = 0; i < others.length; i++) {
+        const b = others[i];
+        if (Math.min(r[2], b.right) - Math.max(r[0], b.left) > 1 &&
+            Math.min(r[3], b.bottom) - Math.max(r[1], b.top) > 1) return true;
+      }
+      return false;
+    };
+    const inside = r => r[0] > box.left - 1 && r[2] < box.right + 1 && r[1] > box.top - 1 && r[3] < box.bottom + 1;
+    // 候选：先一格，再两格，最后带横向
+    const SPOTS = [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0], [0, 2], [0, -2], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 3], [0, -3]];
+    const SCALES = [1, 0.8, 0.66];
+    phys.forEach(t => {
+      t.dataset.dxx = "0"; t.dataset.dyy = "0"; t.dataset.df = ""; physPlace(t);
+      const b0 = t.getBoundingClientRect();
+      if (b0.width < 1) return;
+      const r0 = [b0.left, b0.top, b0.right, b0.bottom];
+      if (!hits(r0)) return;
+      // 只算 translate 的换算：1 投影单位 = k × viewBox 折算 个屏幕像素（scale(bs) 只作用于字号）
+      const pxu = Math.max(0.0001, transform.k * sc);
+      const stepX = (b0.width + 4) / pxu, stepY = (b0.height + 2) / pxu;
+      const cx = (b0.left + b0.right) / 2, cy = (b0.top + b0.bottom) / 2;
+      const hw = b0.width / 2, hh = b0.height / 2;
+      for (let si = 0; si < SCALES.length; si++) {
+        const df = SCALES[si], shrink = si > 0;
+        for (let pi = 0; pi < SPOTS.length; pi++) {
+          if (si === 0 && pi === 0) continue;
+          const dx = SPOTS[pi][0] * stepX * pxu, dy = SPOTS[pi][1] * stepY * pxu;
+          const w = hw * df, h = hh * df;
+          const cx2 = cx + dx, cy2 = cy + dy;
+          const r = [cx2 - w, cy2 - h, cx2 + w, cy2 + h];
+          if (hits(r) || !inside(r)) continue;
+          t.dataset.dxx = (SPOTS[pi][0] * stepX).toFixed(1);
+          t.dataset.dyy = (SPOTS[pi][1] * stepY).toFixed(1);
+          t.dataset.df = shrink ? String(df) : "";
+          physPlace(t);
+          return;
+        }
+      }
+      t.dataset.dxx = "0"; t.dataset.dyy = "0"; t.dataset.df = "0"; physPlace(t);
+    });
+    // 大区名压住政权名：政权名优先，大区名收起（下次静下来重算会再挂回来）
+    if (rgn.length) {
+      const pol = grab("#gl-labels text");
+      if (pol.length) rgn.forEach(t => {
+        t.style.display = "";
+        const b = t.getBoundingClientRect();
+        if (b.width < 1) return;
+        const r = [b.left, b.top, b.right, b.bottom];
+        if (pol.some(p => Math.min(r[2], p.right) - Math.max(r[0], p.left) > 1 && Math.min(r[3], p.bottom) - Math.max(r[1], p.top) > 1)) t.style.display = "none";
+      });
+    }
+    declashBusy = false;
   }
 
   function buildPhysLabels() {
