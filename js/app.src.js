@@ -7717,13 +7717,13 @@ const POL_HI = {
       // 主脚本是「引导器拿到文本后注入执行」的，脚本自己可能晚于 load 事件才跑起来
       // （国内链路下 app.js 常常 8 s 后才到）。原来只挂 load 监听，等于永远等不到，SW 从未装上。
       // 改为：load 已过就直接排到空闲时段注册，否则等 load；仍然延后以免和首帧抢带宽。
-      const regSW = () => {
-        const go = () => navigator.serviceWorker.register("sw.js").catch(() => {});
-        if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 });
-        else setTimeout(go, 1200);
-      };
-      if (document.readyState === "complete") regSW();
-      else window.addEventListener("load", regSW, { once: true });
+      // 只靠 load 事件不可靠：这条链路上一张 592 KB 的底图或一个海外字体就能把 load 拖到几分钟后，
+      // 而页面早就画好了。改成固定延时 + 空闲回调，与 load 无关。
+      const go = () => navigator.serviceWorker.register("sw.js").catch(() => {});
+      setTimeout(() => {
+        if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 });
+        else go();
+      }, 2000);
     }
   }
 
