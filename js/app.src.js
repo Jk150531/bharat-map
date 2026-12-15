@@ -2001,7 +2001,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   // 单独多放大一点，宁可少画几个字，也不要一堆灰点。桌面不受影响。
   const LBL_FLOOR = { labels: 10.6, phys: 9.2, river: 8.2, site: 9.2, marker: 10.2 };
   // 手机竖屏 393 px 下 8 px 的河名照样费眼，窄屏整体再抬一档（重叠交给 declashLabelsNow 收拾）
-  const LBL_FLOOR_N = { labels: 11.8, phys: 10.8, river: 10.8, site: 10.8, marker: 11.6 };
+  const LBL_FLOOR_N = { labels: 12.4, phys: 11.6, river: 11.6, site: 11.6, marker: 12.2 };
   // 视口系数：优先用「屏幕框宽 / viewBox 宽」，它不依赖 CTM 是否已经算好样式；
   // 冷启动时 getScreenCTM 有可能在布局前就返回 1，那样字号下限会全部失效（线上确实撞到过）。
   function rootScaleA() {
@@ -2022,7 +2022,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     // 地点名手机上有缩放 1.2 倍打底，只给最小的一档兜到 11 px，不再整体抬（v303 抬到 21–26 px 压过国名）
     if (kind === "site" && narrow) {
       const fs0 = t.__fs || (t.__fs = (parseFloat(getComputedStyle(t).fontSize) || 12));
-      const need = 11.0 / Math.max(0.05, fs0 * ROOT_A);
+      const need = 11.8 / Math.max(0.05, fs0 * ROOT_A);
       return s >= need ? s : Math.min(need, s * 1.15);
     }
     const floor = (narrow ? LBL_FLOOR_N : LBL_FLOOR)[kind];
