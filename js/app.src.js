@@ -848,6 +848,20 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
 
   }
 
+  // 等「手上没动作」再补数据。拖动/惯性滑行期间补，会当场触发整幅重绘 —— 用户那边就是「一碰就卡」。
+  function waitQuiet(maxMs) {
+    const svg = $("#atlas");
+    const t0 = Date.now();
+    return new Promise(res => {
+      const tick = () => {
+        const moving = !!svg && (svg.classList.contains("is-camera-moving") || svg.classList.contains("is-cam-anim"));
+        if (!moving || Date.now() - t0 > (maxMs || 6000)) return res();
+        setTimeout(tick, 150);
+      };
+      setTimeout(tick, 180);
+    });
+  }
+
   // 首屏真正要用的：区域晕渲、政体配色、城址坐标、人物索引、事件。合计约 1.3MB
   async function hydrateExtras() {
     const g = (n, d) => DF("data/" + n + ".json?b=" + BUILD).then(r => r.json()).catch(() => d);
@@ -857,6 +871,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     ]);
     if (rg) { REGIONS = rg; try { buildRegions(rg); } catch (e) {} }
     FIGURES = fig || {}; POLCOL = pc || {}; SITECOORD = sc || {};
+    await waitQuiet(8000);
     try { gotoFrame(curFrame, { silent: true }); } catch (e) {}
     // 面板专用的 1.4MB + 引文/寰宇 640KB 都不跟首屏：等用户真去开面板，或者空闲后补
     schedulePanelData();
@@ -1120,14 +1135,20 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       const evs = ["pointerdown", "wheel", "keydown"];
       const fireH = () => {
         if (firedH) return; firedH = true;
-        evs.forEach(e => window.removeEventListener(e, fireH));
         hydrateExtras();
       };
-      evs.forEach(e => window.addEventListener(e, fireH, { passive: true }));
+      // 用户一动就去补，等于在他正拖着地图的时候插一次整幅重绘。改成等停手后再说。
+      const queueH = () => {
+        if (firedH) return;
+        evs.forEach(e => window.removeEventListener(e, onGest));
+        waitQuiet(8000).then(fireH);
+      };
+      const onGest = () => queueH();
+      evs.forEach(e => window.addEventListener(e, onGest, { passive: true }));
       setTimeout(() => {
         if (firedH) return;
-        if (window.requestIdleCallback) requestIdleCallback(fireH, { timeout: 3000 });
-        else fireH();
+        if (window.requestIdleCallback) requestIdleCallback(queueH, { timeout: 3000 });
+        else queueH();
       }, 3000);
     }
     // 首屏彻底落定后（12s 空档）把 28 帧依次抓进缓存：之后拖时间轴、按播放、来回翻断代都是本地命中，
