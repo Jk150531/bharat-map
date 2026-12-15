@@ -436,7 +436,16 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     const P_L = 64.8, P_R = 96.4;
     let H = ch * (1 + padY * 2);
     let W = H * aspect;
-    if (portrait0) {
+    // 横屏矮视口（手机横过来）：按 6.5°–36°N 这条纬度带铺满高度，
+    // 左右该裁的阿拉伯海/孟加拉湾就裁掉，先保证主体够大
+    const landShort = r.height <= 520 && aspect > 1.6;
+    let ccyU = ccy;
+    if (landShort) {
+      const yT = proj.y(36.0), yB = proj.y(6.5);
+      H = Math.abs(yB - yT) * 1.06;
+      W = H * aspect;
+      ccyU = (yT + yB) / 2;
+    } else if (portrait0) {
       // 竖屏按「整幅宽度」取景：西起信德、东到阿萨姆与孟加拉都在屏内，纵向不足处可上下拖
       // 只放大 8%：屏内直接容纳东侧孟加拉湾、恒河三角洲与阿萨姆，不靠拖动找陆地
       W = (proj.x(P_R) - proj.x(P_L)) * 1.02 / 1.06;
@@ -450,7 +459,7 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     let x0 = ccx - W * (0.5 - bias);
     // 竖屏取景中心落在 80.4°E：印度本体居中，东侧孟加拉湾不再占掉半屏
     if (portrait) x0 = proj.x(80.6) - W / 2;   // 取景中心 80.6°E：西到信德、俾路支海岸，东到阿萨姆与孟加拉湾，两端都不裁
-    let y0 = Math.max(-proj.H * .1, ccy - H / 2);
+    let y0 = Math.max(-proj.H * .1, ccyU - H / 2);
     // 竖屏：顶部要让出搜索框与断代卡（约 96 px），图稍向下压
     if (portrait) y0 = Math.max(-proj.H * .1, ccy - H * 0.5 - (H * 0.06));
     svg.setAttribute("viewBox", `${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
@@ -2267,8 +2276,16 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (!stageWH) { stageWH = { W: wrap.clientWidth, H: wrap.clientHeight }; }
     const bw = balloonBox.w, bh = balloonBox.h;
     const W = stageWH.W, H = stageWH.H;
+    // 横屏矮屏：把气泡放到左侧空白纸上，别压住印度本体
+    if (window.innerHeight <= 520) {
+      el.style.left = "10px";
+      el.style.top = (navH == null ? 44 : navH + 10) + "px";
+      el.classList.remove("is-below", "is-flip");
+      const l1 = document.getElementById("mb-leader"); if (l1) l1.style.display = "none";
+      return;
+    }
     // 手机：气泡钉在顶部一列，不再压住东北（孟加拉、阿萨姆）那块陆地
-    if (window.innerWidth < 700) {
+    if (window.innerWidth < 700 && window.innerHeight > 520) {
       const bx = Math.max(8, Math.round((W - bw) / 2));
       // 让开顶栏实际高度（iPhone 刘海/灵动岛下 nav-bar 会被 safe-area 撑高）
       if (navH == null) { const navEl = document.getElementById("nav-bar"); navH = navEl ? navEl.offsetHeight : 50; }

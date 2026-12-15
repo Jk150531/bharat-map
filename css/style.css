@@ -1759,3 +1759,29 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
     border-radius: 999px; cursor: pointer;
   }
 }
+
+/* 横屏矮视口（手机横过来、平板横放）：底部时间轴别占掉四分之一屏，
+   把刻度行、年份输入、副行收掉，只留断代名 + 色带 + 前后帧，地图让出高度 */
+@media (max-height: 520px) and (orientation: landscape) {
+  #scrubber-dock { padding: 4px 10px 5px; gap: 2px; }
+  #m-stage-row { margin: 0 0 2px; }
+  #m-stage-row .ms-main b { font-size: 12.4px; }
+  #m-stage-row .ms-main span { font-size: 9.6px; }
+  #tl-track { height: 20px; }
+  .tl-band span { font-size: 8.2px; padding: 0 2px; }
+  .tl-ticks { display: none; }
+  .tl-cur-row { margin-top: 0; }
+  .tl-cur { font-size: 9.6px; margin-top: 0; }
+  .year-stepper { display: none; }
+  #scrubber-rail-wrap { padding-right: 6px; }
+  #milestone-balloon { width: min(34vw, 260px) !important; padding: 7px 9px 8px; }
+  #milestone-balloon .mb-text {
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    font-size: 11px; line-height: 1.45;
+  }
+  #milestone-balloon .mb-nav { margin-top: 2px; }
+  #map-search-box { top: 6px; }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  #scrubber-dock .playback-controls-group { transform: scale(.86); transform-origin: left center; }
+}

@@ -1781,8 +1781,34 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
   }
 }
 
+/* 横屏矮视口（手机横过来、平板横放）：底部时间轴别占掉四分之一屏，
+   把刻度行、年份输入、副行收掉，只留断代名 + 色带 + 前后帧，地图让出高度 */
+@media (max-height: 520px) and (orientation: landscape) {
+  #scrubber-dock { padding: 4px 10px 5px; gap: 2px; }
+  #m-stage-row { margin: 0 0 2px; }
+  #m-stage-row .ms-main b { font-size: 12.4px; }
+  #m-stage-row .ms-main span { font-size: 9.6px; }
+  #tl-track { height: 20px; }
+  .tl-band span { font-size: 8.2px; padding: 0 2px; }
+  .tl-ticks { display: none; }
+  .tl-cur-row { margin-top: 0; }
+  .tl-cur { font-size: 9.6px; margin-top: 0; }
+  .year-stepper { display: none; }
+  #scrubber-rail-wrap { padding-right: 6px; }
+  #milestone-balloon { width: min(34vw, 260px) !important; padding: 7px 9px 8px; }
+  #milestone-balloon .mb-text {
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    font-size: 11px; line-height: 1.45;
+  }
+  #milestone-balloon .mb-nav { margin-top: 2px; }
+  #map-search-box { top: 6px; }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  #scrubber-dock .playback-controls-group { transform: scale(.86); transform-origin: left center; }
+}
+
 </style>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preload" as="script" href="js/app.js?v=v279"><link rel="preload" as="image" href="assets/relief-m.jpg?b=v279" media="(max-width:900px)"><link rel="preload" as="image" href="assets/relief.jpg?b=v279" media="(min-width:901px)"><link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=v279"></head>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preload" as="script" href="js/app.js?v=v282"><link rel="preload" as="image" href="assets/relief-m.jpg?b=v282" media="(max-width:900px)"><link rel="preload" as="image" href="assets/relief.jpg?b=v282" media="(min-width:901px)"><link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=v282"></head>
 <body>
 
 <div id="boot-screen">
@@ -2194,7 +2220,7 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
 
 <script>
 (function () {
-  var B = "v279", done = false, acs = [];
+  var B = "v282", done = false, acs = [];
   var MIR = /(^|\.)github\.io$/i.test(location.hostname) ? "https://cdn.jsdelivr.net/gh/Jk150531/bharat-map@main/" : "";
   var urls = ["js/app.js?v=" + B];
   if (MIR) urls.push(MIR + "js/app.js?v=" + B);
@@ -2233,7 +2259,7 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
   });
 })();
 </script>
-<script>window.__BUILD = "v279";window.__FONT_CSS__ = "https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap";</script>
+<script>window.__BUILD = "v282";window.__FONT_CSS__ = "https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap";</script>
 <script>
 (function () {
   var MAN = null, LOADED = {}, PART = {}, REQ = {}, WANT = [];
