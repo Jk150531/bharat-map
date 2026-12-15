@@ -814,6 +814,12 @@ html:has(body:not(.doc-page)) { overflow: hidden; }
   .dynasty-title-row h2 { font-size: 18px; }
   .mobile-chronicle-btn { display: none; }
   #chronicle-pane { padding-top: 18px; }
+  /* 抽屉里是九十条事件 + 九十条人物：整屏一起排版/绘制，滚一下就是十几万像素的重绘。
+     content-visibility 让屏外的行完全不参与布局与绘制，滚动只算进屏幕的那几行。 */
+  #p-events li, #p-figures li, #p-major li, .essay-sec {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 46px;
+  }
   /* 手机上搜索收成一枚圆钮，点开才铺满；地图上缘不再被一条长搜索框压住 */
   #map-search-box { left: 8px; top: 5px; width: 34px; transition: width .22s ease; }
   #map-search-box .search-input-wrap { padding: 7px; justify-content: center; }
@@ -1831,7 +1837,7 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
 }
 
 </style>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preload" as="script" href="js/app.js?v=v297"><link rel="preload" as="image" href="assets/relief-m.jpg?b=v297" media="(max-width:900px)"><link rel="preload" as="image" href="assets/relief.jpg?b=v297" media="(min-width:901px)"><link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=v297"></head>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preload" as="script" href="js/app.js?v=v298"><link rel="preload" as="image" href="assets/relief-m.jpg?b=v298" media="(max-width:900px)"><link rel="preload" as="image" href="assets/relief.jpg?b=v298" media="(min-width:901px)"><link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=v298"></head>
 <body>
 
 <div id="boot-screen">
@@ -2243,7 +2249,7 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
 
 <script>
 (function () {
-  var B = "v297", done = false, acs = [];
+  var B = "v298", done = false, acs = [];
   var MIR = /(^|\.)github\.io$/i.test(location.hostname) ? "https://cdn.jsdelivr.net/gh/Jk150531/bharat-map@main/" : "";
   var urls = ["js/app.js?v=" + B];
   if (MIR) urls.push(MIR + "js/app.js?v=" + B);
@@ -2282,7 +2288,7 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
   });
 })();
 </script>
-<script>window.__BUILD = "v297";window.__FONT_CSS__ = "https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap";</script>
+<script>window.__BUILD = "v298";window.__FONT_CSS__ = "https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap";</script>
 <script>
 (function () {
   var MAN = null, LOADED = {}, PART = {}, REQ = {}, WANT = [];

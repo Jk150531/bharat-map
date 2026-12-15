@@ -793,6 +793,12 @@ html:has(body:not(.doc-page)) { overflow: hidden; }
   .dynasty-title-row h2 { font-size: 18px; }
   .mobile-chronicle-btn { display: none; }
   #chronicle-pane { padding-top: 18px; }
+  /* 抽屉里是九十条事件 + 九十条人物：整屏一起排版/绘制，滚一下就是十几万像素的重绘。
+     content-visibility 让屏外的行完全不参与布局与绘制，滚动只算进屏幕的那几行。 */
+  #p-events li, #p-figures li, #p-major li, .essay-sec {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 46px;
+  }
   /* 手机上搜索收成一枚圆钮，点开才铺满；地图上缘不再被一条长搜索框压住 */
   #map-search-box { left: 8px; top: 5px; width: 34px; transition: width .22s ease; }
   #map-search-box .search-input-wrap { padding: 7px; justify-content: center; }
