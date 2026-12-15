@@ -7459,4 +7459,17 @@ const POL_HI = {
   }
 
   boot();
+
+  // 启动层硬保险：boot() 的 ready 链要等齐若干 JSON，任何一条在弱网/老内核上吊死，
+  // 遮罩就永远不下来（夸克上实测 60 s+ 停在这个画面）。地图通常 3–5 s 就画出来了，
+  // 所以 9 s 后无论 ready 有没有跑完，都把遮罩撤掉；已撤过的不重复。
+  setTimeout(() => {
+    try {
+      const bs = $("#boot-screen");
+      if (bs && !bs.classList.contains("is-done")) {
+        bs.classList.add("is-done");
+        setTimeout(() => { if (bs.parentNode) bs.remove(); }, 700);
+      }
+    } catch (e) {}
+  }, 9000);
 })();

@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v320"
+BUILDNO = "v321"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -77,7 +77,8 @@ except Exception:
 # 主脚本（约 318 KB）也放在 github.io 上，国内这条链路一旦卡住，HTML 已到、脚本还在路上，
 # 页面就是一片骨架屏。这里改成内联引导：主源与 jsDelivr 镜像并行取源码文本，谁先到先跑，
 # 另一个 abort（只传了一小段）。执行时机仍与原来的 defer 对齐：DOM 就绪后再注入。
-BOOTJS = """<script>
+_INFLATE = open(os.path.join(ROOT, "js/inflate.js"), encoding="utf-8").read()
+BOOTJS = """<script>%s</script><script>
 (function () {
   var B = "%s", done = false, acs = [];
   var MIR = /(^|\\.)github\\.io$/i.test(location.hostname) ? "https://cdn.jsdelivr.net/gh/Jk150531/bharat-map@main/" : "";
@@ -116,9 +117,7 @@ BOOTJS = """<script>
   // 错峰：CDN 立刻起，同源 1.2 s 后补，jsDelivr 再晚 2 s。快网下只花一路流量，
   // 慢网下后两路照样是兜底，不会三份都下满。
   function ungz(buf) {
-    if (typeof DecompressionStream === "undefined") return Promise.reject(new Error("no ds"));
-    var r = new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip")));
-    return r.text();
+    return window.__UZT(buf);
   }
   setTimeout(function () {
     if (done) return;
@@ -156,7 +155,7 @@ BOOTJS = """<script>
     }).catch(function () { clearTimeout(t); if (!done && --pend <= 0) bad(); });
   }
 })();
-</script>""" % (BUILDNO, CDN_JS)
+</script>""" % (_INFLATE, BUILDNO, CDN_JS)
 html = html.replace('<script src="js/app.js"></script>', BOOTJS)
 
 # 首屏 JSON 也外置：HTML 只剩结构（约 40 KB），boot.json 与主脚本并行下载。
@@ -194,8 +193,7 @@ shim = """
   var BOOTREL = "data/boot.json?b=" + (window.__BUILD || "0");
   var MIR = /(^|\.)github\.io$/i.test(location.hostname) ? "https://cdn.jsdelivr.net/gh/Jk150531/bharat-map@main/" : "";
   function ungzB(buf) {
-    if (typeof DecompressionStream === "undefined") return Promise.reject(new Error("no ds"));
-    return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    return window.__UZT(buf);
   }
   function textOf(r, u) {
     return (/\.gz($|\?)|[?&]gz=1/.test(u)) ? r.arrayBuffer().then(ungzB) : r.text();
