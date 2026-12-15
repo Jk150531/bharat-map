@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v299"
+BUILDNO = "v300"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -64,6 +64,16 @@ BOOTJS = """<script>
   var B = "%s", done = false, acs = [];
   var MIR = /(^|\\.)github\\.io$/i.test(location.hostname) ? "https://cdn.jsdelivr.net/gh/Jk150531/bharat-map@main/" : "";
   var urls = ["js/app.js?v=" + B];
+  // ---- 本地存档：主脚本 344 KB，微信/豆包这类内置 WebView 里 Service Worker 常常装不上，
+  // 每次打开都要从 github.io 重新拉一遍，就是「卡的动不了」的来源。这里按构建号把源码文本
+  // 存进 localStorage：同一次发布内再打开直接就地执行，一个字节都不走网络；发新版时
+  // index.html 里的构建号变了，键也跟着变，自然失效，不会串版本。
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsPut(k, v) { try { if (v && v.length < 3200000) localStorage.setItem(k, v); } catch (e) {} }
+  var LSK = "bs3:" + B + ":js/app.js";
+  var cachedCode = lsGet(LSK);
+  if (cachedCode && cachedCode.length > 100000) run(cachedCode);   // run 是函数声明，已提升
+  if (done) return;
   if (MIR) urls.push(MIR + "js/app.js?v=" + B);
   function run(code) {
     if (done) return; done = true;
@@ -95,6 +105,7 @@ BOOTJS = """<script>
       return r.text();
     }).then(function (code) {
       if (done) return;
+      lsPut(LSK, code);
       run(code);
     }).catch(function () { clearTimeout(t); if (!done && --pend <= 0) bad(); });
   });
@@ -112,6 +123,25 @@ shim = """
   // 首屏 JSON 已外置成 data/boot.json：这里保持原有「虚拟 fetch」，只是数据晚一步到，
   // 任何 data/*.json 都被串到 boot 就绪之后，避免与主脚本抢同一批请求。
   var real = window.fetch.bind(window);
+  // 首屏那几件大文件也按构建号存一份在 localStorage：内置 WebView 没有 Service Worker 时，
+  // 浏览器 HTTP 缓存只有 10 分钟，过了就得再等 github.io。存档按构建号失效，不串版本。
+  var LSN = "bs3:" + (window.__BUILD || "0") + ":";
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsPut(k, v) { try { if (v && v.length < 3000000) localStorage.setItem(k, v); } catch (e) {} }
+  function bigKey(u) {
+    var m = String(u).match(/data\/(snap\/[A-Za-z0-9_\-]+|rivers|boot)\.json/);
+    return m ? LSN + "data/" + m[1] + ".json" : null;
+  }
+  function lsFetch(u, opt) {
+    var k = bigKey(u);
+    if (!k) return real(u, opt);
+    var hit = lsGet(k);
+    if (hit) return Promise.resolve(new Response(hit, { headers: { "Content-Type": "application/json" } }));
+    return real(u, opt).then(function (r) {
+      if (!r || !r.ok) return r;
+      return r.clone().text().then(function (t) { lsPut(k, t); return r; });
+    });
+  }
   // boot.json 是首屏唯一阻塞文件（约 167 KB）。国内到 github.io 常见「连上但不回包」，
   // 之前只能干等到超时。这里改成主源 + jsDelivr 镜像并行竞速：谁先回谁算，另一个立刻 abort，
   // 输的那份只传了一小段就停，流量代价可忽略；镜像也不可用时自然只剩主源一路。
@@ -146,8 +176,17 @@ shim = """
       go(MIR + BOOTREL, 15000, true);
     });
   }
-  var BOOTP = raceBoot()
-    .then(function (r) { return r.json(); })
+  var BK = LSN + "data/boot.json";
+  var BOOTP = (function () {
+    var hit = lsGet(BK);
+    if (hit) {
+      try { var j = JSON.parse(hit); return Promise.resolve(j); } catch (e) { try { localStorage.removeItem(BK); } catch (e2) {} }
+    }
+    return raceBoot().then(function (r) { return r.text(); }).then(function (t) {
+      lsPut(BK, t);
+      return JSON.parse(t);
+    });
+  })()
     .then(function (j) { D = j || {}; window.__BOOT = j; return D; })
     .catch(function () { D = D || {}; return D; });
   var D = null;
@@ -159,12 +198,12 @@ shim = """
   function resp(v) { return Promise.resolve(new Response(JSON.stringify(v), { headers: { "Content-Type": "application/json" } })); }
   window.fetch = function (url, opt) {
     var m = String(url).match(/data\/([A-Za-z0-9_\-]+)\.json/);
-    if (!m || !MAP[m[1]]) return real(url, opt);
+    if (!m || !MAP[m[1]]) return lsFetch(url, opt);
     var p = m[1], v = pick(p);
     if (v !== undefined && v !== null) return resp(v);
     return BOOTP.then(function () {
       var v2 = pick(p);
-      return (v2 !== undefined && v2 !== null) ? resp(v2) : real(url, opt);
+      return (v2 !== undefined && v2 !== null) ? resp(v2) : lsFetch(url, opt);
     });
   };
 })();
@@ -277,7 +316,7 @@ FONTCSS = ("https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;60
            "&family=Noto+Sans+SC:wght@300;400;500;700"
            "&family=Noto+Serif+Devanagari:wght@400;600;700"
            "&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap")
-LOADER = '<script>window.__BUILD = "v299";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
+LOADER = '<script>window.__BUILD = "v300";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
 LOADER += """
 <script>
 (function () {
