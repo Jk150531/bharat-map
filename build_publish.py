@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v273"
+BUILDNO = "v274"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -70,7 +70,39 @@ shim = """
   // 首屏 JSON 已外置成 data/boot.json：这里保持原有「虚拟 fetch」，只是数据晚一步到，
   // 任何 data/*.json 都被串到 boot 就绪之后，避免与主脚本抢同一批请求。
   var real = window.fetch.bind(window);
-  var BOOTP = real("data/boot.json?b=" + (window.__BUILD || "0"), { cache: "force-cache" })
+  // boot.json 是首屏唯一阻塞文件（约 167 KB）。国内到 github.io 常见「连上但不回包」，
+  // 之前只能干等到超时。这里改成主源 + jsDelivr 镜像并行竞速：谁先回谁算，另一个立刻 abort，
+  // 输的那份只传了一小段就停，流量代价可忽略；镜像也不可用时自然只剩主源一路。
+  var BOOTREL = "data/boot.json?b=" + (window.__BUILD || "0");
+  var MIR = /(^|\.)github\.io$/i.test(location.hostname) ? "https://cdn.jsdelivr.net/gh/Jk150531/bharat-map@main/" : "";
+  function raceBoot() {
+    if (!MIR) return real(BOOTREL, { cache: "force-cache" });
+    return new Promise(function (res, rej) {
+      var done = false, pend = 2, acs = [];
+      function fail(e) { if (done) return; if (--pend <= 0) { done = true; rej(e); } }
+      function go(u, ms) {
+        var ac = null;
+        try { ac = new AbortController(); } catch (e) {}
+        if (ac) acs.push(ac);
+        var opt = { cache: "force-cache" };
+        if (ac) opt.signal = ac.signal;
+        var t = setTimeout(function () { try { ac && ac.abort(); } catch (e) {} }, ms);
+        real(u, opt).then(function (r) {
+          clearTimeout(t);
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r;
+        }).then(function (r) {
+          if (done) return;
+          done = true;
+          acs.forEach(function (a) { try { a.abort(); } catch (e) {} });
+          res(r);
+        }, function (e) { clearTimeout(t); fail(e); });
+      }
+      go(BOOTREL, 8000);
+      go(MIR + BOOTREL, 15000);
+    });
+  }
+  var BOOTP = raceBoot()
     .then(function (r) { return r.json(); })
     .then(function (j) { D = j || {}; window.__BOOT = j; return D; })
     .catch(function () { D = D || {}; return D; });
@@ -201,7 +233,7 @@ FONTCSS = ("https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;60
            "&family=Noto+Sans+SC:wght@300;400;500;700"
            "&family=Noto+Serif+Devanagari:wght@400;600;700"
            "&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap")
-LOADER = '<script>window.__BUILD = "v273";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
+LOADER = '<script>window.__BUILD = "v274";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
 LOADER += """
 <script>
 (function () {

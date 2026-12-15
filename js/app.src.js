@@ -28,7 +28,8 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
   }
   function DF(url, opt) {
     const u = String(url);
-    const local = _dfOne(u, opt, 9000);
+    const ms = /data\/snap\//.test(u) ? 6500 : 9000;   // 帧数据要等用户看，超时给短一点
+    const local = _dfOne(u, opt, ms);
     if (!MIRROR) return local;
     return local.catch(e => {
       const rel = u.replace(/^\.?\//, "").replace(/^bharat-map\//, "");
