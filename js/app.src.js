@@ -2019,8 +2019,11 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     // 桌面也吃同一条下限：1440 宽下河名原来只有 7 px 高，一样看不清。
     // 地点名在手机上本来就够大（13–17 px），再兜底会压过国名；桌面 7–8 px 才需要提上来
     const narrow = window.innerWidth < 760;
-    // 地点名在手机上本来就有 13–17 px，再兜底会把 site-tag 抬到 21–26 px、压过国名（v303 实测过）
-    if (kind === "site" && narrow) return s;
+    // 地点名手机上有缩放 1.2 倍打底，只给最小的一档兜到 11 px，不再整体抬（v303 抬到 21–26 px 压过国名）
+    if (kind === "site" && narrow) {
+      const fs0 = t.__fs || (t.__fs = (parseFloat(getComputedStyle(t).fontSize) || 12));
+      return Math.max(s, Math.min(11.0 / Math.max(0.05, fs0 * ROOT_A), s * 1.35));
+    }
     const floor = (narrow ? LBL_FLOOR_N : LBL_FLOOR)[kind];
     if (!floor) return s;
     let fs = t.__fs;

@@ -1411,6 +1411,15 @@ button.ps-end:hover { color: var(--vermilion); border-bottom-color: var(--vermil
 #gl-phys .phys-region { fill: #46603a; fill-opacity: .72; stroke: rgba(250,246,236,.6); stroke-width: 3px; letter-spacing: .12em; font-style: normal; }
 #gl-phys .phys-plateau { fill: #7a6849; fill-opacity: .52; stroke: rgba(250,246,236,.5); stroke-width: 2.4px; letter-spacing: .22em; }
 
+/* 手机竖屏：字号已经抬到 10.8 px，但地貌名不透明度偏低（高原 .52、海 .62），
+   压在晕渲底图上发灰。窄屏整体提一档，桌面不动。 */
+@media (max-width: 700px) {
+  #gl-phys .phys-sea { fill-opacity: .80; }
+  #gl-phys .phys-range { fill-opacity: .84; }
+  #gl-phys .phys-region { fill-opacity: .86; }
+  #gl-phys .phys-plateau { fill-opacity: .74; stroke-opacity: .8; }
+}
+
 /* ===== 天城文界面 ===== */
 html[lang="hi"] body { font-family: var(--deva-sans); }
 html[lang="hi"] #p-title, html[lang="hi"] .seal-mark, html[lang="hi"] #p-desc,
