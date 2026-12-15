@@ -985,12 +985,12 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     PERF("layers");
     // 首帧之外的数据（河网/古岸/周边陆地/地文注记）在首帧渲染完再拉，关键路径只留 stages/land/sites
     const lazyGeo = () => {
-      fetch("data/rivers.json?b=" + BUILD).then(r => r.json()).then(v => { if (v && v.features) { buildRivers(v); } }).catch(() => {});
+      fetch("data/rivers.json?b=" + BUILD).then(r => r.json()).then(v => { if (v && v.features) { buildRivers(v); try { applyLabelScale(true); } catch (e) {} } }).catch(() => {});
       fetch("data/paleo.json?b=" + BUILD).then(r => r.json()).then(v => { PALEO = v; buildPaleo(); }).catch(() => {});
       fetch("data/land-far.json?b=" + BUILD).then(r => r.json()).then(v => {
         const lv = $("#land-veil"); if (lv && v && v.geometry) lv.setAttribute("d", pathOf(v.geometry));
       }).catch(() => {});
-      fetch("data/physgeo.json?b=" + BUILD).then(r => r.json()).then(v => { if (v) { PHYSGEO = v; buildPhysLabels(); } }).catch(() => {});
+      fetch("data/physgeo.json?b=" + BUILD).then(r => r.json()).then(v => { if (v) { PHYSGEO = v; buildPhysLabels(); try { applyLabelScale(true); } catch (e) {} } }).catch(() => {});
     };
     requestAnimationFrame(() => setTimeout(lazyGeo, window.innerWidth < 900 ? 320 : 140));
     bindUI();
@@ -1072,6 +1072,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         } catch (e) {}
       }, 6000);
       PERF("ready");
+      // 兜底再跑一遍：万一首帧那会儿布局还没算好，字号下限会白跑
+      setTimeout(() => { try { applyLabelScale(true); } catch (e) {} }, 420);
       const bs = $("#boot-screen");
       if (bs) { bs.classList.add("is-done"); setTimeout(() => bs.remove(), 700); }
     });
@@ -1971,8 +1973,17 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   // 「看不清」就是这么来的。这里给屏幕上的「实际字号」兜个底——不够大就让该标签
   // 单独多放大一点，宁可少画几个字，也不要一堆灰点。桌面不受影响。
   const LBL_FLOOR = { labels: 10.6, phys: 9.2, river: 8.2, site: 9.2, marker: 10.2 };
+  // 视口系数：优先用「屏幕框宽 / viewBox 宽」，它不依赖 CTM 是否已经算好样式；
+  // 冷启动时 getScreenCTM 有可能在布局前就返回 1，那样字号下限会全部失效（线上确实撞到过）。
   function rootScaleA() {
-    try { const m = $("#atlas").getScreenCTM(); return Math.hypot(m.a, m.b) || 1; } catch (e) { return 1; }
+    try {
+      const el = $("#atlas");
+      const vb = el.viewBox && el.viewBox.baseVal;
+      const w = el.getBoundingClientRect().width;
+      if (vb && vb.width > 1 && w > 1) return w / vb.width;
+      const m = el.getScreenCTM();
+      return Math.hypot(m.a, m.b) || 1;
+    } catch (e) { return 1; }
   }
   let ROOT_A = 1;
   function lblScale(t, kind, s) {
