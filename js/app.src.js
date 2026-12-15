@@ -2,23 +2,6 @@
 (function () {
   "use strict";
 
-  // ---- 天城文译名表（工种/姓名/出处/著作，85 KB）不在主脚本里 ----------------------
-  // 默认语言是天城文，这六张表让人名、职业、文献出处全部显示成天城文；但它们只服务
-  // 「人物志、人物小传、引文出处」这三块二级界面，首屏一个都用不上。搬去 data/hi-lore.json，
-  // 首帧画完的空档再取，取回来直接往同一批对象里灌，所有已缓存的下标引用继续有效。
-  const HL_REG = Object.create(null);
-  function __HL(key) { return (HL_REG[key] = Object.create(null)); }
-  const HL_HOOK = Object.create(null);   // 表填完后的补挂动作（如重建小写索引、回填已加载列表）
-  window.__HL_HOOKS = HL_HOOK;
-  window.__HL_FILL = function (v) {
-    if (!v) return false;
-    Object.keys(v).forEach(k => {
-      const t = HL_REG[k];
-      if (t) Object.keys(v[k]).forEach(x => { t[x] = v[k][x]; });
-      if (HL_HOOK[k]) { try { HL_HOOK[k](); } catch (e) {} }
-    });
-    return true;
-  };
   const $ = (s, el) => (el || document).querySelector(s);
   const NS = "http://www.w3.org/2000/svg";
 
@@ -28,42 +11,6 @@
   // 版本串必须跟构建号走：写死 "v1" 等于所有 data/*.json 的 cache-bust 永远同一个 URL，
 // 数据更新后浏览器与 SW 会继续吐旧内容。
 const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date.now()) : (window.__BUILD || "v1");
-  // ---- 取数据：带超时 + 镜像兜底 -------------------------------------------------
-  // github.io 在国内经常抖动：单请求可能挂在半空不返回，页面就永远停在骨架屏。
-  // 这里给每个数据请求 9s 上限；超时或非 2xx 时，若本站就是 GitHub Pages，改走 jsDelivr
-  // 的仓库镜像再试一次（镜像只读、内容同源，失败就当原样失败）。
-  const MIRROR = /(^|\.)github\.io$/i.test(location.hostname)
-    ? (location.pathname.split("/")[1] ? "https://cdn.jsdelivr.net/gh/Jk150531/bharat-map@main/" : "")
-    : "";
-  function _dfOne(url, opt, ms) {
-    const ac = typeof AbortController === "function" ? new AbortController() : null;
-    const o = Object.assign({}, opt || {});
-    if (ac) o.signal = ac.signal;
-    const t = setTimeout(() => { try { ac && ac.abort(); } catch (e) {} }, ms);
-    return fetch(url, o).then(r => { clearTimeout(t); if (!r.ok && r.status !== 0) throw new Error("HTTP " + r.status); return r; },
-      e => { clearTimeout(t); throw e; });
-  }
-  function DF(url, opt) {
-    const u = String(url);
-    const ms = /data\/snap\//.test(u) ? 6500 : 9000;   // 帧数据要等用户看，超时给短一点
-    const rel = u.replace(/^\.?\//, "").replace(/^bharat-map\//, "");
-    // 本轮已经证明主源慢（boot.json 是镜像先回的）：后面直接镜像优先，别每次先白等 9 秒
-    if (MIRROR && window.__MIRWIN && /^data\//.test(rel)) {
-      return _dfOne(MIRROR + rel, opt, 12000).catch(() => _dfOne(u, opt, ms));
-    }
-    const t0 = Date.now();
-    const local = _dfOne(u, opt, ms).then(r => {
-      // 主源这次虽然回来了，但慢过 3.5s 就说明这条链路不行了：本轮剩下的数据直接镜像优先
-      if (MIRROR && Date.now() - t0 > 3500) window.__MIRWIN = true;
-      return r;
-    });
-    if (!MIRROR) return local;
-    return local.catch(e => {
-      if (!/^data\//.test(rel)) throw e;
-      window.__MIRWIN = true;
-      return _dfOne(MIRROR + rel, opt, 15000);
-    });
-  }
   const QL = new URLSearchParams(location.search).get("lang");
   // 只认已知语言码，别让二手链接把 hi 写成 en 之后再吃掉
   let LANG = /^(hi|en|zh)$/.test(QL || "") ? QL : (localStorage.getItem("bharat-lang") || "hi");
@@ -77,7 +24,12 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
   let QUOTES = [];              // 文献引文
   let VIA = {};                 // 行迹途经点（journey-via.json）
   let ROLE_NOTES = {};
-  const ROLE_HI = __HL("role");   // 工种注记（role-notes.json）
+  const ROLE_HI = {"学者":"विद्वान","国王":"राजा","女王":"रानी","王子":"राजकुमार","统帅":"सेनापति","首相":"मंत्री","大臣":"मंत्री","将军":"सेनानी","王后":"रानी","僧侣":"भिक्षु","女哲人":"दार्शनिक","诗人":"कवि","医师":"वैद्य","使节":"दूत","商贩":"व्यापारी","匠师":"शिल्पी","金匠":"स्वर्णकार","皮匠":"चर्मकार","染工":"रँगरेज़","渔人":"मछुआरा","铁匠":"लोहार","牧人":"चरवाहा","石匠":"संगतराश","农夫":"किसान","陶工":"कुम्हार","织工":"बुनकर","木匠":"बढ़ई","香工":"इत्रकार","盐工":"नमककार","船工":"नाविक","乐师":"गायक","画工":"चित्रकार","学者与诗人":"विद्वान-कवि","求法僧":"धर्मयात्री","政治家":"राजनीतिज्ञ","僧人":"भिक्षु","王":"राजा","将领":"सेनापति","商人":"व्यापारी","工艺":"शिल्पी","工匠":"शिल्पी","改革者":"सुधारक","民族主义者":"राष्ट्रवादी","诗人与圣人":"कवि-संत","陶匠":"कुम्हार","船夫":"नाविक","舞者":"नर्तक","鼓手":"मृदंगवादक","书手":"लेखक","厨人":"रसोइया",
+    "园丁":"माली","建筑师":"स्थापत्य","士兵":"सैनिक","画师":"चित्रकार","匠":"शिल्पी","吏":"कर्मचारी","商":"व्यापारी",
+    "苏丹":"सुल्तान","僧":"भिक्षु","工":"श्रमिक","论师":"तार्किक","驿丞":"डाकपाल","电报员":"तार-कर्मी","仓吏":"भंडारी",
+    "仙人":"ऋषि","小说家":"उपन्यासकार","君王":"राजा","泥陶匠":"कुम्हार","珠串匠":"मनककार","铜锤匠":"ताम्रकार",
+    "印石匠":"मुद्राकार","砖模匠":"ईंटकार","河渔人":"नदी-मछुआरा","大麦农":"जौ-किसान","纺线女":"कातनेवाली",
+    "榨苏摩人":"सोम-निष्पीडक","搓绳匠":"रस्सीकार","牧牛人":"ग्वाला","漆绘匠":"रोगन-चित्रकार","拉喜特拉库塔君主":"राष्ट्रकूट शासक","阿育王之子":"अशोक के पुत्र","象夫":"महावत","章西王后":"झाँसी की रानी","孟加拉财政官":"बंगाल का वित्त-अधिकारी","政治家与军人":"राजनीतिज्ञ व सैनिक","琉璃匠":"काँचकार","莫卧儿皇后":"मुग़ल महारानी","诗人与政治家":"कवि व राजनीतिज्ञ","莫卧儿大臣":"मुग़ल मंत्री","观星":"नक्षत्र-वेक्षक","坦贾武尔开国":"तंजावुर के संस्थापक","诗人与将领":"कवि व सेनापति","安达曼起义者":"अंडमान विद्रोही","书吏":"लेखक","祭司":"पुरोहित","法官与语文学者":"न्यायाधीश व भाषाशास्त्री","社会活动家":"सामाजिक कार्यकर्ता","林伽派创始人":"लिंगायत संप्रदाय के संस्थापक","语法":"व्याकरण","文法家与瑜伽师":"वैयाकरण व योगी","操舟":"नाविक","量具":"मापक-यंत्रकार","寺户":"मंदिर-कर्मी","部落领袖":"जनजातीय नेता","伐木匠":"लकड़हारा","园丁之首":"उद्यान-प्रमुख","比哈尔地主":"बिहार का ज़मींदार","曼尼普尔史官":"मणिपुर का इतिहास-लेखक","献蜜人":"मधु-अर्पक","乌尔都作家":"उर्दू लेखक","史官与宰相":"इतिहासकार व मंत्री","佛塔砖匠":"स्तूप-ईंटकार","土邦王与作曲家":"रियासत के राजा व संगीतकार","罗睺罗之母":"राहुल की माता","竹筐匠":"बाँस-टोकरीकार","泰米尔圣人":"तमिल संत","书信吏":"पत्र-कर्मचारी","诗人与文法家":"कवि व वैयाकरण","乌尔都诗人":"उर्दू कवि","铸匠":"ढलाईकार","泰米尔社会运动者":"तमिल सामाजिक कार्यकर्ता","立法":"विधायक","大乘论师":"महायान आचार्य","工程":"अभियंता","农师":"कृषि-विशेषज्ञ","维查耶纳伽尔王":"विजयनगर का राजा","泰卢固诗人":"तेलुगु कवि","苏菲诗人":"सूफ़ी कवि","国大党左翼":"कांग्रेस वामपंथी","摩揭陀大臣":"मगध का मंत्री","承田":"भूमि-स्वीकारक","刻印":"मुद्रा-उत्कीर्णक","阿富汗王":"अफ़ग़ान राजा","王子与学者":"राजकुमार व विद्वान","水位":"जल-स्तर-मापक","耆那教第二十三祖":"तेईसवें जैन तीर्थंकर","乳工":"दूधिया","石磨匠":"चक्कीकार","法学家":"विधिशास्त्री","蜜匠":"मधुकार","本德尔坎德匠首":"बुंदेलखंड का शिल्पी-मुखिया","苏菲长老":"सूफ़ी पीर","侍者":"परिचर","女皇":"साम्राज्ञी","竹器匠":"बाँसकार","鸽":"कबूतर-पालक","拓碑":"शिलालेख-उतारक","管匠":"नलकार","蒙鼓":"मृदंग-चर्मकार","信德诗人":"सिंधी कवि","比丘尼僧团之首":"भिक्षुणी संघ की प्रमुख","林伽派长老":"लिंगायत स्थविर","祭师":"पुरोहित","神智学者":"थियोसोफ़िस्ट","马尔瓦开国":"मालवा के संस्थापक","园监":"उद्यान-निरीक्षक","旁遮普诗人":"पंजाबी कवि","天体物理学家":"खगोल-भौतिकशास्त्री","第十代祖师":"दसवें गुरु","赌坊主":"जुआघर-स्वामी","虔信师":"भक्ति-आचार्य","水罐女":"पनिहारिन","唢呐师":"शहनाई-वादक","天文学家王":"खगोलशास्त्री राजा","泰米尔诗人":"तमिल कवि","伊斯玛仪派领袖":"इस्माइली नेता","希腊王":"यूनानी राजा","骆驼夫":"ऊँटवाला","佛教论师":"बौद्ध आचार्य","学者与改革家":"विद्वान व सुधारक","旁遮普大君":"पंजाब का महाराजा","毯织工":"कालीन-बुनकर","西塔琴师":"सितार-वादक","马拉雅拉姆诗人":"मलयालम कवि","律学长老":"विनय-स्थविर","酪农":"दही-विक्रेता","佛陀上首弟子":"बुद्ध के अग्रशिष्य","科学":"वैज्ञानिक","空间科学组织者":"अंतरिक्ष-विज्ञान संयोजक","泰米尔圣者":"तमिल संत","耆那教长老":"जैन स्थविर","摩揭陀王":"मगध का राजा","第五代祖师":"पाँचवें गुरु","国大党温和派":"कांग्रेस उदारवादी","克什米尔开国":"कश्मीर के संस्थापक","木犁匠":"हलकार","苏菲":"सूफ़ी","民":"प्रजा","钱铺主":"साहूकार","贵霜君主":"कुषाण शासक","迦摩缕波王":"कामरूप राजा","帕拉王朝开国者":"पाल संस्थापक","笈多末王":"गुप्त अंतिम शासक","碑匠":"शिलालेखकार","马拉塔领袖":"मराठा नेता","巽伽王朝开国者":"शुंग संस्थापक","孔雀王朝开国者":"मौर्य संस्थापक","西遮娄其君主":"पश्चिमी चालुक्य शासक","斋浦尔王与观象家":"जयपुर विद्वान","村社执笔":"ग्राम-लेखक","巴赫曼尼开国者":"बहमनी संस्थापक","潘地亚王":"पांड्य राजा","印度-希腊王":"इंडो-यूनानी राजा","梅瓦尔王":"मेवाड़ राजा","特拉凡科王":"त्रावणकोर राजा","遮娄其王":"चालुक्य राजा","遮娄其君主":"चालुक्य शासक","古吉拉特苏丹":"गुजरात सुल्तान","锡克第五代祖师":"सिख आचार्य","驼队头":"ऊँट-काफ़िला-नेता","调查":"सर्वेक्षक","锡克统帅":"सिख प्रमुख सेनापति","昌德拉王":"चंदेल राजा","曲女城之主":"कन्नौज शासक","匠人":"शिल्पी","使":"दूत","帕拉瓦王朝君主":"पल्लव शासक","传诵":"पाठक","阿槃提王":"अवंती राजा","贵霜帝国君主":"कुषाण शासक","商队头":"काफ़िला-नेता","马尔瓦王":"मालवा राजा","孟加拉首任省督":"बंगाल प्रांतीय गवर्नर","锡克第二代祖师":"सिख आचार्य","德里苏丹国开国者":"दिल्ली संस्थापक","笈多王朝君主":"गुप्त शासक","铸币匠":"टंककार","帕拉马拉君主":"पाल शासक","波罗王":"पाल राजा","难陀王朝末王":"नंद अंतिम शासक","西塞种总督":"पश्चिमी शक गवर्नर","锡克将领":"सिख सेनापति","赈务":"राहत-कर्मी","孔雀王朝君主":"मौर्य शासक","不丹首任国王":"भूटान राजा","祭火者":"अग्नि-पुजारी","班主":"मंडली-प्रमुख","拉什特拉库塔王":"राष्ट्रकूट राजा","帕拉王朝君主":"पाल शासक","铸币官":"टंक-अधिकारी","录音":"ध्वनि-लेखक","议会":"सभा-सदस्य","西遮娄其王":"पश्चिमी चालुक्य राजा","职役":"कर्मचारी","印多尔女王":"इंदौर रानी","朱罗王":"चोल राजा","防疫":"महामारी-रोधक","维查耶那伽尔摄政":"विजयनगर संरक्षक","莫卧儿摄政":"मुग़ल संरक्षक","波罗提哈拉王":"प्रतिहार राजा","克什米尔美学家":"कश्मीर विद्वान","戈尔孔达苏丹":"गोलकुंडा सुल्तान","拉杰普特王":"राजपूत राजा","卡卡提亚女王":"काकतीय रानी","阿豪姆王":"अहोम राजा","麦粉匠":"आटा-चक्कीकार","朱罗王朝君主":"चोल शासक","拉杰普特领袖":"राजपूत नेता","孟加拉诗人":"बंगाल कवि","驿站书手":"डाक-लेखक","果酱匠":"मुरब्बा-कार","书记":"लेखक","孟加拉纳瓦布":"बंगाल नवाब","共和首领":"गण-प्रमुख","马拉塔王":"मराठा राजा","象奴":"हस्तिपाल","巴罗达大君":"बड़ौदा महाराजा","维查耶那伽尔君主":"विजयनगर शासक","锡克第三代祖师":"सिख आचार्य","尼泊尔首相":"नेपाल प्रधानमंत्री","马拉塔领主":"मराठा सामंत","德里苏丹":"दिल्ली सुल्तान","马拉塔摄政":"मराठा संरक्षक","孟加拉苏丹":"बंगाल सुल्तान","乐正":"संगीत-अध्यक्ष","锡克第六代祖师":"सिख आचार्य","御象奴":"हस्तिपाल","冈瓦纳女王":"गोंडवाना रानी","马拉塔君主":"मराठा शासक","沙陀婆诃那王":"सातवाहन राजा","赈":"राहत-कर्मी","医家":"वैद्य","朱罗-哲罗之主":"चोल शासक","鼓蒙匠":"मृदंग-चर्मकार","铜像匠":"ताम्र-मूर्तिकार","茶摊":"चाय-विक्रेता","抄书":"प्रतिलेखक","求学者":"छात्र","引水":"पोत-मार्गदर्शक","车床":"खराद","河渡夫":"नदी-नाविक","报人":"पत्रकार","馆员":"पुस्तकालयाध्यक्ष","渔网匠":"जालकार","皮靴匠":"जूता-कार","女圣者":"संती","佛陀之子":"बुद्ध-पुत्र","茶园工头":"चाय-बाग़ान-मुख्य","刻版":"पट्टिका-उत्कीर्णक","护理":"परिचर्या","觉悟者":"बुद्ध","礼官":"अनुष्ठान-अधिकारी","金饰匠":"सुनार","吹制":"फूँक-कारीगर","女摄政":"रानी-संरक्षिका","画家":"चित्रकार","织绸工":"रेशम-बुनकर","工兵":"अभियंता-सैनिक","电报线工":"तार-श्रमिक","抄书手":"प्रतिलेखक","香匠":"इत्रकार","蒸香":"इत्र-आसवन","舞":"नृत्य","山道向导":"पर्वत-मार्गदर्शक","驿站马夫":"डाक-अश्वपाल","因明师":"न्याय-आचार्य","照相":"छायाचित्रकार","牧":"चरवाहा","晒盐人":"लवण-श्रमिक","凿石":"पाषाण-कर्ता","河船夫":"नदी-नाविक","驿骑":"डाक-अश्वारोही","宗教家":"धर्माचार्य","史诗人物":"महाकाव्य-पात्र","开国者":"संस्थापक","纺纱":"कताई","香料贩":"मसाला-विक्रेता","制汽水":"सोडा-निर्माता","接生":"दाई","石柱匠":"पाषाण-स्तंभकार","排字":"अक्षरक","总理":"प्रधानमंत्री","堤工":"तटबंध-श्रमिक","秤吏":"तुलाकर्मी","造船":"पोतकार","炼糖":"शर्करा-शोधक","寓言家":"नीतिकथाकार","石佛匠":"पाषाण-बुद्धकार","山堡哨兵":"पर्वत-दुर्ग-प्रहरी","里长":"ग्राम-प्रधान","授时":"समय-दाता","驿马夫":"डाक-अश्वपाल","纸坊主":"कागज़-निर्माता","花环匠":"मालाकार","种痘":"टीका-कर्मी","珠钻孔匠":"मोती-छेदक","末代莫卧儿":"अंतिम मुग़ल","军医":"सैन्य-चिकित्सक","女教师":"अध्यापिका","圣者":"संत","编历":"पंचांग-संपादक","渔盐匠":"मत्स्य-लवणकार","陶灯匠":"दीप-कार","金绣匠":"स्वर्ण-कढ़ाईकार","炮队统领":"तोपखाना-नेता","凿冰人":"बर्फ़-कर्ता","传法者":"धर्म-प्रचारक","水泥":"सीमेंट-श्रमिक","棋师":"शतरंज-गुरु","铜镜匠":"ताम्र-दर्पणकार","铜灯匠":"ताम्र-दीपकार","辞典家":"कोशकार","灰泥匠":"चूना-कार","地主":"ज़मींदार","球会":"क्रीड़ा-संघ","王女":"राजकुमारी","吟唱人":"गाथा-गायक","剧作家":"नाटककार","抹灰":"पलस्तरकार","外交":"विदेश-सेवा","武士":"योद्धा","史官":"इतिहास-लेखक","香水匠":"इत्रकार","棉纺挡车工":"सूती-कताई-श्रमिक","林官":"वन-अधिकारी","导师":"गुरु","教主":"धर्मगुरु","珠商":"मोती-व्यापारी","殖民者":"उपनिवेशक","官铁匠":"राजकीय लोहार","椰酒匠":"नारियल-पेयकार","算师":"गणक","向导":"मार्गदर्शक","译语":"दुभाषिया","社会改革者":"समाज-सुधारक","布商":"कपड़ा-व्यापारी","码头苦力":"बंदरगाह-मज़दूर","马鞍匠":"काठी-कार","美学家":"सौंदर्यशास्त्री","马厩吏":"अश्वशाला-कर्मचारी","火器":"बंदूक़ची","教习":"अध्यापक","油灯匠":"दीपकार","榨苏摩":"सोम-निष्पीडक","工程师":"अभियंता","冶金":"धातुकर्मी","厨":"रसोइया","采珠":"मोती-गोताखोर","橡胶园工头":"रबड़-बाग़ान-मुख्य","军队":"सेना","总督":"गवर्नर","送水":"जल-वाहक","司账":"लेखाकार","桥匠":"सेतुकार","语法家":"वैयाकरण","锌":"जस्ता-कार","茶厂揉捻工":"चाय-मर्दक","庙鼓手":"मंदिर-मृदंगवादक","骨匠":"अस्थि-कार","验石":"रत्न-परीक्षक","琉璃":"काँचकार","军绳匠":"सैन्य-रज्जुकार","煮糖":"शर्करा-पाचक","粮商":"अनाज-व्यापारी","香料医":"मसाला-वैद्य","渡口吏":"घाट-कर्मचारी","旅行者":"यात्री","哲学家":"दार्शनिक","僧厨":"भिक्षु-रसोइया","讲主":"प्रवक्ता","牧驼人":"ऊँट-चरवाहा","药草医":"जड़ी-बूटी-वैद्य","织毯":"कालीन-बुनकर","经纪":"दलाल","报馆校样工":"समाचार-प्रूफ़-पाठक","旗匠":"ध्वजाकार","裁缝":"दर्ज़ी","灯夫":"दीपक-प्रज्वलक","小学教师":"प्राथमिक-अध्यापक","革命者":"क्रांतिकारक","官陶匠":"राजकीय कुम्हार","观雨":"वृष्टि-निरीक्षक","铁路道班工":"रेल-मार्ग-श्रमिक","卫生":"स्वास्थ्य-कर्मी","猎户":"शिकारी","药商":"औषधि-व्यापारी","教育家":"शिक्षाविद","匠首":"शिल्पी-मुखिया","象牙商":"हाथीदाँत-व्यापारी","承保":"बीमाकार","绘海图":"समुद्री-नक्शाकार","藏冰":"बर्फ़-भंडारक","印坊":"मुद्रणालय","陶俑匠":"मृण्मूर्तिकार","墨锭匠":"स्याही-टिकिया-कार","茅屋匠":"झोपड़ी-कार","铜匠":"ताम्रकार","象医":"हस्ति-चिकित्सक","马掌匠":"नालबंद","陶水管匠":"मिट्टी-नलकार","颁历":"पंचांग-प्रकाशक","种咖啡":"कॉफ़ी-कृषक","校对":"प्रूफ़-पाठक","内宅":"अंतःपुर-सेवक","火枪匠":"बंदूककार","大君":"महाराज","录指纹":"अंगुली-छाप-लेखक","电力":"विद्युत-कर्मी","石灯匠":"पाषाण-दीपकार","石窗匠":"पाषाण-झरोखाकार","舟子":"नाविक","河堤吏":"तटबंध-कर्मचारी","主婚":"विवाह-अधिकारी","医":"वैद्य","天文学家":"खगोलशास्त्री","管档":"अभिलेखपाल","车工":"खरादक","染坊主":"रंगरेज़","驿馆主":"विश्रामगृह-स्वामी","硝石匠":"शोरा-कार","放苗":"मत्स्य-पालक","堤防":"तटबंध","香料商":"मसाला-व्यापारी","牧羊人":"गड़रिया","织金":"ज़री-बुनाई","管理":"प्रबंधक","社会改革家":"समाज-सुधारक","拟诏":"आदेश-लेखक","制革":"चर्म-शोधक","歌者":"गायक","辎重夫":"सामान-वाहक","采集":"संग्रहक","律师":"वकील","工程官":"निर्माण-अधिकारी","盐队头":"लवण-काफ़िला-नेता","米厂记账":"चावल-मिल-लेखाकार","制皂":"साबुनकार","垒石":"पाषाण-रचक","施主":"दानपति","使者":"दूत","财政大臣":"वित्त-मंत्री","铸钟匠":"घंटाकार","铁镫匠":"रकाब-कार","庙舞师":"मंदिर-नर्तक","泥塑师":"मृत्तिका-मूर्तिकार","棉织工":"सूती-बुनकर","作家":"लेखक","铜锅匠":"ताम्र-पात्रकार","搓绳":"रस्सीकार","腰带匠":"करधनी-कार","象牙梳匠":"हाथीदाँत-कंघीकार","织布女":"बुनकर","葡萄酒匠":"द्राक्षासव-कार","纸匠":"कागज़कार","砌阶":"सीढ़ीकार","井匠":"कूपकार","木雕师":"काष्ठ-मूर्तिकार","冰商":"बर्फ़-व्यापारी","学":"विद्वान","估价人":"मूल्यांकक","族长":"कुलपति","石幢匠":"पाषाण-ध्वजकार","厂主":"कारख़ाना-स्वामी","咖啡分级工":"कॉफ़ी-श्रेणीक","译经僧":"सूत्र-अनुवादक","凿井":"कूप-निर्माता","集头":"हाट-प्रमुख","天算家":"ज्योतिषी","制图":"नक्शाकार","堡垒石匠":"दुर्ग-पाषाणकार","定闰":"अधिमास-निर्धारक","印刷排字工":"मुद्रण-अक्षरक","女诗人":"कवयित्री","法官":"न्यायाधीश","国师":"राजगुरु","骑":"अश्वारोही","盐政":"लवण-प्रशासन","榨油":"तेल-निष्पीडक","粗糖匠":"गुड़-कार","渔":"मछुआरा","火车司炉":"रेल-भट्ठीक","车舆匠":"रथकार","登记":"पंजीयक","僧团长老":"संघ-स्थविर","染匠":"रंगरेज़","矿灯工":"खान-दीपक","井泉匠":"कूपकार","腌鱼":"मत्स्य-अचारक","油坊主":"तेल-मिल-स्वामी","长者":"वयोवृद्ध","铁锁匠":"तालाकार","堡垒弓手":"दुर्ग-धनुर्धर","编辑":"संपादक","海军统帅":"नौसेना-प्रमुख","铁砧匠":"निहाई-कार","潜水采珠人":"मोती-गोताखोर","测纬":"अक्षांश-मापक","马夫":"अश्वपाल","河渡船夫":"नदी-नाविक","商团领袖":"व्यापार-संघ-नेता","配乐":"संगीत-संयोजक","贴金匠":"स्वर्ण-लेपक","里程":"दूरी-मापक","族老":"कुल-वृद्ध","农人":"किसान","铜壶匠":"ताम्र-कलशकार","弓弦匠":"प्रत्यंचा-कार","象牙雕匠":"हाथीदाँत-उत्कीर्णक","帆匠":"पालकार","矿监":"खान-निरीक्षक","关津吏":"चुंगी-कर्मचारी","鞣革":"चर्म-शोधक","闸夫":"फाटक-रक्षक","密教师":"तांत्रिक","皇帝":"सम्राट","医院看护":"रोगी-सेवक","皮囊匠":"चर्म-थैलाकार","外科医家":"शल्य-चिकित्सक","医者":"वैद्य","验材":"सामग्री-परीक्षक","村会":"ग्राम-सभा","港秤":"बंदरगाह-तुलाकर्मी","将":"सेनापति","会长":"सभापति","公主":"राजकुमारी","市场监":"बाज़ार-निरीक्षक","弦乐师":"तार-वादक","金线织工":"स्वर्ण-सूत्र-बुनकर","火葬坛":"दाह-स्थल","石穹匠":"पाषाण-गुंबदकार","测量":"मापक","采茶":"चाय-चयन","火葬":"दाह-कर्म","舞师":"नृत्य-गुरु","弓匠":"धनुषकार","贵族":"कुलीन","波斯书手":"फ़ारसी-लेखक","制鞍":"काठी-कार","车木匠":"काष्ठ-खरादक","海船夫":"समुद्री-नाविक","棕叶书手":"ताड़पत्र-लेखक","驿":"डाक","媒":"मध्यस्थ","药铺主":"औषधि-विक्रेता","数学家":"गणितज्ञ","哲人":"दार्शनिक","市秤匠":"तराज़ूकार","匠头":"शिल्पी-मुखिया","对时":"समय-मिलान","网坠匠":"जाल-भारक","镶嵌":"जड़ाऊ","骆驼医":"ऊँट-चिकित्सक","无名者":"अनाम","护林":"वन-रक्षक","制表":"पंचांग-निर्माता","养鱼":"मत्स्य-पालक","石阶匠":"पाषाण-सीढ़ीकार","制靴":"जूता-कार","算历":"पंचांग-गणक","驿卒":"डाकिया","皮毛匠":"चर्मकार","黄麻厂工":"जूट-मिल-श्रमिक","画院画师":"चित्रशाला-चित्रकार","庙墙刻工":"मंदिर-भित्ति-उत्कीर्णक","巡道":"मार्ग-निरीक्षक","佛陀弟子":"बुद्ध-शिष्य","社书":"समाज-लेखक","矿夫":"खान-श्रमिक","金箔匠":"स्वर्ण-पत्रकार","化学家":"रसायनशास्त्री","盟使":"संधि-दूत","旅人":"यात्री","医方士":"वैद्य","皇后":"महारानी","写经":"सूत्र-लेखक","洗衣":"धोबी","水准":"तल-मापक","仪器":"यंत्रकार","盐田":"लवण-क्षेत्र","帐幕匠":"तंबूकार","染色匠":"रंगरेज़","制陶":"कुम्हारी","绘壁师":"भित्ति-चित्रकार","御苑园丁":"राज-उद्यानपाल","工匠群":"शिल्पी-समूह","吠檀多师":"वेदांताचार्य","陶罐匠":"मटका-कार","正理师":"न्याय-आचार्य","注疏家":"भाष्यकार","炼油":"तेल-शोधक","秤砣匠":"बाटकार","巡田吏":"क्षेत्र-निरीक्षक","农":"किसान","运盐":"लवण-वाहक","织毯匠":"कालीन-बुनकर","造机":"यंत्रकार","摄政":"संरक्षक","兽医":"पशु-चिकित्सक","开国之君":"संस्थापक-नरेश","马商":"घोड़ा-व्यापारी","香露匠":"इत्र-निष्कर्षक","铁柱匠":"लौह-स्तंभकार","玉杯匠":"जेड-पात्रकार","教师":"अध्यापक","颂歌者":"स्तुति-गायक","锡克古鲁":"सिख-गुरु","实业家":"उद्यमी","商贾":"व्यापारी","颜料":"रंग-निर्माता","螺钿匠":"शंख-जड़ाऊ","译语人":"दुभाषिया","头巾织工":"पगड़ी-बुनकर","石栏匠":"पाषाण-वातायनकार","长老":"स्थविर","石雕匠":"पाषाण-मूर्तिकार","石印":"पाषाण-मुद्रण","木作":"बढ़ई","港监":"बंदरगाह-निरीक्षक","造庙车":"मंदिर-रथकार","财政家":"वित्त-विद","副总理":"उप-प्रधानमंत्री","铁甲匠":"कवचकार","弥曼差师":"मीमांसक","铜钟匠":"ताम्र-घंटाकार","领袖":"नेता","疏浚":"निकर्षण-श्रमिक","坩埚":"मूसलकार","花园渠工":"उद्यान-नहर-श्रमिक","铁灯匠":"लौह-दीपकार","车轮匠":"चक्रकार","女工":"श्रमिका","珠线匠":"मोती-सूत्रकार","铸剑匠":"तलवारकार","毯商":"कालीन-व्यापारी","僧团":"संघ","掘墓":"क़ब्र-खोदक","兵":"सैनिक","御厨":"राज-रसोइया","兑钱":"साहूकार","盐吏":"लवण-कर्मचारी","建陵":"मक़बरा-निर्माता","守墓":"क़ब्र-रक्षक","织户":"बुनकर","宗教改革家":"धर्म-सुधारक","船板匠":"पोत-पट्टिका-कार","塾师":"पाठशाला-गुरु","数术师":"गणक","佩沙瓦":"पेशवा","舞伎":"नर्तकी","河渠工":"नहर-श्रमिक","场主":"मैदान-स्वामी","改革家":"सुधारक","弩匠":"क्रॉसबो-कार","佩什瓦":"पेशवा","针师":"सुईकार","砖窑主":"ईंट-भट्टी-स्वामी","箭镞匠":"बाणाग्र-कार","墨书手":"स्याही-लेखक","天算师":"ज्योतिषी","井绳匠":"कूप-रज्जुकार","物理学家":"भौतिकशास्त्री","尝食":"आस्वादक","散文家":"निबंधकार","游行者":"परिव्राजक","苦行者":"तपस्वी","工会":"श्रमिक-संघ","织纱女":"कातनेवाली","桥工":"सेतु-श्रमिक","香粉匠":"इत्र-चूर्णकार","织":"बुनाई","药丸匠":"वटीकार","征服者":"विजेता","学者政治家":"विद्वान राजनीतिज्ञ","沙门":"श्रमण","渡夫":"नाविक","军械":"शस्त्रागार","水管匠":"जल-नलकार","珠宝匠":"रत्नकार","捕鱼":"मछुआरा","配釉":"शिलारस-मिश्रक","译经":"सूत्र-अनुवादक","碑刻工":"शिलालेखकार","葡萄农":"अंगूर-किसान","水磨":"जल-चक्की","风箱":"धौंकनीकार","监酒":"मद्य-निरीक्षक","史家":"इतिहासकार","宰相":"मंत्री","贝饰匠":"शंख-आभूषणकार","记灾":"आपदा-लेखक","取珠":"मोती-संग्रह","算学家":"गणितज्ञ"};          // 工种注记（role-notes.json）
   let PBIO = {};                // 人物行迹（按人名索引）
   const BIO_N = 256, BIO_REQ = {}, BIO_TRIED = new Set();
   const BIO_K = ["y", "hz", "tz", "site", "lon", "lat", "hz_en", "tz_en", "tz_hi"];
@@ -89,7 +41,7 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
   function ensureBio(zh) {
     if (PBIO[zh]) return Promise.resolve(true);
     const k = bioIdx(zh);
-    if (!BIO_REQ[k]) BIO_REQ[k] = DF("data/bio-" + k + ".json?b=" + BUILD).then(r => r.json()).then(o => {
+    if (!BIO_REQ[k]) BIO_REQ[k] = fetch("data/bio-" + k + ".json?b=" + BUILD).then(r => r.json()).then(o => {
       if (o) for (const n in o) PBIO[n] = bioRows(o[n]);
       return true;
     }).catch(() => false);
@@ -448,16 +400,7 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     const P_L = 64.8, P_R = 96.4;
     let H = ch * (1 + padY * 2);
     let W = H * aspect;
-    // 横屏矮视口（手机横过来）：按 6.5°–36°N 这条纬度带铺满高度，
-    // 左右该裁的阿拉伯海/孟加拉湾就裁掉，先保证主体够大
-    const landShort = r.height <= 520 && aspect > 1.6;
-    let ccyU = ccy;
-    if (landShort) {
-      const yT = proj.y(36.0), yB = proj.y(6.5);
-      H = Math.abs(yB - yT) * 1.06;
-      W = H * aspect;
-      ccyU = (yT + yB) / 2;
-    } else if (portrait0) {
+    if (portrait0) {
       // 竖屏按「整幅宽度」取景：西起信德、东到阿萨姆与孟加拉都在屏内，纵向不足处可上下拖
       // 只放大 8%：屏内直接容纳东侧孟加拉湾、恒河三角洲与阿萨姆，不靠拖动找陆地
       W = (proj.x(P_R) - proj.x(P_L)) * 1.02 / 1.06;
@@ -471,7 +414,7 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     let x0 = ccx - W * (0.5 - bias);
     // 竖屏取景中心落在 80.4°E：印度本体居中，东侧孟加拉湾不再占掉半屏
     if (portrait) x0 = proj.x(80.6) - W / 2;   // 取景中心 80.6°E：西到信德、俾路支海岸，东到阿萨姆与孟加拉湾，两端都不裁
-    let y0 = Math.max(-proj.H * .1, ccyU - H / 2);
+    let y0 = Math.max(-proj.H * .1, ccy - H / 2);
     // 竖屏：顶部要让出搜索框与断代卡（约 96 px），图稍向下压
     if (portrait) y0 = Math.max(-proj.H * .1, ccy - H * 0.5 - (H * 0.06));
     svg.setAttribute("viewBox", `${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
@@ -838,7 +781,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   function ensureEvExtra(sid) {
     if (!sid || EVX_ASKED.has(sid)) return Promise.resolve();
     EVX_ASKED.add(sid);
-    return DF("data/evx-" + sid + ".json?b=" + BUILD).then(r => r.ok ? r.json() : null)
+    return fetch("data/evx-" + sid + ".json?b=" + BUILD).then(r => r.ok ? r.json() : null)
       .then(arr => { if (arr && arr.length) applyEvExtra({ [sid]: arr }); }).catch(() => {});
   }
 
@@ -860,30 +803,15 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
 
   }
 
-  // 等「手上没动作」再补数据。拖动/惯性滑行期间补，会当场触发整幅重绘 —— 用户那边就是「一碰就卡」。
-  function waitQuiet(maxMs) {
-    const svg = $("#atlas");
-    const t0 = Date.now();
-    return new Promise(res => {
-      const tick = () => {
-        const moving = !!svg && (svg.classList.contains("is-camera-moving") || svg.classList.contains("is-cam-anim"));
-        if (!moving || Date.now() - t0 > (maxMs || 6000)) return res();
-        setTimeout(tick, 150);
-      };
-      setTimeout(tick, 180);
-    });
-  }
-
   // 首屏真正要用的：区域晕渲、政体配色、城址坐标、人物索引、事件。合计约 1.3MB
   async function hydrateExtras() {
-    const g = (n, d) => DF("data/" + n + ".json?b=" + BUILD).then(r => r.json()).catch(() => d);
+    const g = (n, d) => fetch("data/" + n + ".json?b=" + BUILD).then(r => r.json()).catch(() => d);
     const [rg, fig, pc, sc] = await Promise.all([
       g("regions", null), g("figures", null),
       g("polity-colors", {}), g("site-coords", {})
     ]);
     if (rg) { REGIONS = rg; try { buildRegions(rg); } catch (e) {} }
     FIGURES = fig || {}; POLCOL = pc || {}; SITECOORD = sc || {};
-    await waitQuiet(8000);
     try { gotoFrame(curFrame, { silent: true }); } catch (e) {}
     // 面板专用的 1.4MB + 引文/寰宇 640KB 都不跟首屏：等用户真去开面板，或者空闲后补
     schedulePanelData();
@@ -894,7 +822,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   let PANEL_DATA = null, PANEL_READY = false;
   function panelData(g) {
     if (PANEL_DATA) return PANEL_DATA;
-    const gg = g || (n => DF("data/" + n + ".json?b=" + BUILD).then(r => r.json()).catch(() => null));
+    const gg = g || (n => fetch("data/" + n + ".json?b=" + BUILD).then(r => r.json()).catch(() => null));
     PANEL_DATA = Promise.all([
       gg("genealogy"), gg("gazetteer"), gg("polity-notes"), gg("poems"), gg("region-tracks"), gg("china-era"),
       gg("ports"), gg("battles"), gg("temples"), gg("forts"), gg("region-poems"), gg("routes"), gg("revolts"),
@@ -919,26 +847,6 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     }).catch(() => { PANEL_READY = true; return true; });
     return PANEL_DATA;
   }
-  // 天城文译名表（85 KB）：首帧画完 0.8s 就去取，取回来灌进已有对象；如果人物志已经画过，
-  // 清掉列表缓存重画一次，免得先看到一排没有职业的人名。
-  let HILORE = null;
-  function loadHiLore() {
-    if (HILORE) return HILORE;
-    HILORE = DF("data/hi-lore.json?b=" + BUILD).then(r => r.json()).then(v => {
-      window.__HL_FILL(v);
-      try {
-        if (typeof FIG_CACHE !== "undefined" && FIG_CACHE) FIG_CACHE.key = "";
-        if (CUR_ST && $("#p-figures") && $("#workspace-body").classList.contains("pane-open")) renderFigures(CUR_ST);
-      } catch (e) {}
-      return true;
-    }).catch(() => { HILORE = null; return false; });
-    return HILORE;
-  }
-  function scheduleHiLore() {
-    const go = () => { if (!HILORE) loadHiLore(); };
-    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 800);
-  }
-
   function schedulePanelData() {
     if (PANEL_DATA) return;
     const go = () => { if (!PANEL_DATA) panelData().catch(() => {}); };
@@ -948,37 +856,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   function syncLegendExtras() { try { Promise.resolve(getSnap(curFrame)).then(sn => { if (sn && sn.polities) renderLegend(sn); }).catch(() => {}); } catch (e) {} }
 
   const PERF = n => { try { performance.mark("b:" + n); } catch (e) {} };
-  // 启动失败时别让用户对着转圈的骨架屏干等：说明一句，给个重试
-  function failBoot(err) {
-    try { console.error("[bharat] boot failed", err); } catch (e) {}
-    const bs = document.getElementById("boot-screen");
-    const hint = document.getElementById("bs-hint");
-    if (hint) {
-      hint.innerHTML = '<span style="display:block;margin-bottom:10px" id="bs-fail-msg"></span>' +
-        '<button type="button" id="bs-retry" style="border:1px solid rgba(181,69,47,.5);background:#fbf5e6;' +
-        'color:#8d3524;border-radius:999px;padding:6px 18px;font:inherit;cursor:pointer"></button>';
-      const m = document.getElementById("bs-fail-msg");
-      m.textContent = L3("地图数据没取到，可能是网络中断", "The map data did not arrive — the connection may have dropped",
-        "नक्शे का डेटा नहीं आया, कनेक्शन टूट गया हो सकता है");
-      const b = document.getElementById("bs-retry");
-      b.textContent = L3("重新加载", "Reload", "फिर लोड करें");
-      b.addEventListener("click", () => location.reload());
-    }
-    if (bs) bs.classList.remove("is-done");
-  }
   async function boot() {
     PERF("start");
-    // 25s 还没出图：把骨架屏那句话换成"线路慢"，让人知道还在跑而不是死了
-    setTimeout(() => {
-      try {
-        if (window.__BHARAT_READY) return;
-        const hint = document.getElementById("bs-hint");
-        if (hint) hint.innerHTML = '<span></span>';
-        const sp = hint && hint.querySelector("span");
-        if (sp) sp.textContent = L3("线路较慢，正在继续加载…", "Slow connection — still loading…",
-          "कनेक्शन धीमा है, लोड हो रहा है…");
-      } catch (e) {}
-    }, 25000);
     initProjection();
     buildTimelineStatic();
     applyLang();
@@ -993,26 +872,26 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     })();
     const [stages, land, regions, rivers, figures, gene, paleo, sites, landFar,
       persons, gaz, polnotes, quotes, evExtra, pBio, world, passes, poems, rtrack, chin, ports, btl, tmpl, frts, rpoem, rts, rvt, pTrack, essay, phys, rnotes, jvia] = await Promise.all([
-      DF("data/stages.json?b=" + BUILD).then(r => r.json()),
-      DF("data/land.json?b=" + BUILD).then(r => r.json()),
+      fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
+      fetch("data/land.json?b=" + BUILD).then(r => r.json()),
       Promise.resolve(null),
       Promise.resolve(null),   // rivers：只给首帧后的装饰层，移出关键路径
       Promise.resolve(null),
       Promise.resolve(null),
       Promise.resolve(null),   // paleo：同上
-      DF("data/sites.json?b=" + BUILD).then(r => r.json()).catch(() => null),
+      fetch("data/sites.json?b=" + BUILD).then(r => r.json()).catch(() => null),
       Promise.resolve(null),   // land-far：周边陆地遮罩，首帧后再补
       // 人物/小传走 people-*.json 分片（见 build 的 LOADER）；此处只在没有分片时才回退整库
       (typeof window.__peopleStage === "function")
         ? Promise.resolve(null)
-        : DF("data/persons.json?b=" + BUILD).then(r => r.json()).catch(() => []),
+        : fetch("data/persons.json?b=" + BUILD).then(r => r.json()).catch(() => []),
       Promise.resolve(null),
       Promise.resolve(null),
       Promise.resolve(null),
       Promise.resolve(null),
       (typeof window.__peopleStage === "function")
         ? Promise.resolve(null)
-        : DF("data/person-bio.json?b=" + BUILD).then(r => r.json()).catch(() => ({})),
+        : fetch("data/person-bio.json?b=" + BUILD).then(r => r.json()).catch(() => ({})),
       Promise.resolve(null),
       Promise.resolve(null),
       Promise.resolve(null),
@@ -1087,17 +966,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (narrowImg) document.body.classList.add("rid-flat");
     try {
       const c = navigator.connection || {};
-      // deviceMemory / hardwareConcurrency 在安卓上几乎永远报 8（Chrome 封顶 8），
-      // 原来 <=4 的判据等于对国产八核机全部失效，红米、真我这批机器从来没进过轻量档。
-      // 现在把「安卓手机 / 小屏高密度」直接算进轻量档：这类机子的 SVG 栅格化本来就比桌面弱。
-      const ua = navigator.userAgent || "";
-      // 核数与内存只在触屏设备上作判据：桌面被误判会把海纹/岸线整层卸掉，观感损失太大
-      const touch = (window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches) || "ontouchstart" in window;
-      const andPhone = /Android/i.test(ua) && !/Tablet|iPad/i.test(ua) && Math.min(window.innerWidth, window.innerHeight) <= 900;
-      const denseSmall = touch && window.innerWidth <= 430 && (window.devicePixelRatio || 1) >= 2.5;
-      const weakCores = touch && (navigator.hardwareConcurrency || 8) <= 6;
-      const lowMem = touch && (navigator.deviceMemory || 8) <= 4;
-      const lowEnd = !!(c.saveData || andPhone || denseSmall || weakCores || lowMem);
+      const lowEnd = c.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+                     (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
       if (lowEnd) { document.body.classList.add("rid-flat", "is-lowend"); }
     } catch (e) {}
     ri.setAttribute("href", (narrowImg ? "assets/relief-m.jpg" : "assets/relief.jpg") + "?b=" + BUILD); // 立刻开下，别等渐显
@@ -1108,20 +978,19 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     ri.setAttribute("width", (rx2 - rx1).toFixed(1)); ri.setAttribute("height", (ry2 - ry1).toFixed(1));
     const idle = fn => { const r = window.requestIdleCallback || (f => setTimeout(f, 120)); r(fn, { timeout: 2500 }); };
     // 装饰层（海纹、岸线排线、地文注记、古岸、大区界、河网）推迟到首帧之后，先把地图给出去
-    // 轻量档：海纹与岸线排线（上千条 path）直接不建，省下的是每帧合成和一次 DOM 组装
-    if (!document.body.classList.contains("is-lowend")) idle(() => { buildSeaOrnament(); buildCoastHatch(); });
+    idle(() => { buildSeaOrnament(); buildCoastHatch(); });
     if (regions) idle(() => buildRegions(regions));
 
     buildTimeline();
     PERF("layers");
     // 首帧之外的数据（河网/古岸/周边陆地/地文注记）在首帧渲染完再拉，关键路径只留 stages/land/sites
     const lazyGeo = () => {
-      DF("data/rivers.json?b=" + BUILD).then(r => r.json()).then(v => { if (v && v.features) { buildRivers(v); } }).catch(() => {});
-      DF("data/paleo.json?b=" + BUILD).then(r => r.json()).then(v => { PALEO = v; buildPaleo(); }).catch(() => {});
-      DF("data/land-far.json?b=" + BUILD).then(r => r.json()).then(v => {
+      fetch("data/rivers.json?b=" + BUILD).then(r => r.json()).then(v => { if (v && v.features) { buildRivers(v); } }).catch(() => {});
+      fetch("data/paleo.json?b=" + BUILD).then(r => r.json()).then(v => { PALEO = v; buildPaleo(); }).catch(() => {});
+      fetch("data/land-far.json?b=" + BUILD).then(r => r.json()).then(v => {
         const lv = $("#land-veil"); if (lv && v && v.geometry) lv.setAttribute("d", pathOf(v.geometry));
       }).catch(() => {});
-      DF("data/physgeo.json?b=" + BUILD).then(r => r.json()).then(v => { if (v) { PHYSGEO = v; buildPhysLabels(); } }).catch(() => {});
+      fetch("data/physgeo.json?b=" + BUILD).then(r => r.json()).then(v => { if (v) { PHYSGEO = v; buildPhysLabels(); } }).catch(() => {});
     };
     requestAnimationFrame(() => setTimeout(lazyGeo, window.innerWidth < 900 ? 320 : 140));
     bindUI();
@@ -1157,32 +1026,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         if (window.requestIdleCallback) requestIdleCallback(add, { timeout: 1500 }); else setTimeout(add, 300);
       } catch (e) {}
     })();
-    // 补数据要拉二十来个 JSON（区域晕渲 333KB、人物索引…）并触发一次整幅重绘。
-    // 桌面上 500ms 后就开始没问题；手机上这段既抢带宽又抢主线程，改成「等用户先动一下」或 3s 空闲再补：
-    // 首帧要用的东西（断代、陆地、城址、事件）都已在 boot 里，晚补不影响第一眼看到的地图。
-    const deferHydrate = window.innerWidth < 900 || document.body.classList.contains("is-lowend");
-    if (!deferHydrate) setTimeout(hydrateExtras, 500);
-    else {
-      let firedH = false;
-      const evs = ["pointerdown", "wheel", "keydown"];
-      const fireH = () => {
-        if (firedH) return; firedH = true;
-        hydrateExtras();
-      };
-      // 用户一动就去补，等于在他正拖着地图的时候插一次整幅重绘。改成等停手后再说。
-      const queueH = () => {
-        if (firedH) return;
-        evs.forEach(e => window.removeEventListener(e, onGest));
-        waitQuiet(8000).then(fireH);
-      };
-      const onGest = () => queueH();
-      evs.forEach(e => window.addEventListener(e, onGest, { passive: true }));
-      setTimeout(() => {
-        if (firedH) return;
-        if (window.requestIdleCallback) requestIdleCallback(queueH, { timeout: 3000 });
-        else queueH();
-      }, 3000);
-    }
+    // 补数据要拉二十来个 JSON 并重绘一次：放到首帧之后，但不拖太久，否则用户点开事件气泡会看到空列表
+    setTimeout(hydrateExtras, 500);
     // 首屏彻底落定后（12s 空档）把 28 帧依次抓进缓存：之后拖时间轴、按播放、来回翻断代都是本地命中，
     // 手机上「拖一下就卡」的根子有一半是每帧 210KB 的等待。省流开关打开时不预取。
     setTimeout(() => {
@@ -1222,8 +1067,6 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         } catch (e) {}
       }, 6000);
       PERF("ready");
-      window.__BHARAT_READY = true;
-      try { scheduleHiLore(); } catch (e) {}
       const bs = $("#boot-screen");
       if (bs) { bs.classList.add("is-done"); setTimeout(() => bs.remove(), 700); }
     });
@@ -1473,7 +1316,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     "Salween":"सल्वीन","Ayeyarwady":"इरावदी",
   };
   function renderRiverLabels() {
-    const g = $("#gl-rivers"), svg = $("#atlas");
+    const g = $("#gl-rivers");
     const geo = RIVERS_GEO;
     if (!g || !geo) return;
     g.querySelectorAll(".river-lbl").forEach(n => n.remove());
@@ -1515,24 +1358,15 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       if (!cands.length) return;
       let label = LANG === "hi" ? (RIVER_HI[nm] || nm.replace(/\s+/g, " ").trim()) : LANG === "en" ? nm.replace(/\s+/g, " ").trim() : RIVER_ZH[nm];
       if (LANG !== "zh" && label.length > 16) label = label.split(" ")[0];
-      // 手机首帧相机 k≈2，标签被 k^-0.58 压到屏幕 5–6 px，天城文河名等于看不见；窄屏把底字号提上来
       const fs = isMajor ? 9.2 : 8.8;
-      // v285 起窄屏会把河名整体放大到屏幕上 ~8.5px（最多 2.4 倍），碰撞盒必须按放大后的真实尺寸算，
-      // 否则「算着没压住、渲染出来却压在国名上」，就是 390px 里 यमुना 糊在 गहड़वाल 上的原因
-      const vbW = (svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 1;
-      const pxu0 = ((svg.clientWidth || window.innerWidth) / vbW) || 1;
-      const fLbl = Math.max(1, Math.min(2.6, RIV_PX / Math.max(0.1, fs * pxu0)));
-      const lw = label.length * fs * (LANG === "en" ? 0.56 : LANG === "hi" ? 0.64 : 1.0) * fLbl;
-      const lh = 11 * fLbl;
+      const lw = label.length * fs * (LANG === "en" ? 0.56 : LANG === "hi" ? 0.64 : 1.0);
       const pad = isMajor ? 0 : 2;
       let box = null, x = 0, y = 0;
-      // 桌面两轮：先找完全不压国名的位置，找不到才退回轻微重叠（有白描边压得住）；
-      // 手机上只认完全不压的那种位置：390px 里河名放大后压到国名上，两行字互相啃，读不出来
-      const NARROW = window.innerWidth < 760;
-      for (const strict of (NARROW ? [true] : [true, false])) {
+      // 两轮：先找完全不压国名的位置；找不到就退回允许与国名轻微重叠的位置（河名在下层，国名有描边压得住）
+      for (const strict of [true, false]) {
         for (const pt of cands) {
           const cx = proj.x(pt[0]), cy = proj.y(pt[1]) - (isMajor ? 5 : 0);
-          const bx = { x: cx - lw / 2, y: cy - lh / 2, w: lw, h: lh };
+          const bx = { x: cx - lw / 2, y: cy - 5.5, w: lw, h: 11 };
           if (strict) {
             const hit = (labelBoxes || []).some(b => !(bx.x - pad > b.x + b.w || bx.x + bx.w + pad < b.x || bx.y - pad > b.y + b.h || bx.y + bx.h + pad < b.y));
             if (hit) continue;
@@ -1550,8 +1384,6 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       parts.push(`<text class="river-lbl" data-lx="${x.toFixed(1)}" data-ly="${y.toFixed(1)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" font-size="${fs}" font-style="italic" fill="#3d6274" fill-opacity=".95" stroke="rgba(250,246,236,.95)" stroke-width="2.8" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">${label}</text>`);
     });
     g.insertAdjacentHTML("beforeend", parts.join(""));
-    // 河名同样是新建的：不在这里立刻吃一次字号补偿，就会停在未缩放的原始字号上
-    if (parts.length && typeof applyLabelScale === "function") applyLabelScale(true);
   }
 
   function buildRivers(geo) {
@@ -1602,7 +1434,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   async function getSnap(fid) {
     if (snapCache.has(fid)) return snapCache.get(fid);
     if (SNAP_REQ.has(fid)) return SNAP_REQ.get(fid);
-    const pr = DF(`data/snap/${fid}.json?b=${BUILD}`).then(r => r.json()).then(s => {
+    const pr = fetch(`data/snap/${fid}.json?b=${BUILD}`).then(r => r.json()).then(s => {
       snapCache.set(fid, s); SNAP_REQ.delete(fid); return s;
     }).catch(e => { SNAP_REQ.delete(fid); throw e; });
     SNAP_REQ.set(fid, pr);
@@ -1618,7 +1450,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       const want = [ids[i + 1], ids[i + 2], ids[i - 1]].filter(Boolean).filter(x => !snapCache.has(x));
       const run = () => { const f = want.shift(); if (!f) return; getSnap(f).then(run).catch(run); };
       if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 4000 }); else run();
-    }, (window.innerWidth < 900 || document.body.classList.contains("is-lowend")) ? 2600 : 700);
+    }, 700);
   }
 
   async function gotoFrame(fid, opt) {
@@ -1717,20 +1549,14 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       } else renderDelta([], []);
     }
     if (!opt.silent) {
-      // 换帧时地图各层很轻地浮上来，和右栏一起呼吸，避免硬切。
-      // 老的写法是「去类 → 读一次 getBoundingClientRect 逼回流 → 加类」，手机上一次换帧要为
-      // 四层 SVG 各做一次整幅重排；换成 Web Animations 只做合成层透明度，不碰布局。
-      // 手机上连这个都省：断代切换本来就该立刻到位，淡入反而像慢半拍。
-      if (window.innerWidth > 900) {
-        ["#gl-polities", "#gl-labels", "#gl-region-labels", "#gl-sites"].forEach(sel => {
-          const el = $(sel);
-          if (!el) return;
-          try {
-            if (el.__anim) el.__anim.cancel();
-            el.__anim = el.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
-          } catch (e) { el.classList.add("frame-in"); }
-        });
-      }
+      // 换帧时地图各层很轻地浮上来，和右栏一起呼吸，避免硬切
+      ["#gl-polities", "#gl-labels", "#gl-region-labels", "#gl-sites"].forEach(sel => {
+        const el = $(sel);
+        if (!el) return;
+        el.classList.remove("frame-in");
+        void el.getBoundingClientRect();
+        el.classList.add("frame-in");
+      });
       const q = new URLSearchParams(location.search);
       q.set("f", fid); q.delete("year");
       const qs = q.toString();
@@ -1793,28 +1619,6 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const s = sts[i], r = p * n - i;
     return Math.round(s.from + r * (s.to - s.from));
   }
-  /* 时间轴刻度防重叠：末尾「1947」从右贴边放，窄屏会跟倒数第二个断代年份叠在一起。
-     只用 left% 与「字数×字号」估算宽度，不去读 rect —— 刻度会被重画，量出来的盒子可能是 0 宽。 */
-  function declashTicksNow() {
-    const ticks = document.getElementById("tl-ticks");
-    if (!ticks) return;
-    const W = ticks.clientWidth || window.innerWidth || 320;
-    const ems = Array.from(ticks.querySelectorAll("em"));
-    if (!ems.length) return;
-    const end = ems.find(e => e.classList.contains("is-major")) || null;
-    const fsOf = e => parseFloat(getComputedStyle(e).fontSize) || 10;
-    const wOf = e => (e.textContent || "").length * fsOf(e) * 0.62;
-    const endLeft = end ? W - wOf(end) : W;
-    ems.forEach(e => {
-      if (e === end || e.dataset.hard === "1") return;
-      const pct = parseFloat(e.style.left);
-      if (!isFinite(pct)) return;
-      const cx = pct / 100 * W;
-      const right = cx + wOf(e) / 2;
-      e.style.display = right > endLeft - 6 ? "none" : "";
-    });
-  }
-
   function positionPlayhead(y) {
     const p = posOfYear(y);
     const pct = Math.max(0, Math.min(100, tlPct(p) * 100));
@@ -2092,26 +1896,6 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   // 面与标签节点跨帧复用：切帧不再整层重建，拖动时间轴才不会一卡一跳
   const POL_NODES = new Map();
   const POL_D = new Map();      // "帧|id" → path d，回到看过的帧直接复用
-  let VOIDS = null;
-  function drawVoidOverlay(fid, g) {
-    const paint = () => {
-      const geom = VOIDS && VOIDS[fid];
-      if (!geom || !g || curFrame !== fid) return;
-      g.querySelectorAll("path.dbg-void").forEach(n => n.remove());
-      const v = document.createElementNS(NS, "path");
-      v.setAttribute("class", "dbg-void");
-      v.setAttribute("d", pathOf(geom));
-      v.setAttribute("fill", "#ff2ea6");
-      v.setAttribute("fill-opacity", "0.8");
-      v.setAttribute("pointer-events", "none");
-      g.appendChild(v);
-    };
-    if (VOIDS) return paint();
-    fetch("data/void.json?b=" + (window.__BUILD || "0"))
-      .then(r => r.json()).then(j => { VOIDS = j || {}; paint(); })
-      .catch(() => { VOIDS = {}; });
-  }
-
   function renderPolities(snap, frame) {
     const g = $("#gl-polities"), lg = $("#gl-labels"), gm = $("#gl-markers");
     lg.innerHTML = ""; gm.innerHTML = "";
@@ -2119,8 +1903,14 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const keepIds = new Set((snap.polities || []).map(p => p.id));
     POL_NODES.forEach((node, id) => { if (!keepIds.has(id)) { node.remove(); POL_NODES.delete(id); } });
     labelBoxes = [];
-    // 「无主地带」只在调试视图里画，而且几何已经从快照里剥出去了，改成按需单独取一次
-    if (location.search.includes("dbg")) drawVoidOverlay(fid, g);
+    if (snap.void && location.search.includes("dbg")) {
+      const v = document.createElementNS(NS, "path");
+      v.setAttribute("d", pathOf(snap.void));
+      v.setAttribute("fill", location.search.includes("dbg") ? "#ff2ea6" : "#ded0b0");
+      v.setAttribute("fill-opacity", location.search.includes("dbg") ? "0.8" : "0.62");
+      v.setAttribute("pointer-events", "none");
+      g.appendChild(v);
+    }
     const totalArea = snap.polities.reduce((n, p) => n + p.area, 0) || 1;
 
     // 1) 面
@@ -2172,36 +1962,53 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
 
   // 缩放时让字号/圆点保持在屏幕上的稳定大小（0.66 次幂，既收敛又不至于太小）
   let lastLabelK = -1;
-  /* 窄屏小字补偿：svg 缩到 393px 宽时 1 个单位只剩 0.38px，
-     地貌名（23 单位）落到 9px、河名落到 4px，手机上等于看不见。
-     这里按「目标屏幕上多少 px」反推每组的额外缩放，只在窗口宽度变化时重算一次。 */
-  let lfCache = { w: 0, phys: 1, riv: 1 };
-  const RIV_PX = (window.innerWidth < 900 ? 10.5 : 8.5);
-  function labelFactors() {
-    if (lfCache.w === window.innerWidth) return lfCache;
-    const svg = $("#atlas");
-    const vb = (svg.getAttribute("viewBox") || "").split(/\s+/).map(Number);
-    const sw = (svg.getBoundingClientRect && svg.getBoundingClientRect().width) || window.innerWidth;
-    const pxu = vb[2] ? sw / vb[2] : 1;
-    const med = sel => {
-      const a = Array.from(document.querySelectorAll(sel)).slice(0, 6)
-        .map(t => parseFloat(t.getAttribute("font-size")) || 0).filter(v => v > 0).sort((x, y) => x - y);
-      return a.length ? a[Math.floor(a.length / 2)] : 0;
-    };
-    const f = (sel, target, cap) => {
-      const fs = med(sel);
-      if (!fs) return 0;   // 该组还没建出来，别把 1 缓存成结论
-      return Math.max(1, Math.min(cap, target / Math.max(0.1, fs * pxu)));
-    };
-    const fp = f("#gl-phys text", 11.5, 2.4), fr = f("#gl-rivers .river-lbl", RIV_PX, 2.6);
-    lfCache = {
-      w: (fp && fr) ? window.innerWidth : 0,   // 任一组缺失就不锁定，下次再算
-      phys: fp || 1,
-      riv: fr || 1
-    };
-    return lfCache;
+  // 手机上缩到全图时，k 只有 0.38：字号乘上去河名只剩 3.5 px、地貌名 5 px，
+  // 「看不清」就是这么来的。这里给屏幕上的「实际字号」兜个底——不够大就让该标签
+  // 单独多放大一点，宁可少画几个字，也不要一堆灰点。桌面不受影响。
+  const LBL_FLOOR = { labels: 10.6, phys: 9.2, river: 8.2, site: 9.2, marker: 10.2 };
+  function rootScaleA() {
+    try { const m = $("#atlas").getScreenCTM(); return Math.hypot(m.a, m.b) || 1; } catch (e) { return 1; }
   }
-
+  let ROOT_A = 1;
+  function lblScale(t, kind, s) {
+    // 桌面也吃同一条下限：1440 宽下河名原来只有 7 px 高，一样看不清。
+    // 地点名在手机上本来就够大（13–17 px），再兜底会压过国名；桌面 7–8 px 才需要提上来
+    if (kind === "site" && window.innerWidth < 760) return s;
+    const floor = LBL_FLOOR[kind];
+    if (!floor) return s;
+    let fs = t.__fs;
+    if (!fs) { try { fs = parseFloat(getComputedStyle(t).fontSize) || 12; } catch (e) { fs = 12; } t.__fs = fs; }
+    // 真正决定屏幕上多大的是「字号 × 标签缩放 × 视口缩放」（1400 的 viewBox 压到 393 px，
+    // 视口系数只有 0.28）。所以下限要按这个乘积算，不能只比标签缩放。
+    return Math.max(s, floor / Math.max(0.05, fs * ROOT_A));
+  }
+  // 手机上一屏只有 393 px：字号兜底之后，河名会压到地名、地名会压到地名。
+  // 这里按「国名 > 地点 > 地貌 > 河名」的优先级，把互相压住的低优先级标签直接隐掉，
+  // 一帧只跑一次、只量二十来个框，代价很小；缩回去或换帧时先全部复原。
+  function declashLabelsNow() {
+    const groups = [
+      document.querySelectorAll("#gl-labels text"),
+      document.querySelectorAll("#gl-sites g.site-tag"),
+      document.querySelectorAll("#gl-phys text"),
+      document.querySelectorAll("#gl-rivers .river-lbl")
+    ];
+    groups.forEach(g => g.forEach(el => { if (el.__cl) { el.__cl = 0; el.style.visibility = ""; } }));
+    const kept = [];
+    groups.forEach(g => g.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return;
+      const box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+      let bad = false;
+      for (let i = 0; i < kept.length; i++) {
+        const k = kept[i];
+        const ix = Math.min(box.r, k.r) - Math.max(box.l, k.l);
+        const iy = Math.min(box.b, k.b) - Math.max(box.t, k.t);
+        if (ix > 6 && iy > 3) { bad = true; break; }
+      }
+      if (bad) { el.__cl = 1; el.style.visibility = "hidden"; }
+      else kept.push(box);
+    }));
+  }
   function applyLabelScale(force) {
     const k = transform.k;
     const ts = trailScale();
@@ -2213,50 +2020,20 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (!force && Math.abs(k - lastLabelK) / Math.max(0.001, lastLabelK) < 0.02) return;
     lastLabelK = k;
     const s = Math.pow(k, -0.58);
-    document.querySelectorAll("#gl-labels text").forEach(t => {
+    ROOT_A = rootScaleA();
+    const put = (sel, kind) => document.querySelectorAll(sel).forEach(t => {
       const lx = t.dataset.lx, ly = t.dataset.ly;
       if (lx == null) return;
-      t.setAttribute("transform", `translate(${lx} ${ly}) scale(${s.toFixed(4)})`);
+      const sc = lblScale(t, kind, s);
+      t.setAttribute("transform", `translate(${lx} ${ly}) scale(${sc.toFixed(4)})`);
+      if (sc > s * 1.02) t.__big = 1; else if (t.__big) t.__big = 0;
     });
-    const LF = labelFactors();
-    const sp = s * LF.phys, srv = s * LF.riv;
-    const bx = $("#atlas").viewBox.baseVal;
-    // 补偿放大后靠边的名会顶出画布，只剩半个字；越界就收起来，回到画面内再显示
-    // 靠边的名放大后会顶出画布只剩半个字：把它推回画布内，而不是整条藏掉
-    const fitX = (t, sc) => {
-      const lx = +t.dataset.lx;
-      if (!bx || !bx.width) return lx;
-      const fs = parseFloat(t.getAttribute("font-size")) || 14;
-      // 0.34 是按中文估的；天城文/拉丁名更宽，窄屏放大 1.25 倍后按 0.34 算会算短，字就被画布左边切掉
-      const half = (t.textContent || "").length * fs * (LANG === "zh" ? 0.34 : 0.5) * sc;
-      return Math.max(bx.x + half + 2, Math.min(bx.x + bx.width - half - 2, lx));
-    };
-    document.querySelectorAll("#gl-phys text").forEach(t => {
-      const lx = t.dataset.lx, ly = t.dataset.ly;
-      if (lx == null) return;
-      const fxx = fitX(t, sp);
-      t.dataset.fx = fxx.toFixed(1); t.dataset.bs = sp.toFixed(4); t.dataset.df = "";
-      // 推得太远说明这个名本来就在画面外（比如「अरब सागर」），硬拉进来会压到陆地上，宁可不显示
-      if (Math.abs(fxx - +lx) > 26) { t.style.display = "none"; return; }
-      t.style.display = ""; t.style.opacity = "";
-      t.setAttribute("transform", `translate(${fxx.toFixed(1)} ${ly}) scale(${sp.toFixed(4)})`);
-    });
-    scheduleDeclash();
-    document.querySelectorAll("#gl-rivers .river-lbl").forEach(t => {
-      const lx = t.dataset.lx, ly = t.dataset.ly;
-      if (lx == null) return;
-      t.setAttribute("transform", `translate(${fitX(t, srv).toFixed(1)} ${ly}) scale(${srv.toFixed(4)})`);
-    });
-    document.querySelectorAll("#gl-sites g.site-tag").forEach(t => {
-      const lx = t.dataset.lx, ly = t.dataset.ly;
-      if (lx == null) return;
-      t.setAttribute("transform", `translate(${lx} ${ly}) scale(${s.toFixed(4)})`);
-    });
-    document.querySelectorAll("#gl-markers text").forEach(t => {
-      const lx = t.dataset.lx, ly = t.dataset.ly;
-      if (lx == null) return;
-      t.setAttribute("transform", `translate(${lx} ${ly}) scale(${s.toFixed(4)})`);
-    });
+    put("#gl-labels text", "labels");
+    put("#gl-phys text", "phys");
+    put("#gl-rivers .river-lbl", "river");
+    put("#gl-sites g.site-tag", "site");
+    put("#gl-markers text", "marker");
+    declashLabelsNow();
     if (lastRegionWide !== null && (k >= 1.8) !== lastRegionWide) {
       clearTimeout(renderRegionNames._t);
       renderRegionNames._t = setTimeout(() => renderRegionNames(), 170);
@@ -2265,105 +2042,6 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     document.querySelectorAll("#gl-markers circle").forEach(c => {
       if (c.dataset.br) c.setAttribute("r", (parseFloat(c.dataset.br) * sd).toFixed(2));
     });
-  }
-
-  /* 地貌名压住政权名：v285 把地貌名放大到屏幕上 11.5px 以后，
-     德干高原这类大字名常和政权名、大区名叠在一起，两行字糊成一团。
-     停手后做一次避让。为了不把主线程拖住，候选位置全部用几何推算，
-     全程只读两次布局（自己的包围盒 + 别人的包围盒），不逐格 getBoundingClientRect。
-     顺序：上下左右挪一格 → 缩到 0.8 → 0.66，实在放不下才收起。
-     大区名若压住政权名，则让大区名退场（政权名信息密度更高）。 */
-  let declashT = 0, declashBusy = false;
-  function scheduleDeclash() {
-    clearTimeout(declashT);
-    declashT = setTimeout(() => {
-      // 首屏那段主线程最紧，避让丢到空闲回调里做，宁可晚一两百毫秒
-      if (window.requestIdleCallback) requestIdleCallback(declashPhysNow, { timeout: 900 });
-      else declashPhysNow();
-    }, 260);
-  }
-  function physPlace(t) {
-    const lx = +(t.dataset.fx || t.dataset.lx || 0), ly = +(t.dataset.ly || 0);
-    const bx2 = lx + (+(t.dataset.dxx || 0)), by = ly + (+(t.dataset.dyy || 0));
-    const bs = +(t.dataset.bs || 1), df = !t.dataset.df ? 1 : +t.dataset.df;
-    if (!df) { t.style.display = "none"; return; }
-    t.style.display = "";
-    t.setAttribute("transform", `translate(${bx2.toFixed(1)} ${by.toFixed(1)}) scale(${(bs * df).toFixed(4)})`);
-  }
-  function declashPhysNow() {
-    const g = $("#gl-phys"), svg = $("#atlas");
-    if (!g || !svg || declashBusy) return;
-    if (svg.classList.contains("is-camera-moving") || svg.classList.contains("is-cam-anim")) return;
-    const phys = Array.from(g.querySelectorAll("text")).filter(t => t.dataset.lx != null);
-    const rgn = Array.from(document.querySelectorAll("#gl-region-labels text")).filter(t => t.dataset.lx != null);
-    if (!phys.length && !rgn.length) return;
-    declashBusy = true;
-    // 先把所有地貌名复位（纯写），再一次性读布局：逐个子写完再逐个子读，每次读都会触发整幅重排
-    phys.forEach(t => { t.dataset.dxx = "0"; t.dataset.dyy = "0"; t.dataset.df = ""; t.style.display = ""; physPlace(t); });
-    rgn.forEach(t => { t.style.display = ""; });
-    const grab = sel => Array.from(document.querySelectorAll(sel))
-      .filter(e => e.getClientRects().length)
-      .map(e => e.getBoundingClientRect())
-      .filter(b => b.width > 1 && b.height > 1);
-    const others = grab("#gl-labels text, #gl-region-labels text, #gl-sites .site-tag text, #gl-rivers .river-lbl");
-    const mine = phys.map(t => t.getBoundingClientRect());      // 与 others 同一轮布局，不再重排
-    const rgnRects = rgn.map(t => t.getBoundingClientRect());
-    if (!others.length) { declashBusy = false; return; }
-    const vbW = (svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 1;
-    const sc = (svg.clientWidth || 1) / vbW;
-    const box = svg.getBoundingClientRect();
-    const hits = r => {
-      for (let i = 0; i < others.length; i++) {
-        const b = others[i];
-        if (Math.min(r[2], b.right) - Math.max(r[0], b.left) > 1 &&
-            Math.min(r[3], b.bottom) - Math.max(r[1], b.top) > 1) return true;
-      }
-      return false;
-    };
-    const inside = r => r[0] > box.left - 1 && r[2] < box.right + 1 && r[1] > box.top - 1 && r[3] < box.bottom + 1;
-    const SPOTS = [[0, 0], [0, 1], [0, -1], [0.5, 1], [-0.5, 1], [0.5, -1], [-0.5, -1], [0.8, 0], [-0.8, 0]];
-    const SCALES = [1, 0.8, 0.66];
-    // 第 2 步：纯几何算位（不碰 DOM）
-    const plan = [];
-    phys.forEach((t, i) => {
-      const b0 = mine[i];
-      if (b0.width < 1) return;
-      const r0 = [b0.left, b0.top, b0.right, b0.bottom];
-      if (!hits(r0)) return;
-      const pxu = Math.max(0.0001, transform.k * sc);
-      const stepX = (b0.width * 0.5) / pxu, stepY = (b0.height + 2) / pxu;
-      const cx = (b0.left + b0.right) / 2, cy = (b0.top + b0.bottom) / 2;
-      const hw = b0.width / 2, hh = b0.height / 2;
-      for (let si = 0; si < SCALES.length; si++) {
-        const df = SCALES[si];
-        for (let pi = 0; pi < SPOTS.length; pi++) {
-          if (si === 0 && pi === 0) continue;
-          const cx2 = cx + SPOTS[pi][0] * stepX * pxu, cy2 = cy + SPOTS[pi][1] * stepY * pxu;
-          const r = [cx2 - hw * df, cy2 - hh * df, cx2 + hw * df, cy2 + hh * df];
-          if (hits(r) || !inside(r)) continue;
-          plan.push([t, SPOTS[pi][0] * stepX, SPOTS[pi][1] * stepY, df]);
-          return;
-        }
-      }
-      plan.push([t, 0, 0, 0]);          // 放不下就收起
-    });
-    // 政权名的盒子跟 others 一起读，别在写完之后再读一次（那又是一轮整幅重排）
-    const pol = rgn.length ? grab("#gl-labels text") : [];
-    // 第 3 步：一次性写完（不读）
-    plan.forEach(([t, dx, dy, df]) => {
-      t.dataset.dxx = dx.toFixed(1); t.dataset.dyy = dy.toFixed(1); t.dataset.df = df === 1 ? "" : String(df);
-      physPlace(t);
-    });
-    // 大区名压住政权名：政权名优先，大区名收起
-    if (rgn.length) {
-      if (pol.length) rgn.forEach((t, i) => {
-        const b = rgnRects[i];
-        if (b.width < 1) return;
-        const r = [b.left, b.top, b.right, b.bottom];
-        if (pol.some(p => Math.min(r[2], p.right) - Math.max(r[0], p.left) > 1 && Math.min(r[3], p.bottom) - Math.max(r[1], p.top) > 1)) t.style.display = "none";
-      });
-    }
-    declashBusy = false;
   }
 
   function buildPhysLabels() {
@@ -2382,7 +2060,6 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       const t = document.createElementNS(NS, "text");
       t.textContent = en ? it.en : it.zh;
       t.setAttribute("class", "phys-lbl phys-" + (it.kind || "range"));
-      // 窄屏相机压到 k^-0.58，14.5 单位的名字屏幕上只剩 7–10 px；统一再放大 1.25 倍
       t.setAttribute("font-size", (en ? it.size * 0.92 : it.size).toFixed(1));
       t.setAttribute("x", "0"); t.setAttribute("y", "0");
       t.setAttribute("text-anchor", "middle");
@@ -2391,8 +2068,6 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       t.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
       g.appendChild(t);
     });
-    // 新建的名字还没吃到字号补偿/越界推回：首帧靠边的「अरब सागर」就被画布左缘切掉半个字
-    if (list.length && typeof applyLabelScale === "function") applyLabelScale(true);
   }
 
   function labelAnchor(p) {
@@ -2558,23 +2233,12 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (!wrap) return;
     const p = viewboxToScreen(proj.x(balloonEvt.lon), proj.y(balloonEvt.lat));
     if (!p) return;
-    // 尺寸只在桌面分支里量：手机上气泡宽度是 CSS 常量，读 offsetWidth 只是白白逼一次整幅重排
+    if (!balloonBox) balloonBox = { w: el.offsetWidth, h: el.offsetHeight };
     if (!stageWH) { stageWH = { W: wrap.clientWidth, H: wrap.clientHeight }; }
+    const bw = balloonBox.w, bh = balloonBox.h;
     const W = stageWH.W, H = stageWH.H;
-    // 横屏矮屏：把气泡放到左侧空白纸上，别压住印度本体
-    if (window.innerHeight <= 520) {
-      el.style.left = "10px";
-      el.style.top = (navH == null ? 44 : navH + 10) + "px";
-      el.classList.remove("is-below", "is-flip");
-      const l1 = document.getElementById("mb-leader"); if (l1) l1.style.display = "none";
-      return;
-    }
     // 手机：气泡钉在顶部一列，不再压住东北（孟加拉、阿萨姆）那块陆地
-    if (window.innerWidth < 700 && window.innerHeight > 520) {
-      // 气泡宽度由 CSS 定死（min(302px, 100% - 24px)），这里直接算出来，不再读 offsetWidth。
-      // 每次 showEventBalloon 都读一次尺寸，等于把刚重建完的抽屉/气泡内容立刻逼一次整幅布局，
-      // 实测这一下在 4x 降速的安卓上要 100ms 以上——位置其实只用得到宽度。
-      const bw = Math.min(302, Math.max(200, W - 24));
+    if (window.innerWidth < 700) {
       const bx = Math.max(8, Math.round((W - bw) / 2));
       // 让开顶栏实际高度（iPhone 刘海/灵动岛下 nav-bar 会被 safe-area 撑高）
       if (navH == null) { const navEl = document.getElementById("nav-bar"); navH = navEl ? navEl.offsetHeight : 50; }
@@ -2585,8 +2249,6 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       return;
     }
     const l2 = document.getElementById("mb-leader"); if (l2) l2.style.display = "none";
-    if (!balloonBox) balloonBox = { w: el.offsetWidth, h: el.offsetHeight };
-    const bw = balloonBox.w, bh = balloonBox.h;
     const flip = p.x > W * 0.64;
     const anchorX = flip ? (p.x - bw + 21) : (p.x - 21);
     let left = Math.max(10, Math.min(W - bw - 10, anchorX));
@@ -2642,18 +2304,6 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       <div class="mb-head"><b>${fmtYear(e.year)}</b>${site ? `<button type="button" class="mb-site" title="${L3("定位到此地","Locate this place","इस स्थल पर जाएँ")}">${site}${LANG === "zh" ? " ›" : " ›"}</button>` : ""}${regTag}</div>
       <p class="mb-text">${text}</p>${mbNav}`;
     el.classList.remove("is-hidden");
-    // 手机：气泡默认只露三行，别把北印度整块盖掉；真要看全文再点「展开」
-    if (window.innerWidth < 700) {
-      el.classList.remove("is-open");
-      const pt = el.querySelector(".mb-text");
-      if (pt && pt.scrollHeight > pt.clientHeight + 4) {
-        const more = document.createElement("button");
-        more.type = "button";
-        more.className = "mb-more";
-        more.textContent = L3("展开", "More", "और दिखाएँ");
-        pt.after(more);
-      }
-    }
     positionEventBalloon();
   }
   function hideEventBalloon() {
@@ -2777,7 +2427,6 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (!box || !DATA) return;
     if (box.dataset.lang !== LANG) {
       box.dataset.lang = LANG;
-      delete box.dataset.cur;
       box.innerHTML = DATA.stages.map(s => {
         const nm = LANG === "zh" ? s.zh : LANG === "hi" ? (STAGE_SHORT_HI[s.id] || s.hi || "") : (STAGE_SHORT[s.id] || s.en);
         return `<button type="button" data-stage="${s.id}">${nm}</button>`;
@@ -2792,9 +2441,6 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         });
       });
     }
-    // 同一断代内换帧不必重排这排按钮：offsetLeft / scrollWidth 都要逼一次布局，手机上这步很贵
-    if (box.dataset.cur === curId) return;
-    box.dataset.cur = curId;
     box.querySelectorAll("button").forEach(b => b.classList.toggle("is-now", b.dataset.stage === curId));
     const now = box.querySelector("button.is-now");
     if (now && box.scrollWidth > box.clientWidth) {
@@ -2840,56 +2486,6 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     });
   }
 
-  // 事件列表：一个断代 90 来条 li，每帧重建 + 逐个挂监听是换帧 200ms 里最肥的一块。
-  // 改成同断代复用 DOM（只切 is-now），换语言或换断代才重建。
-  let EVL_ST = null, EVL_KEY = "";
-  function pickNowEvt(st, frame) {
-    const evs = st.events || [];
-    if (!evs.length) return null;
-    let pick = null;
-    for (const e of evs) if (e.year === frame.year) return e;
-    for (const e of evs) if (e.year <= frame.year && (!pick || e.year > pick.year)) pick = e;
-    return pick || evs[0];
-  }
-  function paintEventList(st, frame) {
-    const ul = $("#p-events");
-    const nowEvt = pickNowEvt(st, frame);
-    if (!ul) return nowEvt;
-    const evs = st.events || [];
-    const key = st.id + "|" + LANG + "|" + evs.length;
-    if (EVL_ST !== st || EVL_KEY !== key || !ul.firstChild) {
-      const ordered = evs.slice().sort((a, b) => a.year - b.year);
-      const frag = document.createDocumentFragment();
-      ordered.forEach((e, eidx) => {
-        const li = document.createElement("li");
-        const etext = LANG === "zh" ? e.text : LANG === "hi" ? (e.text_hi || e.text_en || e.text) : (e.text_en || e.text);
-        const esite = siteLabel(e.site, e.site_en);
-        li.dataset.y = e.year;
-        li.dataset.i = String(evs.indexOf(e));
-        li.innerHTML = `<b><i class="ev-no">${LANG === "hi" ? dvNum(eidx + 1) : eidx + 1}</i>${fmtYear(e.year)}</b><span class="ev-txt">${etext}<em>${esite}</em></span>`;
-        li.addEventListener("click", () => {
-          document.querySelectorAll("#p-events li").forEach(x => x.classList.remove("is-now"));
-          li.classList.add("is-now");
-          focusSite(e);
-          showEventBalloon(e);
-          // 若事件落在本断代其它帧，跳到该帧
-          const target = frameForYear(e.year);
-          if (target.stage.id === st.id && target.frame.id !== curFrame) gotoFrame(target.frame.id);
-        });
-        frag.appendChild(li);
-      });
-      ul.innerHTML = "";
-      ul.appendChild(frag);
-      EVL_ST = st; EVL_KEY = key; ul.__want = null;
-    }
-    const want = nowEvt ? String(evs.indexOf(nowEvt)) : "";
-    if (ul.__want !== want) {
-      ul.__want = want;
-      ul.querySelectorAll("li").forEach(li => li.classList.toggle("is-now", li.dataset.i === want));
-    }
-    return nowEvt;
-  }
-
   function renderPanel(st, frame) {
     CUR_ST = st; CUR_FRAME = frame || null;
     renderPaneStages(st.id);
@@ -2914,39 +2510,46 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       body = `<p>${desc}</p>`;
     }
     $("#p-desc").innerHTML = (fnote ? `<p class="frame-note">${fnote}</p>` : "") + body;
-    // 手机上抽屉是关着的：事件气泡、大事记、引文、世界线这四段根本不在屏幕上，
-    // 首屏照样建一遍等于白烧主线程（实测占启动渲染的可观一块）。推迟到抽屉第一次打开时再建。
-    const paneClosed = window.innerWidth <= 900 && !$("#workspace-body").classList.contains("pane-open");
-    // 事件列表同一断代只建一次，换帧只改 is-now；手机抽屉关着时连建都不建
-    const nowEvt = paneClosed ? pickNowEvt(st, frame) : paintEventList(st, frame);
-    if (paneClosed) {
-      if (nowEvt) { clearTimeout(bootBalloonT); bootBalloonT = setTimeout(() => { if (CUR_FRAME && CUR_FRAME.id === frame.id) showEventBalloon(nowEvt); }, 340); }
-      pendingPane = { st, frame, nowEvt };
-    } else {
-      pendingPane = null;
-      if (nowEvt) showEventBalloon(nowEvt); else hideEventBalloon();
-      renderMajor(st, frame, nowEvt);
-      renderFigures(st);
-      renderQuotes(st);
-      renderWorld(st);
+    const ul = $("#p-events");
+    ul.innerHTML = "";
+    const evOrdered = st.events.slice().sort((a, b) => a.year - b.year);
+    evOrdered.forEach((e, eidx) => {
+      const li = document.createElement("li");
+      const etext = LANG === "zh" ? e.text : LANG === "hi" ? (e.text_hi || e.text_en || e.text) : (e.text_en || e.text);
+      const esite = siteLabel(e.site, e.site_en);
+      li.dataset.y = e.year;
+      li.dataset.i = String(st.events.indexOf(e));
+      li.innerHTML = `<b><i class="ev-no">${LANG === "hi" ? dvNum(eidx + 1) : eidx + 1}</i>${fmtYear(e.year)}</b><span class="ev-txt">${etext}<em>${esite}</em></span>`;
+      if (e.year === frame.year) li.classList.add("is-now");
+      li.addEventListener("click", () => {
+        document.querySelectorAll("#p-events li").forEach(x => x.classList.remove("is-now"));
+        li.classList.add("is-now");
+        focusSite(e);
+        showEventBalloon(e);
+        // 若事件落在本断代其它帧，跳到该帧
+        const target = frameForYear(e.year);
+        if (target.stage.id === st.id && target.frame.id !== curFrame) gotoFrame(target.frame.id);
+      });
+      ul.appendChild(li);
+    });
+    // 沿原站口径：默认描出「当前年份之前最近一条」事件
+    if (!ul.querySelector("li.is-now")) {
+      let pick = null;
+      ul.querySelectorAll("li").forEach(li => {
+        const y = parseFloat(li.dataset.y);
+        if (!isNaN(y) && y <= frame.year) pick = li;
+      });
+      (pick || ul.querySelector("li"))?.classList.add("is-now");
     }
+    // 当前事件（含年份正好落在本帧的）挂到地图上，与江山时序的事件气泡同构
+    const nowLi = ul.querySelector("li.is-now");
+    const nowEvt = nowLi ? st.events[Number(nowLi.dataset.i)] : null;
+    if (nowEvt) showEventBalloon(nowEvt); else hideEventBalloon();
+    renderMajor(st, frame, nowEvt);
+    renderFigures(st);
+    renderQuotes(st);
+    renderWorld(st);
     $("#p-src").textContent = T[LANG].src;
-  }
-  let pendingPane = null, bootBalloonT = 0;
-  function flushPaneSections() {
-    const p = pendingPane;
-    if (!p) return;
-    pendingPane = null;
-    try {
-      // 抽屉第一次打开：在这里把事件列表一次建出来（关着的时候省钱，打开后不再重建）
-      let now = p.nowEvt;
-      try { now = paintEventList(p.st, p.frame) || now; } catch (e) {}
-      if (now) showEventBalloon(now); else hideEventBalloon();
-      renderMajor(p.st, p.frame, now);
-      renderFigures(p.st);
-      renderQuotes(p.st);
-      renderWorld(p.st);
-    } catch (e) {}
   }
 
   const mbEl = $("#milestone-balloon");
@@ -2959,14 +2562,6 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       // 气泡里的地名：先把地图飞到这座城，别一下推到右栏去
       if (ev.target.closest(".mb-site")) { if (balloonEvt) focusSite(balloonEvt); return; }
       if (ev.target.closest(".mb-src")) { const bq2 = balloonEvt ? eventQuote(balloonEvt) : null; if (bq2) { bq2._near = balloonEvt.year; openLore("quote", bq2); } return; }
-      const moreBtn = ev.target.closest(".mb-more");
-      if (moreBtn) {
-        const open = mbEl.classList.toggle("is-open");
-        moreBtn.textContent = open ? L3("收起", "Less", "कम दिखाएँ") : L3("展开", "More", "और दिखाएँ");
-        resetBalloonBox();
-        positionEventBalloon();
-        return;
-      }
       if (ev.target.closest(".mb-prev")) { balloonStep(-1); return; }
       if (ev.target.closest(".mb-next")) { balloonStep(1); return; }
       const e = balloonEvt;
@@ -3598,69 +3193,11 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
 
   let pendingFigure = null;
   const FIG_LIMIT = {};   // 每段人物列表的展示上限：默认 90，按「再看 90 人」累加
-  // 人物列表也是每帧重建 90 条 li + 90 个监听，但内容只跟「断代 / 语言 / 上限 / 已载人数」有关，
-  // 与帧无关。同一断代内换帧直接把这批节点挂回去（搬移节点不解析 HTML、不重挂监听）。
-  let FIG_CACHE = { key: "", nodes: [] }, FIG_PEND = 0;
-  // 人物志四十万条，每帧 filter 一遍就是四十万次属性读 + 一个几万元素的新数组（GC 抖动的来源）。
-  // 按断代缓存结果，只在 PERSONS 长度变了（分片又拉回来一段）时重建。
-  // 人物分片是「一片片 concat 进来」的，每来一片就整表 filter 四十万条、再整表 sort 一遍，
-  // 正好落在用户按翻帧的那一毫秒上（实测 filter 75ms + sort 85ms @4x）。
-  // 改成增量索引：只处理新到的那几条，排序用二分插入，增量小时不整表重排。
-  let PSTAGE_IDX = 0, PSTAGE_ARR = null, PSTAGE_MAP = new Map(), PSORT_MAP = new Map();
-  function indexPersons() {
-    const n = PERSONS.length;
-    // 数组被 concat 换成了新对象：只要前缀还是同一批人，就能接着往下索引
-    const samePrefix = PSTAGE_ARR === PERSONS || (PERSONS.length >= PSTAGE_IDX && PSTAGE_IDX > 0 && PERSONS[PSTAGE_IDX - 1] === PSTAGE_ARR[PSTAGE_IDX - 1]);
-    if (!samePrefix || n < PSTAGE_IDX) { PSTAGE_IDX = 0; PSTAGE_MAP = new Map(); PSORT_MAP = new Map(); }
-    for (let i = PSTAGE_IDX; i < n; i++) {
-      const p = PERSONS[i];
-      if (!p || !p.s) continue;
-      let a = PSTAGE_MAP.get(p.s);
-      if (!a) { a = []; PSTAGE_MAP.set(p.s, a); }
-      a.push(p);
-    }
-    PSTAGE_IDX = n; PSTAGE_ARR = PERSONS;
-  }
-  function personsOfStage(sid) {
-    indexPersons();
-    return PSTAGE_MAP.get(sid) || [];
-  }
-  const _yr = p => (p.y && p.y[0]) || 0;
-  function insertSorted(arr, p) {
-    const y = _yr(p);
-    let lo = 0, hi = arr.length;
-    while (lo < hi) { const mid = (lo + hi) >> 1; if (_yr(arr[mid]) <= y) lo = mid + 1; else hi = mid; }
-    arr.splice(lo, 0, p);
-  }
-  function personsSorted(sid) {
-    const arr = personsOfStage(sid);
-    let box = PSORT_MAP.get(sid);
-    if (!box) { box = { src: 0, sorted: [] }; PSORT_MAP.set(sid, box); }
-    if (box.src > arr.length) { box.src = 0; box.sorted = []; }
-    if (box.src < arr.length) {
-      const fresh = arr.slice(box.src);
-      if (fresh.length > 8) {
-        // 一大片到货：只排这一片（本来就不长），再和已排好的表做一次线性归并，
-        // 比「拼起来整表 sort」快一个量级——这一步以前正好卡在换帧上。
-        fresh.sort((x, y) => _yr(x) - _yr(y));
-        const a = box.sorted, out = [];
-        let i = 0, j = 0;
-        while (i < a.length && j < fresh.length) out.push(_yr(a[i]) <= _yr(fresh[j]) ? a[i++] : fresh[j++]);
-        while (i < a.length) out.push(a[i++]);
-        while (j < fresh.length) out.push(fresh[j++]);
-        box.sorted = out;
-      } else {
-        for (const p of fresh) insertSorted(box.sorted, p);
-      }
-      box.src = arr.length;
-    }
-    return box.sorted;
-  }
   function renderFigures(st) {
-    if (LANG === "hi" && !Object.keys(HL_REG.role || {}).length) { try { loadHiLore(); } catch (e) {} }
     const ul = $("#p-figures");
     if (!ul) return;
-    const list = personsOfStage(st.id);
+    ul.innerHTML = "";
+    const list = PERSONS.filter(p => p.s === st.id);
     // 手机上史志抽屉没开时，人物列表根本不在屏幕上：照样去拉 6–12MB 分片只会白占带宽把页面拖住
     const paneClosed = window.innerWidth <= 900 && !document.getElementById("workspace-body").classList.contains("pane-open");
     if (!list.length && paneClosed) { const sec = $("#figure-section"); if (sec) sec.style.display = "none"; return; }
@@ -3670,80 +3207,41 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     }
     if (list.length) {
       const lim = FIG_LIMIT[st.id] || 90;
-      const ordered = personsSorted(st.id);
-      const shownN = Math.min(ordered.length, lim);
-      const head = ordered.slice(0, shownN);
-      const tot = peopleCountOf(st.id) || 0;
-      // 签名只认「要显示出来的那批人」：人物分片继续到货、总数变大，不该让这一屏重建
-      const key = st.id + "|" + LANG + "|" + shownN + "|" + head.map(p => p.zh || p.en || "").join("\u0001");
-      if (!ul.__bound) {
-        // 一次委托监听代替九十份监听：九十个闭包 + 九十次 innerHTML 解析是换帧卡顿的大头
-        ul.__bound = 1;
-        ul.addEventListener("click", ev => {
-          const more = ev.target.closest && ev.target.closest("li.fig-more");
-          if (more) {
-            const sid = ul.__sid;
-            if (!sid) return;
-            FIG_LIMIT[sid] = (FIG_LIMIT[sid] || 90) + 90;
-            FIG_CACHE.key = "";
-            if (typeof window.__peopleMore === "function") { try { window.__peopleMore(sid); } catch (e) {} }
-            const stt = (DATA.stages || []).find(x => x.id === sid);
-            if (stt) renderFigures(stt);
-            return;
+      list.slice().sort((a, b) => (a.y[0] || 0) - (b.y[0] || 0)).slice(0, lim).forEach(p => {
+        const li = document.createElement("li");
+        li.className = "fig-rich";
+        const nm = LANG === "hi" ? personHi(p.zh, p.en) : LANG === "en" ? (p.en || p.zh) : p.zh;
+        const roleTxt = LANG === "hi" ? (ROLE_HI[p.role] || "") : LANG === "en" ? (p.role_en || p.role || "") : (p.role || "");
+        const dupRole = roleTxt && nm.indexOf(roleTxt) >= 0 ? roleTxt : "";
+        const role = (dupRole ? "" : roleTxt) + (p.anon ? (LANG === "zh" ? " · 佚名" : LANG === "hi" ? " · अनाम" : " · unnamed") : "");
+        const rn = ROLE_NOTES[p.role] || {};
+        const note = LANG === "zh" ? (p.note || rn.zh || "") : LANG === "hi" ? (p.note_hi || rn.hi || p.note_en || p.en_note || "") : (p.note_en || rn.en || p.en_note || "");
+        const span = p.y && p.y[0] != null ? `${fmtYear(p.y[0])}` : "";
+        const nB = (PBIO[p.zh] || []).length;
+        li.innerHTML = `<b>${span}</b><span class="fig-txt"><span class="fig-name">${nm}<i class="fig-role">${role}</i></span><em class="fig-note">${note}</em></span>`
+          + (nB ? `<span class="fig-trail">${nB}</span>` : "");
+        li.title = L("展开小传","Open the full notice");
+        li.addEventListener("click", () => openLore("person", p));
+        ul.appendChild(li);
+      });
+      // 人物库按流量上限停在中途时，给一条「继续」的出口，别让人以为只有 90 人
+      const tot = peopleCountOf(st.id);
+      const shown = Math.min(list.length, lim);
+      if (tot > shown) {
+        const more = document.createElement("li");
+        more.className = "fig-more";
+        const step = LANG === "hi" ? dvNum(90) : "90";
+        more.innerHTML = `<b>+${step}</b><span class="fig-txt">${L3("再看 90 人", "Next 90 people", "अगले ९० लोग")}`
+          + `<i class="fig-more-cnt">${LANG === "hi" ? dvNum(shown) + " / " + dvNum(tot) : shown + " / " + tot}</i></span>`;
+        more.addEventListener("click", () => {
+          FIG_LIMIT[st.id] = shown + 90;
+          // 本地还没拉到这么多就先补一段，不必等一整段库
+          if (list.length < FIG_LIMIT[st.id] && typeof window.__peopleMore === "function") {
+            try { window.__peopleMore(st.id); } catch (e) {}
           }
-          const li = ev.target.closest && ev.target.closest("li.fig-rich");
-          if (!li || !ul.__list) return;
-          const p = ul.__list[+li.dataset.fi];
-          if (p) openLore("person", p);
+          renderFigures(st);
         });
-      }
-      ul.__sid = st.id;
-      if (FIG_CACHE.key !== key) {
-        // 人物分片在后台陆续到货，每批都会让「要显示的那批人」变一次。这不该发生在
-        // 用户按翻帧的那一毫秒里：同一断代同一语言只是数据变多，就推到 220ms 后再重建。
-        const grew = FIG_CACHE.key && FIG_CACHE.stage === st.id && FIG_CACHE.lang === LANG && FIG_CACHE.lim === shownN;
-        FIG_CACHE.stage = st.id; FIG_CACHE.lang = LANG; FIG_CACHE.lim = shownN;
-        if (grew) {
-          const cnt0 = ul.querySelector(".fig-more-cnt");
-          if (cnt0 && tot) cnt0.textContent = LANG === "hi" ? dvNum(shownN) + " / " + dvNum(tot) : shownN + " / " + tot;
-          if (!FIG_PEND) {
-            FIG_PEND = setTimeout(() => {
-              FIG_PEND = 0;
-              const stt = (DATA.stages || []).find(x => x.id === ul.__sid);
-              if (stt) { try { renderFigures(stt); } catch (e) {} }
-            }, 220);
-          }
-          const sec1 = $("#figure-section");
-          if (sec1) sec1.style.display = "";
-          return;
-        }
-        const rows = [];
-        head.forEach((p, i) => {
-          const nm = LANG === "hi" ? personHi(p.zh, p.en) : LANG === "en" ? (p.en || p.zh) : p.zh;
-          const roleTxt = LANG === "hi" ? (ROLE_HI[p.role] || "") : LANG === "en" ? (p.role_en || p.role || "") : (p.role || "");
-          const dupRole = roleTxt && nm.indexOf(roleTxt) >= 0 ? roleTxt : "";
-          const role = (dupRole ? "" : roleTxt) + (p.anon ? (LANG === "zh" ? " · 佚名" : LANG === "hi" ? " · अनाम" : " · unnamed") : "");
-          const rn = ROLE_NOTES[p.role] || {};
-          const note = LANG === "zh" ? (p.note || rn.zh || "") : LANG === "hi" ? (p.note_hi || rn.hi || p.note_en || p.en_note || "") : (p.note_en || rn.en || p.en_note || "");
-          const span = p.y && p.y[0] != null ? `${fmtYear(p.y[0])}` : "";
-          const nB = (PBIO[p.zh] || []).length;
-          rows.push(`<li class="fig-rich" data-fi="${i}" title="${L("展开小传", "Open the full notice")}"><b>${span}</b>`
-            + `<span class="fig-txt"><span class="fig-name">${nm}<i class="fig-role">${role}</i></span><em class="fig-note">${note}</em></span>`
-            + (nB ? `<span class="fig-trail">${nB}</span>` : "") + `</li>`);
-        });
-        // 人物库按流量上限停在中途时，给一条「继续」的出口，别让人以为只有 90 人
-        if (tot > shownN) {
-          const step = LANG === "hi" ? dvNum(90) : "90";
-          rows.push(`<li class="fig-more"><b>+${step}</b><span class="fig-txt">${L3("再看 90 人", "Next 90 people", "अगले ९० लोग")}`
-            + `<i class="fig-more-cnt">${LANG === "hi" ? dvNum(shownN) + " / " + dvNum(tot) : shownN + " / " + tot}</i></span></li>`);
-        }
-        ul.innerHTML = rows.join("");
-        ul.__list = head;
-        FIG_CACHE = { key, nodes: Array.prototype.slice.call(ul.children) };
-      } else {
-        // 只在「x / 总数」变了的时候改这一处文字，整份列表不动
-        const cnt = ul.querySelector(".fig-more-cnt");
-        if (cnt && tot) cnt.textContent = LANG === "hi" ? dvNum(shownN) + " / " + dvNum(tot) : shownN + " / " + tot;
+        ul.appendChild(more);
       }
       const sec0 = $("#figure-section");
       if (sec0) sec0.style.display = "";
@@ -4107,8 +3605,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     return `${rh} का काम सँभाला, लगभग ${y} में।`;
   }
   const WHERE_HI = {"中国": "चीन", "英国": "ब्रिटेन", "法国": "फ़्रांस", "法兰西": "फ़्रांस", "美国": "अमेरिका", "德国": "जर्मनी", "荷兰": "नीदरलैंड", "意大利": "इटली", "葡萄牙": "पुर्तगाल", "西班牙": "स्पेन", "俄国": "रूस", "苏联": "सोवियत संघ", "西藏": "तिब्बत", "吐蕃": "तिब्बत", "日本": "जापान", "土耳其": "तुर्की", "埃及": "मिस्र", "伊朗": "ईरान", "波斯": "फ़ारस", "阿拉伯": "अरब", "印度": "भारत", "斯里兰卡": "श्रीलंका", "锡兰": "सीलोन", "缅甸": "बर्मा", "暹罗": "स्याम", "柬埔寨": "कंबोडिया", "高棉": "ख्मेर", "越南": "वियतनाम", "印尼": "इंडोनेशिया", "马来": "मलय", "新加坡": "सिंगापुर", "南非": "दक्षिण अफ़्रीका", "埃塞俄比亚": "इथियोपिया", "摩洛哥": "मोरक्को", "阿曼": "ओमान", "巴勒斯坦": "फ़िलिस्तीन", "比利时": "बेल्जियम", "瑞士": "स्विट्ज़रलैंड", "瑞典": "स्वीडन", "挪威": "नॉर्वे", "丹麦": "डेनमार्क", "波兰": "पोलैंड", "希腊": "यूनान", "罗马": "रोम", "拜占庭": "बीज़ान्टियम", "东罗马": "पूर्वी रोम", "奥斯曼": "उस्मानी", "蒙古": "मंगोल", "安息": "पार्थिया", "帕提亚": "पार्थिया", "萨珊": "सासानी", "贵霜": "कुषाण", "扶南": "फ़ूनान", "室利佛逝": "श्रीविजय", "三佛齐": "श्रीविजय", "吴哥": "अंगकोर", "蒲甘": "पगान", "苏门答腊": "सुमात्रा", "爪哇": "जावा", "马六甲": "मलक्का", "吉打": "किदा", "印度洋": "हिंद महासागर", "地中海": "भूमध्य सागर", "爱琴海": "एजियन सागर", "波斯湾": "फ़ारस की खाड़ी", "红海": "लाल सागर", "非洲": "अफ़्रीका", "欧洲": "यूरोप", "亚洲": "एशिया", "北美": "उत्तरी अमेरिका", "东亚": "पूर्वी एशिया", "东南亚": "दक्षिण-पूर्व एशिया", "中亚": "मध्य एशिया", "北欧": "स्कैंडिनेविया", "西印度": "पश्चिम भारत", "全球": "विश्व", "世界": "विश्व", "联合国": "संयुक्त राष्ट्र", "玛雅": "माया", "安第斯": "एंडीज़", "澳洲": "ऑस्ट्रेलिया", "澳大利亚": "ऑस्ट्रेलिया", "美索不达米亚": "मेसोपोटामिया", "两河": "मेसोपोटामिया", "苏美尔": "सुमेर", "埃兰": "ईलाम", "赫梯": "हित्ती", "亚述": "असीरिया", "巴比伦": "बैबिलोन", "乌拉尔图": "उरारतु", "巴克特里亚": "बैक्ट्रिया", "腓尼基": "फ़ोनीशिया", "黎凡特": "लेवंत", "安纳托利亚": "अनातोलिया", "阿富汗": "अफ़ग़ानिस्तान", "兴都库什": "हिंदूकुश", "犍陀罗": "गांधार", "粟特": "सोग़द", "匈奴": "हूण", "诸邦": "रियासतें", "帖木儿王朝": "तैमूरी", "阿提拉": "अत्तिला", "宋": "सोंग", "唐": "तांग", "俱卢之野": "कुरुक्षेत्र", "摩亨佐达罗": "मोहनजो-दारो", "斯堪的纳维亚": "स्कैंडिनेविया", "伦敦": "लंदन", "巴黎": "पेरिस", "柏林": "बर्लिन", "维也纳": "वियना", "雅典": "एथेंस", "斯巴达": "स्पार्टा", "开罗": "काहिरा", "亚历山大港": "अलेक्ज़ेंड्रिया", "亚历山大城": "अलेक्ज़ेंड्रिया", "亚历山大": "अलेक्ज़ेंड्रिया", "伊斯法罕": "इस्फ़हान", "设拉子": "शिराज़", "大不里士": "तबरेज़", "阿巴斯港": "बंदर-ए-अब्बास", "巴格达": "बग़दाद", "巴士拉": "बसरा", "大马士革": "दमिश्क़", "麦加": "मक्का", "麦地那": "मदीना", "亚丁": "अदन", "马斯喀特": "मस्कट", "苏哈尔": "सोहार", "摩卡": "मोखा", "君士坦丁堡": "कॉन्स्टैंटिनोपल", "泰西封": "तेसिफ़ोन", "乌尔": "ऊर", "波斯波利斯": "पर्सेपोलिस", "撒马尔罕": "समरक़ंद", "喀布尔": "काबुल", "华氏城": "पाटलिपुत्र", "曲女城": "कन्नौज", "阿逾陀": "अयोध्या", "迦尸": "काशी", "呾叉始罗": "तक्षशिला", "乌贾因": "उज्जैन", "那烂陀": "नालंदा", "坦贾武尔": "तंजावुर", "科钦": "कोच्चि", "加尔各答": "कोलकाता", "孟买": "मुंबई", "浦那": "पुणे", "德里": "दिल्ली", "阿格拉": "आगरा", "斋沙默尔": "जैसलमेर", "曼德勒": "मांडले", "仰光": "रंगून", "缅甸直通": "बर्मा · थाटन", "阿努拉达普拉": "अनुराधापुर", "波隆纳鲁沃": "पोलोन्नरुवा", "科伦坡": "कोलंबो", "巴邻旁": "पालेमबांग", "旧港": "पालेमबांग", "婆罗浮屠": "बोरोबुदुर", "广州": "ग्वांगझोउ", "泉州": "च्वानझोउ", "扬州": "यांगझोउ", "南京": "नानकिंग", "上海": "शंघाई", "北京": "बीजिंग", "长安": "चांगआन", "洛阳": "लुओयांग", "昆明": "कुनमिंग", "拉萨": "ल्हासा", "东京": "टोक्यो", "大阪": "ओसाका", "神户": "कोबे", "纽约": "न्यूयॉर्क", "芝加哥": "शिकागो", "华盛顿": "वॉशिंगटन", "好莱坞": "हॉलीवुड", "曼彻斯特": "मैनचेस्टर", "利物浦": "लिवरपूल", "牛津": "ऑक्सफ़ोर्ड", "阿姆斯特丹": "एम्स्टर्डम", "里斯本": "लिस्बन", "佛罗伦萨": "फ़्लोरेंस", "威尼斯": "वेनिस", "日内瓦": "जिनेवा", "莱比锡": "लाइपज़िग", "彼得堡": "पीटर्सबर्ग", "阿斯旺": "असवान", "苏伊士": "सुएज़", "德班": "डरबन", "约翰内斯堡": "जोहान्सबर्ग", "墨尔本": "मेलबर्न", "堪培拉": "कैनबरा", "阿卡普尔科": "अकापुल्को", "科尔多瓦": "कोर्दोबा", "格拉纳达": "ग्रेनाडा", "非斯": "फ़ेज़", "摩加迪沙": "मोगादिशु", "阿克苏姆": "अक्सुम", "马萨瓦": "मसावा", "奇克马加卢尔": "चिकमगलूर", "马迪凯里": "मडिकेरी", "维沙卡帕特南": "विशाखापत्तनम", "迪布鲁格尔": "डिब्रूगढ़", "布雷顿森林": "ब्रेटन वुड्स", "田纳西": "टेनेसी", "索姆": "सोम", "巴拿马": "पनामा", "克里米亚": "क्रीमिया", "毛里求斯": "मॉरिशस", "东非": "पूर्वी अफ़्रीका", "西南亚": "दक्षिण-पश्चिम एशिया"};
-  const WORKS_HI = __HL("works");;
-  const SRC_HI = __HL("src");;
+  const WORKS_HI = {"阿闼婆吠陀": "अथर्ववेद", "梨俱吠陀": "ऋग्वेद", "梨俱": "ऋग्वेद", "摩诃婆罗多": "महाभारत", "梵书": "ब्राह्मण-ग्रंथ", "广林奥义书": "बृहदारण्यक उपनिषद्", "大林间奥义书": "बृहदारण्यक उपनिषद्", "歌者奥义书": "छान्दोग्य उपनिषद्", "伊莎奥义书": "ईशोपनिषद्", "泰迪黎耶奥义书": "तैत्तिरीय उपनिषद्", "爱达罗氏奥义书": "ऐतरेय उपनिषद्", "奥义书": "उपनिषद्", "法句经": "धम्मपद", "经集": "सुत्तनिपात", "沙门果经": "सामञ्ञफलसुत्त", "八章书": "अष्टाध्यायी", "长老尼偈": "थेरीगाथा", "摩奴法论": "मनुस्मृति", "罗摩衍那": "रामायण", "政事论": "अर्थशास्त्र", "利论": "अर्थशास्त्र", "弥兰陀王问经": "मिलिन्दपञ्ह", "正理经": "न्यायसूत्र", "瑜伽经": "योगसूत्र", "伽摩经": "कामसूत्र", "佛所行赞": "बुद्धचरित", "美难陀传": "सौन्दरानन्द", "薄伽梵歌": "भगवद्गीता", "俱舍论": "अभिधर्मकोश", "中论": "मध्यमककारिका", "回诤论": "विग्रहव्यावर्तनी", "华严经·入法界品": "गण्डव्यूहसूत्र", "大乘起信论": "महायानश्रद्धोत्पादशास्त्र", "云使": "मेघदूत", "阿耶波多历数书": "आर्यभटीय", "阿利耶毗陀论": "आर्यभटीय", "婆罗摩笈多历数书": "ब्रह्मस्फुटसिद्धांत", "山民与阿周那": "किरातार्जुनीय", "法华经": "सद्धर्मपुण्डरीकसूत्र", "沙恭达罗": "अभिज्ञानशाकुन्तलम्", "五卷书": "पञ्चतन्त्र", "维摩诘经": "विमलकीर्तिनिर्देश", "毗湿奴往世书": "विष्णुपुराण", "般若心经": "प्रज्ञापारमिताहृदय", "戒日王传": "हर्षचरित", "大唐西域记": "सी-यू-ची", "大慈恩寺三藏法师传": "दा-त्ज़-एन-स्ज़ चुआन", "慈恩传": "दा-त्ज़-एन-स्ज़ चुआन", "南海寄归内法传": "नान-हाई जी-गुई नेई-फ़ा चुआन", "童护伏诛记": "शिशुपालवध", "瑜伽师地论": "योगाचारभूमि", "梵经注": "ब्रह्मसूत्रभाष्य", "十地经": "दशभूमिकसूत्र", "千联": "ऋतुसंहार", "普拉纳努鲁": "प्राणनूरु", "韵光": "ध्वन्यालोक", "韵光注": "ध्वन्यालोकलोचन", "牧童歌": "गीतगोविन्द", "王河": "राजतरंगिणी", "提鲁库拉尔": "तिरुक्कुरल", "故事海": "कथासरित्सागर", "舞论": "नाट्यशास्त्र", "五诗": "पंचकाव्य", "菲鲁兹沙史": "फ़िरोज़शाही", "游记": "यात्रावृत्त", "印度的故事": "भारत की कहानी", "菲鲁兹王史记": "फ़िरोज़शाहनामा", "回忆录": "संस्मरण", "阿克巴政书": "आइन-ए-अकबरी", "阿克巴本纪": "अकबरनामा", "阿帕昂": "अपंग", "阿克巴纳玛": "अकबरनामा", "阿因·阿克巴里": "आइन-ए-अकबरी", "五辨": "पंचनिर्णय", "两海合流": "मज्म-उल-बहरैन", "达萨菩提": "दासबोध", "达萨博达": "दासबोध", "佩什瓦相府日札": "पेशवा दफ़्तर", "巴吉拉奥传": "बाजीराव चरित", "财富流失": "धन-हानि", "吉檀迦利": "गीतांजलि", "种姓的消灭": "जाति-भेद का अंत", "印度自治": "हिंद स्वराज", "民族主义": "राष्ट्रवाद", "我体验真理的故事": "सत्य के प्रयोग", "知识的奥秘": "ज्ञान-रहस्य", "古鲁·格兰特·萨希卜": "गुरु ग्रंथ साहिब", "青年印度": "यंग इंडिया", "印度的发现": "भारत की खोज", "与命运之约": "भाग्य से साक्षात्कार", "法论": "धर्मशास्त्र", "数论颂": "सांख्यकारिका", "夜柔吠陀": "यजुर्वेद", "提鲁曼蒂拉姆": "तिरुमन्तिरम्", "罗摩功行之湖": "रामचरितमानस", "百道梵书": "शतपथ ब्राह्मण", "广博": "व्यास", "农书": "कृषिपराशर", "财政书": "अर्थशास्त्र", "诗镜": "काव्यादर्श", "马拉塔战记": "मराठा युद्धवृत्त", "贾汉吉尔本纪": "जहाँगीरनामा", "法显传": "फ़ाहियान की यात्रा", "本生鬘": "जातकमाला", "摩崖敕令": "शिलालेख", "爱陀罗氏梵书": "ऐतरेय ब्राह्मण", "正理经注": "न्यायभाष्य"};
+  const SRC_HI = {"阿卡德王萨尔贡铭文": "सारगोन का अभिलेख", "弥伽斯提尼残篇": "मेगस्थनीज़ के अंश", "阿育王摩崖敕令第十三": "अशोक का तेरहवाँ शिलालेख", "阿育王第十三摩崖诏书": "अशोक का तेरहवाँ शिलालेख", "阿育王第二摩崖诏书": "अशोक का दूसरा शिलालेख", "阿育王石柱诏书": "अशोक का स्तंभलेख", "阿育王第六石柱诏书": "अशोक का छठा स्तंभलेख", "阿育王石柱敕令": "अशोक का स्तंभलेख", "阿育王小石敕": "अशोक का लघु शिलालेख", "阿育王石柱": "अशोक-स्तंभ", "巴尔胡特栏楯铭": "भरहुत का वेदिकालेख", "迦腻色伽金币铭": "कनिष्क का स्वर्ण-सिक्का अभिलेख", "迦腻色伽铭": "कनिष्क अभिलेख", "朱罗莱顿铜版铭": "चोल लीडेन ताम्रपत्र", "莱顿铜版铭": "लीडेन ताम्रपत्र", "坦贾武尔大塔铭第廿二条": "तंजावुर मंदिर का २२वाँ अभिलेख", "坦贾武尔大庙铭文": "तंजावुर मंदिर अभिलेख", "坦贾武尔庙东壁铭": "तंजावुर की पूर्वी दीवार का अभिलेख", "坦贾武尔壁画题记": "तंजावुर भित्तिचित्र-लेख", "朱罗庙铭·村会议条": "चोल मंदिर-लेख · ग्रामसभा नियम", "朱罗铭文": "चोल अभिलेख", "朱罗海港碑": "चोल बंदरगाह-शिला", "阿米尔·胡斯劳": "अमीर ख़ुसरो", "尼扎穆丁·奥利亚语录": "निज़ामुद्दीन औलिया के वचन", "菲鲁兹沙诏书": "फ़िरोज़शाह का फ़रमान", "菲鲁兹沙·图格鲁克诏书": "फ़िरोज़शाह तुग़लक़ का फ़रमान", "菲鲁兹沙诏": "फ़िरोज़शाह का फ़रमान", "菲鲁兹沙铭": "फ़िरोज़शाह का अभिलेख", "菲鲁兹沙柱铭": "फ़िरोज़शाह का स्तंभलेख", "卡比尔诗": "कबीर के पद", "沙贾汗陵铭": "शाहजहाँ के मक़बरे का अभिलेख", "沙贾汗诏令": "शाहजहाँ का फ़रमान", "希瓦吉加冕铭": "शिवाजी का राज्याभिषेक अभिलेख", "杜卡拉姆偈": "तुकाराम के अभंग", "奥朗则布书信": "औरंगज़ेब के ख़त", "沙胡王赐地铭": "शाहू का दान-लेख", "巴吉·拉奥一世的德里策": "बाजीराव प्रथम की दिल्ली योजना", "佩什瓦军令残件": "पेशवा सैन्यादेश के अंश", "佩什瓦档案": "पेशवा अभिलेखागार", "马拉塔军令残件": "मराठा सैन्यादेश के अंश", "马拉塔军令": "मराठा सैन्यादेश", "马拉塔税册": "मराठा कर-बही", "马拉塔条约": "मराठा संधि", "维韦卡南达芝加哥演说": "विवेकानंद का शिकागो भाषण", "提拉克": "तिलक", "真纳十四点": "जिन्ना के चौदह बिंदु", "甘地食盐进军演说": "गांधी का नमक-यात्रा भाषण", "印度宪法序言": "भारतीय संविधान की प्रस्तावना", "达拉·希科": "दारा शिकोह", "达拉·希科书": "दारा शिकोह का ग्रंथ", "泰戈尔": "टैगोर", "泰戈尔书简": "टैगोर के पत्र", "尼赫鲁": "नेहरू", "尼赫鲁自传": "नेहरू की आत्मकथा", "哈拉帕印章": "हड़प्पा की मुहर", "哈拉帕陶符": "हड़प्पा के मिट्टी-चिह्न", "哈拉帕权衡": "हड़प्पा के बाट", "摩亨佐达罗印文": "मोहनजो-दारो की मुहर-लिपि", "洛塔尔坞池铭": "लोथल का गोदी-अभिलेख", "罗塔尔货签": "लोथल के माल-टिकट", "罗塔尔坞池铭": "लोथल का गोदी-अभिलेख", "伊本·巴图塔": "इब्न बतूता", "伊本·白图泰行纪": "इब्न बतूता की रेहला", "赞那卜": "ज़नब", "义净": "यी-जिंग", "安贝德卡尔演说": "अंबेडकर का भाषण", "退出印度演说": "भारत छोड़ो भाषण", "甘地文集": "गांधी-रचनावली", "甘地": "गांधी", "阿布勒法兹尔书札": "अबुल फ़ज़्ल के पत्र", "阿克巴敕令": "अकबर का फ़रमान", "贾汉吉尔诏": "जहाँगीर का फ़रमान", "寇松书札": "कर्ज़न के पत्र", "拉合尔敕令": "लाहौर का फ़रमान", "频毗沙罗铭": "बिंबिसार का अभिलेख", "波罗铭文": "पाल अभिलेख", "曷萨拉铭文": "होयसल अभिलेख", "铁柱铭": "लौह-स्तंभ अभिलेख", "德干铭文": "दक्खन अभिलेख", "德干行纪": "दक्खन यात्रा-वृत्त", "德干税则": "दक्खन कर-नियम", "印度契约劳工报告": "भारतीय गिरमिटिया रिपोर्ट", "工厂巡查记": "कारख़ाना निरीक्षण-टिप्पणी", "哈拉帕印章文字": "हड़प्पा मुहर-लिपि", "马尔瓦赋册": "मालवा कर-बही"};
   const SECT_HI = {"形势": "स्थिति", "制度与宗教": "संस्थाएँ और धर्म", "终结": "अंत", "主要事件": "मुख्य घटनाएँ", "人物 · 略传": "व्यक्ति · संक्षेप", "文献 · 引文": "स्रोत · उद्धरण", "同期寰宇": "समकालीन विश्व", "同期唐土": "चीन · समान शताब्दियाँ", "史料": "स्रोत"};
   const WHERE_KEYS = Object.keys(WHERE_HI).sort((a, b) => b.length - a.length);
   const SECT_EN = {"形势":"Situation","制度与宗教":"Institutions & religion","终结":"End","主要事件":"Principal events",
@@ -4150,7 +3648,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     return out.join(" ");
   }
   // 文书类出处（登记则/庙账/铁路纪…）此前在 hi 下空缺，按后缀+词素合成天城文
-  const SRC_HI2 = __HL("src2");;
+  const SRC_HI2 = {"专卖则": "एकाधिकार-नियम", "丛林战记": "जंगल-युद्ध-वृत्त", "两体碑": "द्विरूप-अभिलेख", "丧期": "शोक-काल", "乐官簿": "संगीत-अधिकारी-बही", "乐符记": "स्वर-संकेत-वृत्त", "书坊簿": "पुस्तक-कार्यशाला-बही", "书院则": "पुस्तक-संस्था-नियम", "乳场则": "दुग्धशाला-नियम", "五要": "पाँच आवश्यक", "井法": "कुआँ-विधान", "井铭": "कुआँ-अभिलेख", "交易所章": "विनिमय-गृह-अध्यादेश", "仓储则": "भंडार-नियम", "佛寺捐册": "बौद्ध विहार-दान-पंजी", "使则": "दूत-नियम", "使节游记": "दूत-यात्रा-वृत्त", "使节行记": "दूत-यात्रा-वृत्त", "修复记": "जीर्णोद्धार-वृत्त", "借书则": "उधार-पुस्तक-नियम", "免赋令": "कर-मुक्ति-आदेश", "共仓约": "साझा भंडार-अनुबंध", "关市则": "सीमा-बाज़ार-नियम", "兽医疗": "पशु-चिकित्सा", "兽疫令": "पशु-महामारी-आदेश", "兽苑则": "पशु-वन-नियम", "写经则": "लेखन-नियम", "军令": "सेना-आदेश", "军制则": "सेना-गठन-नियम", "军械簿": "शस्त्र-बही", "军营簿": "सेना-शिविर-बही", "军食则": "सेना-भोजन-नियम", "农贷调查": "कृषि-ऋण-सर्वेक्षण", "冰令": "हिम-आदेश", "冰则": "हिम-नियम", "凿像则": "उत्कीर्ण प्रतिमा-नियम", "刃则": "धार-नियम", "分产则": "विभाजन-संपत्ति-नियम", "分水册": "जल-बँटवारा-पंजी", "分水则": "विभाजन-जल-नियम", "判词": "निर्णय", "刮研则": "खराद-नियम", "包税契": "ठेका-कर-पट्टा", "医分八科": "चिकित्सा-विभाजन-आठ-शाखा", "医方": "चिकित्सा-विधि", "医方残卷": "चिकित्सा-विधि-खंडित पत्र", "卫生则": "स्वच्छता-नियम", "印法则": "मुद्रण-नियम", "印章题记": "मुहर-अभिलेख-टिप्पणी", "厂则": "कारखाना-नियम", "双文碑": "द्विभाषी-अभिलेख", "取材则": "सामग्री-चयन-नियम", "受洗记": "बपतिस्मा-वृत्त", "口岸志": "बंदरगाह-विवरण", "口岸记": "बंदरगाह-वृत्त", "司时": "समय-निरीक्षक", "吹法则": "फूँक-नियम", "味论": "स्वाद-शास्त्र", "商埠记": "व्यापार-बंदर-वृत्त", "商行规": "व्यापार-श्रेणी-नियम", "商馆契": "व्यापार-गृह-पट्टा", "园令": "उद्यान-आदेश", "园渠则": "उद्यान-नहर-नियम", "园簿": "उद्यान-बही", "园规": "उद्यान-नियम", "国书式": "राज-पत्र-विधि-प्रारूप", "国法": "राज्य-विधान", "图例": "चित्र-उदाहरण-संग्रह", "土布会约": "देसी वस्त्र-सभा-अनुबंध", "圣庙账": "पवित्र-मंदिर-बही", "圣林记": "पवित्र वन-वृत्त", "地则": "भूमि-नियम", "地志残卷": "भूमि-विवरण-खंडित पत्र", "地籍则": "भू-अभिलेख-नियम", "场规": "प्रांगण-नियम", "坛规": "वेदी-नियम", "城门令": "नगर-द्वार-आदेश", "基线则": "आधार-रेखा-नियम", "堤则": "बाँध-नियम", "堤工则": "बाँध-शिल्प-नियम", "堤簿": "बाँध-बही", "堤防则": "तटबंध-नियम", "塔则": "स्तूप-नियम", "塔铭": "स्तूप-अभिलेख", "墓则": "समाधि-नियम", "复都记": "राजधानी-पुनर्स्थापन-वृत्त", "夜校简章": "रात्रि-पाठशाला-अध्यादेश", "大会则": "महा-सभा-नियम", "大会记": "महासभा-वृत्त", "大学章": "महाविद्यालय-अध्यादेश", "头巾令": "पगड़ी-आदेश", "契则": "पट्टा-नियम", "婚仪": "विवाह-रीति", "婚式": "विवाह-विधि-प्रारूप", "婚礼则": "विवाह-विधि-नियम", "婚礼简则": "विवाह-विधि-नियम", "婚礼辨": "विवाह-विधि", "婚约": "विवाह-अनुबंध", "嫁妆册": "दहेज-पंजी", "字体诀": "अक्षर-रूप-सूत्र", "学则": "विद्या-नियम", "学堂则": "विद्या-सभा-नियम", "学堂语令": "पाठशाला-भाषा-आदेश", "学院章": "विद्या-संस्था-अध्यादेश", "定租告示": "नियत लगान-सूचना", "家常则": "गृहस्थी-नियम", "家庭祷辞": "परिवार-प्रार्थना", "对时则": "समय-मिलान-नियम", "寺产册": "विहार-संपत्ति-पंजी", "寺产簿": "विहार-संपत्ति-बही", "寺规残卷": "विहार-नियम-खंडित पत्र", "封泥则": "मुद्रा-मिट्टी-नियम", "尺式": "मापदंड-विधि-प्रारूप", "山口税则": "दर्रा-कर-नियम", "山国石刻": "पर्वतीय राज्य-पत्थर", "山地炮则": "पहाड़ी तोप-नियम", "山地行记": "पहाड़ी-यात्रा-वृत्त", "山谷口传": "घाटी-द्वार", "山谷行记": "घाटी-यात्रा-वृत्त", "嵌则": "जड़ाऊ-नियम", "工厂则": "शिल्प-कारखाना-नियम", "工房则": "कार्यशाला-नियम", "工约": "शिल्प-अनुबंध", "币监簿": "टकसाल-निरीक्षक-बही", "市场规条": "बाज़ार-प्रांगण-नियम-नियम", "市律": "बाज़ार-विधि", "市门簿": "बाज़ार-द्वार-बही", "帆则": "पाल-नियम", "并省册": "प्रांत-विलय-पंजी", "并省奏": "प्रांत-विलय स्मरण-पत्र", "庙中题记": "मंदिर-वृत्त-अभिलेख-टिप्पणी", "庙宇捐册": "मंदिर-दान-पंजी", "庙库契": "मंदिर-भंडार-पट्टा", "庙舞则": "मंदिर-नृत्य-नियम", "庙账": "मंदिर-बही", "庙钟": "मंदिर-घंटा", "庙门约": "मंदिर-द्वार-अनुबंध", "度量令": "माप-तौल-आदेश", "建交则": "संबंध-स्थापना-नियम", "建塔记": "स्तूप-निर्माण-वृत्त", "录音记": "ध्वनि-लेख-वृत्त", "影戏则": "छाया-नाट्य-नियम", "御膳则": "राज-भोजन-नियम", "成立记": "स्थापना-वृत्त", "战地记": "युद्ध-भूमि-वृत्त", "户册则": "गृह-पंजी-नियम", "技工校章": "शिल्प-पाठशाला-अध्यादेश", "抗震则": "भूकंप-रोधी-नियम", "护林则": "वन-रक्षा-नियम", "报则": "समाचार-पत्र-नियम", "报律": "प्रेस-नियम", "报章社论": "समाचार-पत्र-शास्त्र", "报馆论": "समाचार-पत्र कार्यालय-शास्त्र", "拓碑法": "अभिलेख-उतार-विधान", "指纹则": "अंगुली-धारी-नियम", "换枪记": "बंदूक-बदल-वृत्त", "排字则": "अक्षर-जमाव-नियम", "接枝法": "कलम-विधान", "摩崖敕": "शिला-आदेश", "改历诏": "पंचांग-सुधार", "政事论": "राज-कार्य-शास्त्र", "敕式": "विधि-प्रारूप", "教派会章": "संप्रदाय-सभा-अध्यादेश", "教育议": "शिक्षा-परिषद-वृत्त", "数位记": "वृत्त", "文书则": "पुस्तक-नियम", "文法序": "व्याकरण-प्रस्तावना", "断狱": "न्याय-निर्णय", "旅人笔记": "वृत्त", "时则": "समय-नियम", "时刻则": "समय-सारणी-नियम", "春节记": "वसंत-पर्व-वृत्त", "普查则": "जनगणना-नियम", "曲簿": "राग-बही", "月则": "मास-नियम", "朝仪注": "दरबार-विधि-टीका", "朝圣船则": "तीर्थ-नियम", "木工尺": "काष्ठ-शिल्प मापदंड", "木材令": "लकड़ी-आदेश", "朱罗庙账": "चोल-मंदिर-बही", "朱罗水册序": "चोल-जल-पंजी-प्रस्तावना", "朱罗港规": "चोल-बंदरगाह-नियम", "村会则": "ग्राम-सभा-नियम", "村塾约": "ग्राम-पाठशाला-अनुबंध", "村林约": "ग्राम-वन-अनुबंध", "村社碑": "ग्राम-समाज-अभिलेख", "村约": "ग्राम-अनुबंध", "枕木则": "काष्ठ-नियम", "林则": "वन-नियम", "林地簿": "वन-भूमि-बही", "果阿关税册": "सीमा-शुल्क-पंजी", "染坊则": "रंजन-शाला-नियम", "染坊簿": "रंजन-कार्यशाला-बही", "染工议": "रंजन-शिल्प-परिषद-वृत्त", "染法": "रंजन-विधान", "标准时": "मानक समय", "桔槔则": "नियम", "档房则": "अभिलेख-गृह-नियम", "桥则": "पुल-नियम", "棋则": "शतरंज-नियम", "森林法": "वन-विधान", "榨法则": "पेराई-नियम", "榫则": "नियम", "正字议": "वर्तनी-परिषद-वृत्त", "毗湿奴往世书": "पुस्तक", "水价则": "जल-मूल्य-नियम", "水准则": "जल-स्तर-नियम", "水则": "जल-नियम", "水利碑": "सिंचाई-अभिलेख", "水利记": "सिंचाई-वृत्त", "水务簿": "जल-व्यवस्था-बही", "水厂记": "जलशाला-वृत्त", "水库碑": "जलाशय-अभिलेख", "水志则": "जल-विवरण-नियम", "水林议": "जल-वन-परिषद-वृत्त", "水泥法": "सीमेंट-विधान", "水痕记": "जल-चिह्न-वृत्त", "池则": "हौज़-नियम", "汽水方": "जल-विधि", "沟则": "नाली-नियम", "沟渠则": "नाली-नहर-नियम", "河坛则": "नदी-घाट-नियम", "河运契": "नदी-यातायात-पट्टा", "油税则": "तेल-कर-नियम", "油脂令": "तेल-आदेश", "法敕": "धर्म-आदेश", "法院则": "संस्था-नियम", "洁具则": "सफ़ाई-उपकरण-नियम", "洒红记": "होली-वृत्त", "洗则": "धुलाई-नियम", "活鱼则": "जीवित मछली-नियम", "测局则": "सर्वेक्षण कार्यालय-नियम", "测绘簿": "सर्वेक्षण-बही", "测角则": "कोण-मापन-नियम", "浴则": "स्नान-नियम", "海堤则": "समुद्र-बाँध-नियम", "海港条陈": "समुद्री बंदरगाह-नियम", "海港税册": "समुद्री बंदरगाह-कर-पंजी", "海行会约": "समुद्री यात्रा-सभा-अनुबंध", "海防备忘录": "समुद्र-रक्षा-विवरण", "海防条陈": "समुद्र-रक्षा-नियम", "海险约": "समुद्री बीमा-अनुबंध", "清道则": "मार्ग-सफ़ाई-नियम", "渔禁": "मत्स्य-निषेध", "渠工记": "नहर-शिल्प-वृत्त", "渠街则": "नहर-नियम", "渡则": "घाट-नियम", "渡口则": "पार-घाट-नियम", "港则": "बंदरगाह-नियम", "港口税则": "बंदरगाह-कर-नियम", "港工记": "बंदरगाह-शिल्प-वृत्त", "港市则": "बंदरगाह-बाज़ार-नियम", "港税则": "बंदरगाह-कर-नियम", "滤法": "छानना-विधान", "澡堂则": "स्नान-सभा-नियम", "火坛方位": "अग्नि-वेदी-विधि", "火药方": "बारूद-विधि", "火葬则": "दाह-संस्कार-नियम", "灯则": "दीप-नियम", "灯塔则": "दीप-स्तूप-नियम", "灰浆方": "गारा-विधि", "灾年记": "विपत्ति-वर्ष-वृत्त", "炮则": "तोप-नियम", "照相则": "फ़ोटो-नियम", "煮盐法": "नमक-विधान", "熬糖记": "चीनी-पाक-वृत्त", "版式": "छापा-विधि-प्रारूप", "牙作规": "हाथीदाँत-शिल्प नियम", "牙禁": "निषेध", "牛痘册": "गो-टीका-पंजी", "牛誓": "गो-शपथ", "狱中记": "कारागार-वृत्त-वृत्त", "狱则": "कारागार-नियम", "猎则": "शिकार-नियम", "玉工记": "रत्न-शिल्प-वृत्त", "班车则": "यात्री-गाड़ी-नियम", "球令": "गेंद-आदेश", "琉璃则": "काँच-नियम", "琉璃记": "काँच-वृत्त", "田赋则": "भूमि-कर-नियम", "田赋则例": "भूमि-कर-उदाहरण-संग्रह", "电则": "विद्युत-नियम", "电台则": "रेडियो-नियम", "电报则": "तार-नियम", "电讯则": "संदेश-नियम", "电车则": "ट्राम-नियम", "画则": "चित्र-नियम", "画工簿": "चित्रकार-बही", "画院则": "चित्र-संस्था-नियम", "画院章": "चित्र-संस्था-अध्यादेश", "疟疾报": "मलेरिया-समाचार-पत्र", "疫令": "महामारी-आदेश", "病坊则": "रोगी-गृह-नियम", "登记则": "पंजीकरण-नियम", "皂方": "साबुन-विधि", "皮工则": "चमड़ा-शिल्प-नियम", "盐法": "नमक-विधान", "盐法则": "नमक-नियम", "盐禁记": "नमक-निषेध-वृत्त", "盐税则": "नमक-कर-नियम", "盐约": "नमक-अनुबंध", "盟碑": "संधि-अभिलेख", "石作令": "पत्थर-शिल्प-आदेश", "石作则": "पत्थर-शिल्प-नियम", "石印则": "पत्थर-छाप-नियम", "石场记": "पत्थर-खदान-वृत्त", "石渠记": "पत्थर-नहर-वृत्त", "石谱": "पत्थर-वंशावली", "矿税木牍": "खान-कर-काष्ठ-पत्र-पट्टिका", "矿章": "खान-अध्यादेश", "砖式": "ईंट-विधि-प्रारूप", "砝码铭": "बाट-अभिलेख", "硝皮令": "चमड़ा-आदेश", "礼俗记": "रीति-रिवाज-वृत्त", "礼议": "रीति-परिषद-वृत्त", "社章": "अध्यादेश", "票式": "टिकट-विधि-प्रारूप", "禁书记": "निषेध-पुस्तक-वृत्त", "禁焚令": "निषेध-आदेश", "种植园记": "बागान-वृत्त", "种痘册": "टीका-पंजी", "种痘记": "टीका-वृत्त", "穹顶则": "गुंबद-नियम", "窑则": "भट्टी-नियम", "立嗣议": "परिषद-वृत्त", "立国文书": "राज्य-स्थापना-पुस्तक", "竞走则": "दौड़-नियम", "算书": "गणित-पुस्तक", "算书序": "गणित-पुस्तक-प्रस्तावना", "米制告": "मीट्रिक", "糖匠则": "चीनी-कारीगर-नियम", "糖法": "चीनी-विधान", "纪年则": "वर्ष-गणना-नियम", "纸则": "कागज़-नियम", "纸坊记": "कागज़-कार्यशाला-वृत्त", "细布记": "महीन वस्त्र-वृत्त", "织则": "बुनाई-नियम", "织坊尺": "बुनाई-मापदंड", "织坊账": "बुनाई-शाला-बही", "结晶则": "नियम", "继承法": "विधान", "绳则": "रस्सी-नियम", "绳厂规": "रस्सी-कारखाना नियम", "绳式": "रस्सी-विधि-प्रारूप", "编户则": "जनगणना-पंजी-नियम", "网则": "जाल-नियम", "考课则": "परीक्षा-नियम", "联盟文书": "संघ-पुस्तक", "育种记": "बीज-सुधार-वृत्त", "腌法则": "अचार-नियम", "膳则": "भोजन-नियम", "舞论": "नृत्य-शास्त्र", "航法记": "नौकायन-विधि-वृत्त", "航路记": "जलमार्ग-वृत्त", "航邮记": "जल-डाक-वृत्त", "苏摩则": "सोम-नियम", "茶园手册": "चाय-बागान-पंजी", "茶园簿": "चाय-उद्यान-बही", "茶园记": "चाय-बागान-वृत्त", "茶方": "चाय-विधि", "药典序": "प्रस्तावना", "营缮则": "नियम", "葬则": "अंत्येष्टि-नियम", "螺旋法": "पेच-विधान", "螺纹式": "पेच-धागा-विधि-प्रारूप", "行会约": "मार्ग-सभा-अनुबंध", "行军日记": "मार्ग-सेना-वृत्त", "行记": "यात्रा-वृत्त", "观象台记": "हाथी-वृत्त", "觐仪": "दर्शन-विधि", "警章": "पुलिस-अध्यादेश", "议事记": "परिषद-वृत्त", "论道记": "तत्त्व-चर्चा-वृत्त", "识木": "काष्ठ", "译则": "अनुवाद-नियम", "译语戒": "अनुवाद-भाषा-शिक्षा", "语法则": "भाषा-नियम", "调查局章程": "सर्वेक्षण विभाग-अध्यादेश", "谷地量制": "अनाज-भूमि-माप-व्यवस्था", "象政": "हस्ति-व्यवस्था", "象林界": "हस्ति-वन", "贷则": "ऋण-नियम", "赈厂则": "राहत-कारखाना-नियम", "赈厂章程": "राहत-शाला-अध्यादेश", "赈工则": "राहत-शिल्प-नियम", "轴承则": "बेयरिंग-नियम", "边地木牍": "सीमांत-काष्ठ-पत्र-पट्टिका", "运兵表": "सेना-संचालन-सारणी", "运河章程": "नहर-मार्ग-अध्यादेश", "造像题记": "प्रतिमा-अभिलेख-टिप्पणी", "道堂约": "उपासना-गृह-अनुबंध", "道里记": "मार्ग-दूरी-वृत्त", "邮则": "डाक-नियम", "邮袋记": "डाक-थैला-वृत्त", "酒禁": "मदिरा-निषेध", "酒肆则": "मदिरा-गृह-नियम", "酥油法": "घी-विधान", "采珠则": "मोती-संग्रह-नियम", "釉方": "चमक-विधि", "里程则": "दूरी-सूची-नियम", "量则": "माप-नियम", "量规则": "मापदंड-नियम", "针房戒": "शिक्षा", "钟则": "घंटा-नियम", "钢厂记": "इस्पात-कारखाना-वृत्त", "钢坊簿": "इस्पात-कार्यशाला-बही", "钢法": "इस्पात-विधान", "铁路纪": "रेल-वृत्त", "铆焊则": "रिवेट-वेल्ड-नियम", "铸则": "ढलाई-नियम", "铸厂簿": "ढलाई-कारखाना-बही", "锅则": "नियम", "锌罐记": "जस्ता-वृत्त", "锌记": "जस्ता-वृत्त", "锡兰寺记": "रांगा-विहार-वृत्त", "镜宫记": "दर्पण-वृत्त", "镜行规": "दर्पण-श्रेणी-नियम", "闭合则": "नियम", "闰法": "अधिमास-विधान", "闸令": "जल-द्वार-आदेश", "陵园则": "समाधि-उद्यान-नियम", "集则": "नियम", "雨柱记": "वृत्त", "靛农状": "नील-कृषि-अर्जी", "靛法": "नील-विधान", "革禁": "चर्म-निषेध", "靴式": "जूता-विधि-प्रारूप", "鞍则": "काठी-नियम", "鞣法则": "नियम", "颁历则": "पंचांग-वितरण-नियम", "颜料记": "रंग-वृत्त", "风信": "पवन", "风则": "पवन-नियम", "食堂则": "भोजन-सभा-नियम", "饥年簿": "अकाल-वर्ष-बही", "香坊记": "सुगंध-शाला-वृत्त", "香市规": "सुगंध-बाज़ार नियम", "香法": "सुगंध-विधान", "马市则": "अश्व-बाज़ार-नियम", "马政": "अश्व-व्यवस्था", "驻使则": "दूत-नियम", "驿则": "डाक-नियम", "驿石则": "डाक-स्तंभ-नियम", "驿程表": "डाक-मार्ग-सारणी", "验金则": "स्वर्ण-परीक्षा-नियम", "验银则": "चाँदी-परीक्षा-नियम", "骑令": "अश्वारोही-आदेश", "高程记": "ऊँचाई-वृत्त", "鱼塘则": "मत्स्य-तालाब-नियम", "鱼市则": "मछली-बाज़ार-नियम", "鱼干令": "सूखी मछली-आदेश", "鸽则": "कबूतर-नियम", "鹿苑戒": "मृग-वन-शिक्षा", "鼓则": "ढोल-नियम", "齿轮则": "गियर-नियम"};
   function srcHi(src) {
     const s2 = String(src || "");
     if (SRC_HI2[s2]) return SRC_HI2[s2];
@@ -4315,7 +3813,126 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     }
     return ERAZH_HI[t] || FAITH_HI[t] || polHi(t, "") || "";
   }
-  const REVOLT_HI = __HL("revolt");
+  const REVOLT_HI = {
+    0: ["संन्यासी विद्रोह", "कंपनी के सिपाहियों ने दबाया; छिटपुट रूप में दशकों चला"],
+    1: ["पाबना कृषक संघ", "लगान आंशिक घटा, काश्तकारी क़ानून संशोधित"],
+    2: ["दक्खन के किसान दंगे", "दक्खन कृषि राहत अधिनियम; कर्ज़ स्थगित, ब्याज बंद"],
+    3: ["कोल विद्रोह", "कोल क्षेत्र अलग प्रशासन; बाहरी लोगों को ज़मीन ख़रीदने पर रोक"],
+    4: ["संथाल विद्रोह", "संथाल परगना बना; लगान घटा, बेगार माफ़"],
+    5: ["नील विद्रोह", "जाँच समिति बनी, नील की खेती सिकुड़ी"],
+    6: ["१८५७ का महाविद्रोह", "कंपनी समाप्त; भारत ब्रिटिश ताज के अधीन"],
+    7: ["भील विद्रोह", "वन-अधिकार नियमावली बनी, पहाड़ी पुलिस गठित"],
+    8: ["मोपला विद्रोह", "सेना-पुलिस ने दबाया; लगान का विवाद अनसुलझा"],
+    9: ["तेलंगाना किसान विद्रोह", "रियासत भारत में विलीन, आंदोलन भूमिगत"],
+    10: ["भारत छोड़ो आंदोलन", "दबाया गया, पर युद्ध के बाद अंग्रेज़ों ने जाने का निश्चय किया"],
+    11: ["रॉयल इंडियन नेवी का विद्रोह", "छह दिन में समाप्त, पर हलचल ताज तक पहुँची"],
+    12: ["मालाबार विद्रोह", "दबाने के बाद काश्तकारी सुधार"],
+    13: ["काठियावाड़ में कर-अस्वीकृति", "कर तीस प्रतिशत घटाया"],
+    14: ["असम चाय बागान हड़ताल", "वेतन और काम के घंटे कुछ सुधरे"],
+    15: ["बंबई मिल हड़ताल", "पंचाट न्यायालय बना"],
+    16: ["कांबे बुनकर हड़ताल", "करघा-कर आधा"],
+    17: ["मालाबार में बोआई का इनकार", "धान की बोआई बहाल"],
+    18: ["कावेरी जल विवाद", "सीमा के पत्थर खड़े किए गए"],
+    19: ["दक्षिण में नमक-कर का विरोध", "कर-अधिकारी हट गए"],
+    20: ["हुगली बुनकरों का कर-इनकार", "गाँव के बुज़ुर्गों से दाम तय हुआ"],
+    21: ["असम बागान से मज़दूरों का पलायन", "कुछ मज़दूर रिहा हुए"],
+    22: ["कंदी में कर का इनकार", "मंदिर-भूमि पर लगा कर वापस"],
+    23: ["बर्मा के धान किसानों का बिक्री-इनकार", "कर्ज़ की तारीख़ टली"],
+    24: ["असम चाय मज़दूर हड़ताल", "माप पुराने ढंग पर बहाल"],
+    25: ["कश्मीर में बिक्री के विरुद्ध", "कर पुरानी दर पर"],
+    26: ["पंजाब में नमक-कर का विरोध", "देसी नमक पर फ़िलहाल रोक नहीं"],
+    27: ["मालवा में कर्ज़ का इनकार", "पुराना कर्ज़ तीस प्रतिशत घटा"],
+    28: ["मालाबार में काश्तकारों का उठान", "लगान कुछ घटा"],
+    29: ["गोंडवाना में वन-अधिकार का झगड़ा", "सूखी लकड़ी बीनने की छूट"],
+    30: ["संतालों का उठान", "विशेष ज़िला बना"],
+    31: ["बंगाल विभाजन का बहिष्कार", "विभाजन रद्द"],
+    32: ["अंडमान के बंदियों का विद्रोह", "चारों ओर दीवार और ऊँची की गई"],
+    33: ["सिक्किम में कर विवाद", "चरागाह-कर घटा"],
+    34: ["छींट-छापा कारीगरों का विरोध", "रंग-कर छपाई-कर में मिला दिया"],
+    35: ["जस्ता खान कारीगरों का झगड़ा", "खान गाँव को लौटी, साल में जस्ते का हिस्सा"],
+    36: ["रंगरेज़ों का सरकारी आदेश ठुकराना", "काम बाहर ठेके पर, मज़दूरी बीस प्रतिशत बढ़ी"],
+    37: ["बाज़ार के बाट का झगड़ा", "सरकारी बाट बना, बाज़ार-अधिकारी की निगरानी"],
+    38: ["चाय मज़दूरों का बागान छोड़ना", "रोज़ एक आना बढ़ा, बीमारी में तीन दिन की छुट्टी"],
+    39: ["नील उत्पादकों का बिक्री-इनकार", "करार रद्द, धान की खेती"],
+    40: ["विद्यार्थियों का अंग्रेज़ी-इनकार", "देशी भाषा की कक्षा बनी, अंग्रेज़ी अनिवार्य रही"],
+    41: ["लिपिकों का दाम-आग्रह", "हर पन्ने पर एक पैसा बढ़ा"],
+    42: ["संगीतकारों का महफ़िल-इनकार", "दाम तय करने की सभा बनी, हर महफ़िल का पारिश्रमिक"],
+    43: ["नर्तकियों का भूमि-दावा", "ज़मीन उनके नाम, कर तीस प्रतिशत घटा"],
+    44: ["सैनिक विद्रोह", "विद्रोह दबा; कंपनी समाप्त, शासन ताज को"],
+    45: ["नाविकों का यात्रा-इनकार", "भोजन सुधरा, राजनीतिक बंदी रिहा"],
+    46: ["जल का झगड़ा", "पानी की बारी-बही बनी, एकड़ के हिसाब से समय"],
+    47: ["कुओं के मालिकों का कर-इनकार", "घरेलू कुओं पर कर माफ़"],
+    48: ["कर्ज़दारों का फ़र्ज़-इनकार", "ब्याज आधा, कर्ज़ की अवधि तीन साल बढ़ी"],
+    49: ["ठेकेदारों का लेखा-विरोध", "बही-खाते सील, बकाया क़िस्तों में"],
+    50: ["टीकाकरण का इनकार", "गाँव के बुज़ुर्ग समझाएँ, ज़ोर-ज़बरदस्ती नहीं"],
+    51: ["धोबियों की हड़ताल", "मज़दूरी दस प्रतिशत बढ़ी, सार्वजनिक कुआँ खुला"],
+    52: ["किरायेदारों का लगान-इनकार", "किराया बीस प्रतिशत घटा, छत की मरम्मत"],
+    53: ["बाल-मज़दूरों की हड़ताल", "दस साल से छोटे बच्चे नहीं, काम दो घंटे घटा"],
+    54: ["रंगसाज़ों का बाज़ार बंद", "मज़दूरी दस प्रतिशत बढ़ी, कुएँ का पानी मुफ़्त"],
+    55: ["हथकरघा परिवारों का कर विरोध", "हथकरघा पर कर घटा"],
+    56: ["मंदिर-द्वार का झगड़ा", "मंदिर का द्वार खुला, पुलिस तैनात"],
+    57: ["मंदिर-संपत्ति का मुक़दमा", "प्रबंधक नियुक्त, सालाना हिसाब"],
+    58: ["फ़ीस का इनकार", "ग़रीब बच्चों की फ़ीस तीस प्रतिशत माफ़"],
+    59: ["लड़कियों का द्वार-प्रवेश", "लड़कियों को हाई स्कूल में प्रवेश, अलग कक्षा"],
+    60: ["नमक मज़दूरों का विरोध", "छोटे नमक-कुंड घर के लिए खुले"],
+    61: ["खान मज़दूरों की हड़ताल", "खंभे घने किए, काम एक घंटा घटा"],
+    62: ["लगान का इनकार", "लगान बीस प्रतिशत घटा, एक साल की मोहलत"],
+    63: ["सभा-क़ानून के विरुद्ध", "सभा की पूर्व सूचना ज़रूरी, छोटी सभाओं पर रोक नहीं"],
+    64: ["नमक और अनाज की बगावत", "अनाज के दाम हर तीन दिन तय, सस्ती दुकानें"],
+    65: ["भोजनालय का बहिष्कार", "शाकाहारी थाली जुड़ी, महिलाओं के लिए अलग पंक्ति"],
+    66: ["चरागाह का झगड़ा", "चरागाह साझा, सीमा-पत्थर फिर खड़े"],
+    67: ["दूध के दाम का विरोध", "दूध का दाम सीमित, सुबह-शाम दो बार"],
+    68: ["मातृभाषा का झगड़ा", "दोनों भाषाएँ चलें, परीक्षा में चुनाव"],
+    69: ["प्रेस क़ानून के विरुद्ध", "ज़मानत आधी, बंद करने का कारण देना ज़रूरी"],
+    70: ["माप-दंड का झगड़ा", "सरकारी बाट मान्य, निजी बाट नष्ट"],
+    71: ["मानक समय के विरुद्ध", "बाज़ार में स्थानीय समय, रेल पर मानक समय"],
+    72: ["पत्थरों का झगड़ा", "पुराने पत्थर नए मंदिर में, कारीगरों के नाम छिपे रहे"],
+    73: ["तोड़-फोड़ के विरुद्ध", "कुछ पुराने द्वार बचे, बाक़ी गिरे"],
+    74: ["नाविकों की बगावत", "वेतन दस प्रतिशत बढ़ा, भोजन में मांस"],
+    75: ["बंदरगाह मज़दूरों का झगड़ा", "दैनिक मज़दूर मासिक हुए, चोट पर मुआवज़ा"],
+    76: ["घुटने टेकने का झगड़ा", "विदेशी दूत बराबरी के अभिवादन से; देसी अधिकारी अब भी घुटने टेकते"],
+    77: ["शर्तों का झगड़ा", "कर का एक अनुच्छेद बचा, बाक़ी दूत के मसविदे पर"],
+    78: ["विधवा-विवाह का झगड़ा", "क़ानून ने पुनर्विवाह माना, पंचायत ने नहीं; मुक़दमे बढ़ते रहे"],
+    79: ["दहेज के मुक़दमे", "बही प्रमाण, दहेज लेने वाले को लौटाना"],
+    80: ["नाटकों के विरुद्ध", "नाटक नगर से बाहर, त्योहारों पर अब भी"],
+    81: ["मैच का झगड़ा", "खेल अलग-अलग, कप हर संघ का"],
+    82: ["वन-सत्याग्रह", "लकड़ी बीनने का परमिट ढीला, जुर्माना आधा"],
+    83: ["शिकारियों का झगड़ा", "राजघरानों पर भी शिकार-रोक, आम शिकारी पर जुर्माना"],
+    84: ["भट्टी की हड़ताल", "काम दो घंटे घटा, चोट पर मुआवज़ा"],
+    85: ["लोहे के दाम की बगावत", "तीन महीने दाम सीमित, लोहा सरकारी भंडार में"],
+    86: ["पानी के दाम की बगावत", "पहले हज़ार गैलन सस्ते, ग़रीब घरों की दर अलग"],
+    87: ["दीप-कर का झगड़ा", "सड़क-बत्ती का ख़र्च नगरपालिका पर, घरों से वसूली बंद"],
+    88: ["बुनकरों की बगावत", "काम साढ़े दस घंटे, उँगली कटने पर मुआवज़ा"],
+    89: ["नील उत्पादकों का मुक़दमा", "अग्रिम कर्ज़ के बदले ज़मीन नहीं, नील का दाम सरकारी"],
+    90: ["कुम्हारों की हड़ताल", "ईंट का दाम पकाई के हिसाब, घटिया ईंट ऊपर नहीं"],
+    91: ["चूने की बगावत", "चूने का दाम तय, माप सरकारी बाट से"],
+    92: ["नमक-कर का प्रतिरोध", "तट पर बना नमक घर के लिए जायज़, कर घटा"],
+    93: ["गन्ना उत्पादकों का मुक़दमा", "गन्ने का दाम मिठास के हिसाब, मिल मना नहीं कर सकती"],
+    94: ["प्रेस क़ानून के विरुद्ध", "ज़मानत घटी, मशीन ज़ब्त अदालत के आदेश से"],
+    95: ["प्रतिबंधित पन्ना", "प्रतिबंधित पुस्तकें चलती रहीं; पकड़े गए ज़्यादा, पढ़ने वाले उससे भी ज़्यादा"],
+    96: ["कारीगरों का संघ", "काम दस घंटे, प्रशिक्षु को प्रमाण-पत्र"],
+    97: ["चक्की मालिकों का मुक़दमा", "पानी साझा, पिसाई का दाम तय"],
+    98: ["सीमा का झगड़ा", "सीमा नाप-नक़्शे से, गाँव की सीमा फिर बनी"],
+    99: ["आधार-रेखा का विवाद", "आधार-रेखा लोहे की ज़ंजीर से, लकड़ी का गज़ नहीं"],
+    100: ["नाव-किराये की बगावत", "नाव का किराया आधा, ग़रीब घर मुफ़्त"],
+    101: ["बाँध का मुक़दमा", "ऊपर बाँध बनाने से पहले नीचे से सलाह, हानि-पूर्ति"],
+    102: ["घाट की भूमि का झगड़ा", "घाट की ज़मीन सार्वजनिक, लकड़ी का दाम तय"],
+    103: ["क़ब्रिस्तान का स्थानांतरण", "पुराना क़ब्रिस्तान नगर से बाहर, बही और पत्थर साथ गए"],
+    104: ["नए कैलेंडर के विरुद्ध", "खेती पुराने कैलेंडर से, कर की तारीख़ दोनों कैलेंडर में"],
+    105: ["समय का झगड़ा", "स्टेशन की घड़ी मानक समय, बाज़ार की घड़ी पुरानी"],
+    106: ["चमड़ा कारख़ाने की हड़ताल", "हवा-निकास लगा, काम आठ घंटे"],
+    107: ["राशन-पर्ची की शिकायत", "साल में एक जोड़ी की जगह डेढ़ जोड़ी"],
+    108: ["धोबियों का काम बंद", "जगह का किराया तीस प्रतिशत घटा, दो नल और लगे"],
+    109: ["चर्बी का काला बाज़ार", "बीस सस्ती तेल-दुकानें, राशन-पर्ची में नक़ल-रोक"],
+    110: ["चाय बागान में काम बंद", "महीने पर एक रुपया बढ़ा, बीमारी में आधा वेतन"],
+    111: ["शराबबंदी का उपद्रव", "नगर में बिक्री बंद, दस मील बाहर अनुमति"],
+    112: ["पंजीकरण से इनकार", "पंजीकरण-फ़ीस आधी, गाँव में शाखा"],
+    113: ["क्लर्कों का काम बंद", "काम सात घंटे, वेतन दस प्रतिशत बढ़ा"],
+    114: ["बढ़ई-मिस्त्रियों का काम बंद", "मज़दूरी गज़ के हिसाब, नाप संघ तय करे"],
+    115: ["बुनकरों का दाम", "ख़रीद का दाम तीस प्रतिशत बढ़ा, संघ ख़ुद बेचे"],
+    116: ["मछली-कर का इनकार", "कर नाव के आकार पर, रात में मछली पकड़ने पर रोक नहीं"],
+    117: ["मोती-गोताख़ोरों का विश्राम", "हर दस गोते पर एक दिन आराम, बड़े मोती का तीस प्रतिशत गोताख़ोर का"],
+  };
   function revName(v) {
     if (LANG !== "hi") return v.en ? v.en : v.zh;
     return v.hi || sName(v.zh, v.en) || dvName(v.en, v.zh) || "";
@@ -4398,7 +4015,29 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (!q) return "";
     return LANG === "zh" ? (q.zh || "") : LANG === "hi" ? (q.hi || q.en || "") : (q.en || "");
   }
-  const NAME_HI = __HL("name");;
+  const NAME_HI = {"阿育王": "अशोक", "旃陀罗笈多": "चंद्रगुप्त मौर्य", "宾头娑罗": "बिंदुसार", "玄奘": "ह्वेनसांग", "法显": "फ़ाहियान", "戒日王": "हर्षवर्धन", "甘地": "गांधी", "尼赫鲁": "नेहरू", "泰戈尔": "टैगोर", "阿姆倍伽尔": "अंबेडकर", "巴布尔": "बाबर", "阿克巴": "अकबर", "沙贾汉": "शाहजहाँ", "奥朗则布": "औरंगज़ेब", "湿婆吉": "शिवाजी", "戒日王二世": "हर्ष", "迦腻色伽": "कनिष्क", "米南德": "मिनांडर", "亚历山大": "सिकंदर", "塞琉古": "सेल्यूकस", "普鲁塔克": "प्लूटार्क", "商羯罗": "शंकराचार्य", "罗摩奴阇": "रामानुज", "马哈维拉": "महावीर", "佛陀": "बुद्ध", "筏驮摩那": "महावीर", "大雄": "महावीर", "阿底峡": "अतीश", "莲花生": "पद्मसंभव", "宗喀巴": "त्सोंगखापा", "伊本·白图泰": "इब्न बतूता", "马可·波罗": "मार्को पोलो", "亚美尼乌斯": "अमीर ख़ुसरो", "迦比尔": "कबीर", "苏尔达斯": "सूरदास", "米拉": "मीरा", "拉玛纳": "रमण महर्षि", "维韦卡南达": "विवेकानंद", "辩喜": "विवेकानंद", "罗摩·莫罕·罗易": "राजा राममोहन राय", "提拉克": "तिलक", "帕特尔": "पटेल", "博斯": "बोस", "钱德拉·鲍斯": "सुभाष चंद्र बोस", "甘地夫人": "इंदिरा गांधी", "阿育王之子": "महेंद्र", "摩哂陀": "महिंद", "僧伽蜜多": "संघमित्ता",
+    "萨利姆·奇什蒂":"सलीम चिश्ती","舍尔沙":"शेरशाह सूरी","米拉巴伊":"मीराबाई","米拉拜":"मीराबाई",
+    "拉贾·托达·马尔":"तोदर मल","托达尔·马尔":"तोदर मल","拜拉姆汗":"बैराम ख़ाँ","安格德":"अंगद",
+    "坦森":"तानसेन","胡马雍":"हुमायूँ","阿克巴":"अकबर","贾汉吉尔":"जहाँगीर","沙贾汗":"शाहजहाँ",
+    "奥朗则布":"औरंगज़ेब","努尔贾汉":"नूरजहाँ","江喜陀":"क्यानज़ित्था","穆因丁·奇什蒂":"मुईनुद्दीन चिश्ती",
+    "库特布丁·艾伊拜克":"क़ुतुबुद्दीन ऐबक","库特布丁·艾巴克":"क़ुतुबुद्दीन ऐबक","巴巴·法里德":"बाबा फ़रीद",
+    "伊勒图特米什":"इल्तुतमिश","阿拉乌丁·卡尔吉":"अलाउद्दीन ख़िलजी","菲鲁兹沙":"फ़िरोज़शाह","伊本·白图泰":"इब्न बतूता",
+    "拉姆·莫汉·罗伊":"राममोहन राय","罗摩·摩罕·罗易":"राममोहन राय","威廉·琼斯":"विलियम जोन्स","迦利布":"मिर्ज़ा ग़ालिब",
+    "阿迦汗一世":"आग़ा ख़ान प्रथम","普里特维·纳拉扬·沙阿":"पृथ्वीनारायण शाह","戈宾德·辛格":"गोबिंद सिंह",
+    "特格·巴哈杜尔":"तेग़ बहादुर","巴拉吉·维什瓦纳特":"बालाजी विश्वनाथ","卡纳吉·安格雷":"कान्होजी आंग्रे",
+    "卡诺吉·昂格雷":"कान्होजी आंग्रे","达利普·辛格":"दलीप सिंह","马尔坦达·瓦尔马":"मार्तंड वर्मा",
+    "库纳瓦尔·辛格":"कुँवर सिंह","库恩瓦尔·辛格":"कुँवर सिंह",
+    "榨苏摩者":"सोम-निष्पीड़क","绳匠":"रज्जु-कारीगर","口传师":"मौखिक-पाठक","游行沙门":"घूमंतू श्रमण",
+    "语法师":"व्याकरणकार","盐官":"लवण-अधिकारी","里程官":"मार्ग-मापक","历官":"पंचांग-अधिकारी",
+    "酒坊监":"मदिरा-निरीक्षक","算师":"गणक","测星者":"नक्षत्र-मापक","坛主":"वेदी-अधिकारी",
+    "医者":"वैद्य","译语人":"दुभाषिया","商队头":"काफ़िला-प्रमुख","驼队头":"ऊँट-काफ़िला-प्रमुख",
+    "刻版工":"पट्टिका-तराश","釉师":"चमक-कारीगर","糖匠":"गुड़-कारीगर","机巧匠":"यंत्रकार",
+    "水夫":"पनिहारा","星历师":"ज्योतिषी","司账":"लेखाकार","钱商":"साहूकार","苏非歌者":"सूफ़ी गायक",
+    "采珠人":"मोती-गोताख़ोर","铸铜匠":"ताम्र-मूर्तिकार","铸炮匠":"तोप-निर्माता","硝石工":"सोरा-कारीगार",
+    "织工":"बुनकर","砖窑主":"ईंट-भट्ठे के स्वामी","建筑匠户":"निर्माण-शिल्पी","海上商":"समुद्री व्यापारी",
+    "牧马人":"अश्व-पालक","吹玻璃匠":"काँच-फूँकने वाले","火葬者":"अंतिम-संस्कारक","渡口税吏":"घाट-कर-संग्राहक",
+    "象奴":"महावत","酒坊监工":"मदिरा-निरीक्षक","官陶匠":"राजकीय कुम्हार","凿窟僧":"गुफा-भिक्षु",
+};
   function dvNum(n) { return String(n).split("").map(d => "०१२३४५६७८९"[+d] || "").join(""); }
   /* 无名群体：逐条按「地 + 职」写成天城文，别再让人名硬转出「सेअल एन्ग्रवेर्स」这种音 */
   const ANON_HI = {
@@ -4447,15 +4086,87 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   };
 
   /* 「X of Y」型条目：X 与 Y 分别落词，再按天城文语序拼成「Y के X」 */
-  window.__HL_HOOKS.revolt = function () {
-    try {
-      const arr = (typeof REVOLTS !== "undefined" && REVOLTS) || null;
-      if (arr && arr.forEach) arr.forEach((v, i) => { const h = REVOLT_HI[i]; if (h) { v.hi = h[0]; v.out_hi = h[1]; } });
-      // 表来得比面板晚时，正开着的民变志要重画一次，否则那一屏会一直停在英文
-      if (typeof LAST_LORE !== "undefined" && LAST_LORE && LAST_LORE.kind === "revoltlist") openLore("revoltlist", LAST_LORE.o);
-    } catch (e) {}
+  const TRADE_HI = {
+    "Accountant-monks":"लेखा-भिक्षु","Accountants":"लेखाकार","Altar builders":"वेदी-निर्माता",
+    "Arrow makers":"बाण-निर्माता","Astronomers":"ज्योतिषी","Bamboo workers":"बाँस-कारीगर",
+    "Bards":"चारण","Bath keeper":"स्नान-रक्षक","Bead makers":"मनका-निर्माता","Bead-makers":"मनका-निर्माता",
+    "Bell-founders":"घंटा-निर्माता","Bhoja":"भोज","Blue potters":"नीली मिट्टी के कुम्हार","Boatman":"नाविक",
+    "Boatmen":"नाविक","Boatwrights":"पोत-निर्माता","Booksellers":"पुस्तक-विक्रेता","Brahmins":"ब्राह्मण",
+    "Brick kiln owners":"ईंट-भट्ठे के स्वामी","Brickmakers":"ईंट-निर्माता","Brocade weavers":"ज़री-बुनकर",
+    "Brokers":"दलाल","Bronze casters":"कांस्य-कारीगर","Bronze smith":"कांस्य-लोहार","Bronze-founder":"कांस्य-निर्माता",
+    "Bronzers":"कांस्य-कारीगर","Builders":"निर्माता","Building guilds":"निर्माण-श्रेणियाँ","Cane growers":"बेंत-उत्पादक",
+    "Caravan chiefs":"काफ़िला-प्रमुख","Caravan head":"काफ़िला-प्रमुख","Carnelian bead-makers":"कर्नेलियन मनका-निर्माता",
+    "Carpenters":"बढ़ई","Carpet weavers":"कालीन-बुनकर","Cartwrights":"रथ-निर्माता","Carvers":"नक्काश",
+    "Carvings":"नक्काशी","Cave-cutters":"गुफा-तराश","Channel officers":"नहर-अधिकारी","Chariot makers":"रथ-निर्माता",
+    "Charioteers":"सारथी","Cistern masons":"हौज़-राजगीर","Compilers":"संकलनकार","Compositors":"अक्षर-जोड़ने वाले",
+    "Copper smelters":"ताम्र-गलाने वाले","Copper smiths":"ताम्र-लोहार","Copper-broker":"ताम्र-दलाल","Copyist":"प्रतिलिपिकार",
+    "Copyists":"प्रतिलिपिकार","Cord-master":"रज्जु-मापक","Cotton examiners":"सूती-परीक्षक","Cotton weavers":"सूती-बुनकर",
+    "Craftsmen":"शिल्पी","Debaters":"शास्त्रार्थी","Die-cutter":"सांचा-तराश","Die-engravers":"सिक्का-तराश",
+    "Donor":"दानकर्ता","Donors":"दानकर्ता","Drain masons":"नाली-राजगीर","Drain-layers":"नाली-निर्माता",
+    "Drummers":"ढोलकी","Dyers":"रंगरेज़","Edict carver":"अभिलेख-तराश","Edict masons":"अभिलेख-शिल्पी",
+    "Editors":"संपादक","Elephant commander":"हस्तिपति","Elephant physicians":"हस्ति-वैद्य","Elephant troops":"हस्ति-सेना",
+    "Embankment builders":"बाँध-निर्माता","Envoys":"दूत","Epigraphists":"अभिलेखविद्","Farmers":"किसान",
+    "Ferry owners":"घाट-स्वामी","Ferry toll-collectors":"घाट-कर-वसूलने वाले","Figurine maker":"मूर्तिका-निर्माता",
+    "Fire priest":"अग्नि-पुरोहित","First patron":"प्रथम संरक्षक","Fisher":"मछुआरा","Fort builders":"किला-निर्माता",
+    "Founders":"संस्थापक","Gem cutters":"रत्न-तराश","Goldsmith":"सोनार","Grain boat owners":"अन्न-नाव के स्वामी",
+    "Grain dealers":"अन्न-व्यापारी","Grain officer":"अन्न-अधिकारी","Grain officers":"अन्न-अधिकारी",
+    "Granary clerks":"कोठार-लिपिक","Grooms":"सईस","Gun founders":"तोप-निर्माता","Gunsmiths":"बंदूक़-कारीगर",
+    "Harbour foreman":"बंदरगाह-मुखिया","Headman":"गाँव-मुखिया","Herder":"गड़रिया","Horse breeders":"घोड़ा-प्रजनक",
+    "Horse doctors":"घोड़ा-वैद्य","Horse traders":"घोड़ा-व्यापारी","Hydraulic engineers":"जल-अभियंता",
+    "Indigo growers":"नील-उत्पादक","Inscription writers":"अभिलेख-लेखक","Inscription-cutters":"अभिलेख-तराश",
+    "Interpreter":"दुभाषिया","Interpreters":"दुभाषिए","Iron miners":"लोहा-खनिक","Ivory carvers":"हाथीदाँत-नक्काश",
+    "Ivory-carvers":"हाथीदाँत-नक्काश","Jain merchants":"जैन व्यापारी","Jurists":"विधिवेत्ता","Jute brokers":"जूट-दलाल",
+    "Jute workers":"जूट-कारीगर","Keepers":"रक्षक","Kumarabhasa":"कुमारभस","Lamp-keepers":"दीप-रक्षक",
+    "Lecture masters":"व्याख्यान-गुरु","Licchavi elder":"लिच्छवि वृद्ध","Madhava":"माधव","Madras inspectors":"मद्रास-निरीक्षक",
+    "Mahmud":"महमूद","Mahouts":"महावत","Maritime traders":"समुद्री व्यापारी","Mason":"राजगीर","Masons":"राजगीर",
+    "Master":"मास्टर","Master masons":"प्रधान राजगीर","Measurers":"मापक","Midwives":"दाई","Mill jobbers":"चक्की-मज़दूर",
+    "Mint-workers":"टकसाल-कारीगर","Mirror workers":"दर्पण-कारीगर","Monk":"भिक्षु","Monk student":"भिक्षु-शिष्य",
+    "Musicians":"संगीतकार","Opium warehouse":"अफ़ीम-गोदाम","Painter":"चित्रकार","Painters":"चित्रकार",
+    "Paper makers":"काग़ज़-निर्माता","Pearl divers":"मोती-गोताख़ोर","Pepper merchants":"काली मिर्च-व्यापारी",
+    "Perfumers":"इत्र-निर्माता","Physician-monks":"वैद्य-भिक्षु","Physicians":"वैद्य","Pietra dura workers":"संगमरमर-जड़ाऊ",
+    "Pilgrim road keepers":"तीर्थ-मार्ग-रक्षक","Pillar mason":"स्तंभ-शिल्पी","Planners":"नगर-योजक","Ploughmen":"हलवाहे",
+    "Port officer":"बंदरगाह-अधिकारी","Potter":"कुम्हार","Potters":"कुम्हार","Priests":"पुरोहित",
+    "Quartermasters":"भंडारी","Rail carver":"वेदिका-तराश","Reciter":"पाठक","Reciters":"पाठक","Reckoners":"गणक",
+    "Recruiting havildars":"भर्ती-हवलदार","Reliquary-makers":"अवशेष-पात्र-निर्माता","Salt merchants":"नमक-व्यापारी",
+    "Salt traders":"नमक-व्यापारी","Salt workers":"नमक-कारीगर","Saltpetre makers":"सोरा-निर्माता",
+    "Sanitary inspectors":"स्वच्छता-निरीक्षक","Scribe":"लेखक","Scribes":"लेखक","Sculptors":"मूर्तिकार",
+    "Seal engravers":"मुहर-तराश","Seal-carvers":"मुहर-तराश","Seal-cutters":"मुहर-तराश","Settlers":"बसाहट-कर्ता",
+    "Shawl weavers":"शाल-बुनकर","Shipowners":"जहाज़-स्वामी","Shipwrights":"पोत-निर्माता","Silversmiths":"चाँदी-कारीगर",
+    "Sluice-keepers":"जल-द्वार-रक्षक","Smallpox inoculators":"चेचक-टीकाकार","Smith":"लोहार","Spice brokers":"मसाला-दलाल",
+    "Spice merchants":"मसाला-व्यापारी","Stevedores":"बोझा-ढोने वाले","Stone cutters":"पत्थर-तराश",
+    "Stone-carvers":"पत्थर-तराश","Stonecutter":"पत्थर-तराश","Stucco modelers":"गारे-मूर्तिकार","Survey":"सर्वेक्षण",
+    "Tally-clerk":"गिनती-लिपिक","Tax collector":"कर-संग्राहक","Tea-garden overseers":"चाय-बाग़-निरीक्षक",
+    "Terracotta-makers":"पकी-मिट्टी-कारीगर","The appraiser":"मूल्यांकनकर्ता","The children":"बच्चे",
+    "The chronicler":"इतिहासकार","The council":"परिषद","The court physician":"राजवैद्य","The king":"राजा",
+    "The master":"गुरु","The priests":"पुरोहित","The war elephants":"युद्ध-हाथी","The woman":"स्त्री",
+    "The zinc smiths":"जस्ता-कारीगर","Timber engineers":"काष्ठ-अभियंता","Traders":"व्यापारी","Translators":"अनुवादक",
+    "Treasury clerks":"कोष-लिपिक","Udgatri":"उद्गात्री","Village accountant":"गाँव-लेखाकार",
+    "Village schoolmaster":"गाँव-गुरु","Vinaya master":"विनय-आचार्य","Vinaya masters":"विनय-आचार्य",
+    "Wall-builders":"दीवार-निर्माता","Water officer":"जल-अधिकारी","Weavers":"बुनकर","Weighing clerk":"तौल-लिपिक",
+    "Weight makers":"बाट-निर्माता","Weight-checker":"बाट-जाँचक","Weight-makers":"बाट-निर्माता",
+    "Weight-setter":"बाट-ज़माने वाले","Well digger":"कूप-खनक","Wharf hands":"घाट-मज़दूर","Yashovarman":"यशोवर्मन",
+    "萨利姆·奇什蒂":"सलीम चिश्ती","舍尔沙":"शेरशाह सूरी","米拉巴伊":"मीराबाई","米拉拜":"मीराबाई",
+    "拉贾·托达·马尔":"तोदर मल","托达尔·马尔":"तोदर मल","拜拉姆汗":"बैराम ख़ाँ","安格德":"अंगद",
+    "坦森":"तानसेन","胡马雍":"हुमायूँ","阿克巴":"अकबर","贾汉吉尔":"जहाँगीर","沙贾汗":"शाहजहाँ",
+    "奥朗则布":"औरंगज़ेब","努尔贾汉":"नूरजहाँ","江喜陀":"क्यानज़ित्था","穆因丁·奇什蒂":"मुईनुद्दीन चिश्ती",
+    "库特布丁·艾伊拜克":"क़ुतुबुद्दीन ऐबक","库特布丁·艾巴克":"क़ुतुबुद्दीन ऐबक","巴巴·法里德":"बाबा फ़रीद",
+    "伊勒图特米什":"इल्तुतमिश","阿拉乌丁·卡尔吉":"अलाउद्दीन ख़िलजी","菲鲁兹沙":"फ़िरोज़शाह","伊本·白图泰":"इब्न बतूता",
+    "拉姆·莫汉·罗伊":"राममोहन राय","罗摩·摩罕·罗易":"राममोहन राय","威廉·琼斯":"विलियम जोन्स","迦利布":"मिर्ज़ा ग़ालिब",
+    "阿迦汗一世":"आग़ा ख़ान प्रथम","普里特维·纳拉扬·沙阿":"पृथ्वीनारायण शाह","戈宾德·辛格":"गोबिंद सिंह",
+    "特格·巴哈杜尔":"तेग़ बहादुर","巴拉吉·维什瓦纳特":"बालाजी विश्वनाथ","卡纳吉·安格雷":"कान्होजी आंग्रे",
+    "卡诺吉·昂格雷":"कान्होजी आंग्रे","达利普·辛格":"दलीप सिंह","马尔坦达·瓦尔马":"मार्तंड वर्मा",
+    "库纳瓦尔·辛格":"कुँवर सिंह","库恩瓦尔·辛格":"कुँवर सिंह",
+    "榨苏摩者":"सोम-निष्पीड़क","绳匠":"रज्जु-कारीगर","口传师":"मौखिक-पाठक","游行沙门":"घूमंतू श्रमण",
+    "语法师":"व्याकरणकार","盐官":"लवण-अधिकारी","里程官":"मार्ग-मापक","历官":"पंचांग-अधिकारी",
+    "酒坊监":"मदिरा-निरीक्षक","算师":"गणक","测星者":"नक्षत्र-मापक","坛主":"वेदी-अधिकारी",
+    "医者":"वैद्य","译语人":"दुभाषिया","商队头":"काफ़िला-प्रमुख","驼队头":"ऊँट-काफ़िला-प्रमुख",
+    "刻版工":"पट्टिका-तराश","釉师":"चमक-कारीगर","糖匠":"गुड़-कारीगर","机巧匠":"यंत्रकार",
+    "水夫":"पनिहारा","星历师":"ज्योतिषी","司账":"लेखाकार","钱商":"साहूकार","苏非歌者":"सूफ़ी गायक",
+    "采珠人":"मोती-गोताख़ोर","铸铜匠":"ताम्र-मूर्तिकार","铸炮匠":"तोप-निर्माता","硝石工":"सोरा-कारीगार",
+    "织工":"बुनकर","砖窑主":"ईंट-भट्ठे के स्वामी","建筑匠户":"निर्माण-शिल्पी","海上商":"समुद्री व्यापारी",
+    "牧马人":"अश्व-पालक","吹玻璃匠":"काँच-फूँकने वाले","火葬者":"अंतिम-संस्कारक","渡口税吏":"घाट-कर-संग्राहक",
+    "象奴":"महावत","酒坊监工":"मदिरा-निरीक्षक","官陶匠":"राजकीय कुम्हार","凿窟僧":"गुफा-भिक्षु",
   };
-  const TRADE_HI = __HL("trade");
   const PLACE_HI = {
     "Agra":"आगरा","Ajanta":"अजंता","Ashoka":"अशोक","Assam":"असम","Bactra":"बैक्ट्रा","Bactria":"बैक्ट्रिया",
     "Badami":"बादामी","Balochistan":"बलोचिस्तान","Bana":"बाण","Bengal":"बंगाल","Bharhut":"भरहुत",
@@ -4488,14 +4199,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   };
   const GROUP_HI_RE = /^(.+?) of (.+)$/;
 
-  // 表在 data/hi-lore.json 里，取回来才填；填完由 HL_HOOK.trade 重建这张小写索引
-  let TRADE_LOW = Object.create(null);
-  function rebuildTradeLow() { TRADE_LOW = Object.keys(TRADE_HI).reduce((m, k) => (m[k.toLowerCase()] = TRADE_HI[k], m), Object.create(null)); }
-  rebuildTradeLow();
-  window.__HL_HOOKS.trade = function () {
-    rebuildTradeLow();
-    try { if (typeof LAST_LORE !== "undefined" && LAST_LORE && LAST_LORE.kind === "routelist") openLore("routelist", LAST_LORE.o); } catch (e) {}
-  };
+  const TRADE_LOW = Object.keys(TRADE_HI).reduce((m, k) => (m[k.toLowerCase()] = TRADE_HI[k], m), {});
 
   function groupHi(en) {
     const t = String(en || "").trim().replace(/^The /, "");
@@ -4524,7 +4228,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     "Purandara Dasa": "पुरंदर दास", "Kanaka Dasa": "कनक दास", "Tyagaraja": "त्यागराज",
     "Syama Sastri": "श्याम शास्त्री", "Muthuswami Dikshitar": "मुत्तुस्वामी दीक्षितर"
   };
-  const NAME_EN_HI = __HL("nameEn");;
+  const NAME_EN_HI = {"Shankar":"शंकर","Hari":"हरि","Gopal":"गोपाल","Mohan":"मोहन","Vishnu":"विष्णु","Jivan":"जीवन","Nanda":"नंदा","Kishan":"किशन","Bhola":"भोला","Bansi":"बंसी","Tara":"तारा","Kamala":"कमला","Indra":"इंद्र","Chetan":"चेतन","Hira":"हीरा","Raghunath":"रघुनाथ","Prabhu":"प्रभु","Umed":"उमेद","Bishan":"बिशन","Kalu":"कालू","Lachman":"लछमन","Sita":"सीता","Meera":"मीरा","Tulsi":"तुलसी","Savitri":"सावित्री","Lalita":"ललिता","Lakshmi":"लक्ष्मी","Devki":"देवकी","Ravi":"रवि","Yash":"यश","Bhima":"भीमा","Amba":"अंबा","Udai":"उदय","Dina":"दीना","Narayan":"नारायण","Mangal":"मंगल","Keshav":"केशव","Omkar":"ओंकार","Madan":"मदन","Jasu":"जसु","Vasu":"वासु","Anand":"आनंद","Champa":"चंपा","Chandu":"चंदू","Yamuna":"यमुना","Hema":"हेमा","Girdhar":"गिरधर","Mani":"मणि","Eknath":"एकनाथ","Agni":"अग्नि","Panna":"पन्ना","Nara":"नर","Jaya":"जया","Rama":"राम","Soma":"सोमा","Ishwar":"ईश्वर","Vithal":"विठ्ठल","Chand":"चंद","Bharat":"भरत","Arjuna":"अर्जुन","Ahilyabai":"अहिल्याबाई","Guru":"गुरु","Kanhoji":"कान्होजी","Abul":"अबुल","Akka":"अक्का","Rani":"रानी","Dayananda":"दयानंद","Pushyamitra":"पुष्यमित्र","Jyotirao":"ज्योतिराव","Kunwar":"कुँवर","Kazi":"क़ाज़ी","Rudra":"रुद्र","Deva":"देव","Ananda":"आनंद","Vima":"विम","Sikandar":"सिकंदर","Bankim":"बंकिम","Sarojini":"सरोजिनी","Vidhi":"विधि","Kosala":"कोसल","Yashwant":"यशवंत","Qasim":"क़ासिम","Dadabhai":"दादाभाई","Raghuji":"रघुजी","Kamaladevi":"कमलादेवी","Kasi":"काशी","Asva":"अश्व","Bahlul":"बहलूल","Homi":"होमी","Bappa":"बप्पा","Mir":"मीर","Jamsetji":"जमशेदजी","Walchand":"वालचंद","Maithilisharan":"मैथिलीशरण","Pandita":"पंडिता","Bulleh":"बुल्ले","Varuna":"वरुण","Sarat":"सरत","Amir":"अमीर","Surendranath":"सुरेंद्रनाथ","Gautamiputra":"गौतमीपुत्र","Sachal":"सचल","Nigan":"निगण","Muhammad":"मुहम्मद","Brahma":"ब्रह्मा","Sangha":"संघ","Lakshminath":"लक्ष्मीनाथ","Sir":"सर","Anagarika":"अनगारिक","Waris":"वारिस","Sadashivrao":"सदाशिवराव","Chandrashekhar":"चंद्रशेखर","Kaccayana":"कच्चायन","Tukoji":"तुकोजी","Sari":"सारी","Sardar":"सरदार","Sumitranandan":"सुमित्रानंदन","Badruddin":"बदरुद्दीन","Sankhya":"सांख्य","Ramalinga":"रामलिंग","Kosa":"कोश","Bipin":"बिपिन","Aryabhata":"आर्यभट","Mirza":"मिर्ज़ा","Raksha":"रक्षा","Naga":"नाग","Prafulla":"प्रफुल्ल","Insha":"इंशा","Jaswant":"जसवंत","Pakudha":"पकुध","Kumarabhaskaravarman":"कुमारभास्करवर्मन","Kaunda":"कौंड","Balaji":"बालाजी","Jagadish":"जगदीश","Baji":"बाजी","Ugyen":"उग्येन","Danta":"दंत","Sucheta":"सुचेता","Qutb-ud-din":"क़ुतुबुद्दीन","Tej":"तेज","Radha":"राधा","Dev":"देव","Ramdas":"रामदास","Nanhe":"नन्हे","Sunder":"सुंदर","Asha":"आशा","Fattu":"फत्तू","Ganga":"गंगा","Nirmal":"निर्मल","Ratan":"रतन","Krishna":"कृष्ण","Manu":"मनु","Padma":"पद्मा","Damodar":"दामोदर","Jamna":"जमना","Gauri":"गौरी","Lal":"लाल","Nizamuddin":"निज़ामुद्दीन","Raja":"राजा","Upa":"उपा","William":"विलियम","Nandalal":"नंदलाल","Robert":"रॉबर्ट","Cara":"कारा","Gargi":"गार्गी","Tegh":"तेग़","Siraj-ud-Daula":"सिराजुद्दौला","Dadu":"दादू","Jaishankar":"जयशंकर","Thunchaththu":"तुंचत्तु","Alauddin":"अलाउद्दीन","Vira":"वीरा","Garcia":"गार्सिया","Subhas":"सुभाष","Shaikh":"शैख़","Mian":"मियाँ","Rammohan":"राममोहन","Ghiyath":"ग़ियास","Hala":"हाल","Jahanara":"जहाँआरा","Jai":"जय","Lala":"लाला","Visha":"विशा","Nur":"नूर","Vasistha":"वसिष्ठ","Vachaspati":"वाचस्पति","Rajendra":"राजेंद्र","Sultan":"सुल्तान","Birbal":"बीरबल","Jung":"जंग","Salim":"सलीम","Rudrama":"रुद्रमा","Kalya":"कल्या","Purna":"पूर्ण","Bhagat":"भगत","Vatsana":"वत्सना","Adi":"आदि","Zain-ul-Abidin":"ज़ैनुलआबिदीन","Visva":"विश्व","Bai":"बाई","Bibi":"बीबी","Sahib":"साहिब","Din":"दीन","Bakht":"बख़्त","Yusuf":"यूसुफ","Ismail":"इस्माइल","Ibrahim":"इब्राहिम","Hasan":"हसन","Husain":"हुसैन","Ali":"अली","Umar":"उमर","Khan":"ख़ान","Malik":"मलिक","Begum":"बेगम","Shah":"शाह","Pir":"पीर","Faqir":"फ़क़ीर","Mira":"मीरा","Pema":"पेमा","Tenzin":"तेनज़िन","Dorje":"दोरजे","Lhatsun":"ल्हात्सुन","Gyaltsen":"ग्यालत्सेन","Namgyal":"नामग्याल","Uday":"उदय","Chandra":"चंद्र","Devi":"देवी","Prasad":"प्रसाद","Kumar":"कुमार","Singh":"सिंह","Ram":"राम","Shyam":"श्याम","Bala":"बाला","Kishor":"किशोर","Mohanlal":"मोहनलाल","Kanhaiya":"कन्हैया","Ghanshyam":"घनश्याम","Girdhari":"गिरधारी","Bholaram":"भोलाराम","Hariprasad":"हरिप्रसाद","Narottam":"नरोत्तम","Bishnupada":"बिष्णुपद","Nabinchandra":"नबीनचंद्र","Abanindranath":"अबनिंद्रनाथ","Gaganendranath":"गगनेंद्रनाथ","Ravindranath":"रवींद्रनाथ","Kadambari":"कादंबरी","Premchand":"प्रेमचंद","Fanishwar":"फणीश्वर","Kuru":"कुरु","Anga":"अंग","Vikram":"विक्रम","Maudgalya":"मौद्गल्य","Zafar":"ज़फ़र","Tantia":"तांत्या","Saadat":"सआदत","Avan":"अवन","Bharadvaja":"भरद्वाज","Asura":"असुर","Pherozeshah":"फिरोज़शाह","Mandana":"मंडन","Sayajirao":"सयाजीराव","Roshanara":"रोशनआरा","Maha":"महा","Bodhi":"बोधि","Suva":"सुवा","Marthanda":"मार्तंड","Mumtaz":"मुमताज़","Bindu":"बिंदु","Qurratulain":"क़ुर्रतुलऐन","Firuz":"फ़िरोज़","Maulana":"मौलाना","Banda":"बंदा","Srinivasa":"श्रीनिवास","Ziauddin":"ज़ियाउद्दीन","Garuda":"गरुड़","Vishwasrao":"विश्वासराव","Birsa":"बिरसा","Mahadji":"महादजी","Dara":"दारा","Warren":"वॉरेन","Kasyapa":"कश्यप","Siddhartha":"सिद्धार्थ","Kulothunga":"कुलोत्तुंग","Todar":"टोडर","Ustad":"उस्ताद","Dilawar":"दिलावर","Satyendra":"सत्येंद्र","Virarajendra":"वीरराजेंद्र","Mahesa":"महेश","Aruna":"अरुणा","Niccolo":"निकोलो","Sala":"साला","Durga":"दुर्गा","Vasudeva":"वासुदेव","Shiva":"शिव","Kamban":"कंबन","Ottakoothar":"ओट्टकूत्तर","Sekkizhar":"सेक्किळार","Nammalvar":"नम्मालवार","Andal":"आंडाल","Karaikkal":"कारैक्काल","Manikkavacakar":"माणिक्कवाचकर","Appar":"अप्पर","Sundarar":"सुंदरर","Kumarabhasa":"कुमारभास","Vija":"विजा","Maga":"मग","Asoka":"अशोक","Suma":"सुमा","Chandragupta":"चंद्रगुप्त","Muinuddin":"मुईनुद्दीन","Shaista":"शाइस्ता","Hyder":"हैदर","Mahapadma":"महापद्म","Prithvi":"पृथ्वी","Chandar":"चंदर","Ibn":"इब्न","Nazir":"नज़ीर","Amrita":"अमृता","Ahmad":"अहमद","Satyakama":"सत्यकाम","Vardayal":"वरदयाल","Mahavir":"महावीर","Altaf":"अल्ताफ़","Ajita":"अजित","Annie":"एनी","Surya":"सूर्य","Abdul":"अब्दुल","Sidhu":"सिधु","Manik":"माणिक","Mahmud":"महमूद","Jatavarman":"जटावर्मन","Gautama":"गौतम","Ranjit":"रणजीत","Amarasimha":"अमरसिंह","Vatsa":"वत्स","Ayi":"अयि","Rana":"राणा","Murshid":"मुर्शिद","Dana":"दाना","Vallathol":"वल्लत्तोल","Sawai":"सवाई","Kanak":"कनक","Jiva":"जीव","Mula":"मूल","Sena":"सेन","Guha":"गुह","Bhaga":"भग","Virabhadra":"वीरभद्र","Sadasiva":"सदाशिव","Nandi":"नंदि","Kali":"काली","Ganesa":"गणेश","Faiz":"फ़ैज़","Yaksha":"यक्ष","Shahu":"शाहू","Duleep":"दलीप","Subramania":"सुब्रमण्य","Nana":"नाना","Swathi":"स्वाति","Makkhali":"मक्खलि","Sanjaya":"संजय","Baba":"बाबा","Jalal-ud-din":"जलालुद्दीन","Krishnadevaraya":"कृष्णदेवराय","Vassakara":"वस्सकार","Brahmagupta":"ब्रह्मगुप्त","Varahamihira":"वराहमिहिर","Samprati":"संप्रति","Nagasena":"नागसेन","Patanjali":"पतंजलि","Huvishka":"हुविष्क","Nagarjuna":"नागार्जुन","Skandagupta":"स्कंदगुप्त","Sushruta":"सुश्रुत","Harshavardhana":"हर्षवर्धन","Gopala":"गोपाल","Dharmapala":"धर्मपाल","Devapala":"देवपाल","Amoghavarsha":"अमोघवर्ष","Abhinavagupta":"अभिनवगुप्त","Kabir":"कबीर","Mirabai":"मीराबाई","Tarabai":"ताराबाई","Ramanuja":"रामानुज","Chaitanya":"चैतन्य","Bhartrihari":"भर्तृहरि","Namdev":"नामदेव","Janabai":"जनाबाई","Kunala":"कुणाल","Vishvamitra":"विश्वामित्र","Bana":"बाण","Bhasa":"भास","Sudraka":"शूद्रक","Kalidasa":"कालिदास"};
 
   if (location.search.indexOf("dbg=1") >= 0) {
     window.__dbg = { dv, dvCore, personHi, siteLabel, siteHi, polHi, srcHi, eventQuote, QUOTES, qsafeYear };
@@ -5037,28 +4741,9 @@ const POL_HI = {
   }
   let LAST_LORE = null, TOWN_MORE = 0;
   const PEOPLE_ASKED = new Set();
-  // 资料包是懒加载的（二十个 JSON 一起取）：慢网下要等十几秒。点开先给一句话，
-  // 别让人以为按钮坏了；数据到齐后 openLore 会用真正的内容整块替换。
-  function lorePending(kind) {
-    const sh = $("#lore-sheet"), body = $("#lore-body");
-    if (!sh || !body) return;
-    if (sh.classList.contains("on") && LAST_LORE && LAST_LORE.kind === kind) return;
-    LAST_LORE = { kind, o: null };
-    body.innerHTML = `<div class="lore-kicker">${L3("资料","Sources","स्रोत")}</div>
-      <h2>${L3("正在打开…","Opening…","खोल रहे हैं…")}</h2>
-      <p class="lore-lead">${L3("这一册要现取几份资料，慢网下会等一会儿。","This booklet pulls a few data files; on a slow link it takes a moment.","यह खंड कुछ आँकड़े माँगता है, धीमे नेट पर थोड़ा समय लगेगा।")}</p>`;
-    sh.classList.add("on");
-    sh.scrollTop = 0;
-    setTimeout(() => {
-      if (LAST_LORE && LAST_LORE.kind === kind && LAST_LORE.o === null && body.textContent.length < 140) {
-        body.insertAdjacentHTML("beforeend",
-          `<p class="lore-lead">${L3("网络有点慢，还在取；若一直不出来，关掉再点一次。","Slow link, still fetching. If nothing appears, close and tap again.","नेट धीमा है, अभी ला रहे हैं। न आए तो बंद करके फिर दबाइए।")}</p>`);
-      }
-    }, 12000);
-  }
   function openLore(kind, o) {
     // 面板数据（地名志/世系/诗文/寺塔志…）改成按需拉：第一次点开面板时补，补完再渲染
-    if (!PANEL_READY) { try { lorePending(kind); } catch (e) {} panelData().then(() => openLore(kind, o)).catch(() => {}); return; }
+    if (!PANEL_READY) { panelData().then(() => openLore(kind, o)).catch(() => {}); return; }
     // 人物卡与城址榜只加载所在断代的人名表（整库 50 MB 不随首屏）
     if (kind === "person" && o && o.s && !PEOPLE_ASKED.has(o.s)) {
       PEOPLE_ASKED.add(o.s);
@@ -6410,21 +6095,13 @@ const POL_HI = {
           const step = () => {
             const t = (performance.now() - t0) / 1000;
             const damp = Math.exp(-t * 7);
-            if (damp < 0.04) {
-              glide = 0;
-              svg.classList.remove("is-camera-moving");   // 滑行结束后才把国名/地名挂回来
-              applyTransform();
-              return;
-            }
-            // 滑行约 460ms，而 markMoving 的去抖只有 90ms：只在开头调一次，
-            // 中途地名会重新挂回来，后半段滑行又变卡。每帧续一次。
-            clearTimeout(idleTimer);
-            svg.classList.add("is-camera-moving");
+            if (damp < 0.04) { glide = 0; applyTransform(); return; }
             transform.x += vx * 22 * damp;
             transform.y += vy * 22 * damp;
             applyTransform();
             glide = requestAnimationFrame(step);
           };
+          markMoving();
           glide = requestAnimationFrame(step);
         }
       }
@@ -6655,38 +6332,12 @@ const POL_HI = {
     function openDoc(kind) {
       if (!docSheet || !docBody) return;
       const page = DOC_PAGES[kind];
-      // 正文不在主脚本里：第一次打开长文档时去取一次 36 KB 的 data/doc.json，
-      // 取回来就留在缓存里；取之前先给一句“正在打开”，不要让人对着空白等。
-      if (!page) {
-        docBody.innerHTML = `<p class="doc-lead">${L3("正在打开……", "Opening…", "खुल रहा है…")}</p>`;
-        docSheet.classList.add("on");
-        docSheet.scrollTop = 0;
-        $("#more-popover").classList.add("is-hidden");
-        btnMore.setAttribute("aria-expanded", "false");
-        ensureDoc().then(ok => {
-          if (!ok) {
-            docBody.innerHTML = `<p class="doc-lead">${L3("正文没取下来，检查网络后再点一次。", "Couldn't load this page — check your connection and tap again.", "पाठ नहीं आया — नेट जाँचकर फिर दबाइए।")}</p>`;
-            return;
-          }
-          if (docSheet.classList.contains("on") && DOC_PAGES[kind]) openDoc(kind);
-        });
-        return;
-      }
+      if (!page) return;
       docBody.innerHTML = (LANG === "hi" ? (DOC_HI[kind] || page.en) : page[LANG === "zh" ? "zh" : "en"]) || page.zh;
       docSheet.classList.add("on");
       docSheet.scrollTop = 0;
       $("#more-popover").classList.add("is-hidden");
       btnMore.setAttribute("aria-expanded", "false");
-    }
-    let DOC_P = null;
-    function ensureDoc() {
-      if (DOC_P) return DOC_P;
-      DOC_P = DF("data/doc.json?b=" + BUILD).then(r => r.json()).then(v => {
-        DOC_HI = (v && v.hi) || {};
-        DOC_PAGES = (v && v.pages) || {};
-        return true;
-      }).catch(() => { DOC_P = null; return false; });
-      return DOC_P;
     }
     document.querySelectorAll("[data-open-doc]").forEach(b => b.addEventListener("click", () => openDoc(b.dataset.openDoc)));
     document.querySelectorAll("[data-open-lore]").forEach(b => b.addEventListener("click", () => {
@@ -6827,11 +6478,7 @@ const POL_HI = {
       }, 280);
     });
     // 抽屉的开关不止一条路径（点空白、切语言），统一跟随
-    new MutationObserver(() => {
-      syncChronLabel();
-      // 抽屉一开，把首屏省下来的那几段补建（只会补一次）
-      if ($("#workspace-body").classList.contains("pane-open")) flushPaneSections();
-    }).observe($("#workspace-body"), { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(syncChronLabel).observe($("#workspace-body"), { attributes: true, attributeFilter: ["class"] });
     $("#act-legend-collapse").addEventListener("click", () => $("#legend").classList.toggle("is-collapsed"));
     const lgHead = document.querySelector("#legend .legend-head");
     if (lgHead) lgHead.addEventListener("click", () => $("#legend").classList.remove("is-collapsed"));
@@ -7211,13 +6858,8 @@ const POL_HI = {
     // 窄屏按可用宽度抽稀刻度
     requestAnimationFrame(() => {
       const w = ticks.getBoundingClientRect().width || 900;
-      // 刻度字放大到 10.2px 后，320px 宽里 14 个断代挤到重叠；阈值跟着字号一起提
-      const step = w / nStage < 56 ? 2 : 1;
-      tickEm.forEach((e, i) => { if (step > 1 && i % step !== 0) { e.style.display = "none"; e.dataset.hard = "1"; } });
-      declashTicksNow();
-      setTimeout(declashTicksNow, 220);
-      setTimeout(declashTicksNow, 1000);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(declashTicksNow).catch(() => {});
+      const step = w / nStage < 42 ? 2 : 1;
+      tickEm.forEach((e, i) => { if (step > 1 && i % step !== 0) e.style.display = "none"; });
     });
     positionPlayhead(focusYear);
     /* 彩条要逐段拉末帧快照（十几帧、三兆多），窄屏根本看不清：手机上直接不画，省掉这批请求 */
@@ -7279,22 +6921,15 @@ const POL_HI = {
   /* ---------------- 搜索 ---------------- */
   // 四十几万人按断代分组加载：首屏只要当前断代，绝不整库拉取
   window.__curStage = () => (stageOfFrame(curFrame) || {}).id || "";
-  let APPEND_T = 0;
   window.__PEOPLE_APPEND = function (list, stId) {
     if (!Array.isArray(list) || !list.length) return;
     PERSONS = PERSONS.concat(list);
     STAGE_POP = null;
-    // 一片人物到货就重建整条时间轴、重排整份抽屉，是「翻一页卡一下」的一部分。
-    // 攒 350ms 一起做：数据一直在后台来，用户手上的动作不该被它打断。
-    if (APPEND_T) return;
-    APPEND_T = setTimeout(() => {
-      APPEND_T = 0;
-      try { buildTimeline(); } catch (e) {}
-      const _si = $("#search-input");
-      if (_si && _si.value.trim()) { try { doSearch({ target: _si }); } catch (e) {} }
-      if (LAST_LORE) { try { openLore(LAST_LORE.kind, LAST_LORE.o); } catch (e) {} }
-      if (CUR_ST) { try { renderPanel(CUR_ST, CUR_FRAME); } catch (e) {} }
-    }, 350);
+    try { buildTimeline(); } catch (e) {}
+    const _si = $("#search-input");
+    if (_si && _si.value.trim()) { try { doSearch({ target: _si }); } catch (e) {} }
+    if (LAST_LORE) { try { openLore(LAST_LORE.kind, LAST_LORE.o); } catch (e) {} }
+    if (CUR_ST && CUR_ST.id === stId) { try { renderPanel(CUR_ST, CUR_FRAME); } catch (e) {} }
   };
   function ensurePeople(st) {
     const id = st || window.__curStage();
@@ -7343,7 +6978,7 @@ const POL_HI = {
   let PIDX = null;
   function ensurePidx() {
     if (PIDX) return Promise.resolve(PIDX);
-    PIDX = DF("data/people-index.json?b=" + BUILD)
+    PIDX = fetch("data/people-index.json?b=" + BUILD)
       .then(r => r.json()).catch(() => []);
     return Promise.resolve(PIDX);
   }
@@ -7627,8 +7262,20 @@ const POL_HI = {
 
   /* ---------------- 语言 ---------------- */
   /* ---------------- 长文档（原 about.html / story.html，收进单文件） ---------------- */
-  let DOC_HI = {};   // 长文档（天城文版）改由 data/doc.json 懒加载：三语共 21 KB，不该占首屏脚本
-  let DOC_PAGES = {};   // 使用说明 / 制作笔记三语正文改由 data/doc.json 懒加载
+  const DOC_HI = {
+    guide: "<div class=\"doc-body\">\n<p class=\"doc-kicker\">भारतवर्ष · FIVE INDIAS ATLAS</p>\n<h1>पढ़ने और चलाने का तरीक़ा</h1>\n<p class=\"doc-lead\">एक खींचा जा सकने वाला, वर्ष-दर-वर्ष चलने वाला भारतीय उपमहाद्वीप का ऐतिहासिक नक्शा। इक्यावन ऐतिहासिक क्षेत्र रंग की सबसे छोटी इकाई हैं, अट्ठाईस ढाँचे ३३०० ई.पू. से १९४७ तक फैले हैं।</p>\n<h2>१ · चलाना</h2>\n<ul>\n<li>नक्शा खींचकर खिसकाइए, पहिये या दो उँगलियों से ज़ूम, दोहरे क्लिक से और बड़ा। नीचे दाएँ “रीसेट” पूरा नक्शा लौटाता है; पैमाना ज़ूम के साथ बदलता है।</li>\n<li>नीचे की रंगीन पट्टी खींचिए, किसी युग पर क्लिक कीजिए, या दाईं ओर वर्ष लिखिए — ढाँचा बदल जाएगा।</li>\n<li>प्ले बटन वर्तमान वर्ष से आगे बढ़ाता है; गति बटन ०.५× / १× / २× / ४× पर घूमता है।</li>\n<li>“स्थान-प्रश्नोत्तरी” के तीन ढंग हैं: <em>स्थान खोजिए</em> (क्षेत्र का नाम दिया जाए, नक्शे पर क्लिक कीजिए), <em>काल-क्रम</em> (चार व्यक्ति, जन्म-क्रम में), <em>अगली पंक्ति</em> (पद्य की अगली पंक्ति चुनिए, फिर पूरा पाठ)। तीनों में आठ-आठ प्रश्न।</li>\n<li>कुंजियाँ: <code>←</code> <code>→</code> ढाँचे बदलें, <code>स्पेस</code> चलाएँ या रोकें, <code>+</code> <code>-</code> ज़ूम, <code>0</code> रीसेट, <code>/</code> खोज पर जाएँ।</li>\n<li>नक्शे पर किसी सत्ता के रंग-खंड या सूची की पंक्ति पर क्लिक करने से वह उभर आता है; दाईं ओर की घटना पर क्लिक उस स्थान तक ले जाता है।</li>\n<li>ऊपर “परतें” में आठ स्विच: सत्ता-क्षेत्र, नाम, क्षेत्र-रेखाएँ, नदियाँ, तीर्थ-स्थल, घटना-चिह्न, भू-छाया, पुराने तट व बंदरगाह। समुद्र की सजावट आधार-पटल का हिस्सा है।</li>\n<li>दाएँ किनारे का “पूरा नक्शा” टैब इतिहास-स्तंभ समेटता है; मोबाइल पर नक्शे के खाली हिस्से पर टैप करने से भी बंद होता है।</li>\n<li>ऊपर <em>⋯</em> में: “इस क्षण का लिंक” मौजूदा ढाँचे का हिस्सा-योग्य पता बनाता है, “यह ढाँचा सहेजें” आँखों के सामने का नक्शा शीर्षक-पट्टी के साथ PNG में उतारता है।</li>\n<li>दाईं ओर पहला पैराग्राफ़ “ढाँचा-टिप्पणी” है, हर ढाँचे के साथ बदलता है; उसके नीचे उस युग का समग्र विवरण आता है।</li>\n<li>“व्यक्ति · संक्षेप” में हर नाम खुलता है: जीवनकाल, पद, चरित, संबंधित घटनाएँ, समकालीन; समकालीन पर क्लिक करने से व्यक्ति बदलता है, “इस वर्ष पर जाइए” समय-रेखा को उस वर्ष पर ले जाता है।</li>\n<li>सूची में हर राज्य के नाम के बाद छोटा “अभिलेख” उस राज्य का इतिहास खोलता है; बग़ल के स्तंभ में “स्रोत · उद्धरण” पर क्लिक करने से मूल और टिप्पणी दिखती है।</li>\n<li>ज़ूम करने पर नक्शे पर ऐतिहासिक क्षेत्रों के नाम आते हैं (मगध, चोल, चेर); किसी नाम पर क्लिक कर उस क्षेत्र के दो हज़ार वर्षों का हस्तांतरण पढ़िए।</li>\n</ul>\n<h2>२ · “क्षेत्र” क्या है</h2>\n<p>मगध, कोसल, कलिंग, चेर, चोल, पांड्य और उनके पड़ोसी — इक्यावन खंड, जिनका भौगोलिक अर्थ स्थिर है। हर ढाँचे में हर खंड किसी एक सत्ता को दिया जाता है, इसलिए एक रंग का अर्थ एक शासक। रेखाएँ आधुनिक प्रशासनिक इकाइयों के जोड़ से बनी हैं, ऐतिहासिक सीमाओं से नहीं।</p>\n<h2>३ · युग और ढाँचे</h2>\n<p>चौदह युग, अट्ठाईस ढाँचे, एक रैखिक पैमाने पर। बाद की शताब्दियाँ पैमाने के कारण ही सिकुड़ी दिखती हैं — यह मापनी की क़ीमत है, इतिहास का दावा नहीं।</p>\n<h2>४ · सीमाओं का अर्थ</h2>\n<p>प्राचीन राज्यों की सीमाएँ आज के अर्थ में नहीं थीं। रंग का अर्थ है “प्रभाव यहाँ तक पहुँचा”; नदी-किनारे, वन और सरहदी इलाक़े प्रायः केवल करदाता या मातहत रहे। रंग की गहराई और क्षेत्रफल नियंत्रण की कड़छाई नहीं बताते।</p>\n<h2>५ · आधार-सामग्री</h2>\n<ul>\n<li>प्रशासनिक आधार-नक्शा: गाडम ४.१ (भारत ज़िले तक, पड़ोसी देश प्रांत तक), जोड़-छाँट कर इक्यावन क्षेत्रों में बदला गया।</li>\n<li>भू-आकृति: AWS Open Data Terrain Tiles (SRTM / GMTED2010 / ETOPO), छाया ३१५°/४५°।</li>\n<li>तिथियाँ और घटनाएँ: अर्थशास्त्र, सी-यू-ची (बौद्ध तीर्थयात्री का यात्रा-वृत्त), मानक भारतीय इतिहास और विकिपीडिया की काल-सूचियाँ, मिलाकर जाँची गईं।</li>\n<li>यह एक स्वतंत्र ऐतिहासिक-नक्शा अभ्यास है; विन्यास और इंजन जापानी “यामातो” प्रांत-नक्शे से लिए गए हैं।</li>\n</ul>\n<h2>६ · अभिलेख</h2>\n<p>नक्शे के बाहर चौदह अभिलेख हैं, कुछ युग के साथ बदलते हैं, बाक़ी पूरे नक्शे पर चलते हैं:</p>\n<ul>\n<li><b>व्यक्ति</b>: चार लाख से अधिक नाम, चौदह युगों में बँटे; जहाँ अभिलेख है वहाँ जीवनकाल, पद और चरित, साथ में नक्शे पर ठहराव।</li>\n<li><b>स्थान</b>: चार सौ से अधिक प्रविष्टियाँ — पुराना नाम, आज का स्थल, उपनाम और व्युत्पत्ति।</li>\n<li><b>गतिशील व्यक्ति</b>: हर नाम के साथ तिथि-युक्त यात्रा-क्रम, हर पड़ाव नक्शे पर खोजा जा सकता है।</li>\n<li><b>राज्य</b>: बानवे अभिलेख — राजधानी, आरंभ और अंत; इक्यावन में “स्थापना, चरम, पतन” के अलग खंड, और एक ही ढाँचे की सत्ताएँ आपस में जुड़ी हैं।</li>\n<li><b>स्रोत</b>: सात सौ से अधिक अंश, ऋग्वेद से संविधान और चौदह-सूत्रीय माँग तक, मूल पाठ और टिप्पणी के साथ।</li>\n<li><b>क्षेत्र-इतिहास</b>: इक्यावन क्षेत्रों का एक-एक विवरण — कितनी सत्ताओं ने रखा, किन वर्षों में, सबसे लंबा किसका रहा; “यह ढाँचा” सीधे उस ढाँचे पर ले जाता है।</li>\n<li><b>तीर्थ</b>: एक सौ तिरसठ स्थल — सांची, बोधगया, अजंता, एलोरा से तंजावुर, कोणार्क, खजुराहो, जामा मस्जिद और गोवा के बॉम जीसस तक; तिथि, सम्प्रदाय और शेषावशेष।</li>\n<li><b>दुर्ग</b>: एक सौ बावन किले — चित्तौड़, कुंभलगढ़, ग्वालियर से रायगढ़, गोलकुंडा, लाहौर तक; निर्माता, स्थिति और हाथ-बदल।</li>\n<li><b>बंदरगाह</b>: बयासी बंदरगाह — लोथल, मुज़िरिस से कालीकट, सूरत, बम्बई तक; खुलने का वर्ष और उतार-चढ़ाव।</li>\n<li><b>युद्ध</b>: छप्पन मैदान — वज्जि-युद्ध से दिल्ली की घेराबंदी तक; वर्ष, पक्ष और नक्शे पर असर।</li>\n<li><b>काव्य</b>: दो सौ चवालीस अंश — ऋग्वेद के सृष्टि-गीत से १९४७ की आधी रात के भाषण तक, संस्कृत, पालि, तमिल, हिंदी, उर्दू, बांग्ला में; मूल, लिप्यंतरण, अनुवाद और टिप्पणी।</li>\n<li><b>मार्ग</b>: एक सौ सत्ताईस मार्ग — उत्तरापथ, दक्षिणापथ से ग्रैंड ट्रंक, चीन-समुद्री मार्ग और चाय-घोड़ा मार्ग तक, मील और राह का हाल।</li>\n<li><b>विद्रोह</b>: एक सौ अठारह उठान — किसान, वनवासी, सिपाही; कारण, क्रम और परिणाम।</li>\n</ul>\n<p>घटनाएँ तीन सौ छप्पन हैं, पहले संस्करण से दोगुनी से अधिक; ज़ोर शिल्प, व्यापार और स्थानीय बदलाव पर, केवल लड़ाइयों पर नहीं।</p>\n<p>हर युग के साथ “समकालीन विश्व” और “समकालीन चीन” के छोटे खंड भी हैं — अलेक्ज़ेंडर की चढ़ाई से संयुक्त राष्ट्र की स्थापना तक, और लियांगझू व यिन-अभिलेखों से १९११ तक।</p>\n<p class=\"doc-note\">सभी सीमाएँ शास्त्र के आधार पर बनी संकेतात्मक पुनर्रचनाएँ हैं, सर्वेक्षण नहीं। किसी तिथि या स्वामी में भूल दिखे तो बताइए — एक ढाँचा डेटा-पाइपलाइन की एक पंक्ति में रहता है, सुधार तुरंत हो जाता है।</p>\n</div>",
+    story: "<div class=\"doc-body\">\n<p class=\"doc-kicker\">निर्माण-टिप्पणी · MAKING OF</p>\n<h1>रंग क्षेत्र से क्यों</h1>\n<p class=\"doc-lead\">भारत के इतिहास का कोई भी नक्शा उसी उलझन से टकराता है: मौर्य, गुप्त और मुग़ल — किसी की सीमा आज के अर्थ में नहीं थी। ग्रंथ विजय बताते हैं, पुरातत्त्व सांस्कृतिक क्षेत्र, अभिलेख दो शताब्दियाँ। तीनों में मेल नहीं।</p>\n<h2>१ · सरहद खींचना छोड़ दिया</h2>\n<p>पहला प्रयास स्रोतों से सीमाएँ निकालता था। वही राजा दूसरी किताब में दोगुना बड़ा निकला, और परतें चढ़े रंग पढ़ने वाले को कुछ नहीं बताते थे। इसलिए नक्शा उलटी तरफ़ से बना: उपमहाद्वीप को इक्यावन ऐसे क्षेत्रों में काटा जिनका भौगोलिक अर्थ स्थिर है, फिर ढाँचा-दर-ढाँचा तय किया कि कौन किसे रखता था।</p>\n<h2>२ · एक क्षेत्र, एक शासक</h2>\n<p>एक ढाँचे में एक क्षेत्र केवल एक सत्ता का हो सकता है। निर्माण-स्क्रिप्ट इसे लागू करती है और टकराव पर रुक जाती है। इसलिए नक्शे में कभी रंग नहीं चढ़ते, न अंतःक्षेत्र, न गुँथी रेखाएँ; क़ीमत यह है कि मातहत और साझा इलाक़ों को एक ही पक्ष में डालना पड़ता है, और हर ढाँचे की टिप्पणी बताती है कि कौन-सा।</p>\n<h2>३ · भू-आकृति सजावट नहीं</h2>\n<p>उभार सार्वजनिक ऊँचाई-टाइलों से जोड़ा गया, नए प्रक्षेप में डाला गया और ३१५°/४५° पर छाया दी गई। ख़ैबर और बोलान के दर्रे, दक्कन की वर्षा-छाया, गंगा-सिंधु की कछारी मिट्टी तय करती है कि सेनाएँ और काफ़िले कैसे चलेंगे — यह किसी सरहद की रेखा से अधिक भरोसेमंद तथ्य है।</p>\n<h2>४ · “यामातो” की छत्रछाया में</h2>\n<p>विन्यास जापानी प्रांत-नक्शे से आया: चावल-काग़ज़ की ज़मीन, सिंदूरी, छोटा अक्षर, दाईं ओर इतिहास-स्तंभ, नीचे अनुपातिक पट्टी। दूसरे महाद्वीप पर एक ही दृश्य-भाषा, ताकि कुछ नया सीखना न पड़े। इंजन और डेटा-संरचना नई हैं।</p>\n<h2>५ · शेष काम</h2>\n<ul>\n<li>तट-रेखाओं में ज़िला-जोड़ के कारण पाँच-दस किलोमीटर के अंतराल रह जाते हैं, जहाँ भू-आकृति झलकती है।</li>\n<li>छोटे राज्य ज़ूम करने तक केवल राजधानी-बिंदु बनकर रहते हैं।</li>\n<li>अट्ठाईस ढाँचों का स्वामित्व अभी जाँचा जा रहा है, विशेषकर दक्कन और पूर्वोत्तर।</li>\n</ul>\n<p class=\"doc-note\">कुछ ग़लत लगे तो ढाँचा और खंड बताइए: एक निर्धारण पाइपलाइन की एक पंक्ति है, और पूरा नक्शा एक मिनट में फिर बन जाता है।</p>\n</div>"
+  };
+  const DOC_PAGES = {
+ "guide": {
+  "zh": "<div class=\"doc-body\">\n  <div class=\"doc-kicker\" style=\"margin-top:22px\">五天竺图谱 · FIVE INDIAS ATLAS</div>\n  <h1>使用说明与凡例</h1>\n  <p class=\"doc-lead\">一张可拖动、可按年推进的印度次大陆历史地图。五十一历史大区为最小着色单元，二十八帧覆盖前 3300 年至 1947 年。</p>\n  <h2>一 · 怎么操作</h2>\n  <ul>\n    <li>拖动地图平移，滚轮或双指缩放，双击放大，松手带一点惯性；右下角「复位视图」回到全图，比例尺随缩放换算。</li>\n    <li>拖动底部色带、点击某一段断代，或在右侧输入年份，都可切换帧。</li>\n    <li>播放钮从当前年份连续推进，点击倍速可在 0.5× / 1× / 2× / 4× 间切换。</li>\n    <li>「寻址小测」有三种玩法：<b>寻址</b>给大区名，在地图上点出来，答错会标出方位；<b>排年代</b>给四个人名，按生年由早到晚依次点选，交卷后标出正确次序；<b>接句</b>给一段诗文的上句，从四项中挑出下一句，答后补出全篇与出处。三式各八题。</li>\n    <li>键盘：<code>←</code> <code>→</code> 逐节点跳转，<code>空格</code> 播放或暂停，<code>+</code> <code>-</code> 缩放，<code>0</code> 复位，<code>/</code> 聚焦搜索；搜索结果用 <code>↑</code> <code>↓</code> 选、<code>回车</code> 跳、<code>Esc</code> 收起。</li>\n    <li>点击地图上的势力色块或图例条目可高亮；点击右栏事件会定位到该地点。</li>\n    <li>右上「图层」八类开关：势力疆域、国名、大区界线、河川、圣迹地名、史迹、地形晕渲、旧岸古港；海纹为底图装饰，不单列开关。</li>\n    <li>地图右缘「全图」标签收起右栏；手机上点地图空白处可收起史志抽屉。</li>\n    <li>右上 <code>⋯</code>：「复制此刻的链接」把当前帧做成可分享的地址，「存下这一帧 · 图片」把眼前这幅图连同题签导出为 PNG。</li>\n    <li>右栏首段为「帧记」，随每一帧更换：同一断代的两帧，所记的事也不同；其下才是这一断代的总述。</li>\n    <li>右栏「人物 · 略传」每人可点开：生卒、身份、小传、关联史事、同代人物；点同代人物换人，点「跳到这一年」把年表拨到该年。</li>\n    <li>图例每个政权名后的小「志」，可读该政权的本末；侧栏「文献 · 引文」点开可见出处与按语。</li>\n    <li>放大后地图上会出现历史大区名（如摩揭陀、哲罗），点它可读该区两千余年的归属沿革。</li>\n  </ul>\n  <h2>二 · 什么是「大区」</h2>\n  <p>以摩揭陀、憍萨罗、羯陵伽、哲罗、朱罗、潘地亚等五十一个大区为最小单元，把每个断代的势力归属折算为整块色块。同一帧内一个大区只归一个势力，因此不会出现叠色、飞地或界线穿插。大区边界取现代行政单元的归并，不是历史疆界。</p>\n  <h2>三 · 断代与帧</h2>\n  <p>十四断代、二十八帧。首段自前 3300 年始，1947 年终。年表为线性刻度，近世断代在幅度上被压缩，这是刻度的代价，不是史实的比例。</p>\n  <h2>四 · 边界性质</h2>\n  <p>古代王朝没有现代国界。色块表示「势力所及」，河间、丛林、边地往往只是羁縻或朝贡；着色深浅与面积都不表示控制强度。近现代帧的土邦与英属省亦按大区归并，仅作示意。</p>\n  <h2>五 · 数据与许可</h2>\n  <ul>\n    <li>行政底图：गाडम 4.1（印度到县，邻国到一级），经合并、简化后归并为五十一大区。</li>\n    <li>地形：AWS Open Data Terrain Tiles（SRTM / GMTED2010 / ETOPO 合成），hillshade 315°/45°。</li>\n    <li>年代与事件：《政事论》《大唐西域记》、各家印度史及维基百科年表校订。</li>\n    <li>本项目为独立的历史地图习作，版式与引擎参考「大和物语」日本令制国图。</li>\n  </ul>\n  <h2>六 · 志书</h2>\n  <p>地图之外另立十四部志书，或随断代更换，或通览全图：</p>\n  <ul>\n    <li><b>人物志</b>五百七十七人，分属十四代，各记生卒、身份、小传；五百七十七人皆有行迹，共一千三百二十三条，逐年系事、可点地定位。</li>\n    <li><b>地名志</b>二百一十九条，古称与今地对校：梵名、巴利名、汉译名并列，附今属与词源。</li>\n    <li><b>政权志</b>九十二条，记都城、起讫与制度大略；其中五十二家另分「立国、极盛、亡」三段细述，同一帧并存诸政权可互跳。</li>\n    <li><b>文献</b>一百三十条，自《梨俱吠陀》至宪法序言与真纳十四点，均附原文对照与按语。</li>\n    <li><b>区域沿革</b>五十一大区各一条：点地图上的大区名，或搜区名，可读此区二十八帧换了几个主人、各在哪一年、最长一段属谁，「看这一帧」直接跳到那一帧。</li>\n    <li><b>关隘志</b>二十三处山口，自开伯尔、波伦至帕尔加特，记海拔、所属与扼守之要；点「定位」可落到图上。</li>\n    <li><b>寺塔志</b>二十六处，自桑奇、摩诃菩提、阿旃陀、埃洛拉至坦贾武尔、科纳拉克、卡朱拉霍、贾玛清真寺、果阿仁慈耶稣堂，记起讫、宗派与存毁。</li>\n    <li><b>城堡志</b>二十座，自奇托尔、贡布尔加尔、瓜利尔至赖格尔、戈尔孔达、拉合尔堡，记筑者、扼守之要与几次易手。</li>\n    <li><b>海港志</b>二十二处码头，自罗塔尔、穆吉里斯至卡利卡特、苏拉特、孟买，记开港年代、所属与兴废；点「定位」可落到图上。</li>\n    <li><b>战役志</b>二十役，自跋阇之役至德里之围，记年份、双方与何以改图；点「定位」落到战场。</li>\n    <li><b>诗文</b>三十八段，自《梨俱吠陀》创造之歌至一九四七年的午夜演说，梵、巴利、泰米尔、印地、乌尔都、孟加拉诸语并列拉丁转写、中译与按语。关隘、海港、战役、寺塔、城堡、诗文与「同年中国」对照在右上 <code>⋯</code> 中打开，亦可搜索直达。</li><li><b>驿路</b>十四条，自北方大道、南方大道至大干道、中国海路与茶马道，各记起讫、里程与道上所见；每条可在地图上定位。</li><li><b>民变</b>十二起，自一七六〇年桑亚西起义至一九四六年特伦甘纳与皇家海军起义，各记缘由、经过与结局；每起可在地图上定位。</li>\n  </ul>\n  <p>史事三百五十六条，较初版增一倍余，多补社会、工艺、海贸与地方之变，不专记征伐。</p>\n  <p>右栏末尾另有「同期寰宇」与「同期唐土」两段：「同期唐土」每代四至六条，列中国同时之大事，自良渚、殷墟甲骨至洋务、辛亥，点这一段可展开十四断代的中国对照表，看清印度每一代时华夏在做什么；「同期寰宇」每代四至五条，自亚历山大东征至联合国成立，以便与印度之变对照。</p>\n  <p class=\"doc-note\">所有边界均为据史籍的示意性复原，不可用作权威或测绘依据。若发现年代或归属有误，请以史料为据指出，图上可改。</p>\n</div>",
+  "en": "<div class=\"doc-body\">\n<p class=\"doc-kicker\">FIVE INDIAS ATLAS</p>\n<h1>How to read this map</h1>\n<p class=\"doc-lead\">A draggable, year-by-year historical atlas of the Indian subcontinent. Fifty-one historical regions are the smallest unit of colour; twenty-eight frames run from 3300 BCE to 1947.</p>\n<h2>1 · Moving about</h2>\n<ul>\n<li>Drag to pan, scroll or pinch to zoom, double-click to zoom in. <em>Reset view</em> returns to the whole map; the scale bar follows the zoom.</li>\n<li>Drag the bottom band, click a period, or type a year to change frame.</li>\n<li>Play advances year by year; the speed button cycles 0.5× / 1× / 2× / 4×.</li>\n<li>Keys: <code>←</code> <code>→</code> step frames, <code>space</code> plays, <code>+</code> <code>-</code> zoom, <code>0</code> resets, <code>/</code> focuses search.</li>\n<li>The quiz has three modes: <em>locate</em> (name a region, click it), <em>order</em> (put four lives in date order) and <em>finish the verse</em> (choose the closing line of a passage, then read the whole text). Eight questions each.</li>\n<li>Click a coloured region, a legend entry or an event to highlight or locate it.</li>\n<li><em>Layers</em> holds eight switches: polity fills, names, region outlines, rivers, sites and shrines, milestones, hillshade, and old shores. The sea ornament belongs to the base plate and is always on.</li>\n<li>In <em>⋯</em>: copy the link to this frame, or save the frame as a PNG plate.</li>\n<li>Every name under <em>Persons</em> opens a note: dates, office, life, related events, contemporaries. Contemporaries switch the panel; <em>Go to this year</em> moves the timeline.</li>\n<li>The small “note” after a polity in the legend opens its account; quotations in the side column open with source and comment.</li>\n<li>Zoom in and the historical region names appear; click one to read how that region changed hands over two thousand years.</li>\n</ul>\n<h2>2 · What a “region” is</h2>\n<p>Magadha, Koshala, Kalinga, Chera, Chola, Pandya and their neighbours: fifty-one blocks with stable geographic meaning. Every frame assigns each block to one power, so one colour means one ruler. The lines follow modern administrative unions, not historical frontiers.</p>\n<h2>3 · Periods and frames</h2>\n<p>Fourteen periods, twenty-eight frames, on a linear scale. Later centuries are compressed by the scale itself — a cost of the ruler, not a claim about history.</p>\n<h2>4 · What the borders mean</h2>\n<p>Ancient states had no borders in the modern sense. A colour means “influence reached here”; riverine, forested and frontier tracts were often tributary at most. Depth of colour and size of area say nothing about how tightly a place was held.</p>\n<h2>5 · Data</h2>\n<ul>\n<li>Base: गाडम 4.1, merged and simplified into fifty-one regions.</li>\n<li>Terrain: AWS Open Data Terrain Tiles, hillshade 315°/45°.</li>\n<li>Dates and events: Arthashastra, the Great Tang Records, standard histories and Wikipedia chronologies, cross-checked.</li>\n<li>An independent exercise in historical cartography; layout and engine follow the Nihon map of “Yamato Monogatari”.</li>\n</ul>\n<h2>6 · The registers</h2>\n<p>Fourteen registers: a few change with the period, the rest span the whole map.</p>\n<ul>\n<li><b>Persons</b>, 577 across fourteen periods, each with dates, office and a short life, plus two stops apiece on the map.</li>\n<li><b>Places</b>, 219 entries pairing the old name with the modern site, with etymology.</li>\n<li><b>Persons in motion</b>: all 577 carry dated itineraries, 1303 stops in all, each locatable on the map.</li>\n<li><b>Polities</b>, 92 accounts of seat and span, of which 52 add separate sections on foundation, height and fall; powers of the same frame link to one another.</li>\n<li><b>Sources</b>, 130 passages from the Rigveda to the Constitution and the Fourteen Points, each with text and comment.</li>\n<li><b>Region through time</b>, one account for each of the 51 regions: click a region name on the map, or search it, to see how many powers held it across the 28 frames, in which years, and which held it longest.</li>\n<li><b>Temples</b>, 26 shrines from Sanchi and Bodh Gaya through Ajanta and Ellora to Thanjavur, Konark, Khajuraho, the Jama Masjid and Bom Jesus, with dates, faith and what survives.</li>\n<li><b>Forts</b>, 20 strongholds from Chittor and Kumbhalgarh to Raigad, Golconda and Lahore, with builder, site and the hands they passed through.</li>\n<li><b>Ports</b>, 22 harbours from Lothal and Muziris to Calicut, Surat and Bombay, with their opening years and fortunes; each can be located.</li>\n<li><b>Battles</b>, 20 fields from the Vajji war to the siege of Delhi, with the year, the sides and how the map changed after; each can be located.</li>\n<li><b>Passes</b>, 23 mountain gates from the Khyber and the Bolan to the Palghat, with altitude and what they commanded; each can be located on the map.</li>\n<li><b>Poetry</b>, 38 passages from the Hymn of Creation to the midnight speech of 1947, in Sanskrit, Pali, Tamil, Hindi, Urdu and Bengali, each with transliteration, translation and a note. Passes, ports, battles, temples, forts, poetry and the China table open from <code>⋯</code> and are searchable.</li>\n</ul>\n<p>Events now number 356, more than twice the first edition, weighted towards craft, trade and local change rather than battles alone.</p>\n<p>Each period also carries a short <b>world chronicle</b>, four or five dated entries from Alexander's march to the founding of the United Nations, so that Indian change can be read against events abroad. A <b>China</b> strip gives four to six dated entries for the same centuries; clicking it opens the full table across all fourteen periods.</p>\n<p class=\"doc-note\">All boundaries are schematic reconstructions, not survey data. Point out a wrong date or owner and it can be fixed: one frame lives in one line of the data pipeline.</p>\n</div>"
+ },
+ "story": {
+  "zh": "<div class=\"doc-body\">\n  <div class=\"doc-kicker\" style=\"margin-top:22px\">制作笔记 · MAKING OF</div>\n  <h1>为什么按「大区」着色</h1>\n  <p class=\"doc-lead\">做印度历史地图，绕不开一个麻烦：孔雀、笈多、莫卧儿这类帝国，从来没有现代意义上的边界。史书给的是「某王征服某地」，考古给的是文化分布，行政档案只有近两百年。三条线对不上。</p>\n  <h2>一 · 放弃画边界线</h2>\n  <p>最早试过按史料逐段手绘，结果同一位王在不同书里疆域差出一倍，图上一层一层的套色也读不出信息。于是改成：先把次大陆切成五十一片有稳定地理含义的大区，再判断每一帧里这块地归谁。色块只有归属，没有强弱，读者不会把推定的边界误当成测绘结果。</p>\n  <h2>二 · 一区一主</h2>\n  <p>同一帧内一个大区只能归一个势力。这条硬约束在生成脚本里校验，冲突直接报错。好处是图上永远不会出现叠色、飞地、界线互相穿插；代价是藩属、羁縻、双主之地只能择一。取舍写在每一帧的旁注里。</p>\n  <h2>三 · 地形不是装饰</h2>\n  <p>底图用 AWS 公开高程瓦片拼成，重投影到墨卡托后做 315°/45° 晕渲，再按高程分层配色。开伯尔山口、波伦山口、德干高原的雨影带、恒河与印度河的冲积平原，这些决定了军队和商队怎么走，比任何一条国界线都稳定。</p>\n  <h2>四 · 与「大和物语」的关系</h2>\n  <p>版式取自日本令制国那张图：米纸底、朱砂、细字标、右栏编年、底部比例色带。同一套视觉语言换一片大陆，读者不必重新学怎么读图。引擎与数据结构重写，只保留设计约定。</p>\n  <h2>五 · 还没做完的</h2>\n  <ul>\n    <li>海岸线在 GADM 县级单元并集处留有五到十公里的缝隙，现以地形本色呈现。</li>\n    <li>小国在默认缩放下只显示都城点，需放大才见国名。</li>\n    <li>二十八帧的势力归属仍在逐帧复核，尤其德干与东北部。</li>\n  </ul>\n  <p class=\"doc-note\">发现错误请直接指出具体帧与区块，改起来很快：一帧的归属写在数据管线里，重跑一次即可重建全站。</p>\n</div>",
+  "en": "<div class=\"doc-body\">\n<p class=\"doc-kicker\">MAKING OF</p>\n<h1>Why colour by region</h1>\n<p class=\"doc-lead\">Any map of Indian history runs into the same trouble: Mauryas, Guptas and Mughals never had borders in the modern sense. Texts give conquests, archaeology gives culture areas, archives cover two centuries. The three do not agree.</p>\n<h2>1 · Give up on drawing frontiers</h2>\n<p>The first attempt traced frontiers from the sources. The same king's realm came out twice as large in a different book, and stacked tints told the reader nothing. So the map was rebuilt the other way round: cut the subcontinent into fifty-one regions with stable geographic meaning, then decide, frame by frame, who held each one.</p>\n<h2>2 · One region, one ruler</h2>\n<p>A region can belong to only one power in a frame. The build script enforces it and fails on conflict. The map therefore never shows overlapping colour, enclaves or interleaved lines; the price is that tributaries and condominiums must be assigned to one side, and each frame's note says which.</p>\n<h2>3 · Terrain is not decoration</h2>\n<p>The relief is assembled from public elevation tiles, reprojected and shaded at 315°/45°. The Khyber and Bolan passes, the rain shadow of the Deccan, the alluvium of the Ganges and Indus decide how armies and caravans move — steadier facts than any frontier line.</p>\n<h2>4 · Under the aegis of “Yamato”</h2>\n<p>The layout comes from the Japanese province map: rice-paper ground, vermilion, small type, a chronicle column on the right, a proportional band below. One visual language across a second continent, so nothing has to be relearned. The engine and data structures are new.</p>\n<h2>5 · Still to do</h2>\n<ul>\n<li>Coastlines leave five-to-ten-kilometre gaps where county unions meet; terrain shows through.</li>\n<li>Small states appear only as capital dots until you zoom in.</li>\n<li>Ownership of all twenty-eight frames is still being rechecked, the Deccan and the north-east above all.</li>\n</ul>\n<p class=\"doc-note\">If something is wrong, name the frame and the block: an assignment is one line in the pipeline, and the whole atlas rebuilds in a minute.</p>\n</div>"
+ }
+};
 
   function applyLang() {
     document.documentElement.lang = LANG === "zh" ? "zh" : LANG === "en" ? "en" : "hi";
@@ -7751,18 +7398,9 @@ const POL_HI = {
       navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
       caches && caches.keys && caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
     } else {
-      // 主脚本是「引导器拿到文本后注入执行」的，脚本自己可能晚于 load 事件才跑起来
-      // （国内链路下 app.js 常常 8 s 后才到）。原来只挂 load 监听，等于永远等不到，SW 从未装上。
-      // 改为：load 已过就直接排到空闲时段注册，否则等 load；仍然延后以免和首帧抢带宽。
-      // 只靠 load 事件不可靠：这条链路上一张 592 KB 的底图或一个海外字体就能把 load 拖到几分钟后，
-      // 而页面早就画好了。改成固定延时 + 空闲回调，与 load 无关。
-      const go = () => navigator.serviceWorker.register("sw.js").catch(() => {});
-      setTimeout(() => {
-        if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 });
-        else go();
-      }, 2000);
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
     }
   }
 
-  boot().catch(failBoot);
+  boot();
 })();

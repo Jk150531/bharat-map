@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v302"
+BUILDNO = "v303"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -318,7 +318,7 @@ FONTCSS = ("https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;60
            "&family=Noto+Sans+SC:wght@300;400;500;700"
            "&family=Noto+Serif+Devanagari:wght@400;600;700"
            "&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap")
-LOADER = '<script>window.__BUILD = "v302";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
+LOADER = '<script>window.__BUILD = "v303";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
 LOADER += """
 <script>
 (function () {
@@ -386,8 +386,8 @@ LOADER += """
 # 首屏三段并行走：脚本、底图、首帧数据都提前开下，别等 360KB HTML 解析到底再排队
 _PRE = ('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' +
   '<link rel="preload" as="script" href="js/app.js?v=%s">' % BUILDNO +
-        '<link rel="preload" as="image" href="assets/relief-m.jpg?b=%s" media="(max-width:900px)">' % BUILDNO +
-        '<link rel="preload" as="image" href="assets/relief.jpg?b=%s" media="(min-width:901px)">' % BUILDNO +
+
+        '<link rel="preload" as="image" fetchpriority="low" href="assets/relief.jpg?b=%s" media="(min-width:901px)">' % BUILDNO +
         '<link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=%s">' % BUILDNO)
 html = html.replace("</head>", _PRE + "</head>", 1)
 SHARD_TAGS = LOADER
