@@ -6213,13 +6213,21 @@ const POL_HI = {
           const step = () => {
             const t = (performance.now() - t0) / 1000;
             const damp = Math.exp(-t * 7);
-            if (damp < 0.04) { glide = 0; applyTransform(); return; }
+            if (damp < 0.04) {
+              glide = 0;
+              svg.classList.remove("is-camera-moving");   // 滑行结束后才把国名/地名挂回来
+              applyTransform();
+              return;
+            }
+            // 滑行约 460ms，而 markMoving 的去抖只有 90ms：只在开头调一次，
+            // 中途地名会重新挂回来，后半段滑行又变卡。每帧续一次。
+            clearTimeout(idleTimer);
+            svg.classList.add("is-camera-moving");
             transform.x += vx * 22 * damp;
             transform.y += vy * 22 * damp;
             applyTransform();
             glide = requestAnimationFrame(step);
           };
-          markMoving();
           glide = requestAnimationFrame(step);
         }
       }
