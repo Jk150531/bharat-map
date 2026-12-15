@@ -2,7 +2,7 @@
    旧清单里有 css/style.css、data/stages.json、data/land.json 等**单页构建根本不存在**的路径，
    而 addAll 只要一个 404 就整体失败 —— 也就是说此前 SW 从未装成功过，每次打开都是全新下载。
    这里改成逐个 add 并忽略失败。 */
-const CACHE = "bharat-v265-1";
+const CACHE = "bharat-v266-1";
 const SHELL = ["./", "index.html", "js/app.js", "manifest.webmanifest", "assets/relief-m.jpg", "assets/relief.jpg", "data/rivers.json", "data/physgeo.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));

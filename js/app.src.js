@@ -8,7 +8,9 @@
   const BBOX = [60.0, 4.6, 98.2, 38.8]; // lon0, lat0, lon1, lat1
   const VIEW_W = 1400;
 
-  const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date.now()) : "v1";
+  // 版本串必须跟构建号走：写死 "v1" 等于所有 data/*.json 的 cache-bust 永远同一个 URL，
+// 数据更新后浏览器与 SW 会继续吐旧内容。
+const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date.now()) : (window.__BUILD || "v1");
   const QL = new URLSearchParams(location.search).get("lang");
   // 只认已知语言码，别让二手链接把 hi 写成 en 之后再吃掉
   let LANG = /^(hi|en|zh)$/.test(QL || "") ? QL : (localStorage.getItem("bharat-lang") || "hi");
@@ -973,6 +975,24 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (params.get("year")) setYear(parseInt(params.get("year"), 10), true);
     // 首屏落定后空闲预取「当前断代」的人名表（几 MB），不做全库预取
     try { if (window.__peoplePrefetch) window.__peoplePrefetch((stageOfFrame(f) || {}).id || ""); } catch (e) {}
+    // 网络字体（Noto Serif/Sans SC、天城文）只在桌面宽屏上补，手机用系统字体：
+    // 一个全字库 ttf 6.5MB，安卓打开时正是它把带宽和主线程吃满。
+    (function () {
+      try {
+        const c = navigator.connection || {};
+        if (c.saveData) return;
+        if (window.innerWidth < 900 || !window.__FONT_CSS__) return;
+        const add = () => {
+          if (document.getElementById("webfonts")) return;
+          const l = document.createElement("link");
+          l.id = "webfonts"; l.rel = "stylesheet";
+          l.href = window.__FONT_CSS__;
+          document.head.appendChild(l);
+        };
+        if (window.requestIdleCallback) requestIdleCallback(add, { timeout: 1500 }); else setTimeout(add, 300);
+      } catch (e) {}
+    })();
+    // 补数据要拉二十来个 JSON 并重绘一次：放到首帧之后，但不拖太久，否则用户点开事件气泡会看到空列表
     setTimeout(hydrateExtras, 500);
     requestAnimationFrame(() => {
       PERF("ready");

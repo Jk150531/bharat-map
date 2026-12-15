@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v265"
+BUILDNO = "v266"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -121,8 +121,28 @@ def minify(src):
         out.append(t)
     return "\n".join(out)
 
+# 真压缩（terser）：mangle 局部变量名，安卓上编译更快、gzip 更小；装不到 terser 就退回去注释版
+def terser(src):
+    import subprocess, tempfile, shutil as _sh
+    node = _sh.which("node") or "/opt/nodejs/22/bin/node"
+    ters = os.path.join("/tmp", "node_modules", "terser", "bin", "terser")
+    if not (os.path.exists(node) and os.path.exists(ters)):
+        return None
+    d = tempfile.mkdtemp()
+    fi, fo = os.path.join(d, "a.js"), os.path.join(d, "b.js")
+    open(fi, "w", encoding="utf-8").write(src)
+    try:
+        r = subprocess.run([node, ters, fi, "-c", "passes=2", "-m", "--comments", "false", "-o", fo],
+                           capture_output=True, text=True, timeout=180)
+        if r.returncode == 0 and os.path.exists(fo):
+            return open(fo, encoding="utf-8").read()
+        print("terser 失败，退回注释剥离:", (r.stderr or "")[:200])
+    except Exception as e:
+        print("terser 异常，退回注释剥离:", e)
+    return None
+
 os.makedirs(os.path.join(OUT, "js"), exist_ok=True)
-_jsmin = minify(js)
+_jsmin = terser(js) or minify(js)
 with open(os.path.join(OUT, "js", "app.js"), "w", encoding="utf-8") as f:
     f.write(_jsmin)
 print("js %.0f KB inline -> %.0f KB external (-%.0f%%)" % (len(js)/1024, len(_jsmin)/1024, 100 - 100*len(_jsmin)/max(1,len(js))))
@@ -186,7 +206,12 @@ for k, v in bdb.items():
     for ch in k: h = (h * 31 + ord(ch)) & 0xFFFFFFFF
     BIOB[h % BIO_N][k] = v
 BPARTS = [json.dumps(b, ensure_ascii=False, separators=(",", ":")) for b in BIOB]
-LOADER = """<script>window.__BUILD = "v265";</script>
+FONTCSS = ("https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700"
+           "&family=Noto+Sans+SC:wght@300;400;500;700"
+           "&family=Noto+Serif+Devanagari:wght@400;600;700"
+           "&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap")
+LOADER = '<script>window.__BUILD = "v266";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
+LOADER += """
 <script>
 (function () {
   var MAN = null, LOADED = {}, PART = {}, REQ = {}, WANT = [];
@@ -250,6 +275,12 @@ LOADER = """<script>window.__BUILD = "v265";</script>
 })();
 </script>
 """
+# 首屏三段并行走：脚本、底图、首帧数据都提前开下，别等 360KB HTML 解析到底再排队
+_PRE = ('<link rel="preload" as="script" href="js/app.js?v=%s">' % BUILDNO +
+        '<link rel="preload" as="image" href="assets/relief-m.jpg?b=%s" media="(max-width:900px)">' % BUILDNO +
+        '<link rel="preload" as="image" href="assets/relief.jpg?b=%s" media="(min-width:901px)">' % BUILDNO +
+        '<link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=%s">' % BUILDNO)
+html = html.replace("</head>", _PRE + "</head>", 1)
 SHARD_TAGS = LOADER
 html = html.replace("__SHARD_TAGS__", SHARD_TAGS)
 os.makedirs(os.path.join(OUT, "data", "snap"), exist_ok=True)

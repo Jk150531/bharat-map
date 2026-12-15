@@ -15,8 +15,8 @@
   --dynasty-accent: #b5452f;
   --serif-stack: 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
   --calligraphy-stack: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', serif;
-  --deva-serif: 'Noto Serif Devanagari', 'Noto Serif SC', serif;
-  --deva-sans: 'Noto Sans Devanagari', 'Noto Sans SC', sans-serif;
+  --deva-serif: 'Noto Serif Devanagari', 'Devanagari Sangam MN', 'Noto Serif SC', serif;
+  --deva-sans: 'Noto Sans Devanagari', 'Noto Sans Devanagari UI', 'Devanagari Sangam MN', 'Nirmala UI', 'Noto Sans SC', sans-serif;
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px);

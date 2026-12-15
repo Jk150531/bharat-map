@@ -15,7 +15,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23a8402c'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23f6ecd8' font-family='serif'%3E竺%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap">
+<!-- 网络字体不阻塞首屏：单个 Noto Serif SC 全字库 ttf 就 6.5MB，手机 4G 上会把管道占满，首屏先用系统字体（font-display 本就是 swap）。桌面由 js/app.js 首帧后注入。 -->
+<!-- 网络字体已移出首屏：单个 Noto Serif SC 全字库 ttf 6.5MB，手机上会把带宽占满。
+     桌面宽屏由 js/app.js 在首帧后按需注入，手机一律用系统字体（含系统天城文）。 -->
 <style>
 :root {
   --bg-parchment: #f3eee4;
@@ -34,8 +36,8 @@
   --dynasty-accent: #b5452f;
   --serif-stack: 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
   --calligraphy-stack: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', serif;
-  --deva-serif: 'Noto Serif Devanagari', 'Noto Serif SC', serif;
-  --deva-sans: 'Noto Sans Devanagari', 'Noto Sans SC', sans-serif;
+  --deva-serif: 'Noto Serif Devanagari', 'Devanagari Sangam MN', 'Noto Serif SC', serif;
+  --deva-sans: 'Noto Sans Devanagari', 'Noto Sans Devanagari UI', 'Devanagari Sangam MN', 'Nirmala UI', 'Noto Sans SC', sans-serif;
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px);
@@ -1741,7 +1743,7 @@ html[lang="hi"] .i18-hi, html[lang="en"] .i18-en, html[lang="zh"] .i18-zh { disp
 }
 
 </style>
-</head>
+<link rel="preload" as="script" href="js/app.js?v=v266"><link rel="preload" as="image" href="assets/relief-m.jpg?b=v266" media="(max-width:900px)"><link rel="preload" as="image" href="assets/relief.jpg?b=v266" media="(min-width:901px)"><link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=v266"></head>
 <body>
 
 <div id="boot-screen">
@@ -2151,8 +2153,8 @@ html[lang="hi"] .i18-hi, html[lang="en"] .i18-en, html[lang="zh"] .i18-zh { disp
   </div>
 </div>
 
-<script defer src="js/app.js?v=v265"></script>
-<script>window.__BUILD = "v265";</script>
+<script defer src="js/app.js?v=v266"></script>
+<script>window.__BUILD = "v266";window.__FONT_CSS__ = "https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap";</script>
 <script>
 (function () {
   var MAN = null, LOADED = {}, PART = {}, REQ = {}, WANT = [];
