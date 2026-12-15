@@ -1835,3 +1835,21 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
   #gl-polities { filter: none; }
   #relief-img { filter: none; }
 }
+
+/* ---------- 安卓轻量档 ----------
+   app.js 在 /Android/i 的 UA 上给 html 加 .is-android。安卓各家内核（Edge / 夸克 / 系统浏览器）
+   在「常驻动画」和「大范围模糊阴影」上掉帧远比 iOS 明显：一个没停的脉冲动画会让合成层一直重绘，
+   一层 30px 扩散的阴影每次重绘都要重算一遍。这里只关这两类纯装饰，功能与版式一律不动。 */
+html.is-android .ms-dot.is-now .ms-pulse { animation: none; opacity: 0; }
+html.is-android #gl-region-labels.frame-in,
+html.is-android #gl-sites.frame-in { animation: none; }
+html.is-android .genealogy-card,
+html.is-android #layers-popover,
+html.is-android #legend,
+html.is-android #milestone-balloon,
+html.is-android #map-search-box,
+html.is-android #workspace-body {
+  box-shadow: 0 2px 8px rgba(43, 38, 34, .10);
+}
+html.is-android .bs-wheel,
+html.is-android .bs-shimmer { animation: none; }

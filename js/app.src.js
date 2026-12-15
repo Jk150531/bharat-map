@@ -1005,7 +1005,13 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     ri.setAttribute("width", (rx2 - rx1).toFixed(1)); ri.setAttribute("height", (ry2 - ry1).toFixed(1));
     const idle = fn => { const r = window.requestIdleCallback || (f => setTimeout(f, 120)); r(fn, { timeout: 2500 }); };
     // 装饰层（海纹、岸线排线、地文注记、古岸、大区界、河网）推迟到首帧之后，先把地图给出去
-    idle(() => { buildSeaOrnament(); buildCoastHatch(); });
+    // 安卓上这三层是「铺满全图的一堆细线」，拖动/缩放时每次重绘都要重新栅格化，
+    // 视觉上只是纸纹，手机上直接不画；图层开关里仍然可以手动打开。
+    if (!IS_ANDROID) idle(() => { buildSeaOrnament(); buildCoastHatch(); });
+    else idle(() => {
+      const po = $("#chk-paleo");     // 古岸那层有开关，安卓默认关掉
+      if (po && po.checked) { po.checked = false; po.dispatchEvent(new Event("change")); }
+    });
     if (regions) idle(() => buildRegions(regions));
 
     buildTimeline();
@@ -1062,7 +1068,15 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         if ((navigator.connection || {}).saveData) return;
         // 低端机内存紧：不整库预取，交给换帧时的近邻预取
         if (document.body.classList.contains("is-lowend")) return;
-        const ids = flatFrames();
+        const all = flatFrames();
+        // 窄屏只预取「当前断代的前后各 3 帧」：28 帧全抓在安卓上要连解 6 MB JSON，
+        // 主线程一片一片地停，反而比翻到再取更卡；桌面仍是整库。
+        let ids = all;
+        if (window.innerWidth < 900) {
+          const cur = all.indexOf(curFrame);
+          const at = cur < 0 ? 0 : cur;
+          ids = all.slice(Math.max(0, at - 3), at + 4);
+        }
         let i = 0;
         const step = () => {
           if (i >= ids.length) return;
@@ -2043,12 +2057,23 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       document.querySelectorAll("#gl-phys text"),
       document.querySelectorAll("#gl-rivers .river-lbl")
     ];
-    groups.forEach(g => g.forEach(el => { if (el.__cl) { el.__cl = 0; el.style.visibility = ""; } }));
-    const kept = [];
+    // 两段式：先一次性把上一轮的隐藏全部撤掉，再连着量完所有框，最后才写回。
+    // 原来是「量一个、藏一个」交替，每藏一次都会让下一个 getBoundingClientRect 强制重排：
+    // 四十来个标签就是四十次全量布局，安卓上换一帧要几百毫秒，这正是「翻一下就卡」的来源。
+    // 隐藏只改 visibility，不改变彼此位置，所以先量后藏的结果和原来逐字相同。
+    let dirty = false;
+    groups.forEach(g => g.forEach(el => { if (el.__cl) { el.__cl = 0; el.style.visibility = ""; dirty = true; } }));
+    const boxes = [];
     groups.forEach(g => g.forEach(el => {
       const r = el.getBoundingClientRect();
-      if (r.width < 2 || r.height < 2) return;
-      const box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+      boxes.push([el, r.width, r.height, r.left, r.top, r.right, r.bottom]);
+    }));
+    const kept = [];
+    const hide = [];
+    for (let n = 0; n < boxes.length; n++) {
+      const b = boxes[n], el = b[0];
+      if (b[1] < 2 || b[2] < 2) continue;
+      const box = { l: b[3], t: b[4], r: b[5], b: b[6] };
       let bad = false;
       for (let i = 0; i < kept.length; i++) {
         const k = kept[i];
@@ -2056,9 +2081,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         const iy = Math.min(box.b, k.b) - Math.max(box.t, k.t);
         if (ix > 6 && iy > 3) { bad = true; break; }
       }
-      if (bad) { el.__cl = 1; el.style.visibility = "hidden"; }
-      else kept.push(box);
-    }));
+      if (bad) { el.__cl = 1; hide.push(el); } else kept.push(box);
+    }
+    if (hide.length || dirty) for (let i = 0; i < hide.length; i++) hide[i].style.visibility = "hidden";
   }
   function applyLabelScale(force) {
     const k = transform.k;
@@ -7457,6 +7482,14 @@ const POL_HI = {
       window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
     }
   }
+
+  // 安卓（含各家的 Chromium 内核）在常驻动画、大范围阴影上掉帧比 iOS 明显得多，
+  // 这里打一个类名，样式侧据此关掉无限循环动画与重阴影；功能一个不减。
+  var IS_ANDROID = false;
+  try {
+    IS_ANDROID = /Android/i.test(navigator.userAgent);
+    if (IS_ANDROID) document.documentElement.classList.add("is-android");
+  } catch (e) {}
 
   boot();
 

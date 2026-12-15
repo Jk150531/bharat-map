@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v321"
+BUILDNO = "v322"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -174,7 +174,9 @@ shim = """
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsPut(k, v) { try { if (v && v.length < 3000000) localStorage.setItem(k, v); } catch (e) {} }
   function bigKey(u) {
-    var m = String(u).match(/data\/(snap\/[A-Za-z0-9_\-]+|rivers|boot)\.json/);
+    // 只把 boot / rivers 这种首屏必须且体积可控的存进 localStorage；快照一帧 200 KB，
+    // 28 帧就是 6 MB，安卓上每次 setItem 都是主线程同步落盘，翻帧和后台预取会一起卡住。
+    var m = String(u).match(/data\/(rivers|boot)\.json/);
     return m ? LSN + "data/" + m[1] + ".json" : null;
   }
   function lsFetch(u, opt) {
@@ -288,8 +290,10 @@ def terser(src):
     import subprocess, tempfile, shutil as _sh
     node = _sh.which("node") or "/opt/nodejs/22/bin/node"
     ters = os.path.join("/tmp", "node_modules", "terser", "bin", "terser")
-    if not (os.path.exists(node) and os.path.exists(ters)):
+    if not (os.path.exists(ters) and os.path.exists("/tmp/node_modules/terser/bin/terser")):
         return None
+    if not os.path.exists(node):
+        node = "node"
     d = tempfile.mkdtemp()
     fi, fo = os.path.join(d, "a.js"), os.path.join(d, "b.js")
     open(fi, "w", encoding="utf-8").write(src)
