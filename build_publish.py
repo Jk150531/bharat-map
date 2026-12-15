@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v308"
+BUILDNO = "v309"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -109,9 +109,20 @@ BOOTJS = """<script>
   }
   // 错峰：CDN 立刻起，同源 1.2 s 后补，jsDelivr 再晚 2 s。快网下只花一路流量，
   // 慢网下后两路照样是兜底，不会三份都下满。
+  function ungz(buf) {
+    if (typeof DecompressionStream === "undefined") return Promise.reject(new Error("no ds"));
+    var r = new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip")));
+    return r.text();
+  }
   var pend = urls.length;
+  // 弱网（2g/3g/省流）下不早早把同源也拉起来：两份都下等于把 300 KB 走两遍。
+  var CONN = navigator.connection || {};
+  var SLOW = CONN.saveData || /(^|-)2g$|(^|-)3g$/.test(CONN.effectiveType || "");
+  // CDN 在国内通常几百毫秒就回，同源兜底没必要 1.2 s 就起（那等于把 150 KB 走两遍）；
+  // 统一 6 s 再补，快网根本走不到，慢网也是 CDN 先到。
+  var D2 = 6000, D3 = 12000;
   urls.forEach(function (u, i) {
-    var wait = (i === 0 && CDNU) ? 0 : (i === 0 ? 0 : (i === 1 ? 1200 : 3200));
+    var wait = i === 0 ? 0 : (i === 1 ? D2 : D3);
     if (wait) setTimeout(function () { go(u, i); }, wait);
     else go(u, i);
   });
@@ -122,10 +133,11 @@ BOOTJS = """<script>
     if (ac) acs.push(ac);
     var opt = {}; if (ac) opt.signal = ac.signal;
     var t = setTimeout(function () { if (ac) { try { ac.abort(); } catch (e) {} } if (!done && --pend <= 0) bad(); }, i === 0 ? 12000 : 18000);
+    var isGz = /\.gz($|\?)|[?&]gz=1/.test(u);
     fetch(u, opt).then(function (r) {
       clearTimeout(t);
       if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.text();
+      return isGz ? r.arrayBuffer().then(ungz) : r.text();
     }).then(function (code) {
       if (done) return;
       lsPut(LSK, code);
@@ -170,10 +182,17 @@ shim = """
   // 输的那份只传了一小段就停，流量代价可忽略；镜像也不可用时自然只剩主源一路。
   var BOOTREL = "data/boot.json?b=" + (window.__BUILD || "0");
   var MIR = /(^|\.)github\.io$/i.test(location.hostname) ? "https://cdn.jsdelivr.net/gh/Jk150531/bharat-map@main/" : "";
+  function ungzB(buf) {
+    if (typeof DecompressionStream === "undefined") return Promise.reject(new Error("no ds"));
+    return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  }
+  function textOf(r, u) {
+    return (/\.gz($|\?)|[?&]gz=1/.test(u)) ? r.arrayBuffer().then(ungzB) : r.text();
+  }
   function raceBoot() {
     // 国内主源之外再加两路：jsDelivr 镜像 + aka.doubaocdn 短链（构建时注入），三路竞速谁先回谁算
     var CDNC = (window.__CDN && window.__CDN["data/boot.json"]) || "";
-    if (!MIR && !CDNC) return real(BOOTREL, { cache: "force-cache" });
+    if (!MIR && !CDNC) return real(BOOTREL, { cache: "force-cache" }).then(function (r) { return textOf(r, BOOTREL); });
     return new Promise(function (res, rej) {
       var done = false, pend = (MIR ? 1 : 0) + (CDNC ? 1 : 0) + 1, kids = [];
       function fail(e) { if (done) return; if (--pend <= 0) { done = true; rej(e); } }
@@ -187,19 +206,21 @@ shim = """
         real(u, opt).then(function (r) {
           clearTimeout(t);
           if (!r.ok) throw new Error("HTTP " + r.status);
-          return r;
-        }).then(function (r) {
+          return textOf(r, u);
+        }).then(function (txt) {
           if (done) return;
           done = true;
           // 只砍掉输的那一路；赢家必须留着，否则 body 流会被一起 abort
           kids.forEach(function (k) { if (k !== kid && k.ac) { try { k.ac.abort(); } catch (e) {} } });
           try { window.__MIRWIN = !!kid.mir; } catch (e) {}
-          res(r);
+          res(txt);
         }, function (e) { clearTimeout(t); fail(e); });
       }
+      var CN = navigator.connection || {};
+      var SL = CN.saveData || /(^|-)2g$|(^|-)3g$/.test(CN.effectiveType || "");
       if (CDNC) go(CDNC, 9000, true);
-      setTimeout(function () { if (!done) go(BOOTREL, 8000, false); }, CDNC ? 1200 : 0);
-      if (MIR) setTimeout(function () { if (!done) go(MIR + BOOTREL, 15000, true); }, CDNC ? 3200 : 1200);
+      setTimeout(function () { if (!done) go(BOOTREL, 8000, false); }, CDNC ? 4500 : 0);
+      if (MIR) setTimeout(function () { if (!done) go(MIR + BOOTREL, 15000, true); }, CDNC ? 10000 : 1200);
     });
   }
   var BK = LSN + "data/boot.json";
@@ -208,7 +229,7 @@ shim = """
     if (hit) {
       try { var j = JSON.parse(hit); return Promise.resolve(j); } catch (e) { try { localStorage.removeItem(BK); } catch (e2) {} }
     }
-    return raceBoot().then(function (r) { return r.text(); }).then(function (t) {
+    return raceBoot().then(function (t) {
       lsPut(BK, t);
       return JSON.parse(t);
     });
