@@ -864,7 +864,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     // 天城文名字层：面板/图例/图面文字变动后自动转写
     (function initDeva(){
       let timer = null;
-      const tick = () => { if (LANG !== "hi") return; clearTimeout(timer); timer = setTimeout(devaPass, 70); };
+      // devaPass 会重排天城文字形，重排完标签的缩放要补一次（否则线上字体到位后字号下限白跑）
+      const tick = () => { if (LANG !== "hi") return; clearTimeout(timer); timer = setTimeout(() => { devaPass(); try { applyLabelScale(true); } catch (e) {} }, 70); };
       ["#chronicle-pane", "#legend", "#gl-polities", "#gl-sites", "#gl-regions", "#gl-phys", "#gl-labels", "#tl-bands",
         "#gl-quiz", "#quiz-result", "#lore-sheet", "#doc-sheet", "#src-sheet", "#about-sheet", "#gene-card", "#search-drop", "#tags", "#map-foot"]
         .forEach(sel => { const el = document.querySelector(sel); if (el) new MutationObserver(tick).observe(el, { childList: true, subtree: true, characterData: true }); });
