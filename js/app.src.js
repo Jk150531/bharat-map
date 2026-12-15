@@ -2022,7 +2022,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     // 地点名手机上有缩放 1.2 倍打底，只给最小的一档兜到 11 px，不再整体抬（v303 抬到 21–26 px 压过国名）
     if (kind === "site" && narrow) {
       const fs0 = t.__fs || (t.__fs = (parseFloat(getComputedStyle(t).fontSize) || 12));
-      return Math.max(s, Math.min(11.0 / Math.max(0.05, fs0 * ROOT_A), s * 1.35));
+      return Math.max(s, Math.min(11.0 / Math.max(0.05, fs0 * ROOT_A), s * 1.15));
     }
     const floor = (narrow ? LBL_FLOOR_N : LBL_FLOOR)[kind];
     if (!floor) return s;
