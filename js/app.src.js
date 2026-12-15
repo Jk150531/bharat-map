@@ -11,6 +11,31 @@
   // 版本串必须跟构建号走：写死 "v1" 等于所有 data/*.json 的 cache-bust 永远同一个 URL，
 // 数据更新后浏览器与 SW 会继续吐旧内容。
 const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date.now()) : (window.__BUILD || "v1");
+  // ---- 取数据：带超时 + 镜像兜底 -------------------------------------------------
+  // github.io 在国内经常抖动：单请求可能挂在半空不返回，页面就永远停在骨架屏。
+  // 这里给每个数据请求 9s 上限；超时或非 2xx 时，若本站就是 GitHub Pages，改走 jsDelivr
+  // 的仓库镜像再试一次（镜像只读、内容同源，失败就当原样失败）。
+  const MIRROR = /(^|\.)github\.io$/i.test(location.hostname)
+    ? (location.pathname.split("/")[1] ? "https://cdn.jsdelivr.net/gh/Jk150531/bharat-map@main/" : "")
+    : "";
+  function _dfOne(url, opt, ms) {
+    const ac = typeof AbortController === "function" ? new AbortController() : null;
+    const o = Object.assign({}, opt || {});
+    if (ac) o.signal = ac.signal;
+    const t = setTimeout(() => { try { ac && ac.abort(); } catch (e) {} }, ms);
+    return fetch(url, o).then(r => { clearTimeout(t); if (!r.ok && r.status !== 0) throw new Error("HTTP " + r.status); return r; },
+      e => { clearTimeout(t); throw e; });
+  }
+  function DF(url, opt) {
+    const u = String(url);
+    const local = _dfOne(u, opt, 9000);
+    if (!MIRROR) return local;
+    return local.catch(e => {
+      const rel = u.replace(/^\.?\//, "").replace(/^bharat-map\//, "");
+      if (!/^data\//.test(rel)) throw e;
+      return _dfOne(MIRROR + rel, opt, 15000);
+    });
+  }
   const QL = new URLSearchParams(location.search).get("lang");
   // 只认已知语言码，别让二手链接把 hi 写成 en 之后再吃掉
   let LANG = /^(hi|en|zh)$/.test(QL || "") ? QL : (localStorage.getItem("bharat-lang") || "hi");
@@ -41,7 +66,7 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
   function ensureBio(zh) {
     if (PBIO[zh]) return Promise.resolve(true);
     const k = bioIdx(zh);
-    if (!BIO_REQ[k]) BIO_REQ[k] = fetch("data/bio-" + k + ".json?b=" + BUILD).then(r => r.json()).then(o => {
+    if (!BIO_REQ[k]) BIO_REQ[k] = DF("data/bio-" + k + ".json?b=" + BUILD).then(r => r.json()).then(o => {
       if (o) for (const n in o) PBIO[n] = bioRows(o[n]);
       return true;
     }).catch(() => false);
@@ -781,7 +806,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   function ensureEvExtra(sid) {
     if (!sid || EVX_ASKED.has(sid)) return Promise.resolve();
     EVX_ASKED.add(sid);
-    return fetch("data/evx-" + sid + ".json?b=" + BUILD).then(r => r.ok ? r.json() : null)
+    return DF("data/evx-" + sid + ".json?b=" + BUILD).then(r => r.ok ? r.json() : null)
       .then(arr => { if (arr && arr.length) applyEvExtra({ [sid]: arr }); }).catch(() => {});
   }
 
@@ -805,7 +830,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
 
   // 首屏真正要用的：区域晕渲、政体配色、城址坐标、人物索引、事件。合计约 1.3MB
   async function hydrateExtras() {
-    const g = (n, d) => fetch("data/" + n + ".json?b=" + BUILD).then(r => r.json()).catch(() => d);
+    const g = (n, d) => DF("data/" + n + ".json?b=" + BUILD).then(r => r.json()).catch(() => d);
     const [rg, fig, pc, sc] = await Promise.all([
       g("regions", null), g("figures", null),
       g("polity-colors", {}), g("site-coords", {})
@@ -822,7 +847,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   let PANEL_DATA = null, PANEL_READY = false;
   function panelData(g) {
     if (PANEL_DATA) return PANEL_DATA;
-    const gg = g || (n => fetch("data/" + n + ".json?b=" + BUILD).then(r => r.json()).catch(() => null));
+    const gg = g || (n => DF("data/" + n + ".json?b=" + BUILD).then(r => r.json()).catch(() => null));
     PANEL_DATA = Promise.all([
       gg("genealogy"), gg("gazetteer"), gg("polity-notes"), gg("poems"), gg("region-tracks"), gg("china-era"),
       gg("ports"), gg("battles"), gg("temples"), gg("forts"), gg("region-poems"), gg("routes"), gg("revolts"),
@@ -856,8 +881,37 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   function syncLegendExtras() { try { Promise.resolve(getSnap(curFrame)).then(sn => { if (sn && sn.polities) renderLegend(sn); }).catch(() => {}); } catch (e) {} }
 
   const PERF = n => { try { performance.mark("b:" + n); } catch (e) {} };
+  // 启动失败时别让用户对着转圈的骨架屏干等：说明一句，给个重试
+  function failBoot(err) {
+    try { console.error("[bharat] boot failed", err); } catch (e) {}
+    const bs = document.getElementById("boot-screen");
+    const hint = document.getElementById("bs-hint");
+    if (hint) {
+      hint.innerHTML = '<span style="display:block;margin-bottom:10px" id="bs-fail-msg"></span>' +
+        '<button type="button" id="bs-retry" style="border:1px solid rgba(181,69,47,.5);background:#fbf5e6;' +
+        'color:#8d3524;border-radius:999px;padding:6px 18px;font:inherit;cursor:pointer"></button>';
+      const m = document.getElementById("bs-fail-msg");
+      m.textContent = L3("地图数据没取到，可能是网络中断", "The map data did not arrive — the connection may have dropped",
+        "नक्शे का डेटा नहीं आया, कनेक्शन टूट गया हो सकता है");
+      const b = document.getElementById("bs-retry");
+      b.textContent = L3("重新加载", "Reload", "फिर लोड करें");
+      b.addEventListener("click", () => location.reload());
+    }
+    if (bs) bs.classList.remove("is-done");
+  }
   async function boot() {
     PERF("start");
+    // 25s 还没出图：把骨架屏那句话换成"线路慢"，让人知道还在跑而不是死了
+    setTimeout(() => {
+      try {
+        if (window.__BHARAT_READY) return;
+        const hint = document.getElementById("bs-hint");
+        if (hint) hint.innerHTML = '<span></span>';
+        const sp = hint && hint.querySelector("span");
+        if (sp) sp.textContent = L3("线路较慢，正在继续加载…", "Slow connection — still loading…",
+          "कनेक्शन धीमा है, लोड हो रहा है…");
+      } catch (e) {}
+    }, 25000);
     initProjection();
     buildTimelineStatic();
     applyLang();
@@ -872,26 +926,26 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     })();
     const [stages, land, regions, rivers, figures, gene, paleo, sites, landFar,
       persons, gaz, polnotes, quotes, evExtra, pBio, world, passes, poems, rtrack, chin, ports, btl, tmpl, frts, rpoem, rts, rvt, pTrack, essay, phys, rnotes, jvia] = await Promise.all([
-      fetch("data/stages.json?b=" + BUILD).then(r => r.json()),
-      fetch("data/land.json?b=" + BUILD).then(r => r.json()),
+      DF("data/stages.json?b=" + BUILD).then(r => r.json()),
+      DF("data/land.json?b=" + BUILD).then(r => r.json()),
       Promise.resolve(null),
       Promise.resolve(null),   // rivers：只给首帧后的装饰层，移出关键路径
       Promise.resolve(null),
       Promise.resolve(null),
       Promise.resolve(null),   // paleo：同上
-      fetch("data/sites.json?b=" + BUILD).then(r => r.json()).catch(() => null),
+      DF("data/sites.json?b=" + BUILD).then(r => r.json()).catch(() => null),
       Promise.resolve(null),   // land-far：周边陆地遮罩，首帧后再补
       // 人物/小传走 people-*.json 分片（见 build 的 LOADER）；此处只在没有分片时才回退整库
       (typeof window.__peopleStage === "function")
         ? Promise.resolve(null)
-        : fetch("data/persons.json?b=" + BUILD).then(r => r.json()).catch(() => []),
+        : DF("data/persons.json?b=" + BUILD).then(r => r.json()).catch(() => []),
       Promise.resolve(null),
       Promise.resolve(null),
       Promise.resolve(null),
       Promise.resolve(null),
       (typeof window.__peopleStage === "function")
         ? Promise.resolve(null)
-        : fetch("data/person-bio.json?b=" + BUILD).then(r => r.json()).catch(() => ({})),
+        : DF("data/person-bio.json?b=" + BUILD).then(r => r.json()).catch(() => ({})),
       Promise.resolve(null),
       Promise.resolve(null),
       Promise.resolve(null),
@@ -985,12 +1039,12 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     PERF("layers");
     // 首帧之外的数据（河网/古岸/周边陆地/地文注记）在首帧渲染完再拉，关键路径只留 stages/land/sites
     const lazyGeo = () => {
-      fetch("data/rivers.json?b=" + BUILD).then(r => r.json()).then(v => { if (v && v.features) { buildRivers(v); } }).catch(() => {});
-      fetch("data/paleo.json?b=" + BUILD).then(r => r.json()).then(v => { PALEO = v; buildPaleo(); }).catch(() => {});
-      fetch("data/land-far.json?b=" + BUILD).then(r => r.json()).then(v => {
+      DF("data/rivers.json?b=" + BUILD).then(r => r.json()).then(v => { if (v && v.features) { buildRivers(v); } }).catch(() => {});
+      DF("data/paleo.json?b=" + BUILD).then(r => r.json()).then(v => { PALEO = v; buildPaleo(); }).catch(() => {});
+      DF("data/land-far.json?b=" + BUILD).then(r => r.json()).then(v => {
         const lv = $("#land-veil"); if (lv && v && v.geometry) lv.setAttribute("d", pathOf(v.geometry));
       }).catch(() => {});
-      fetch("data/physgeo.json?b=" + BUILD).then(r => r.json()).then(v => { if (v) { PHYSGEO = v; buildPhysLabels(); } }).catch(() => {});
+      DF("data/physgeo.json?b=" + BUILD).then(r => r.json()).then(v => { if (v) { PHYSGEO = v; buildPhysLabels(); } }).catch(() => {});
     };
     requestAnimationFrame(() => setTimeout(lazyGeo, window.innerWidth < 900 ? 320 : 140));
     bindUI();
@@ -1067,6 +1121,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         } catch (e) {}
       }, 6000);
       PERF("ready");
+      window.__BHARAT_READY = true;
       const bs = $("#boot-screen");
       if (bs) { bs.classList.add("is-done"); setTimeout(() => bs.remove(), 700); }
     });
@@ -1434,7 +1489,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   async function getSnap(fid) {
     if (snapCache.has(fid)) return snapCache.get(fid);
     if (SNAP_REQ.has(fid)) return SNAP_REQ.get(fid);
-    const pr = fetch(`data/snap/${fid}.json?b=${BUILD}`).then(r => r.json()).then(s => {
+    const pr = DF(`data/snap/${fid}.json?b=${BUILD}`).then(r => r.json()).then(s => {
       snapCache.set(fid, s); SNAP_REQ.delete(fid); return s;
     }).catch(e => { SNAP_REQ.delete(fid); throw e; });
     SNAP_REQ.set(fid, pr);
@@ -6942,7 +6997,7 @@ const POL_HI = {
   let PIDX = null;
   function ensurePidx() {
     if (PIDX) return Promise.resolve(PIDX);
-    PIDX = fetch("data/people-index.json?b=" + BUILD)
+    PIDX = DF("data/people-index.json?b=" + BUILD)
       .then(r => r.json()).catch(() => []);
     return Promise.resolve(PIDX);
   }
@@ -7366,5 +7421,5 @@ const POL_HI = {
     }
   }
 
-  boot();
+  boot().catch(failBoot);
 })();
