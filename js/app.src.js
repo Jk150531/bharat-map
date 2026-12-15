@@ -1684,14 +1684,20 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       } else renderDelta([], []);
     }
     if (!opt.silent) {
-      // 换帧时地图各层很轻地浮上来，和右栏一起呼吸，避免硬切
-      ["#gl-polities", "#gl-labels", "#gl-region-labels", "#gl-sites"].forEach(sel => {
-        const el = $(sel);
-        if (!el) return;
-        el.classList.remove("frame-in");
-        void el.getBoundingClientRect();
-        el.classList.add("frame-in");
-      });
+      // 换帧时地图各层很轻地浮上来，和右栏一起呼吸，避免硬切。
+      // 老的写法是「去类 → 读一次 getBoundingClientRect 逼回流 → 加类」，手机上一次换帧要为
+      // 四层 SVG 各做一次整幅重排；换成 Web Animations 只做合成层透明度，不碰布局。
+      // 手机上连这个都省：断代切换本来就该立刻到位，淡入反而像慢半拍。
+      if (window.innerWidth > 900) {
+        ["#gl-polities", "#gl-labels", "#gl-region-labels", "#gl-sites"].forEach(sel => {
+          const el = $(sel);
+          if (!el) return;
+          try {
+            if (el.__anim) el.__anim.cancel();
+            el.__anim = el.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+          } catch (e) { el.classList.add("frame-in"); }
+        });
+      }
       const q = new URLSearchParams(location.search);
       q.set("f", fid); q.delete("year");
       const qs = q.toString();
@@ -2519,9 +2525,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (!wrap) return;
     const p = viewboxToScreen(proj.x(balloonEvt.lon), proj.y(balloonEvt.lat));
     if (!p) return;
-    if (!balloonBox) balloonBox = { w: el.offsetWidth, h: el.offsetHeight };
+    // 尺寸只在桌面分支里量：手机上气泡宽度是 CSS 常量，读 offsetWidth 只是白白逼一次整幅重排
     if (!stageWH) { stageWH = { W: wrap.clientWidth, H: wrap.clientHeight }; }
-    const bw = balloonBox.w, bh = balloonBox.h;
     const W = stageWH.W, H = stageWH.H;
     // 横屏矮屏：把气泡放到左侧空白纸上，别压住印度本体
     if (window.innerHeight <= 520) {
@@ -2533,6 +2538,10 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     }
     // 手机：气泡钉在顶部一列，不再压住东北（孟加拉、阿萨姆）那块陆地
     if (window.innerWidth < 700 && window.innerHeight > 520) {
+      // 气泡宽度由 CSS 定死（min(302px, 100% - 24px)），这里直接算出来，不再读 offsetWidth。
+      // 每次 showEventBalloon 都读一次尺寸，等于把刚重建完的抽屉/气泡内容立刻逼一次整幅布局，
+      // 实测这一下在 4x 降速的安卓上要 100ms 以上——位置其实只用得到宽度。
+      const bw = Math.min(302, Math.max(200, W - 24));
       const bx = Math.max(8, Math.round((W - bw) / 2));
       // 让开顶栏实际高度（iPhone 刘海/灵动岛下 nav-bar 会被 safe-area 撑高）
       if (navH == null) { const navEl = document.getElementById("nav-bar"); navH = navEl ? navEl.offsetHeight : 50; }
@@ -2543,6 +2552,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       return;
     }
     const l2 = document.getElementById("mb-leader"); if (l2) l2.style.display = "none";
+    if (!balloonBox) balloonBox = { w: el.offsetWidth, h: el.offsetHeight };
+    const bw = balloonBox.w, bh = balloonBox.h;
     const flip = p.x > W * 0.64;
     const anchorX = flip ? (p.x - bw + 21) : (p.x - 21);
     let left = Math.max(10, Math.min(W - bw - 10, anchorX));
@@ -2733,6 +2744,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (!box || !DATA) return;
     if (box.dataset.lang !== LANG) {
       box.dataset.lang = LANG;
+      delete box.dataset.cur;
       box.innerHTML = DATA.stages.map(s => {
         const nm = LANG === "zh" ? s.zh : LANG === "hi" ? (STAGE_SHORT_HI[s.id] || s.hi || "") : (STAGE_SHORT[s.id] || s.en);
         return `<button type="button" data-stage="${s.id}">${nm}</button>`;
@@ -2747,6 +2759,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         });
       });
     }
+    // 同一断代内换帧不必重排这排按钮：offsetLeft / scrollWidth 都要逼一次布局，手机上这步很贵
+    if (box.dataset.cur === curId) return;
+    box.dataset.cur = curId;
     box.querySelectorAll("button").forEach(b => b.classList.toggle("is-now", b.dataset.stage === curId));
     const now = box.querySelector("button.is-now");
     if (now && box.scrollWidth > box.clientWidth) {
@@ -2792,6 +2807,56 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     });
   }
 
+  // 事件列表：一个断代 90 来条 li，每帧重建 + 逐个挂监听是换帧 200ms 里最肥的一块。
+  // 改成同断代复用 DOM（只切 is-now），换语言或换断代才重建。
+  let EVL_ST = null, EVL_KEY = "";
+  function pickNowEvt(st, frame) {
+    const evs = st.events || [];
+    if (!evs.length) return null;
+    let pick = null;
+    for (const e of evs) if (e.year === frame.year) return e;
+    for (const e of evs) if (e.year <= frame.year && (!pick || e.year > pick.year)) pick = e;
+    return pick || evs[0];
+  }
+  function paintEventList(st, frame) {
+    const ul = $("#p-events");
+    const nowEvt = pickNowEvt(st, frame);
+    if (!ul) return nowEvt;
+    const evs = st.events || [];
+    const key = st.id + "|" + LANG + "|" + evs.length;
+    if (EVL_ST !== st || EVL_KEY !== key || !ul.firstChild) {
+      const ordered = evs.slice().sort((a, b) => a.year - b.year);
+      const frag = document.createDocumentFragment();
+      ordered.forEach((e, eidx) => {
+        const li = document.createElement("li");
+        const etext = LANG === "zh" ? e.text : LANG === "hi" ? (e.text_hi || e.text_en || e.text) : (e.text_en || e.text);
+        const esite = siteLabel(e.site, e.site_en);
+        li.dataset.y = e.year;
+        li.dataset.i = String(evs.indexOf(e));
+        li.innerHTML = `<b><i class="ev-no">${LANG === "hi" ? dvNum(eidx + 1) : eidx + 1}</i>${fmtYear(e.year)}</b><span class="ev-txt">${etext}<em>${esite}</em></span>`;
+        li.addEventListener("click", () => {
+          document.querySelectorAll("#p-events li").forEach(x => x.classList.remove("is-now"));
+          li.classList.add("is-now");
+          focusSite(e);
+          showEventBalloon(e);
+          // 若事件落在本断代其它帧，跳到该帧
+          const target = frameForYear(e.year);
+          if (target.stage.id === st.id && target.frame.id !== curFrame) gotoFrame(target.frame.id);
+        });
+        frag.appendChild(li);
+      });
+      ul.innerHTML = "";
+      ul.appendChild(frag);
+      EVL_ST = st; EVL_KEY = key; ul.__want = null;
+    }
+    const want = nowEvt ? String(evs.indexOf(nowEvt)) : "";
+    if (ul.__want !== want) {
+      ul.__want = want;
+      ul.querySelectorAll("li").forEach(li => li.classList.toggle("is-now", li.dataset.i === want));
+    }
+    return nowEvt;
+  }
+
   function renderPanel(st, frame) {
     CUR_ST = st; CUR_FRAME = frame || null;
     renderPaneStages(st.id);
@@ -2816,43 +2881,11 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       body = `<p>${desc}</p>`;
     }
     $("#p-desc").innerHTML = (fnote ? `<p class="frame-note">${fnote}</p>` : "") + body;
-    const ul = $("#p-events");
-    ul.innerHTML = "";
-    const evOrdered = st.events.slice().sort((a, b) => a.year - b.year);
-    evOrdered.forEach((e, eidx) => {
-      const li = document.createElement("li");
-      const etext = LANG === "zh" ? e.text : LANG === "hi" ? (e.text_hi || e.text_en || e.text) : (e.text_en || e.text);
-      const esite = siteLabel(e.site, e.site_en);
-      li.dataset.y = e.year;
-      li.dataset.i = String(st.events.indexOf(e));
-      li.innerHTML = `<b><i class="ev-no">${LANG === "hi" ? dvNum(eidx + 1) : eidx + 1}</i>${fmtYear(e.year)}</b><span class="ev-txt">${etext}<em>${esite}</em></span>`;
-      if (e.year === frame.year) li.classList.add("is-now");
-      li.addEventListener("click", () => {
-        document.querySelectorAll("#p-events li").forEach(x => x.classList.remove("is-now"));
-        li.classList.add("is-now");
-        focusSite(e);
-        showEventBalloon(e);
-        // 若事件落在本断代其它帧，跳到该帧
-        const target = frameForYear(e.year);
-        if (target.stage.id === st.id && target.frame.id !== curFrame) gotoFrame(target.frame.id);
-      });
-      ul.appendChild(li);
-    });
-    // 沿原站口径：默认描出「当前年份之前最近一条」事件
-    if (!ul.querySelector("li.is-now")) {
-      let pick = null;
-      ul.querySelectorAll("li").forEach(li => {
-        const y = parseFloat(li.dataset.y);
-        if (!isNaN(y) && y <= frame.year) pick = li;
-      });
-      (pick || ul.querySelector("li"))?.classList.add("is-now");
-    }
-    // 当前事件（含年份正好落在本帧的）挂到地图上，与江山时序的事件气泡同构
-    const nowLi = ul.querySelector("li.is-now");
-    const nowEvt = nowLi ? st.events[Number(nowLi.dataset.i)] : null;
     // 手机上抽屉是关着的：事件气泡、大事记、引文、世界线这四段根本不在屏幕上，
     // 首屏照样建一遍等于白烧主线程（实测占启动渲染的可观一块）。推迟到抽屉第一次打开时再建。
     const paneClosed = window.innerWidth <= 900 && !$("#workspace-body").classList.contains("pane-open");
+    // 事件列表同一断代只建一次，换帧只改 is-now；手机抽屉关着时连建都不建
+    const nowEvt = paneClosed ? pickNowEvt(st, frame) : paintEventList(st, frame);
     if (paneClosed) {
       if (nowEvt) { clearTimeout(bootBalloonT); bootBalloonT = setTimeout(() => { if (CUR_FRAME && CUR_FRAME.id === frame.id) showEventBalloon(nowEvt); }, 340); }
       pendingPane = { st, frame, nowEvt };
@@ -2872,8 +2905,11 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (!p) return;
     pendingPane = null;
     try {
-      if (p.nowEvt) showEventBalloon(p.nowEvt); else hideEventBalloon();
-      renderMajor(p.st, p.frame, p.nowEvt);
+      // 抽屉第一次打开：在这里把事件列表一次建出来（关着的时候省钱，打开后不再重建）
+      let now = p.nowEvt;
+      try { now = paintEventList(p.st, p.frame) || now; } catch (e) {}
+      if (now) showEventBalloon(now); else hideEventBalloon();
+      renderMajor(p.st, p.frame, now);
       renderFigures(p.st);
       renderQuotes(p.st);
       renderWorld(p.st);
@@ -3529,11 +3565,68 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
 
   let pendingFigure = null;
   const FIG_LIMIT = {};   // 每段人物列表的展示上限：默认 90，按「再看 90 人」累加
+  // 人物列表也是每帧重建 90 条 li + 90 个监听，但内容只跟「断代 / 语言 / 上限 / 已载人数」有关，
+  // 与帧无关。同一断代内换帧直接把这批节点挂回去（搬移节点不解析 HTML、不重挂监听）。
+  let FIG_CACHE = { key: "", nodes: [] }, FIG_PEND = 0;
+  // 人物志四十万条，每帧 filter 一遍就是四十万次属性读 + 一个几万元素的新数组（GC 抖动的来源）。
+  // 按断代缓存结果，只在 PERSONS 长度变了（分片又拉回来一段）时重建。
+  // 人物分片是「一片片 concat 进来」的，每来一片就整表 filter 四十万条、再整表 sort 一遍，
+  // 正好落在用户按翻帧的那一毫秒上（实测 filter 75ms + sort 85ms @4x）。
+  // 改成增量索引：只处理新到的那几条，排序用二分插入，增量小时不整表重排。
+  let PSTAGE_IDX = 0, PSTAGE_ARR = null, PSTAGE_MAP = new Map(), PSORT_MAP = new Map();
+  function indexPersons() {
+    const n = PERSONS.length;
+    // 数组被 concat 换成了新对象：只要前缀还是同一批人，就能接着往下索引
+    const samePrefix = PSTAGE_ARR === PERSONS || (PERSONS.length >= PSTAGE_IDX && PSTAGE_IDX > 0 && PERSONS[PSTAGE_IDX - 1] === PSTAGE_ARR[PSTAGE_IDX - 1]);
+    if (!samePrefix || n < PSTAGE_IDX) { PSTAGE_IDX = 0; PSTAGE_MAP = new Map(); PSORT_MAP = new Map(); }
+    for (let i = PSTAGE_IDX; i < n; i++) {
+      const p = PERSONS[i];
+      if (!p || !p.s) continue;
+      let a = PSTAGE_MAP.get(p.s);
+      if (!a) { a = []; PSTAGE_MAP.set(p.s, a); }
+      a.push(p);
+    }
+    PSTAGE_IDX = n; PSTAGE_ARR = PERSONS;
+  }
+  function personsOfStage(sid) {
+    indexPersons();
+    return PSTAGE_MAP.get(sid) || [];
+  }
+  const _yr = p => (p.y && p.y[0]) || 0;
+  function insertSorted(arr, p) {
+    const y = _yr(p);
+    let lo = 0, hi = arr.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (_yr(arr[mid]) <= y) lo = mid + 1; else hi = mid; }
+    arr.splice(lo, 0, p);
+  }
+  function personsSorted(sid) {
+    const arr = personsOfStage(sid);
+    let box = PSORT_MAP.get(sid);
+    if (!box) { box = { src: 0, sorted: [] }; PSORT_MAP.set(sid, box); }
+    if (box.src > arr.length) { box.src = 0; box.sorted = []; }
+    if (box.src < arr.length) {
+      const fresh = arr.slice(box.src);
+      if (fresh.length > 8) {
+        // 一大片到货：只排这一片（本来就不长），再和已排好的表做一次线性归并，
+        // 比「拼起来整表 sort」快一个量级——这一步以前正好卡在换帧上。
+        fresh.sort((x, y) => _yr(x) - _yr(y));
+        const a = box.sorted, out = [];
+        let i = 0, j = 0;
+        while (i < a.length && j < fresh.length) out.push(_yr(a[i]) <= _yr(fresh[j]) ? a[i++] : fresh[j++]);
+        while (i < a.length) out.push(a[i++]);
+        while (j < fresh.length) out.push(fresh[j++]);
+        box.sorted = out;
+      } else {
+        for (const p of fresh) insertSorted(box.sorted, p);
+      }
+      box.src = arr.length;
+    }
+    return box.sorted;
+  }
   function renderFigures(st) {
     const ul = $("#p-figures");
     if (!ul) return;
-    ul.innerHTML = "";
-    const list = PERSONS.filter(p => p.s === st.id);
+    const list = personsOfStage(st.id);
     // 手机上史志抽屉没开时，人物列表根本不在屏幕上：照样去拉 6–12MB 分片只会白占带宽把页面拖住
     const paneClosed = window.innerWidth <= 900 && !document.getElementById("workspace-body").classList.contains("pane-open");
     if (!list.length && paneClosed) { const sec = $("#figure-section"); if (sec) sec.style.display = "none"; return; }
@@ -3543,41 +3636,80 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     }
     if (list.length) {
       const lim = FIG_LIMIT[st.id] || 90;
-      list.slice().sort((a, b) => (a.y[0] || 0) - (b.y[0] || 0)).slice(0, lim).forEach(p => {
-        const li = document.createElement("li");
-        li.className = "fig-rich";
-        const nm = LANG === "hi" ? personHi(p.zh, p.en) : LANG === "en" ? (p.en || p.zh) : p.zh;
-        const roleTxt = LANG === "hi" ? (ROLE_HI[p.role] || "") : LANG === "en" ? (p.role_en || p.role || "") : (p.role || "");
-        const dupRole = roleTxt && nm.indexOf(roleTxt) >= 0 ? roleTxt : "";
-        const role = (dupRole ? "" : roleTxt) + (p.anon ? (LANG === "zh" ? " · 佚名" : LANG === "hi" ? " · अनाम" : " · unnamed") : "");
-        const rn = ROLE_NOTES[p.role] || {};
-        const note = LANG === "zh" ? (p.note || rn.zh || "") : LANG === "hi" ? (p.note_hi || rn.hi || p.note_en || p.en_note || "") : (p.note_en || rn.en || p.en_note || "");
-        const span = p.y && p.y[0] != null ? `${fmtYear(p.y[0])}` : "";
-        const nB = (PBIO[p.zh] || []).length;
-        li.innerHTML = `<b>${span}</b><span class="fig-txt"><span class="fig-name">${nm}<i class="fig-role">${role}</i></span><em class="fig-note">${note}</em></span>`
-          + (nB ? `<span class="fig-trail">${nB}</span>` : "");
-        li.title = L("展开小传","Open the full notice");
-        li.addEventListener("click", () => openLore("person", p));
-        ul.appendChild(li);
-      });
-      // 人物库按流量上限停在中途时，给一条「继续」的出口，别让人以为只有 90 人
-      const tot = peopleCountOf(st.id);
-      const shown = Math.min(list.length, lim);
-      if (tot > shown) {
-        const more = document.createElement("li");
-        more.className = "fig-more";
-        const step = LANG === "hi" ? dvNum(90) : "90";
-        more.innerHTML = `<b>+${step}</b><span class="fig-txt">${L3("再看 90 人", "Next 90 people", "अगले ९० लोग")}`
-          + `<i class="fig-more-cnt">${LANG === "hi" ? dvNum(shown) + " / " + dvNum(tot) : shown + " / " + tot}</i></span>`;
-        more.addEventListener("click", () => {
-          FIG_LIMIT[st.id] = shown + 90;
-          // 本地还没拉到这么多就先补一段，不必等一整段库
-          if (list.length < FIG_LIMIT[st.id] && typeof window.__peopleMore === "function") {
-            try { window.__peopleMore(st.id); } catch (e) {}
+      const ordered = personsSorted(st.id);
+      const shownN = Math.min(ordered.length, lim);
+      const head = ordered.slice(0, shownN);
+      const tot = peopleCountOf(st.id) || 0;
+      // 签名只认「要显示出来的那批人」：人物分片继续到货、总数变大，不该让这一屏重建
+      const key = st.id + "|" + LANG + "|" + shownN + "|" + head.map(p => p.zh || p.en || "").join("\u0001");
+      if (!ul.__bound) {
+        // 一次委托监听代替九十份监听：九十个闭包 + 九十次 innerHTML 解析是换帧卡顿的大头
+        ul.__bound = 1;
+        ul.addEventListener("click", ev => {
+          const more = ev.target.closest && ev.target.closest("li.fig-more");
+          if (more) {
+            const sid = ul.__sid;
+            if (!sid) return;
+            FIG_LIMIT[sid] = (FIG_LIMIT[sid] || 90) + 90;
+            FIG_CACHE.key = "";
+            if (typeof window.__peopleMore === "function") { try { window.__peopleMore(sid); } catch (e) {} }
+            const stt = (DATA.stages || []).find(x => x.id === sid);
+            if (stt) renderFigures(stt);
+            return;
           }
-          renderFigures(st);
+          const li = ev.target.closest && ev.target.closest("li.fig-rich");
+          if (!li || !ul.__list) return;
+          const p = ul.__list[+li.dataset.fi];
+          if (p) openLore("person", p);
         });
-        ul.appendChild(more);
+      }
+      ul.__sid = st.id;
+      if (FIG_CACHE.key !== key) {
+        // 人物分片在后台陆续到货，每批都会让「要显示的那批人」变一次。这不该发生在
+        // 用户按翻帧的那一毫秒里：同一断代同一语言只是数据变多，就推到 220ms 后再重建。
+        const grew = FIG_CACHE.key && FIG_CACHE.stage === st.id && FIG_CACHE.lang === LANG && FIG_CACHE.lim === shownN;
+        FIG_CACHE.stage = st.id; FIG_CACHE.lang = LANG; FIG_CACHE.lim = shownN;
+        if (grew) {
+          const cnt0 = ul.querySelector(".fig-more-cnt");
+          if (cnt0 && tot) cnt0.textContent = LANG === "hi" ? dvNum(shownN) + " / " + dvNum(tot) : shownN + " / " + tot;
+          if (!FIG_PEND) {
+            FIG_PEND = setTimeout(() => {
+              FIG_PEND = 0;
+              const stt = (DATA.stages || []).find(x => x.id === ul.__sid);
+              if (stt) { try { renderFigures(stt); } catch (e) {} }
+            }, 220);
+          }
+          const sec1 = $("#figure-section");
+          if (sec1) sec1.style.display = "";
+          return;
+        }
+        const rows = [];
+        head.forEach((p, i) => {
+          const nm = LANG === "hi" ? personHi(p.zh, p.en) : LANG === "en" ? (p.en || p.zh) : p.zh;
+          const roleTxt = LANG === "hi" ? (ROLE_HI[p.role] || "") : LANG === "en" ? (p.role_en || p.role || "") : (p.role || "");
+          const dupRole = roleTxt && nm.indexOf(roleTxt) >= 0 ? roleTxt : "";
+          const role = (dupRole ? "" : roleTxt) + (p.anon ? (LANG === "zh" ? " · 佚名" : LANG === "hi" ? " · अनाम" : " · unnamed") : "");
+          const rn = ROLE_NOTES[p.role] || {};
+          const note = LANG === "zh" ? (p.note || rn.zh || "") : LANG === "hi" ? (p.note_hi || rn.hi || p.note_en || p.en_note || "") : (p.note_en || rn.en || p.en_note || "");
+          const span = p.y && p.y[0] != null ? `${fmtYear(p.y[0])}` : "";
+          const nB = (PBIO[p.zh] || []).length;
+          rows.push(`<li class="fig-rich" data-fi="${i}" title="${L("展开小传", "Open the full notice")}"><b>${span}</b>`
+            + `<span class="fig-txt"><span class="fig-name">${nm}<i class="fig-role">${role}</i></span><em class="fig-note">${note}</em></span>`
+            + (nB ? `<span class="fig-trail">${nB}</span>` : "") + `</li>`);
+        });
+        // 人物库按流量上限停在中途时，给一条「继续」的出口，别让人以为只有 90 人
+        if (tot > shownN) {
+          const step = LANG === "hi" ? dvNum(90) : "90";
+          rows.push(`<li class="fig-more"><b>+${step}</b><span class="fig-txt">${L3("再看 90 人", "Next 90 people", "अगले ९० लोग")}`
+            + `<i class="fig-more-cnt">${LANG === "hi" ? dvNum(shownN) + " / " + dvNum(tot) : shownN + " / " + tot}</i></span></li>`);
+        }
+        ul.innerHTML = rows.join("");
+        ul.__list = head;
+        FIG_CACHE = { key, nodes: Array.prototype.slice.call(ul.children) };
+      } else {
+        // 只在「x / 总数」变了的时候改这一处文字，整份列表不动
+        const cnt = ul.querySelector(".fig-more-cnt");
+        if (cnt && tot) cnt.textContent = LANG === "hi" ? dvNum(shownN) + " / " + dvNum(tot) : shownN + " / " + tot;
       }
       const sec0 = $("#figure-section");
       if (sec0) sec0.style.display = "";
@@ -7274,15 +7406,22 @@ const POL_HI = {
   /* ---------------- 搜索 ---------------- */
   // 四十几万人按断代分组加载：首屏只要当前断代，绝不整库拉取
   window.__curStage = () => (stageOfFrame(curFrame) || {}).id || "";
+  let APPEND_T = 0;
   window.__PEOPLE_APPEND = function (list, stId) {
     if (!Array.isArray(list) || !list.length) return;
     PERSONS = PERSONS.concat(list);
     STAGE_POP = null;
-    try { buildTimeline(); } catch (e) {}
-    const _si = $("#search-input");
-    if (_si && _si.value.trim()) { try { doSearch({ target: _si }); } catch (e) {} }
-    if (LAST_LORE) { try { openLore(LAST_LORE.kind, LAST_LORE.o); } catch (e) {} }
-    if (CUR_ST && CUR_ST.id === stId) { try { renderPanel(CUR_ST, CUR_FRAME); } catch (e) {} }
+    // 一片人物到货就重建整条时间轴、重排整份抽屉，是「翻一页卡一下」的一部分。
+    // 攒 350ms 一起做：数据一直在后台来，用户手上的动作不该被它打断。
+    if (APPEND_T) return;
+    APPEND_T = setTimeout(() => {
+      APPEND_T = 0;
+      try { buildTimeline(); } catch (e) {}
+      const _si = $("#search-input");
+      if (_si && _si.value.trim()) { try { doSearch({ target: _si }); } catch (e) {} }
+      if (LAST_LORE) { try { openLore(LAST_LORE.kind, LAST_LORE.o); } catch (e) {} }
+      if (CUR_ST) { try { renderPanel(CUR_ST, CUR_FRAME); } catch (e) {} }
+    }, 350);
   };
   function ensurePeople(st) {
     const id = st || window.__curStage();
