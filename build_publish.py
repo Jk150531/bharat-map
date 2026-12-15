@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
-import json, os, re, shutil, sys
+import json, shutil, os, re, sys, gzip, base64
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
@@ -27,29 +27,48 @@ js = read("js/app.js")
 
 
 payload = {"stages": json.loads(read("data/stages.json")), "land": json.loads(read("data/land.json")), "snaps": {}}
-for extra in ("regions", "rivers", "figures", "genealogy", "land-far", "paleo", "sites",
-               "persons", "gazetteer", "polity-notes", "quotations", "events-extra", "person-bio", "world", "passes", "poems", "region-tracks", "china-era", "ports", "battles", "temples", "forts", "region-poems", "routes", "revolts", "polity-track", "stage-essay", "physgeo"):
+DEFER = ("regions", "figures", "genealogy", "gazetteer", "polity-notes", "quotations", "events-extra", "world", "passes", "people-index",
+         "poems", "region-tracks", "china-era", "ports", "battles", "temples", "forts", "region-poems", "routes",
+         "revolts", "polity-track", "stage-essay", "role-notes", "journey-via", "polity-colors", "site-coords")
+for extra in ("rivers", "land-far", "paleo", "sites", "physgeo"):
     fp = "data/%s.json" % extra
     if os.path.exists(os.path.join(ROOT, fp)):
         payload[extra] = json.loads(read(fp))
 for fn in sorted(os.listdir(os.path.join(ROOT, "data/snap"))):
     if fn.endswith(".json"):
-        payload["snaps"][fn[:-5]] = json.loads(read("data/snap/" + fn))
+        pass  # 帧数据改为运行时按帧取，不内联
 
-blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+# persons / person-bio 体积过大，单文件发布会顶到 20 MiB 上限；改为独立 js 外挂
+pdb = json.loads(read("data/persons.json"))
+bdb = json.loads(read("data/person-bio.json"))
+
+blob = base64.b64encode(gzip.compress(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), 9)).decode("ascii")
 
 html = html.replace('<link rel="stylesheet" href="css/style.css">', "<style>\n" + css + "\n</style>")
 html = html.replace('<script src="js/app.js"></script>', "")
 
 shim = """
-<script id="__DATA__" type="application/json">%s</script>
+<script id="__DATA__" type="application/gzip-b64">%s</script>
 <script>
 (function () {
   var raw = document.getElementById("__DATA__").textContent;
-  var D = JSON.parse(raw);
+  var D = null;
+  function b64(u8) { var n = u8.length, i = 0; return function () { while (i < n) { while (i < n && (u8[i] === 10 || u8[i] === 13)) i++; if (i >= n) return null; var c = u8[i++]; if (c === 61) return null; if (c === 43) return 62; if (c === 47) return 63; if (c < 58) return c - 48 + 62 - 10; if (c < 91) return c - 65; return c - 97 + 26; } return null; }; }
+  var DREADY = (function () {
+    try {
+      var bin = atob(raw.replace(/\s+/g, ""));
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      if (!window.DecompressionStream) return Promise.reject(new Error("no DecompressionStream"));
+      var ds = new DecompressionStream("gzip");
+      var stream = new Blob([bytes]).stream().pipeThrough(ds);
+      return new Response(stream).text().then(function (t) { D = JSON.parse(t); });
+    } catch (e) { return Promise.reject(e); }
+  })();
   var real = window.fetch.bind(window);
   window.fetch = function (url, opt) {
     var m = String(url).match(/data\\/([A-Za-z0-9_\\-\\/]+)\\.json/);
+    if (m && !D) return DREADY.then(function () { return window.fetch(url, opt); });
     if (m) {
       var p = m[1], v;
       if (p === "stages") v = D.stages;
@@ -61,12 +80,12 @@ shim = """
       else if (p === "land-far") v = D["land-far"];
       else if (p === "paleo") v = D.paleo;
       else if (p === "sites") v = D.sites;
-      else if (p === "persons") v = D.persons;
+      else if (p === "persons") v = window.__D_PERSONS;
       else if (p === "gazetteer") v = D.gazetteer;
       else if (p === "polity-notes") v = D["polity-notes"];
       else if (p === "quotations") v = D.quotations;
       else if (p === "events-extra") v = D["events-extra"];
-      else if (p === "person-bio") v = D["person-bio"];
+      else if (p === "person-bio") v = window.__D_BIO;
       else if (p === "world") v = D.world;
       else if (p === "passes") v = D.passes;
       else if (p === "poems") v = D.poems;
@@ -77,12 +96,13 @@ shim = """
       else if (p === "polity-track") v = D["polity-track"];
       else if (p === "stage-essay") v = D["stage-essay"];
       else if (p === "physgeo") v = D.physgeo;
+      else if (p === "journey-via") v = D["journey-via"];
       else if (p === "china-era") v = D["china-era"];
       else if (p === "ports") v = D.ports;
       else if (p === "battles") v = D.battles;
       else if (p === "temples") v = D.temples;
       else if (p === "forts") v = D.forts;
-      else if (p.indexOf("snap/") === 0) v = D.snaps[p.slice(5)];
+      else if (p.indexOf("snap/") === 0) v = (D.snaps || {})[p.slice(5)];
       if (v) return Promise.resolve(new Response(JSON.stringify(v), { headers: { "Content-Type": "application/json" } }));
     }
     return real(url, opt);
@@ -91,51 +111,143 @@ shim = """
 </script>
 """ % blob
 
-html = html.replace("</body>", shim + "<script>\n" + js + "\n</script>\n</body>")
+html = html.replace("</body>",  "__SHARD_TAGS__" + shim + "<script>\n" + js + "\n</script>\n</body>")
 
-# 单页发布：把 about/story 收进页内文档层
-def doc_body(fname):
-    html = read(fname)
-    m = re.search(r'<div class="doc-wrap">(.*?)</div>\s*</body>', html, re.S)
-    return m.group(1) if m else ""
-
-about = doc_body("about.html").replace('<a class="doc-back" href="./">← 回到地图</a>', "")
-story = doc_body("story.html").replace('<a class="doc-back" href="./">← 回到地图</a>', "")
-doc_sheet = """
-<div class="sheet doc-sheet" id="doc-sheet">
-  <div class="sheet-card">
-    <button class="sheet-close" data-doc-close>×</button>
-    <div class="doc-body" id="doc-about" hidden>%s</div>
-    <div class="doc-body" id="doc-story" hidden>%s</div>
-  </div>
-</div>
-<script>
-(function(){
-  var sheet=document.getElementById("doc-sheet");
-  document.addEventListener("click",function(e){
-    var a=e.target.closest("a[href='about.html'],a[href='story.html']");
-    if(a){ e.preventDefault();
-      var k=a.getAttribute("href")==="about.html"?"about":"story";
-      document.getElementById("doc-about").hidden=k!=="about";
-      document.getElementById("doc-story").hidden=k!=="story";
-      sheet.classList.add("on"); return; }
-    if(e.target.closest("[data-doc-close]")||e.target===sheet) sheet.classList.remove("on");
-  });
-})();
-</script>
-""" % (about, story)
-html = html.replace("</body>", doc_sheet + "</body>")
+# 单页发布：about/story 已由 js/app.js 的 T[lang].guide/story 渲染进 #doc-body，
+# 此处不再注入中文静态副本（旧副本造成重复 #doc-sheet 与 hi 模式中文残留）。
 
 os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
+# 手机底图与桌面底图都要随包：部署只认目录里真实存在的文件
+for _a in ("relief.jpg", "relief-m.jpg"):
+    _fp = os.path.join(ROOT, "assets", _a)
+    if os.path.exists(_fp):
+        shutil.copy(_fp, os.path.join(OUT, "assets", _a))
+# 人物不再随首屏：persons 分片 JSON，bio 按名字哈希分桶 JSON
+LIMIT = 12 * 1024 * 1024
+def chunk(items, sizer):
+    out, cur, size = [], [], 0
+    for x in items:
+        b = sizer(x) + 1
+        if cur and size + b > LIMIT:
+            out.append(cur); cur, size = [], 0
+        cur.append(x); size += b
+    if cur: out.append(cur)
+    return out
+PSRC = pdb if isinstance(pdb, list) else list(pdb.values())
+PSTR = [json.dumps(p, ensure_ascii=False, separators=(",", ":")) for p in PSRC]
+# 人物按断代分组、组内 6 MB 切片：手机上只取当前断代，绝不一次拉全库
+SLICE = 1500 * 1024   # 1.5 MB 一片：首片到得快，列表边到边画
+by_stage = {}
+for p, js in zip(PSRC, PSTR):
+    by_stage.setdefault(p.get("s") or "misc", []).append(js)
+manifest = {"total": len(PSRC), "byStage": {}, "towns": len({p.get("site") for p in PSRC if p.get("site")})}
+files_all = []
+for st_id, items in by_stage.items():
+    parts, cur, size = [], [], 0
+    for x in items:
+        b = len(x.encode("utf-8")) + 1
+        if cur and size + b > SLICE:
+            parts.append(cur); cur, size = [], 0
+        cur.append(x); size += b
+    if cur: parts.append(cur)
+    names = []
+    for i, c in enumerate(parts):
+        fn = "people-%s-%d.json" % (st_id, i)
+        names.append("data/" + fn)
+        files_all.append((fn, "[" + ",".join(c) + "]"))
+    manifest["byStage"][st_id] = {"n": len(items), "files": names}
+BIO_N = 256
+BIOB = [{} for _ in range(BIO_N)]
+for k, v in bdb.items():
+    h = 0
+    for ch in k: h = (h * 31 + ord(ch)) & 0xFFFFFFFF
+    BIOB[h % BIO_N][k] = v
+BPARTS = [json.dumps(b, ensure_ascii=False, separators=(",", ":")) for b in BIOB]
+LOADER = """<script>window.__BUILD = "v264";</script>
+<script>
+(function () {
+  var MAN = null, LOADED = {}, PART = {}, REQ = {}, WANT = [];
+  function ready(cb) { if (MAN) return cb(); (REQ.__man || (REQ.__man = fetch("data/people-manifest.json?b=" + window.__BUILD).then(function (r) { return r.json(); }))).then(function (m) { MAN = m || { byStage: {} }; cb(); }).catch(function () { MAN = { byStage: {} }; cb(); }); }
+  // 一屏只列 90 人，没有必要把整段 15 MB 人物库拖下来：先拉够「首屏 + 两屏」就停，余下的等用户点「继续」
+  var CAP = (window.innerWidth <= 900 ? 3.2 : 7) * 1024 * 1024;
+  var BYTES = {};
+  function stage(id, more) {
+    if (!id) return Promise.resolve();
+    if (LOADED[id]) return Promise.resolve();
+    if (PART[id]) {
+      if (more && PART[id].__open) PART[id].__resume();
+      return PART[id];
+    }
+    var api = { __open: false, __resume: null };
+    var pr = new Promise(function (res) {
+      ready(function () {
+        var g = MAN.byStage[id];
+        if (!g || !g.files.length) { LOADED[id] = 1; return res(); }
+        var i = 0, pending = [], paused = false;
+        var flush = function (force) {
+          if (!pending.length) return;
+          if (!force && pending.length < 2) return;      // 攒两片再重绘，省掉每片一次重排
+          var batch = pending; pending = [];
+          if (window.__PEOPLE_APPEND) window.__PEOPLE_APPEND(batch, id);
+        };
+        api.__resume = function () { if (!paused) return; paused = false; api.__open = false; step(); };
+        function step() {
+          if (i >= g.files.length) { LOADED[id] = 1; flush(true); return res(); }
+          if (!paused && (BYTES[id] || 0) > CAP) { paused = true; api.__open = true; flush(true); return; }
+          fetch(g.files[i] + "?b=" + window.__BUILD).then(function (r) { return r.text(); })
+            .then(function (t) {
+              BYTES[id] = (BYTES[id] || 0) + t.length;
+              var a = JSON.parse(t);
+              pending = pending.concat(a); i++; flush(i === 1); step();
+            })
+            .catch(function () { i++; step(); });
+        }
+        step();
+      });
+    });
+    Object.defineProperty(pr, "__open", { get: function () { return api.__open; } });
+    pr.__resume = function () { if (api.__resume) api.__resume(); };
+    PART[id] = pr;
+    return pr;
+  }
+  window.__peopleStage = stage;
+  window.__peopleMore = function (id) { return stage(id, true); };
+  window.__peopleManifest = function () { return MAN; };
+  // 首屏：只预取当前断代（空闲时），不做全库预取
+  window.__peoplePrefetch = function (id) {
+    var run = function () {
+      // 手机上抽屉没开就没人看人物列表，先别把 6–12MB 分片拖下来
+      if (window.innerWidth <= 900 && !document.getElementById("workspace-body").classList.contains("pane-open")) return;
+      stage(id);
+    };
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 8000 }); else setTimeout(run, 3000);
+  };
+  var si = document.getElementById("search-input");
+  if (si) si.addEventListener("focus", function () { var s = window.__curStage && window.__curStage(); if (s) stage(s); }, { once: true });
+})();
+</script>
+"""
+SHARD_TAGS = LOADER
+html = html.replace("__SHARD_TAGS__", SHARD_TAGS)
+os.makedirs(os.path.join(OUT, "data", "snap"), exist_ok=True)
+for n in DEFER:
+    fp = os.path.join(ROOT, "data", n + ".json")
+    if os.path.exists(fp):
+        shutil.copy(fp, os.path.join(OUT, "data", n + ".json"))
+with open(os.path.join(OUT, "data", "people-manifest.json"), "w", encoding="utf-8") as f:
+    f.write(json.dumps(manifest, ensure_ascii=False, separators=(",", ":")))
+for fn, body in files_all:
+    with open(os.path.join(OUT, "data", fn), "w", encoding="utf-8") as f:
+        f.write(body)
+for i, x in enumerate(BPARTS):
+    with open(os.path.join(OUT, "data", "bio-%d.json" % i), "w", encoding="utf-8") as f:
+        f.write(x)
+for _f in os.listdir(OUT):
+    if _f.startswith(("data-persons-", "data-bio-")) and _f.endswith(".js"):
+        os.remove(os.path.join(OUT, _f))
+for fn in sorted(os.listdir("data/snap")):
+    if fn.endswith(".json"):
+        shutil.copy(os.path.join("data/snap", fn), os.path.join(OUT, "data", "snap", fn))
 with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
     f.write(html)
-shutil.copy(os.path.join(ROOT, "assets/relief.jpg"), os.path.join(OUT, "assets/relief.jpg"))
-for extra in ("manifest.webmanifest", "sw.js", "version.json"):
-    if os.path.exists(os.path.join(ROOT, extra)):
-        shutil.copy(os.path.join(ROOT, extra), os.path.join(OUT, extra))
-os.makedirs(os.path.join(OUT, "assets/icons"), exist_ok=True)
-for icon in ("seal_180.png", "seal_192.png", "seal_512.png"):
-    src = os.path.join(ROOT, "assets/icons", icon)
-    if os.path.exists(src):
-        shutil.copy(src, os.path.join(OUT, "assets/icons", icon))
-print("ok", round(os.path.getsize(os.path.join(OUT, "index.html")) / 1048576, 2), "MB html")
+print("ok %.2f MB html" % (len(html.encode("utf-8")) / 1048576))
