@@ -1401,7 +1401,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     "Salween":"सल्वीन","Ayeyarwady":"इरावदी",
   };
   function renderRiverLabels() {
-    const g = $("#gl-rivers");
+    const g = $("#gl-rivers"), svg = $("#atlas");
     const geo = RIVERS_GEO;
     if (!g || !geo) return;
     g.querySelectorAll(".river-lbl").forEach(n => n.remove());
@@ -1444,14 +1444,22 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       let label = LANG === "hi" ? (RIVER_HI[nm] || nm.replace(/\s+/g, " ").trim()) : LANG === "en" ? nm.replace(/\s+/g, " ").trim() : RIVER_ZH[nm];
       if (LANG !== "zh" && label.length > 16) label = label.split(" ")[0];
       const fs = isMajor ? 9.2 : 8.8;
-      const lw = label.length * fs * (LANG === "en" ? 0.56 : LANG === "hi" ? 0.64 : 1.0);
+      // v285 起窄屏会把河名整体放大到屏幕上 ~8.5px（最多 2.4 倍），碰撞盒必须按放大后的真实尺寸算，
+      // 否则「算着没压住、渲染出来却压在国名上」，就是 390px 里 यमुना 糊在 गहड़वाल 上的原因
+      const vbW = (svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 1;
+      const pxu0 = ((svg.clientWidth || window.innerWidth) / vbW) || 1;
+      const fLbl = Math.max(1, Math.min(2.4, 8.5 / Math.max(0.1, fs * pxu0)));
+      const lw = label.length * fs * (LANG === "en" ? 0.56 : LANG === "hi" ? 0.64 : 1.0) * fLbl;
+      const lh = 11 * fLbl;
       const pad = isMajor ? 0 : 2;
       let box = null, x = 0, y = 0;
-      // 两轮：先找完全不压国名的位置；找不到就退回允许与国名轻微重叠的位置（河名在下层，国名有描边压得住）
-      for (const strict of [true, false]) {
+      // 桌面两轮：先找完全不压国名的位置，找不到才退回轻微重叠（有白描边压得住）；
+      // 手机上只认完全不压的那种位置：390px 里河名放大后压到国名上，两行字互相啃，读不出来
+      const NARROW = window.innerWidth < 760;
+      for (const strict of (NARROW ? [true] : [true, false])) {
         for (const pt of cands) {
           const cx = proj.x(pt[0]), cy = proj.y(pt[1]) - (isMajor ? 5 : 0);
-          const bx = { x: cx - lw / 2, y: cy - 5.5, w: lw, h: 11 };
+          const bx = { x: cx - lw / 2, y: cy - lh / 2, w: lw, h: lh };
           if (strict) {
             const hit = (labelBoxes || []).some(b => !(bx.x - pad > b.x + b.w || bx.x + bx.w + pad < b.x || bx.y - pad > b.y + b.h || bx.y + bx.h + pad < b.y));
             if (hit) continue;
@@ -2168,7 +2176,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       .filter(e => e.getClientRects().length)
       .map(e => e.getBoundingClientRect())
       .filter(b => b.width > 1 && b.height > 1);
-    const others = grab("#gl-labels text, #gl-region-labels text, #gl-sites .site-tag text");
+    const others = grab("#gl-labels text, #gl-region-labels text, #gl-sites .site-tag text, #gl-rivers .river-lbl");
     if (!others.length) return;
     // 每投影单位对应的屏幕像素：k × 本组缩放 × viewBox→CSS 的折算，无需读布局
     const vbW = (svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 1;
@@ -2185,7 +2193,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     };
     const inside = r => r[0] > box.left - 1 && r[2] < box.right + 1 && r[1] > box.top - 1 && r[3] < box.bottom + 1;
     // 候选：先一格，再两格，最后带横向
-    const SPOTS = [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0], [0, 2], [0, -2], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 3], [0, -3]];
+    // 只在一格内挪（上下为主、左右半步），挪远了地理就错了；一格内找不着就缩小，仍不行才收起
+    const SPOTS = [[0, 0], [0, 1], [0, -1], [0.5, 1], [-0.5, 1], [0.5, -1], [-0.5, -1], [0.8, 0], [-0.8, 0]];
     const SCALES = [1, 0.8, 0.66];
     phys.forEach(t => {
       t.dataset.dxx = "0"; t.dataset.dyy = "0"; t.dataset.df = ""; physPlace(t);
@@ -2195,7 +2204,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       if (!hits(r0)) return;
       // 只算 translate 的换算：1 投影单位 = k × viewBox 折算 个屏幕像素（scale(bs) 只作用于字号）
       const pxu = Math.max(0.0001, transform.k * sc);
-      const stepX = (b0.width + 4) / pxu, stepY = (b0.height + 2) / pxu;
+      const stepX = (b0.width * 0.5) / pxu, stepY = (b0.height + 2) / pxu;
       const cx = (b0.left + b0.right) / 2, cy = (b0.top + b0.bottom) / 2;
       const hw = b0.width / 2, hh = b0.height / 2;
       for (let si = 0; si < SCALES.length; si++) {
