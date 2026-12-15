@@ -1748,8 +1748,26 @@ body.is-lowend #gl-polities { filter: none; }
 body.is-lowend #relief-img { filter: none; }
 body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
 
+/* 手机一次性提示：加到主屏幕后走缓存秒开 */
+#a2hs-tip {
+  position: fixed; left: 12px; right: 12px; bottom: calc(112px + var(--sab));
+  z-index: 44; display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 12px;
+  background: rgba(250, 245, 235, .99); border: 1px solid rgba(181, 69, 47, .35);
+  box-shadow: 0 6px 18px rgba(43, 38, 34, .16);
+  font-size: 12.6px; color: var(--text-main); line-height: 1.45;
+  transition: opacity .24s, transform .24s;
+}
+#a2hs-tip.is-off { opacity: 0; transform: translateY(8px); }
+#a2hs-tip span { flex: 1 1 auto; }
+#a2hs-tip button {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+  border: 1px solid var(--hairline-strong); background: transparent;
+  color: var(--text-secondary); font-size: 15px; line-height: 1; cursor: pointer;
+}
+
 </style>
-<link rel="preload" as="script" href="js/app.js?v=v270"><link rel="preload" as="image" href="assets/relief-m.jpg?b=v270" media="(max-width:900px)"><link rel="preload" as="image" href="assets/relief.jpg?b=v270" media="(min-width:901px)"><link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=v270"></head>
+<link rel="preload" as="script" href="js/app.js?v=v271"><link rel="preload" as="image" href="assets/relief-m.jpg?b=v271" media="(max-width:900px)"><link rel="preload" as="image" href="assets/relief.jpg?b=v271" media="(min-width:901px)"><link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=v271"></head>
 <body>
 
 <div id="boot-screen">
@@ -2159,8 +2177,8 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
   </div>
 </div>
 
-<script defer src="js/app.js?v=v270"></script>
-<script>window.__BUILD = "v270";window.__FONT_CSS__ = "https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap";</script>
+<script defer src="js/app.js?v=v271"></script>
+<script>window.__BUILD = "v271";window.__FONT_CSS__ = "https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap";</script>
 <script>
 (function () {
   var MAN = null, LOADED = {}, PART = {}, REQ = {}, WANT = [];

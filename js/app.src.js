@@ -1029,6 +1029,25 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     // 补数据要拉二十来个 JSON 并重绘一次：放到首帧之后，但不拖太久，否则用户点开事件气泡会看到空列表
     setTimeout(hydrateExtras, 500);
     requestAnimationFrame(() => {
+      // 手机上「加到主屏幕」之后走 Service Worker 缓存，第二次打开是秒开：
+      // 这一步只提示一次，用户关掉就不再出现
+      if (window.innerWidth <= 900) setTimeout(() => {
+        try {
+          if (localStorage.getItem("bharat:a2hs")) return;
+          if (window.matchMedia("(display-mode: standalone)").matches) return;
+          if (document.getElementById("a2hs-tip")) return;
+          const d = document.createElement("div");
+          d.id = "a2hs-tip";
+          d.innerHTML = '<span>' + L3("加到主屏幕，下次打开更快", "Add to Home Screen for instant opening", "होम स्क्रीन पर जोड़ें, अगली बार तेज़ खुलेगा") +
+            '</span><button type="button" aria-label="close">×</button>';
+          d.querySelector("button").addEventListener("click", () => {
+            try { localStorage.setItem("bharat:a2hs", "1"); } catch (e) {}
+            d.classList.add("is-off"); setTimeout(() => d.remove(), 260);
+          });
+          document.body.appendChild(d);
+          setTimeout(() => { if (d.parentNode) { d.classList.add("is-off"); setTimeout(() => d.remove(), 260); } }, 14000);
+        } catch (e) {}
+      }, 6000);
       PERF("ready");
       const bs = $("#boot-screen");
       if (bs) { bs.classList.add("is-done"); setTimeout(() => bs.remove(), 700); }
@@ -1380,10 +1399,11 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (i < 0) return;
     clearTimeout(prefetchTimer);
     // 手机上一帧 210 KB：首屏刚出图就预取会把带宽抢走，体感反而慢半拍。等画面稳住再取。
-    const wait = window.innerWidth < 900 ? 2200 : 320;
+    const wait = playing ? 120 : (window.innerWidth < 900 ? 2200 : 320);
+    const ahead = playing ? Math.max(n || 0, 3) : (n || 3);
     prefetchTimer = setTimeout(() => {
       const want = [];
-      for (let d = 1; d <= (n || 3); d++) {
+      for (let d = 1; d <= ahead; d++) {
         if (ids[i + d]) want.push(ids[i + d]);
         if (ids[i - d]) want.push(ids[i - d]);
       }
@@ -1391,11 +1411,16 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     }, wait);
   }
 
+  // 同一帧可能被播放、预取、点击同时要：合并成一次请求，否则播放时会重复拉同样的 210 KB
+  const SNAP_REQ = new Map();
   async function getSnap(fid) {
     if (snapCache.has(fid)) return snapCache.get(fid);
-    const s = await fetch(`data/snap/${fid}.json?b=${BUILD}`).then(r => r.json());
-    snapCache.set(fid, s);
-    return s;
+    if (SNAP_REQ.has(fid)) return SNAP_REQ.get(fid);
+    const pr = fetch(`data/snap/${fid}.json?b=${BUILD}`).then(r => r.json()).then(s => {
+      snapCache.set(fid, s); SNAP_REQ.delete(fid); return s;
+    }).catch(e => { SNAP_REQ.delete(fid); throw e; });
+    SNAP_REQ.set(fid, pr);
+    return pr;
   }
   // 切帧后空闲预取相邻帧，拖动时间轴时直接命中缓存
   let SNAP_PF = 0;
