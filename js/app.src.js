@@ -1028,6 +1028,24 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     })();
     // 补数据要拉二十来个 JSON 并重绘一次：放到首帧之后，但不拖太久，否则用户点开事件气泡会看到空列表
     setTimeout(hydrateExtras, 500);
+    // 首屏彻底落定后（12s 空档）把 28 帧依次抓进缓存：之后拖时间轴、按播放、来回翻断代都是本地命中，
+    // 手机上「拖一下就卡」的根子有一半是每帧 210KB 的等待。省流开关打开时不预取。
+    setTimeout(() => {
+      try {
+        if ((navigator.connection || {}).saveData) return;
+        // 低端机内存紧：不整库预取，交给换帧时的近邻预取
+        if (document.body.classList.contains("is-lowend")) return;
+        const ids = flatFrames();
+        let i = 0;
+        const step = () => {
+          if (i >= ids.length) return;
+          const id = ids[i++];
+          const pr = snapCache.has(id) ? Promise.resolve() : getSnap(id).catch(() => {});
+          pr.then(() => setTimeout(step, 240));
+        };
+        step();
+      } catch (e) {}
+    }, 12000);
     requestAnimationFrame(() => {
       // 手机上「加到主屏幕」之后走 Service Worker 缓存，第二次打开是秒开：
       // 这一步只提示一次，用户关掉就不再出现
