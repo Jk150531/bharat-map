@@ -34,11 +34,16 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     if (MIRROR && window.__MIRWIN && /^data\//.test(rel)) {
       return _dfOne(MIRROR + rel, opt, 12000).catch(() => _dfOne(u, opt, ms));
     }
-    const local = _dfOne(u, opt, ms);
+    const t0 = Date.now();
+    const local = _dfOne(u, opt, ms).then(r => {
+      // 主源这次虽然回来了，但慢过 3.5s 就说明这条链路不行了：本轮剩下的数据直接镜像优先
+      if (MIRROR && Date.now() - t0 > 3500) window.__MIRWIN = true;
+      return r;
+    });
     if (!MIRROR) return local;
     return local.catch(e => {
-      const rel = u.replace(/^\.?\//, "").replace(/^bharat-map\//, "");
       if (!/^data\//.test(rel)) throw e;
+      window.__MIRWIN = true;
       return _dfOne(MIRROR + rel, opt, 15000);
     });
   }
