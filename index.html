@@ -1807,8 +1807,18 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
   #scrubber-dock .playback-controls-group { transform: scale(.86); transform-origin: left center; }
 }
 
+/* 320–380 这类窄屏：断代名与年份挤在一行会把名字截成「सिंधु सभ्…」，
+   改成名字独占一行、年份紧跟其后换行，事件按钮留在右侧 */
+@media (max-width: 380px) {
+  #m-stage-row { align-items: flex-start; gap: 6px; }
+  .ms-main { flex-direction: column; align-items: flex-start; gap: 0; }
+  #ms-stage { font-size: 12.6px; max-width: 58vw; }
+  #ms-years { font-size: 9.4px; }
+  #m-events-btn { height: 20px; padding: 0 7px; font-size: 10px; }
+}
+
 </style>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preload" as="script" href="js/app.js?v=v282"><link rel="preload" as="image" href="assets/relief-m.jpg?b=v282" media="(max-width:900px)"><link rel="preload" as="image" href="assets/relief.jpg?b=v282" media="(min-width:901px)"><link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=v282"></head>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preload" as="script" href="js/app.js?v=v283"><link rel="preload" as="image" href="assets/relief-m.jpg?b=v283" media="(max-width:900px)"><link rel="preload" as="image" href="assets/relief.jpg?b=v283" media="(min-width:901px)"><link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=v283"></head>
 <body>
 
 <div id="boot-screen">
@@ -2220,7 +2230,7 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
 
 <script>
 (function () {
-  var B = "v282", done = false, acs = [];
+  var B = "v283", done = false, acs = [];
   var MIR = /(^|\.)github\.io$/i.test(location.hostname) ? "https://cdn.jsdelivr.net/gh/Jk150531/bharat-map@main/" : "";
   var urls = ["js/app.js?v=" + B];
   if (MIR) urls.push(MIR + "js/app.js?v=" + B);
@@ -2259,7 +2269,7 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
   });
 })();
 </script>
-<script>window.__BUILD = "v282";window.__FONT_CSS__ = "https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap";</script>
+<script>window.__BUILD = "v283";window.__FONT_CSS__ = "https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap";</script>
 <script>
 (function () {
   var MAN = null, LOADED = {}, PART = {}, REQ = {}, WANT = [];

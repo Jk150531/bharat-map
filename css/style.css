@@ -1785,3 +1785,13 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
 @media (max-height: 430px) and (orientation: landscape) {
   #scrubber-dock .playback-controls-group { transform: scale(.86); transform-origin: left center; }
 }
+
+/* 320–380 这类窄屏：断代名与年份挤在一行会把名字截成「सिंधु सभ्…」，
+   改成名字独占一行、年份紧跟其后换行，事件按钮留在右侧 */
+@media (max-width: 380px) {
+  #m-stage-row { align-items: flex-start; gap: 6px; }
+  .ms-main { flex-direction: column; align-items: flex-start; gap: 0; }
+  #ms-stage { font-size: 12.6px; max-width: 58vw; }
+  #ms-years { font-size: 9.4px; }
+  #m-events-btn { height: 20px; padding: 0 7px; font-size: 10px; }
+}
