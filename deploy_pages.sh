@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# 发布到 GitHub Pages：https://jk150531.github.io/bharat-map/
+# 站点根 = 仓库 main 分支根目录（Pages 的 source 是 /）。所以站点产物直接铺到仓库根。
+# 用法：bash deploy_pages.sh "提交说明"
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+MSG="${1:-publish: update bharat-map}"
+WORK="${TMPDIR:-/tmp}/bharat-pages"
+REMOTE="https://github.com/Jk150531/bharat-map.git"
+
+# 1) 仓库工作副本（浅克隆，只留 main）
+if [ ! -d "$WORK/.git" ]; then
+  rm -rf "$WORK"
+  git clone --depth 1 "$REMOTE" "$WORK" -q
+fi
+cd "$WORK"
+git fetch -q origin main
+git reset -q --hard origin/main
+
+# 2) 站点产物铺到根：入口页、清单、图标、底图、运行期 JSON
+cp "$ROOT/publish/index.html" "$WORK/index.html"
+for f in sw.js version.json manifest.webmanifest; do
+  [ -f "$ROOT/publish/$f" ] && cp "$ROOT/publish/$f" "$WORK/$f"
+done
+mkdir -p "$WORK/assets" "$WORK/data"
+rsync -a "$ROOT/publish/assets/" "$WORK/assets/"
+rsync -a "$ROOT/publish/data/" "$WORK/data/"
+
+# 3) 源码一并留档（不含 168MB 原始图层数据）
+rsync -a "$ROOT/js/" "$WORK/js/"
+rsync -a "$ROOT/css/" "$WORK/css/"
+for f in build_publish.py deploy_pages.sh README.md; do
+  [ -f "$ROOT/$f" ] && cp "$ROOT/$f" "$WORK/$f"
+done
+
+# 4) 旧的 publish/ 与根目录重复，仓库里不再保留
+if [ -d "$WORK/publish" ]; then rm -rf "$WORK/publish"; fi
+
+# 5) 提交并推送
+git add -A
+if git diff --cached --quiet; then
+  echo "无改动，跳过推送"
+  exit 0
+fi
+git -c user.name="Jk150531" -c user.email="jk150531@users.noreply.github.com" commit -q -m "$MSG"
+git push -q origin main
+echo "已推送：$(git log --oneline -1)"
+echo "线上地址：https://jk150531.github.io/bharat-map/"
