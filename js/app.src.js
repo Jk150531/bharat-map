@@ -1110,8 +1110,26 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         if (window.requestIdleCallback) requestIdleCallback(add, { timeout: 1500 }); else setTimeout(add, 300);
       } catch (e) {}
     })();
-    // 补数据要拉二十来个 JSON 并重绘一次：放到首帧之后，但不拖太久，否则用户点开事件气泡会看到空列表
-    setTimeout(hydrateExtras, 500);
+    // 补数据要拉二十来个 JSON（区域晕渲 333KB、人物索引…）并触发一次整幅重绘。
+    // 桌面上 500ms 后就开始没问题；手机上这段既抢带宽又抢主线程，改成「等用户先动一下」或 3s 空闲再补：
+    // 首帧要用的东西（断代、陆地、城址、事件）都已在 boot 里，晚补不影响第一眼看到的地图。
+    const deferHydrate = window.innerWidth < 900 || document.body.classList.contains("is-lowend");
+    if (!deferHydrate) setTimeout(hydrateExtras, 500);
+    else {
+      let firedH = false;
+      const evs = ["pointerdown", "wheel", "keydown"];
+      const fireH = () => {
+        if (firedH) return; firedH = true;
+        evs.forEach(e => window.removeEventListener(e, fireH));
+        hydrateExtras();
+      };
+      evs.forEach(e => window.addEventListener(e, fireH, { passive: true }));
+      setTimeout(() => {
+        if (firedH) return;
+        if (window.requestIdleCallback) requestIdleCallback(fireH, { timeout: 3000 });
+        else fireH();
+      }, 3000);
+    }
     // 首屏彻底落定后（12s 空档）把 28 帧依次抓进缓存：之后拖时间轴、按播放、来回翻断代都是本地命中，
     // 手机上「拖一下就卡」的根子有一半是每帧 210KB 的等待。省流开关打开时不预取。
     setTimeout(() => {
@@ -1543,7 +1561,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       const want = [ids[i + 1], ids[i + 2], ids[i - 1]].filter(Boolean).filter(x => !snapCache.has(x));
       const run = () => { const f = want.shift(); if (!f) return; getSnap(f).then(run).catch(run); };
       if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 4000 }); else run();
-    }, 700);
+    }, (window.innerWidth < 900 || document.body.classList.contains("is-lowend")) ? 2600 : 700);
   }
 
   async function gotoFrame(fid, opt) {
@@ -1989,6 +2007,26 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   // 面与标签节点跨帧复用：切帧不再整层重建，拖动时间轴才不会一卡一跳
   const POL_NODES = new Map();
   const POL_D = new Map();      // "帧|id" → path d，回到看过的帧直接复用
+  let VOIDS = null;
+  function drawVoidOverlay(fid, g) {
+    const paint = () => {
+      const geom = VOIDS && VOIDS[fid];
+      if (!geom || !g || curFrame !== fid) return;
+      g.querySelectorAll("path.dbg-void").forEach(n => n.remove());
+      const v = document.createElementNS(NS, "path");
+      v.setAttribute("class", "dbg-void");
+      v.setAttribute("d", pathOf(geom));
+      v.setAttribute("fill", "#ff2ea6");
+      v.setAttribute("fill-opacity", "0.8");
+      v.setAttribute("pointer-events", "none");
+      g.appendChild(v);
+    };
+    if (VOIDS) return paint();
+    fetch("data/void.json?b=" + (window.__BUILD || "0"))
+      .then(r => r.json()).then(j => { VOIDS = j || {}; paint(); })
+      .catch(() => { VOIDS = {}; });
+  }
+
   function renderPolities(snap, frame) {
     const g = $("#gl-polities"), lg = $("#gl-labels"), gm = $("#gl-markers");
     lg.innerHTML = ""; gm.innerHTML = "";
@@ -1996,14 +2034,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const keepIds = new Set((snap.polities || []).map(p => p.id));
     POL_NODES.forEach((node, id) => { if (!keepIds.has(id)) { node.remove(); POL_NODES.delete(id); } });
     labelBoxes = [];
-    if (snap.void && location.search.includes("dbg")) {
-      const v = document.createElementNS(NS, "path");
-      v.setAttribute("d", pathOf(snap.void));
-      v.setAttribute("fill", location.search.includes("dbg") ? "#ff2ea6" : "#ded0b0");
-      v.setAttribute("fill-opacity", location.search.includes("dbg") ? "0.8" : "0.62");
-      v.setAttribute("pointer-events", "none");
-      g.appendChild(v);
-    }
+    // 「无主地带」只在调试视图里画，而且几何已经从快照里剥出去了，改成按需单独取一次
+    if (location.search.includes("dbg")) drawVoidOverlay(fid, g);
     const totalArea = snap.polities.reduce((n, p) => n + p.area, 0) || 1;
 
     // 1) 面
@@ -2155,7 +2187,11 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   let declashT = 0, declashBusy = false;
   function scheduleDeclash() {
     clearTimeout(declashT);
-    declashT = setTimeout(declashPhysNow, 260);
+    declashT = setTimeout(() => {
+      // 首屏那段主线程最紧，避让丢到空闲回调里做，宁可晚一两百毫秒
+      if (window.requestIdleCallback) requestIdleCallback(declashPhysNow, { timeout: 900 });
+      else declashPhysNow();
+    }, 260);
   }
   function physPlace(t) {
     const lx = +(t.dataset.fx || t.dataset.lx || 0), ly = +(t.dataset.ly || 0);
@@ -2172,17 +2208,21 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const phys = Array.from(g.querySelectorAll("text")).filter(t => t.dataset.lx != null);
     const rgn = Array.from(document.querySelectorAll("#gl-region-labels text")).filter(t => t.dataset.lx != null);
     if (!phys.length && !rgn.length) return;
+    declashBusy = true;
+    // 先把所有地貌名复位（纯写），再一次性读布局：逐个子写完再逐个子读，每次读都会触发整幅重排
+    phys.forEach(t => { t.dataset.dxx = "0"; t.dataset.dyy = "0"; t.dataset.df = ""; t.style.display = ""; physPlace(t); });
+    rgn.forEach(t => { t.style.display = ""; });
     const grab = sel => Array.from(document.querySelectorAll(sel))
       .filter(e => e.getClientRects().length)
       .map(e => e.getBoundingClientRect())
       .filter(b => b.width > 1 && b.height > 1);
     const others = grab("#gl-labels text, #gl-region-labels text, #gl-sites .site-tag text, #gl-rivers .river-lbl");
-    if (!others.length) return;
-    // 每投影单位对应的屏幕像素：k × 本组缩放 × viewBox→CSS 的折算，无需读布局
+    const mine = phys.map(t => t.getBoundingClientRect());      // 与 others 同一轮布局，不再重排
+    const rgnRects = rgn.map(t => t.getBoundingClientRect());
+    if (!others.length) { declashBusy = false; return; }
     const vbW = (svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 1;
     const sc = (svg.clientWidth || 1) / vbW;
     const box = svg.getBoundingClientRect();
-    declashBusy = true;
     const hits = r => {
       for (let i = 0; i < others.length; i++) {
         const b = others[i];
@@ -2192,45 +2232,43 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       return false;
     };
     const inside = r => r[0] > box.left - 1 && r[2] < box.right + 1 && r[1] > box.top - 1 && r[3] < box.bottom + 1;
-    // 候选：先一格，再两格，最后带横向
-    // 只在一格内挪（上下为主、左右半步），挪远了地理就错了；一格内找不着就缩小，仍不行才收起
     const SPOTS = [[0, 0], [0, 1], [0, -1], [0.5, 1], [-0.5, 1], [0.5, -1], [-0.5, -1], [0.8, 0], [-0.8, 0]];
     const SCALES = [1, 0.8, 0.66];
-    phys.forEach(t => {
-      t.dataset.dxx = "0"; t.dataset.dyy = "0"; t.dataset.df = ""; physPlace(t);
-      const b0 = t.getBoundingClientRect();
+    // 第 2 步：纯几何算位（不碰 DOM）
+    const plan = [];
+    phys.forEach((t, i) => {
+      const b0 = mine[i];
       if (b0.width < 1) return;
       const r0 = [b0.left, b0.top, b0.right, b0.bottom];
       if (!hits(r0)) return;
-      // 只算 translate 的换算：1 投影单位 = k × viewBox 折算 个屏幕像素（scale(bs) 只作用于字号）
       const pxu = Math.max(0.0001, transform.k * sc);
       const stepX = (b0.width * 0.5) / pxu, stepY = (b0.height + 2) / pxu;
       const cx = (b0.left + b0.right) / 2, cy = (b0.top + b0.bottom) / 2;
       const hw = b0.width / 2, hh = b0.height / 2;
       for (let si = 0; si < SCALES.length; si++) {
-        const df = SCALES[si], shrink = si > 0;
+        const df = SCALES[si];
         for (let pi = 0; pi < SPOTS.length; pi++) {
           if (si === 0 && pi === 0) continue;
-          const dx = SPOTS[pi][0] * stepX * pxu, dy = SPOTS[pi][1] * stepY * pxu;
-          const w = hw * df, h = hh * df;
-          const cx2 = cx + dx, cy2 = cy + dy;
-          const r = [cx2 - w, cy2 - h, cx2 + w, cy2 + h];
+          const cx2 = cx + SPOTS[pi][0] * stepX * pxu, cy2 = cy + SPOTS[pi][1] * stepY * pxu;
+          const r = [cx2 - hw * df, cy2 - hh * df, cx2 + hw * df, cy2 + hh * df];
           if (hits(r) || !inside(r)) continue;
-          t.dataset.dxx = (SPOTS[pi][0] * stepX).toFixed(1);
-          t.dataset.dyy = (SPOTS[pi][1] * stepY).toFixed(1);
-          t.dataset.df = shrink ? String(df) : "";
-          physPlace(t);
+          plan.push([t, SPOTS[pi][0] * stepX, SPOTS[pi][1] * stepY, df]);
           return;
         }
       }
-      t.dataset.dxx = "0"; t.dataset.dyy = "0"; t.dataset.df = "0"; physPlace(t);
+      plan.push([t, 0, 0, 0]);          // 放不下就收起
     });
-    // 大区名压住政权名：政权名优先，大区名收起（下次静下来重算会再挂回来）
+    // 政权名的盒子跟 others 一起读，别在写完之后再读一次（那又是一轮整幅重排）
+    const pol = rgn.length ? grab("#gl-labels text") : [];
+    // 第 3 步：一次性写完（不读）
+    plan.forEach(([t, dx, dy, df]) => {
+      t.dataset.dxx = dx.toFixed(1); t.dataset.dyy = dy.toFixed(1); t.dataset.df = df === 1 ? "" : String(df);
+      physPlace(t);
+    });
+    // 大区名压住政权名：政权名优先，大区名收起
     if (rgn.length) {
-      const pol = grab("#gl-labels text");
-      if (pol.length) rgn.forEach(t => {
-        t.style.display = "";
-        const b = t.getBoundingClientRect();
+      if (pol.length) rgn.forEach((t, i) => {
+        const b = rgnRects[i];
         if (b.width < 1) return;
         const r = [b.left, b.top, b.right, b.bottom];
         if (pol.some(p => Math.min(r[2], p.right) - Math.max(r[0], p.left) > 1 && Math.min(r[3], p.bottom) - Math.max(r[1], p.top) > 1)) t.style.display = "none";
@@ -2759,12 +2797,34 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     // 当前事件（含年份正好落在本帧的）挂到地图上，与江山时序的事件气泡同构
     const nowLi = ul.querySelector("li.is-now");
     const nowEvt = nowLi ? st.events[Number(nowLi.dataset.i)] : null;
-    if (nowEvt) showEventBalloon(nowEvt); else hideEventBalloon();
-    renderMajor(st, frame, nowEvt);
-    renderFigures(st);
-    renderQuotes(st);
-    renderWorld(st);
+    // 手机上抽屉是关着的：事件气泡、大事记、引文、世界线这四段根本不在屏幕上，
+    // 首屏照样建一遍等于白烧主线程（实测占启动渲染的可观一块）。推迟到抽屉第一次打开时再建。
+    const paneClosed = window.innerWidth <= 900 && !$("#workspace-body").classList.contains("pane-open");
+    if (paneClosed) {
+      if (nowEvt) { clearTimeout(bootBalloonT); bootBalloonT = setTimeout(() => { if (CUR_FRAME && CUR_FRAME.id === frame.id) showEventBalloon(nowEvt); }, 340); }
+      pendingPane = { st, frame, nowEvt };
+    } else {
+      pendingPane = null;
+      if (nowEvt) showEventBalloon(nowEvt); else hideEventBalloon();
+      renderMajor(st, frame, nowEvt);
+      renderFigures(st);
+      renderQuotes(st);
+      renderWorld(st);
+    }
     $("#p-src").textContent = T[LANG].src;
+  }
+  let pendingPane = null, bootBalloonT = 0;
+  function flushPaneSections() {
+    const p = pendingPane;
+    if (!p) return;
+    pendingPane = null;
+    try {
+      if (p.nowEvt) showEventBalloon(p.nowEvt); else hideEventBalloon();
+      renderMajor(p.st, p.frame, p.nowEvt);
+      renderFigures(p.st);
+      renderQuotes(p.st);
+      renderWorld(p.st);
+    } catch (e) {}
   }
 
   const mbEl = $("#milestone-balloon");
@@ -6709,7 +6769,11 @@ const POL_HI = {
       }, 280);
     });
     // 抽屉的开关不止一条路径（点空白、切语言），统一跟随
-    new MutationObserver(syncChronLabel).observe($("#workspace-body"), { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(() => {
+      syncChronLabel();
+      // 抽屉一开，把首屏省下来的那几段补建（只会补一次）
+      if ($("#workspace-body").classList.contains("pane-open")) flushPaneSections();
+    }).observe($("#workspace-body"), { attributes: true, attributeFilter: ["class"] });
     $("#act-legend-collapse").addEventListener("click", () => $("#legend").classList.toggle("is-collapsed"));
     const lgHead = document.querySelector("#legend .legend-head");
     if (lgHead) lgHead.addEventListener("click", () => $("#legend").classList.remove("is-collapsed"));

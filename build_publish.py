@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v288"
+BUILDNO = "v289"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -51,9 +51,8 @@ blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<
 
 # 样式不再内联：150 KB 内联会把首包 HTML 顶到 360 KB，安卓上首字节到手后还要等整段到达才能渲染。
 # 外置成 css/app.css?v=<构建号> 后可与主脚本并行下载，且能单独吃 Service Worker 缓存。
-os.makedirs(os.path.join(OUT, "css"), exist_ok=True)
-with open(os.path.join(OUT, "css", "app.css"), "w", encoding="utf-8") as f:
-    f.write(css)
+# 2026-12-15：这份 app.css 从来没被 HTML 引用（样式是内联的），却还挂在 sw.js 的预缓存清单里，
+# 等于每次装 SW 白拉 154 KB。直接不再产出，接入缓存清单里那一条也一并删掉。
 # 实测（1.6 Mbps / 4x CPU）：样式外置后首帧从 1.1 s 掉到 3.7 s —— 首包变小了，但渲染要等 CSS 那一趟，
 # 用户体感反而更慢。所以样式仍内联，只把首屏 JSON 外置。
 html = html.replace('<link rel="stylesheet" href="css/style.css">', "<style>\n" + css + "\n</style>")
@@ -278,7 +277,7 @@ FONTCSS = ("https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;60
            "&family=Noto+Sans+SC:wght@300;400;500;700"
            "&family=Noto+Serif+Devanagari:wght@400;600;700"
            "&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap")
-LOADER = '<script>window.__BUILD = "v288";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
+LOADER = '<script>window.__BUILD = "v289";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
 LOADER += """
 <script>
 (function () {
@@ -392,9 +391,22 @@ for i, x in enumerate(BPARTS):
 for _f in os.listdir(OUT):
     if _f.startswith(("data-persons-", "data-bio-")) and _f.endswith(".js"):
         os.remove(os.path.join(OUT, _f))
+# 快照里的 void 是「无主地带」多边形，只有 ?dbg 调试视图用得到，却占了每帧 40–50 KB(gz)。
+# 线上每翻一帧都要白拉这一坨，首屏那一帧更是首包里最大的单项。构建时剥出来单独存，
+# 只在真的带 ?dbg 时才去取。
+_voids = {}
 for fn in sorted(os.listdir("data/snap")):
-    if fn.endswith(".json"):
-        shutil.copy(os.path.join("data/snap", fn), os.path.join(OUT, "data", "snap", fn))
+    if not fn.endswith(".json"):
+        continue
+    with open(os.path.join("data/snap", fn), "r", encoding="utf-8") as f:
+        _snap = json.load(f)
+    if "void" in _snap:
+        _voids[fn[:-5]] = _snap.pop("void")
+    with open(os.path.join(OUT, "data", "snap", fn), "w", encoding="utf-8") as f:
+        f.write(json.dumps(_snap, ensure_ascii=False, separators=(",", ":")))
+if _voids:
+    with open(os.path.join(OUT, "data", "void.json"), "w", encoding="utf-8") as f:
+        f.write(json.dumps(_voids, ensure_ascii=False, separators=(",", ":")))
 with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
     f.write(html)
 print("ok %.2f MB html" % (len(html.encode("utf-8")) / 1048576))
