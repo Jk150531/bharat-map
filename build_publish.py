@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v277"
+BUILDNO = "v278"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -123,8 +123,8 @@ shim = """
     return new Promise(function (res, rej) {
       var done = false, pend = 2, kids = [];
       function fail(e) { if (done) return; if (--pend <= 0) { done = true; rej(e); } }
-      function go(u, ms) {
-        var kid = { ac: null };
+      function go(u, ms, isMir) {
+        var kid = { ac: null, mir: !!isMir };
         kids.push(kid);
         try { kid.ac = new AbortController(); } catch (e) {}
         var opt = { cache: "force-cache" };
@@ -139,11 +139,12 @@ shim = """
           done = true;
           // 只砍掉输的那一路；赢家必须留着，否则 body 流会被一起 abort
           kids.forEach(function (k) { if (k !== kid && k.ac) { try { k.ac.abort(); } catch (e) {} } });
+          try { window.__MIRWIN = !!kid.mir; } catch (e) {}
           res(r);
         }, function (e) { clearTimeout(t); fail(e); });
       }
-      go(BOOTREL, 8000);
-      go(MIR + BOOTREL, 15000);
+      go(BOOTREL, 8000, false);
+      go(MIR + BOOTREL, 15000, true);
     });
   }
   var BOOTP = raceBoot()
@@ -277,7 +278,7 @@ FONTCSS = ("https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;60
            "&family=Noto+Sans+SC:wght@300;400;500;700"
            "&family=Noto+Serif+Devanagari:wght@400;600;700"
            "&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap")
-LOADER = '<script>window.__BUILD = "v277";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
+LOADER = '<script>window.__BUILD = "v278";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
 LOADER += """
 <script>
 (function () {
@@ -343,7 +344,8 @@ LOADER += """
 </script>
 """
 # 首屏三段并行走：脚本、底图、首帧数据都提前开下，别等 360KB HTML 解析到底再排队
-_PRE = ('<link rel="preload" as="script" href="js/app.js?v=%s">' % BUILDNO +
+_PRE = ('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' +
+  '<link rel="preload" as="script" href="js/app.js?v=%s">' % BUILDNO +
         '<link rel="preload" as="image" href="assets/relief-m.jpg?b=%s" media="(max-width:900px)">' % BUILDNO +
         '<link rel="preload" as="image" href="assets/relief.jpg?b=%s" media="(min-width:901px)">' % BUILDNO +
         '<link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=%s">' % BUILDNO)

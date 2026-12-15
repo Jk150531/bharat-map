@@ -29,6 +29,11 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
   function DF(url, opt) {
     const u = String(url);
     const ms = /data\/snap\//.test(u) ? 6500 : 9000;   // 帧数据要等用户看，超时给短一点
+    const rel = u.replace(/^\.?\//, "").replace(/^bharat-map\//, "");
+    // 本轮已经证明主源慢（boot.json 是镜像先回的）：后面直接镜像优先，别每次先白等 9 秒
+    if (MIRROR && window.__MIRWIN && /^data\//.test(rel)) {
+      return _dfOne(MIRROR + rel, opt, 12000).catch(() => _dfOne(u, opt, ms));
+    }
     const local = _dfOne(u, opt, ms);
     if (!MIRROR) return local;
     return local.catch(e => {

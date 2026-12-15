@@ -1,20 +1,31 @@
 /* 缓存哨兵：外壳「先给缓存、后台更新」，二次打开基本瞬开；帧数据按需回填。
    之前导航是网络优先 —— 每次打开都要先等海外节点 TTFB（实测 1.6–5s），
    缓存再全也没用。改成 stale-while-revalidate 后，第二次起直接吃本地副本。 */
-const CACHE = "bharat-v277-1";
+const CACHE = "bharat-v278-1";
+const MIRC = "bharat-v278-mir";   // jsDelivr 镜像单独一桶：跨域响应也吃本地缓存，二次打开不再竞速
 const SHELL = ["./", "index.html", "css/app.css", "data/boot.json", "js/app.js", "manifest.webmanifest", "assets/relief-m.jpg", "assets/relief.jpg",
   "data/rivers.json", "data/physgeo.json", "data/snap/f_harappa_2600.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.indexOf("bharat-") === 0 && k !== CACHE && k !== MIRC).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const u = new URL(req.url);
-  if (u.origin !== location.origin) return;
+  // 镜像（cdn.jsdelivr.net）也进缓存：国内链路时它常是唯一能通的源，
+  // 不缓存的话每次打开都要重新抢一次。
+  if (u.origin !== location.origin) {
+    if (u.hostname === "cdn.jsdelivr.net" && /\/(data\/|js\/app\.js)/.test(u.pathname)) {
+      e.respondWith(caches.open(MIRC).then(c => c.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => {
+        if (r && r.ok) { const cp = r.clone(); c.put(req, cp).catch(() => null); }
+        return r;
+      }))));
+    }
+    return;
+  }
   // 人物库/小传体量大，交给浏览器 HTTP 缓存，不塞进 CacheStorage
   if (/\/data\/(people-|persons-|bio-)/.test(u.pathname)) return;
   if (req.mode === "navigate" || /\/$|index\.html$/.test(u.pathname)) {
