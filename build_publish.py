@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v322"
+BUILDNO = "v323"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -13,7 +13,18 @@ def read(p):
 html = read("index.html")
 # 样式优先用 csso 压过的版本（css/style.min.css，省 17%）；没有就用源文件。
 _css_min = os.path.join(ROOT, "css/style.min.css")
-css = read("css/style.min.css") if os.path.exists(_css_min) else read("css/style.css")
+# 样式每次都从 style.css 现压一遍（csso）：以前"有 min 就用 min"会让改了源文件却上线旧样式的坑复现
+_csso = "/tmp/node_modules/.bin/csso"
+if os.path.exists(_csso):
+    import subprocess
+    try:
+        out = subprocess.run([_csso, os.path.join(ROOT, "css/style.css"), "--output", os.path.join(ROOT, "css/style.min.css")],
+                             capture_output=True, timeout=120)
+        css = read("css/style.min.css") if out.returncode == 0 else read("css/style.css")
+    except Exception:
+        css = read("css/style.css")
+else:
+    css = read("css/style.css")
 
 # 海纹贴图直接内联成 dataURL，单页发布不依赖相对路径
 import base64

@@ -1853,3 +1853,29 @@ html.is-android #workspace-body {
 }
 html.is-android .bs-wheel,
 html.is-android .bs-shimmer { animation: none; }
+
+/* ===== 轻量档（安卓 / 实测掉帧后自动升档）=====
+   backdrop-filter 是这类设备上最贵的一项：浮层每帧都要把身后整块内容重新模糊一次，
+   而这些浮层本来就是 90% 不透明的米色底 —— 改成近实色，视觉几乎无差。 */
+html.is-android #nav-bar, html.is-lite #nav-bar,
+html.is-android .search-input-wrap, html.is-lite .search-input-wrap,
+html.is-android .promo-pill, html.is-lite .promo-pill,
+html.is-android #scrubber-dock, html.is-lite #scrubber-dock,
+html.is-android .challenge-card, html.is-lite .challenge-card,
+html.is-android .genealogy-card, html.is-lite .genealogy-card,
+html.is-android .lang-menu, html.is-lite .lang-menu {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html.is-android #nav-bar, html.is-lite #nav-bar { background: rgba(243, 238, 228, .985); }
+html.is-android #scrubber-dock, html.is-lite #scrubber-dock { background: rgba(235, 228, 214, .985); }
+html.is-android .search-input-wrap, html.is-lite .search-input-wrap { background: rgba(247, 242, 232, .985); }
+html.is-android .promo-pill, html.is-lite .promo-pill { background: rgba(247, 242, 231, .985); }
+/* 轻量档再撤一层纸纹装饰与重阴影（安卓已经关过一次，这里覆盖用户自己开着的情况） */
+html.is-lite #gl-sea-orn, html.is-lite #gl-coast-hatch { display: none; }
+html.is-lite .genealogy-card,
+html.is-lite #legend,
+html.is-lite #layers-popover,
+html.is-lite #milestone-balloon,
+html.is-lite #map-search-box,
+html.is-lite #workspace-body,
+html.is-lite #nav-bar { box-shadow: 0 2px 8px rgba(43, 38, 34, .10); }

@@ -14,6 +14,14 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
   const QL = new URLSearchParams(location.search).get("lang");
   // 只认已知语言码，别让二手链接把 hi 写成 en 之后再吃掉
   let LANG = /^(hi|en|zh)$/.test(QL || "") ? QL : (localStorage.getItem("bharat-lang") || "hi");
+  // 轻量档：上一轮在本机实测掉帧就会被写进 bh_lite，下次直接以轻量档启动（?full=1 临时解除）。
+  // 只在安卓上自动升档——桌面端掉帧多半是同时开了别的东西，不该永久降配。
+  let LITE = false;
+  try {
+    LITE = localStorage.getItem("bh_lite") === "1" && !/[?&]full=1/.test(location.search);
+    if (LITE) document.documentElement.classList.add("is-lite", "is-android");
+  } catch (e) {}
+
   let DATA = null;              // stages.json
   let FIGURES = {};             // figures.json
   let PERSONS = [];             // 人物志
@@ -1007,7 +1015,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     // 装饰层（海纹、岸线排线、地文注记、古岸、大区界、河网）推迟到首帧之后，先把地图给出去
     // 安卓上这三层是「铺满全图的一堆细线」，拖动/缩放时每次重绘都要重新栅格化，
     // 视觉上只是纸纹，手机上直接不画；图层开关里仍然可以手动打开。
-    if (!IS_ANDROID) idle(() => { buildSeaOrnament(); buildCoastHatch(); });
+    if (!IS_ANDROID && !LITE) idle(() => { buildSeaOrnament(); buildCoastHatch(); });
     else idle(() => {
       const po = $("#chk-paleo");     // 古岸那层有开关，安卓默认关掉
       if (po && po.checked) { po.checked = false; po.dispatchEvent(new Event("change")); }
@@ -7505,4 +7513,35 @@ const POL_HI = {
       }
     } catch (e) {}
   }, 9000);
+
+  // 掉帧看门狗：真机帧率我们取不到，就让页面自己量。
+  // 首次交互后 8 s 内数「>120 ms 的长帧」，超过 5 次就升轻量档：立刻撤掉纸纹层，
+  // 并写 localStorage bh_lite=1，下次打开直接以轻量档起（?full=1 可临时解除）。
+  (function frameWatchdog() {
+    if (LITE || !/Android/i.test(navigator.userAgent)) return;
+    let started = 0, long = 0, last = 0, armed = false, done = false;
+    function finish() {
+      if (done) return; done = true;
+      ["pointerdown", "touchstart", "wheel"].forEach(ev => window.removeEventListener(ev, arm, true));
+      clearTimeout(killT);
+      if (long >= 5) {
+        try { localStorage.setItem("bh_lite", "1"); } catch (e) {}
+        document.documentElement.classList.add("is-lite");
+        ["gl-sea-orn", "gl-coast-hatch"].forEach(id => { const n = document.getElementById(id); if (n) n.innerHTML = ""; });
+      }
+    }
+    function arm() {
+      if (armed || done) return;
+      armed = true; started = last = performance.now();
+      (function tick(t) {
+        if (done) return;
+        if (t - last > 120) long++;
+        last = t;
+        if (performance.now() - started < 8000) requestAnimationFrame(tick);
+        else finish();
+      })(started);
+    }
+    ["pointerdown", "touchstart", "wheel"].forEach(ev => window.addEventListener(ev, arm, { capture: true, passive: true }));
+    var killT = setTimeout(finish, 60000);
+  })();
 })();
