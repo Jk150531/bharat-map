@@ -5037,9 +5037,28 @@ const POL_HI = {
   }
   let LAST_LORE = null, TOWN_MORE = 0;
   const PEOPLE_ASKED = new Set();
+  // 资料包是懒加载的（二十个 JSON 一起取）：慢网下要等十几秒。点开先给一句话，
+  // 别让人以为按钮坏了；数据到齐后 openLore 会用真正的内容整块替换。
+  function lorePending(kind) {
+    const sh = $("#lore-sheet"), body = $("#lore-body");
+    if (!sh || !body) return;
+    if (sh.classList.contains("on") && LAST_LORE && LAST_LORE.kind === kind) return;
+    LAST_LORE = { kind, o: null };
+    body.innerHTML = `<div class="lore-kicker">${L3("资料","Sources","स्रोत")}</div>
+      <h2>${L3("正在打开…","Opening…","खोल रहे हैं…")}</h2>
+      <p class="lore-lead">${L3("这一册要现取几份资料，慢网下会等一会儿。","This booklet pulls a few data files; on a slow link it takes a moment.","यह खंड कुछ आँकड़े माँगता है, धीमे नेट पर थोड़ा समय लगेगा।")}</p>`;
+    sh.classList.add("on");
+    sh.scrollTop = 0;
+    setTimeout(() => {
+      if (LAST_LORE && LAST_LORE.kind === kind && LAST_LORE.o === null && body.textContent.length < 140) {
+        body.insertAdjacentHTML("beforeend",
+          `<p class="lore-lead">${L3("网络有点慢，还在取；若一直不出来，关掉再点一次。","Slow link, still fetching. If nothing appears, close and tap again.","नेट धीमा है, अभी ला रहे हैं। न आए तो बंद करके फिर दबाइए।")}</p>`);
+      }
+    }, 12000);
+  }
   function openLore(kind, o) {
     // 面板数据（地名志/世系/诗文/寺塔志…）改成按需拉：第一次点开面板时补，补完再渲染
-    if (!PANEL_READY) { panelData().then(() => openLore(kind, o)).catch(() => {}); return; }
+    if (!PANEL_READY) { try { lorePending(kind); } catch (e) {} panelData().then(() => openLore(kind, o)).catch(() => {}); return; }
     // 人物卡与城址榜只加载所在断代的人名表（整库 50 MB 不随首屏）
     if (kind === "person" && o && o.s && !PEOPLE_ASKED.has(o.s)) {
       PEOPLE_ASKED.add(o.s);
