@@ -1723,6 +1723,7 @@ html[lang="hi"] .i18-hi, html[lang="en"] .i18-en, html[lang="zh"] .i18-zh { disp
 
 /* 低端机 / 省流模式：不铺经纬网、不给大位图叠滤镜，把每帧的合成开销压到最低 */
 body.is-lowend .graticule { display: none; }
+body.is-lowend #gl-sea-orn, body.is-lowend #gl-coast-hatch { display: none; }
 body.is-lowend #gl-polities { filter: none; }
 body.is-lowend #relief-img { filter: none; }
 body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }

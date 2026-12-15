@@ -1040,8 +1040,17 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (narrowImg) document.body.classList.add("rid-flat");
     try {
       const c = navigator.connection || {};
-      const lowEnd = c.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
-                     (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+      // deviceMemory / hardwareConcurrency 在安卓上几乎永远报 8（Chrome 封顶 8），
+      // 原来 <=4 的判据等于对国产八核机全部失效，红米、真我这批机器从来没进过轻量档。
+      // 现在把「安卓手机 / 小屏高密度」直接算进轻量档：这类机子的 SVG 栅格化本来就比桌面弱。
+      const ua = navigator.userAgent || "";
+      // 核数与内存只在触屏设备上作判据：桌面被误判会把海纹/岸线整层卸掉，观感损失太大
+      const touch = (window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches) || "ontouchstart" in window;
+      const andPhone = /Android/i.test(ua) && !/Tablet|iPad/i.test(ua) && Math.min(window.innerWidth, window.innerHeight) <= 900;
+      const denseSmall = touch && window.innerWidth <= 430 && (window.devicePixelRatio || 1) >= 2.5;
+      const weakCores = touch && (navigator.hardwareConcurrency || 8) <= 6;
+      const lowMem = touch && (navigator.deviceMemory || 8) <= 4;
+      const lowEnd = !!(c.saveData || andPhone || denseSmall || weakCores || lowMem);
       if (lowEnd) { document.body.classList.add("rid-flat", "is-lowend"); }
     } catch (e) {}
     ri.setAttribute("href", (narrowImg ? "assets/relief-m.jpg" : "assets/relief.jpg") + "?b=" + BUILD); // 立刻开下，别等渐显
@@ -1052,7 +1061,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     ri.setAttribute("width", (rx2 - rx1).toFixed(1)); ri.setAttribute("height", (ry2 - ry1).toFixed(1));
     const idle = fn => { const r = window.requestIdleCallback || (f => setTimeout(f, 120)); r(fn, { timeout: 2500 }); };
     // 装饰层（海纹、岸线排线、地文注记、古岸、大区界、河网）推迟到首帧之后，先把地图给出去
-    idle(() => { buildSeaOrnament(); buildCoastHatch(); });
+    // 轻量档：海纹与岸线排线（上千条 path）直接不建，省下的是每帧合成和一次 DOM 组装
+    if (!document.body.classList.contains("is-lowend")) idle(() => { buildSeaOrnament(); buildCoastHatch(); });
     if (regions) idle(() => buildRegions(regions));
 
     buildTimeline();
