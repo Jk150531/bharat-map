@@ -116,6 +116,7 @@ ul { list-style: none; }
 .brand-group { min-width: 0; }
 #site-heading { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
 .home-link { display: inline-flex; align-items: baseline; gap: .38em; text-decoration: none; color: inherit; }
+@media (max-width: 900px) { .home-link { min-height: 36px; align-items: center; padding: 4px 2px; } }
 .crest-mark {
   width: 26px; height: 26px; border-radius: 50%; flex: 0 0 auto;
   background: var(--vermilion) var(--crest) center 54% / 76% no-repeat;
@@ -426,6 +427,7 @@ body.rid-flat #relief-img { filter: none; }
   font-family: inherit; font-size: 10px; color: var(--text-secondary);
   border-bottom: 1px dashed rgba(181, 69, 47, .45); line-height: 1.5;
 }
+@media (max-width: 900px) { #milestone-balloon .mb-head .mb-site { padding: 6px 0; font-size: 11px; } }
 #milestone-balloon .mb-head .mb-site:hover { color: var(--vermilion); border-bottom-color: var(--vermilion); }
 #milestone-balloon .mb-nav { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 3px; }
 #milestone-balloon .mb-nav button {
@@ -434,7 +436,7 @@ body.rid-flat #relief-img { filter: none; }
 }
 #milestone-balloon .mb-nav button:hover { background: rgba(150, 110, 70, .12); color: var(--vermilion); }
 @media (max-width: 760px) {
-  #milestone-balloon .mb-nav button { width: 26px; height: 26px; font-size: 14px; }
+  #milestone-balloon .mb-nav button { width: 36px; height: 34px; font-size: 15px; border-radius: 5px; }
   #milestone-balloon .mb-nav .mb-idx { font-size: 10.4px; }
 }
 #milestone-balloon .mb-nav .mb-src {
@@ -454,7 +456,7 @@ body.rid-flat #relief-img { filter: none; }
 #milestone-balloon .mb-chip { font-size: 10px; border: 1px solid var(--hairline); border-radius: 999px; padding: 1px 7px; background: rgba(255, 253, 246, .82); }
 @media (max-width: 900px) {
   #milestone-balloon { width: min(300px, calc(100% - 18px)); padding: 9px 11px 10px; border-radius: 10px; }
-  #milestone-balloon .mb-close { right: 2px; top: 1px; font-size: 15px; padding: 5px 7px; }
+  #milestone-balloon .mb-close { right: 0; top: 0; font-size: 15px; min-width: 34px; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; }
   #milestone-balloon .mb-head b { font-size: 11.8px; }
   #milestone-balloon .mb-text { font-size: 11.4px; line-height: 1.74; }
 }
@@ -780,13 +782,14 @@ html:has(body:not(.doc-page)) { overflow: hidden; }
 #m-stage-row { display: none; }
 /* ================= 移动端 ================= */
 @media (max-width: 900px) {
-  #nav-bar { min-height: 36px; padding: calc(2px + var(--sat)) calc(8px + var(--sar)) 2px calc(8px + var(--sal)); }
+  #nav-bar { min-height: 44px; padding: calc(2px + var(--sat)) calc(8px + var(--sar)) 2px calc(8px + var(--sal)); }
   /* 手机顶栏只留必需项：断代跳转在底部时间轴与史志抽屉里都有一条路，顶栏这一格让给品牌名 */
   #btn-panel { display: none; }
   .seal-mark { font-size: 19px; }
   .crest-mark { width: 20px; height: 20px; font-size: 12px; line-height: 20px; }
   .subtitle-mark { display: none; }
-  .action-btn { width: 30px; height: 28px; padding: 0; }
+  /* 手机上原来 30x28，手指按下去一半会滑出去；给到 40x36 才稳 */
+  .action-btn { width: 40px; height: 36px; padding: 0; }
   .action-btn span:not(.more-dots-mark):not(.caret-mark) { display: none; }
   .caret-mark, .toolbar-divider { display: none; }
   .layers-popover { right: 8px; width: calc(100vw - 24px); }
@@ -826,8 +829,8 @@ html:has(body:not(.doc-page)) { overflow: hidden; }
   .legend-delta .ld-head { display: flex; flex-direction: column; gap: 1px; }
   .legend-delta .ld-head b { align-self: flex-start; margin-right: 0; }
   /* 手机上保留抽稀后的年份刻度：滑动条要能看出量程 */
-  .tl-ticks em { font-size: 8.6px; }
-  .tl-ticks em.is-major { font-size: 9.2px; }
+  .tl-ticks em { font-size: 10.2px; }
+  .tl-ticks em.is-major { font-size: 10.8px; color: var(--text-secondary); }
   #lg-caption { font-size: 13.4px; }
   .legend-list { grid-template-columns: 1fr 1fr; gap: 1px 4px; }
   .legend-list li { font-size: 10.2px; padding: 2px 3px; }
@@ -846,11 +849,14 @@ html:has(body:not(.doc-page)) { overflow: hidden; }
   #legend.is-collapsed .legend-head::after { content: "图例"; font-size: 11px; color: var(--text-secondary); letter-spacing: .08em; }
   html[lang="hi"] #legend.is-collapsed .legend-head::after { content: "लेजेंड"; }
   html[lang="en"] #legend.is-collapsed .legend-head::after { content: "Legend"; letter-spacing: .02em; }
+  .legend-collapse { width: 30px; height: 30px; right: 4px; top: 4px; opacity: .6; }
   #legend.is-collapsed .legend-collapse span { display: none; }
   #legend.is-collapsed .legend-collapse::after { content: "\25BE"; font-size: 11px; line-height: 1; color: var(--text-main); }
   #canvas-br-dock { right: 8px; bottom: 10px; }
   .canvas-reset-btn span { display: none; }
-  .canvas-reset-btn { width: 27px; padding: 0; justify-content: center; }
+  .canvas-reset-btn { width: 38px; height: 38px; padding: 0; justify-content: center; }
+  .scale-label { font-size: 11px; }
+  #milestone-balloon .mb-nav .mb-idx { font-size: 10.6px; }
   .fs-btn { display: none; }
   #act-toggle-pane { display: none; }
   .map-foot { display: none; }
@@ -1825,7 +1831,7 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
 }
 
 </style>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preload" as="script" href="js/app.js?v=v295"><link rel="preload" as="image" href="assets/relief-m.jpg?b=v295" media="(max-width:900px)"><link rel="preload" as="image" href="assets/relief.jpg?b=v295" media="(min-width:901px)"><link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=v295"></head>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preload" as="script" href="js/app.js?v=v296"><link rel="preload" as="image" href="assets/relief-m.jpg?b=v296" media="(max-width:900px)"><link rel="preload" as="image" href="assets/relief.jpg?b=v296" media="(min-width:901px)"><link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=v296"></head>
 <body>
 
 <div id="boot-screen">
@@ -2237,7 +2243,7 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
 
 <script>
 (function () {
-  var B = "v295", done = false, acs = [];
+  var B = "v296", done = false, acs = [];
   var MIR = /(^|\.)github\.io$/i.test(location.hostname) ? "https://cdn.jsdelivr.net/gh/Jk150531/bharat-map@main/" : "";
   var urls = ["js/app.js?v=" + B];
   if (MIR) urls.push(MIR + "js/app.js?v=" + B);
@@ -2276,7 +2282,7 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
   });
 })();
 </script>
-<script>window.__BUILD = "v295";window.__FONT_CSS__ = "https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap";</script>
+<script>window.__BUILD = "v296";window.__FONT_CSS__ = "https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap";</script>
 <script>
 (function () {
   var MAN = null, LOADED = {}, PART = {}, REQ = {}, WANT = [];

@@ -1482,12 +1482,13 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       if (!cands.length) return;
       let label = LANG === "hi" ? (RIVER_HI[nm] || nm.replace(/\s+/g, " ").trim()) : LANG === "en" ? nm.replace(/\s+/g, " ").trim() : RIVER_ZH[nm];
       if (LANG !== "zh" && label.length > 16) label = label.split(" ")[0];
+      // 手机首帧相机 k≈2，标签被 k^-0.58 压到屏幕 5–6 px，天城文河名等于看不见；窄屏把底字号提上来
       const fs = isMajor ? 9.2 : 8.8;
       // v285 起窄屏会把河名整体放大到屏幕上 ~8.5px（最多 2.4 倍），碰撞盒必须按放大后的真实尺寸算，
       // 否则「算着没压住、渲染出来却压在国名上」，就是 390px 里 यमुना 糊在 गहड़वाल 上的原因
       const vbW = (svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 1;
       const pxu0 = ((svg.clientWidth || window.innerWidth) / vbW) || 1;
-      const fLbl = Math.max(1, Math.min(2.4, 8.5 / Math.max(0.1, fs * pxu0)));
+      const fLbl = Math.max(1, Math.min(2.6, RIV_PX / Math.max(0.1, fs * pxu0)));
       const lw = label.length * fs * (LANG === "en" ? 0.56 : LANG === "hi" ? 0.64 : 1.0) * fLbl;
       const lh = 11 * fLbl;
       const pad = isMajor ? 0 : 2;
@@ -1516,6 +1517,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       parts.push(`<text class="river-lbl" data-lx="${x.toFixed(1)}" data-ly="${y.toFixed(1)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" font-size="${fs}" font-style="italic" fill="#3d6274" fill-opacity=".95" stroke="rgba(250,246,236,.95)" stroke-width="2.8" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">${label}</text>`);
     });
     g.insertAdjacentHTML("beforeend", parts.join(""));
+    // 河名同样是新建的：不在这里立刻吃一次字号补偿，就会停在未缩放的原始字号上
+    if (parts.length && typeof applyLabelScale === "function") applyLabelScale(true);
   }
 
   function buildRivers(geo) {
@@ -1751,6 +1754,28 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const s = sts[i], r = p * n - i;
     return Math.round(s.from + r * (s.to - s.from));
   }
+  /* 时间轴刻度防重叠：末尾「1947」从右贴边放，窄屏会跟倒数第二个断代年份叠在一起。
+     只用 left% 与「字数×字号」估算宽度，不去读 rect —— 刻度会被重画，量出来的盒子可能是 0 宽。 */
+  function declashTicksNow() {
+    const ticks = document.getElementById("tl-ticks");
+    if (!ticks) return;
+    const W = ticks.clientWidth || window.innerWidth || 320;
+    const ems = Array.from(ticks.querySelectorAll("em"));
+    if (!ems.length) return;
+    const end = ems.find(e => e.classList.contains("is-major")) || null;
+    const fsOf = e => parseFloat(getComputedStyle(e).fontSize) || 10;
+    const wOf = e => (e.textContent || "").length * fsOf(e) * 0.62;
+    const endLeft = end ? W - wOf(end) : W;
+    ems.forEach(e => {
+      if (e === end || e.dataset.hard === "1") return;
+      const pct = parseFloat(e.style.left);
+      if (!isFinite(pct)) return;
+      const cx = pct / 100 * W;
+      const right = cx + wOf(e) / 2;
+      e.style.display = right > endLeft - 6 ? "none" : "";
+    });
+  }
+
   function positionPlayhead(y) {
     const p = posOfYear(y);
     const pct = Math.max(0, Math.min(100, tlPct(p) * 100));
@@ -2112,6 +2137,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
      地貌名（23 单位）落到 9px、河名落到 4px，手机上等于看不见。
      这里按「目标屏幕上多少 px」反推每组的额外缩放，只在窗口宽度变化时重算一次。 */
   let lfCache = { w: 0, phys: 1, riv: 1 };
+  const RIV_PX = (window.innerWidth < 900 ? 10.5 : 8.5);
   function labelFactors() {
     if (lfCache.w === window.innerWidth) return lfCache;
     const svg = $("#atlas");
@@ -2128,7 +2154,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       if (!fs) return 0;   // 该组还没建出来，别把 1 缓存成结论
       return Math.max(1, Math.min(cap, target / Math.max(0.1, fs * pxu)));
     };
-    const fp = f("#gl-phys text", 11.5, 2.4), fr = f("#gl-rivers .river-lbl", 8.5, 2.4);
+    const fp = f("#gl-phys text", 11.5, 2.4), fr = f("#gl-rivers .river-lbl", RIV_PX, 2.6);
     lfCache = {
       w: (fp && fr) ? window.innerWidth : 0,   // 任一组缺失就不锁定，下次再算
       phys: fp || 1,
@@ -2162,7 +2188,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       const lx = +t.dataset.lx;
       if (!bx || !bx.width) return lx;
       const fs = parseFloat(t.getAttribute("font-size")) || 14;
-      const half = (t.textContent || "").length * fs * 0.34 * sc;
+      // 0.34 是按中文估的；天城文/拉丁名更宽，窄屏放大 1.25 倍后按 0.34 算会算短，字就被画布左边切掉
+      const half = (t.textContent || "").length * fs * (LANG === "zh" ? 0.34 : 0.5) * sc;
       return Math.max(bx.x + half + 2, Math.min(bx.x + bx.width - half - 2, lx));
     };
     document.querySelectorAll("#gl-phys text").forEach(t => {
@@ -2170,6 +2197,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       if (lx == null) return;
       const fxx = fitX(t, sp);
       t.dataset.fx = fxx.toFixed(1); t.dataset.bs = sp.toFixed(4); t.dataset.df = "";
+      // 推得太远说明这个名本来就在画面外（比如「अरब सागर」），硬拉进来会压到陆地上，宁可不显示
+      if (Math.abs(fxx - +lx) > 26) { t.style.display = "none"; return; }
       t.style.display = ""; t.style.opacity = "";
       t.setAttribute("transform", `translate(${fxx.toFixed(1)} ${ly}) scale(${sp.toFixed(4)})`);
     });
@@ -2314,6 +2343,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       const t = document.createElementNS(NS, "text");
       t.textContent = en ? it.en : it.zh;
       t.setAttribute("class", "phys-lbl phys-" + (it.kind || "range"));
+      // 窄屏相机压到 k^-0.58，14.5 单位的名字屏幕上只剩 7–10 px；统一再放大 1.25 倍
       t.setAttribute("font-size", (en ? it.size * 0.92 : it.size).toFixed(1));
       t.setAttribute("x", "0"); t.setAttribute("y", "0");
       t.setAttribute("text-anchor", "middle");
@@ -2322,6 +2352,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       t.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
       g.appendChild(t);
     });
+    // 新建的名字还没吃到字号补偿/越界推回：首帧靠边的「अरब सागर」就被画布左缘切掉半个字
+    if (list.length && typeof applyLabelScale === "function") applyLabelScale(true);
   }
 
   function labelAnchor(p) {
@@ -7174,8 +7206,13 @@ const POL_HI = {
     // 窄屏按可用宽度抽稀刻度
     requestAnimationFrame(() => {
       const w = ticks.getBoundingClientRect().width || 900;
-      const step = w / nStage < 42 ? 2 : 1;
-      tickEm.forEach((e, i) => { if (step > 1 && i % step !== 0) e.style.display = "none"; });
+      // 刻度字放大到 10.2px 后，320px 宽里 14 个断代挤到重叠；阈值跟着字号一起提
+      const step = w / nStage < 56 ? 2 : 1;
+      tickEm.forEach((e, i) => { if (step > 1 && i % step !== 0) { e.style.display = "none"; e.dataset.hard = "1"; } });
+      declashTicksNow();
+      setTimeout(declashTicksNow, 220);
+      setTimeout(declashTicksNow, 1000);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(declashTicksNow).catch(() => {});
     });
     positionPlayhead(focusYear);
     /* 彩条要逐段拉末帧快照（十几帧、三兆多），窄屏根本看不清：手机上直接不画，省掉这批请求 */
