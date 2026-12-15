@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v309"
+BUILDNO = "v310"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -114,6 +114,11 @@ BOOTJS = """<script>
     var r = new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip")));
     return r.text();
   }
+  setTimeout(function () {
+    if (done) return;
+    var h = document.getElementById("bs-hint");
+    if (h && !h.__slow) { h.__slow = 1; h.textContent = "线路慢，正在换一条通道…"; }
+  }, 8000);
   var pend = urls.length;
   // 弱网（2g/3g/省流）下不早早把同源也拉起来：两份都下等于把 300 KB 走两遍。
   var CONN = navigator.connection || {};
@@ -431,7 +436,8 @@ LOADER += """
 </script>
 """
 # 首屏三段并行走：脚本、底图、首帧数据都提前开下，别等 360KB HTML 解析到底再排队
-_PRE = ('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' +
+_PRE = ('<link rel="preconnect" href="https://aka.doubaocdn.com" crossorigin><link rel="dns-prefetch" href="https://p3-flow-sign.byteimg.com">' +
+  '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' +
   ('<link rel="preload" as="script" href="%s" crossorigin>' % CDN_JS if CDN_JS else '<link rel="preload" as="script" href="js/app.js?v=%s">' % BUILDNO) +
 
         '<link rel="preload" as="image" fetchpriority="low" href="assets/relief.jpg?b=%s" media="(min-width:901px)">' % BUILDNO +
