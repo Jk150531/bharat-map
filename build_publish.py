@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v298"
+BUILDNO = "v299"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -277,7 +277,7 @@ FONTCSS = ("https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;60
            "&family=Noto+Sans+SC:wght@300;400;500;700"
            "&family=Noto+Serif+Devanagari:wght@400;600;700"
            "&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap")
-LOADER = '<script>window.__BUILD = "v298";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
+LOADER = '<script>window.__BUILD = "v299";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
 LOADER += """
 <script>
 (function () {
@@ -408,6 +408,11 @@ if _voids:
     with open(os.path.join(OUT, "data", "void.json"), "w", encoding="utf-8") as f:
         f.write(json.dumps(_voids, ensure_ascii=False, separators=(",", ":")))
 # 使用说明 / 制作笔记的三语正文（36 KB）从主脚本里搬出来，第一次打开长文档时才取
+_hil = os.path.join(ROOT, "data", "hi-lore.json")
+if os.path.exists(_hil):
+    with open(os.path.join(OUT, "data", "hi-lore.json"), "w", encoding="utf-8") as f:
+        f.write(read("data/hi-lore.json"))
+
 _doc = os.path.join(ROOT, "data", "doc.json")
 if os.path.exists(_doc):
     with open(os.path.join(OUT, "data", "doc.json"), "w", encoding="utf-8") as f:
