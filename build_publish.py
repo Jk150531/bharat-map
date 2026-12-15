@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v275"
+BUILDNO = "v276"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -57,8 +57,51 @@ with open(os.path.join(OUT, "css", "app.css"), "w", encoding="utf-8") as f:
 # 实测（1.6 Mbps / 4x CPU）：样式外置后首帧从 1.1 s 掉到 3.7 s —— 首包变小了，但渲染要等 CSS 那一趟，
 # 用户体感反而更慢。所以样式仍内联，只把首屏 JSON 外置。
 html = html.replace('<link rel="stylesheet" href="css/style.css">', "<style>\n" + css + "\n</style>")
-html = html.replace('<script src="js/app.js"></script>',
-                    '<script defer src="js/app.js?v=%s"></script>' % BUILDNO)
+# 主脚本（约 318 KB）也放在 github.io 上，国内这条链路一旦卡住，HTML 已到、脚本还在路上，
+# 页面就是一片骨架屏。这里改成内联引导：主源与 jsDelivr 镜像并行取源码文本，谁先到先跑，
+# 另一个 abort（只传了一小段）。执行时机仍与原来的 defer 对齐：DOM 就绪后再注入。
+BOOTJS = """<script>
+(function () {
+  var B = "%s", done = false, acs = [];
+  var MIR = /(^|\\.)github\\.io$/i.test(location.hostname) ? "https://cdn.jsdelivr.net/gh/Jk150531/bharat-map@main/" : "";
+  var urls = ["js/app.js?v=" + B];
+  if (MIR) urls.push(MIR + "js/app.js?v=" + B);
+  function run(code) {
+    if (done) return; done = true;
+    acs.forEach(function (a) { try { a.abort(); } catch (e) {} });
+    function inject() {
+      var s = document.createElement("script");
+      s.textContent = code;
+      (document.body || document.documentElement).appendChild(s);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", inject);
+    else inject();
+  }
+  function bad() {
+    if (done) return; done = true;
+    var h = document.getElementById("bs-hint");
+    if (h) h.innerHTML = '<span style="display:block;margin-bottom:10px">\\u5730\\u56fe\\u811a\\u672c\\u6ca1\\u4e0b\\u8f7d\\u6210\\u529f\\uff0c\\u8bf7\\u91cd\\u65b0\\u52a0\\u8f7d</span>' +
+      '<button type="button" id="bs-retry2" style="border:1px solid rgba(181,69,47,.5);background:#fbf5e6;color:#8d3524;border-radius:999px;padding:6px 18px;font:inherit;cursor:pointer" onclick="location.reload()">\\u91cd\\u65b0\\u52a0\\u8f7d</button>';
+  }
+  var pend = urls.length;
+  urls.forEach(function (u, i) {
+    var ac = null;
+    try { ac = new AbortController(); } catch (e) {}
+    if (ac) acs.push(ac);
+    var opt = {}; if (ac) opt.signal = ac.signal;
+    var t = setTimeout(function () { if (ac) { try { ac.abort(); } catch (e) {} } if (!done && --pend <= 0) bad(); }, i === 0 ? 12000 : 18000);
+    fetch(u, opt).then(function (r) {
+      clearTimeout(t);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    }).then(function (code) {
+      if (done) return;
+      run(code);
+    }).catch(function () { clearTimeout(t); if (!done && --pend <= 0) bad(); });
+  });
+})();
+</script>""" % BUILDNO
+html = html.replace('<script src="js/app.js"></script>', BOOTJS)
 
 # 首屏 JSON 也外置：HTML 只剩结构（约 40 KB），boot.json 与主脚本并行下载。
 os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
@@ -234,7 +277,7 @@ FONTCSS = ("https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;60
            "&family=Noto+Sans+SC:wght@300;400;500;700"
            "&family=Noto+Serif+Devanagari:wght@400;600;700"
            "&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap")
-LOADER = '<script>window.__BUILD = "v275";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
+LOADER = '<script>window.__BUILD = "v276";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
 LOADER += """
 <script>
 (function () {

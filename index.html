@@ -1767,7 +1767,7 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
 }
 
 </style>
-<link rel="preload" as="script" href="js/app.js?v=v275"><link rel="preload" as="image" href="assets/relief-m.jpg?b=v275" media="(max-width:900px)"><link rel="preload" as="image" href="assets/relief.jpg?b=v275" media="(min-width:901px)"><link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=v275"></head>
+<link rel="preload" as="script" href="js/app.js?v=v276"><link rel="preload" as="image" href="assets/relief-m.jpg?b=v276" media="(max-width:900px)"><link rel="preload" as="image" href="assets/relief.jpg?b=v276" media="(min-width:901px)"><link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=v276"></head>
 <body>
 
 <div id="boot-screen">
@@ -2177,8 +2177,48 @@ body.is-lowend .ms-dot.is-now .ms-pulse { animation: none; }
   </div>
 </div>
 
-<script defer src="js/app.js?v=v275"></script>
-<script>window.__BUILD = "v275";window.__FONT_CSS__ = "https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap";</script>
+<script>
+(function () {
+  var B = "v276", done = false, acs = [];
+  var MIR = /(^|\.)github\.io$/i.test(location.hostname) ? "https://cdn.jsdelivr.net/gh/Jk150531/bharat-map@main/" : "";
+  var urls = ["js/app.js?v=" + B];
+  if (MIR) urls.push(MIR + "js/app.js?v=" + B);
+  function run(code) {
+    if (done) return; done = true;
+    acs.forEach(function (a) { try { a.abort(); } catch (e) {} });
+    function inject() {
+      var s = document.createElement("script");
+      s.textContent = code;
+      (document.body || document.documentElement).appendChild(s);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", inject);
+    else inject();
+  }
+  function bad() {
+    if (done) return; done = true;
+    var h = document.getElementById("bs-hint");
+    if (h) h.innerHTML = '<span style="display:block;margin-bottom:10px">\u5730\u56fe\u811a\u672c\u6ca1\u4e0b\u8f7d\u6210\u529f\uff0c\u8bf7\u91cd\u65b0\u52a0\u8f7d</span>' +
+      '<button type="button" id="bs-retry2" style="border:1px solid rgba(181,69,47,.5);background:#fbf5e6;color:#8d3524;border-radius:999px;padding:6px 18px;font:inherit;cursor:pointer" onclick="location.reload()">\u91cd\u65b0\u52a0\u8f7d</button>';
+  }
+  var pend = urls.length;
+  urls.forEach(function (u, i) {
+    var ac = null;
+    try { ac = new AbortController(); } catch (e) {}
+    if (ac) acs.push(ac);
+    var opt = {}; if (ac) opt.signal = ac.signal;
+    var t = setTimeout(function () { if (ac) { try { ac.abort(); } catch (e) {} } if (!done && --pend <= 0) bad(); }, i === 0 ? 12000 : 18000);
+    fetch(u, opt).then(function (r) {
+      clearTimeout(t);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    }).then(function (code) {
+      if (done) return;
+      run(code);
+    }).catch(function () { clearTimeout(t); if (!done && --pend <= 0) bad(); });
+  });
+})();
+</script>
+<script>window.__BUILD = "v276";window.__FONT_CSS__ = "https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap";</script>
 <script>
 (function () {
   var MAN = null, LOADED = {}, PART = {}, REQ = {}, WANT = [];
