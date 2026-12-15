@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v300"
+BUILDNO = "v301"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -11,7 +11,9 @@ def read(p):
         return f.read()
 
 html = read("index.html")
-css = read("css/style.css")
+# 样式优先用 csso 压过的版本（css/style.min.css，省 17%）；没有就用源文件。
+_css_min = os.path.join(ROOT, "css/style.min.css")
+css = read("css/style.min.css") if os.path.exists(_css_min) else read("css/style.css")
 
 # 海纹贴图直接内联成 dataURL，单页发布不依赖相对路径
 import base64
@@ -316,7 +318,7 @@ FONTCSS = ("https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;60
            "&family=Noto+Sans+SC:wght@300;400;500;700"
            "&family=Noto+Serif+Devanagari:wght@400;600;700"
            "&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap")
-LOADER = '<script>window.__BUILD = "v300";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
+LOADER = '<script>window.__BUILD = "v301";window.__FONT_CSS__ = "' + FONTCSS + '";</script>'
 LOADER += """
 <script>
 (function () {
