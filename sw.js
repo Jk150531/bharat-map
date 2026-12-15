@@ -1,8 +1,8 @@
 /* 缓存哨兵：外壳「先给缓存、后台更新」，二次打开基本瞬开；帧数据按需回填。
    之前导航是网络优先 —— 每次打开都要先等海外节点 TTFB（实测 1.6–5s），
    缓存再全也没用。改成 stale-while-revalidate 后，第二次起直接吃本地副本。 */
-const CACHE = "bharat-v292-1";
-const MIRC = "bharat-v292-mir";   // jsDelivr 镜像单独一桶：跨域响应也吃本地缓存，二次打开不再竞速
+const CACHE = "bharat-v293-1";
+const MIRC = "bharat-v293-mir";   // jsDelivr 镜像单独一桶：跨域响应也吃本地缓存，二次打开不再竞速
 const SHELL = ["./", "index.html", "data/boot.json", "js/app.js", "manifest.webmanifest", "assets/relief-m.jpg",
   "data/rivers.json", "data/physgeo.json", "data/snap/f_harappa_2600.json"];
 self.addEventListener("install", e => {

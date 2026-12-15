@@ -7714,7 +7714,16 @@ const POL_HI = {
       navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
       caches && caches.keys && caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
     } else {
-      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+      // 主脚本是「引导器拿到文本后注入执行」的，脚本自己可能晚于 load 事件才跑起来
+      // （国内链路下 app.js 常常 8 s 后才到）。原来只挂 load 监听，等于永远等不到，SW 从未装上。
+      // 改为：load 已过就直接排到空闲时段注册，否则等 load；仍然延后以免和首帧抢带宽。
+      const regSW = () => {
+        const go = () => navigator.serviceWorker.register("sw.js").catch(() => {});
+        if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 });
+        else setTimeout(go, 1200);
+      };
+      if (document.readyState === "complete") regSW();
+      else window.addEventListener("load", regSW, { once: true });
     }
   }
 

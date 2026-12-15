@@ -229,11 +229,15 @@ html[lang="hi"] .lang-item .li-name { font-family: var(--deva-sans); font-size: 
 body.rid-flat #relief-img { filter: none; }
 /* 手机不需要毛玻璃：blur 合成层太贵 */
 @media (max-width: 760px), (hover: none) {
-  header, .lang-menu, .promo-pill, .challenge-card, #scrubber-dock, .legend, .card, .sheet {
+  /* 原来按类名逐个点名，搜索框、世系卡等新款一漏就整块重绘变慢；
+     手机上毛玻璃只换来回刷一层模糊，视觉收益为零，索性整棵子树一律关掉。 */
+  body, body * {
     -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   }
   header { background: rgba(243, 238, 228, .97); }
   #scrubber-dock { background: rgba(235, 228, 214, .97); }
+  /* 没毛玻璃兜底了，半透明的浮层会把地图像素透上来，小字直接糊掉——补成接近实色 */
+  .promo-pill, .search-input-wrap { background: rgba(247, 242, 232, .97); }
 }
 /* 海岸：纸色海面下不用蓝灰光晕，只留极淡的潮线 */
 #coast-foam-a { stroke: #f4eedd; stroke-width: 12; opacity: .10; }
