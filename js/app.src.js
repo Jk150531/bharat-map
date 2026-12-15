@@ -421,7 +421,21 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     if (typeof invalidateGeom === "function") invalidateGeom();
     viewScale = (r.width || W) / W;
     nbox = null;
-    requestAnimationFrame(() => requestAnimationFrame(() => { fitHome = { x: transform.x, y: transform.y }; }));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      // 竖屏 393 px 下整幅压进来只剩 0.38 倍，河名再兜底也费眼：默认先推近一点（底图裁掉的
+      // 只是孟加拉湾的空海和信德外的海面），拖一下就回来，双击/复位键仍回这里。
+      if (portrait && !viewFromUrl && !window.__camZoomed) {
+        window.__camZoomed = 1;
+        const rc = ($("#svg-stage-wrap") || $("#atlas")).getBoundingClientRect();
+        if (rc.width > 1) {
+          // 锚在左边线上：只把东侧孟加拉湾的空海裁掉，信德/古吉拉特这些核心区一点不动
+          zoomAt(rc.left + 1, rc.top + rc.height * 0.18, 1.20, rc);
+          if (typeof clampTransform === "function") clampTransform();
+          applyTransform();
+        }
+      }
+      fitHome = { x: transform.x, y: transform.y };
+    }));
   }
 
   // 分享链接里的视图（v=k,lon,lat）：把该经纬度放回屏幕中心
