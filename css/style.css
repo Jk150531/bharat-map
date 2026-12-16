@@ -55,7 +55,12 @@ ul { list-style: none; }
   transition: opacity .55s ease, visibility .55s;
 }
 #boot-screen.is-done { opacity: 0; visibility: hidden; }
-.bs-inner { text-align: center; }
+.bs-inner { text-align: center; position: relative; z-index: 2; }
+.bs-land {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 1; opacity: 1;
+}
+.bs-land path { fill: none; stroke: rgba(47, 39, 28, .20); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 /* 曼陀罗轮 + 狮柱心 */
 .bs-emblem { position: relative; width: 118px; height: 118px; margin: 0 auto 22px; }
 .bs-wheel { position: absolute; inset: 0; width: 100%; height: 100%; animation: bsSpin 34s linear infinite; }

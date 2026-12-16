@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v339"
+BUILDNO = "v340"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -645,6 +645,49 @@ _doc = os.path.join(ROOT, "data", "doc.json")
 if os.path.exists(_doc):
     with open(os.path.join(OUT, "data", "doc.json"), "w", encoding="utf-8") as f:
         f.write(read("data/doc.json"))
+
+# ---- 启动屏陆地剪影：把首屏几何压成 ~4 KB 路径，内联进 head 之前的 boot-screen ----
+def _land_stub():
+    import json as _j, math as _m
+    d = _j.loads(read("data/land.json"))
+    def _merc(lon, lat):
+        return (_m.radians(lon), _m.log(_m.tan(_m.pi / 4 + _m.radians(lat) / 2)))
+    rings = []
+    for poly in d["geometry"]["coordinates"]:
+        for ring in poly:
+            pts = [(q[0], q[1]) for q in ring]
+            if len(pts) > 3 and pts[0] == pts[-1]:
+                pts = pts[:-1]
+            r = _rdp(pts, 0.09)
+            if len(r) >= 3:
+                rings.append(r)
+    mx = [_merc(a, b)[0] for r in rings for a, b in r]
+    my = [_merc(a, b)[1] for r in rings for a, b in r]
+    cx = (min(mx) + max(mx)) / 2.0
+    cy = (min(my) + max(my)) / 2.0
+    W, H, FILL = 366.0, 800.0, 0.80
+    sc = (H * FILL) / (max(my) - min(my))
+    out = []
+    for r in rings:
+        seg = []
+        for lon, lat in r:
+            X, Y = _merc(lon, lat)
+            seg.append("%.0f,%.0f" % ((X - cx) * sc + W / 2, H / 2 - (Y - cy) * sc))
+        out.append("M" + "L".join(seg) + "Z")
+    return "".join(out)
+
+try:
+    _stub_path = _land_stub()
+except Exception as exc:
+    _stub_path = ""
+    print("land stub skipped:", exc)
+
+if _stub_path:
+    _svg = ('<svg class="bs-land" viewBox="0 0 366 800" preserveAspectRatio="xMidYMid slice" '
+            'aria-hidden="true" focusable="false"><path d="' + _stub_path + '"/></svg>')
+    html = html.replace("<!--LAND-STUB-->", _svg)
+else:
+    html = html.replace("<!--LAND-STUB-->", "")
 
 with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
     f.write(html)
