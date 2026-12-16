@@ -2247,13 +2247,19 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       const pad = 4;
       const clashWith = b => !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y);
       if (boxes.some(clashWith)) {
-        // 排不进先缩一号再试（下限 10.5 px）。以前这里直接 return，
+        // 排不进先缩一号、再上下挪半行试试（下限 10.5 px）。以前这里直接 return，
         // 结果中等政权在地图上彻底没名，整幅图看着「好多都没有字」。
         const fs2 = Math.max(10.5, fs * 0.8), r2 = fs2 / fs;
-        box.w *= r2; box.h *= r2; box.__fs = fs2;
-        box.x = anchor[0] - box.w / 2; box.y = anchor[1] - box.h / 2;
-        if (boxes.some(clashWith)) return;
-        w = box.w; h = box.h;
+        w *= r2; h *= r2; box.__fs = fs2; box.w = w; box.h = h;
+        const cx0 = anchor[0], cy0 = anchor[1];
+        const spots = [[cx0, cy0], [cx0, cy0 - h * 1.15], [cx0, cy0 + h * 1.15]];
+        let okAt = null;
+        for (const sp of spots) {
+          box.x = sp[0] - w / 2; box.y = sp[1] - h / 2;
+          if (!boxes.some(clashWith)) { okAt = sp; break; }
+        }
+        if (!okAt) return;
+        anchor = okAt;
       }
       // 竖屏整幅取景会把图幅左右裁掉，名字要收进可视框，别只剩半个词
       // （先拷一份再裁：anchor 是 ANCH_CACHE 里的同一个数组，直接改会把裁切值写回缓存）
