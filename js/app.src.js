@@ -29,6 +29,11 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     if (LITE >= 2) document.documentElement.classList.add("is-plain");
   } catch (e) {}
 
+  // 安卓栅格降采样系数：把 #atlas 的布局盒缩到 1/RASTER，再用同倍数的 scale 放大回去。
+  // 屏幕上看到的尺寸、坐标、命中一个都不变（所有换算都由 clientWidth 与 transform.k 推出，
+  // 两者同除/同乘即互相抵消），但浏览器真正栅格化的是那块小盒 —— 像素数降 RASTER² 倍。
+  let RASTER = 1;
+
   let DATA = null;              // stages.json
   let FIGURES = {};             // figures.json
   let PERSONS = [];             // 人物志
@@ -899,6 +904,14 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   const PERF = n => { try { performance.mark("b:" + n); } catch (e) {} };
   async function boot() {
     PERF("start");
+    // 必须在任何取景/变换之前定好栅格降采样，否则首帧用的是「全尺寸布局 + 未补偿的 scale」
+    if (LITE >= 1) {
+      RASTER = 1.45;   // 只有已经判定过卡的机器才降栅格：等效 dpr 3.5 → 2.4，像素数少 52%
+      const at = $("#atlas");
+      at.style.width = (100 / RASTER).toFixed(4) + "%";
+      at.style.height = (100 / RASTER).toFixed(4) + "%";
+      invalidateGeom();
+    }
     initProjection();
     buildTimelineStatic();
     applyLang();
@@ -3041,7 +3054,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   function viewGeom() {
     const svg = $("#atlas");
     const vb = svg.viewBox.baseVal;
-    const W = svg.clientWidth || 1, H = svg.clientHeight || 1;
+    // 布局盒被 RASTER 缩过，这里乘回来得到「屏幕尺寸」，下游的 sc/ox/oy 才与 transform 同一坐标系
+    const W = (svg.clientWidth || 1) * RASTER, H = (svg.clientHeight || 1) * RASTER;
     const s = Math.min(W / (vb.width || 1), H / (vb.height || 1));
     const ox = (W - vb.width * s) / 2, oy = (H - vb.height * s) / 2;
     const r = ($("#svg-stage-wrap") || svg).getBoundingClientRect();
@@ -5819,8 +5833,8 @@ const POL_HI = {
     const svg = $("#atlas");
     const rect = stage.getBoundingClientRect();
     const vb = svg.viewBox.baseVal;
-    const sc = svg.clientWidth / (vb.width || 1);
-    const k = transform.k;
+    const sc = svg.clientWidth * RASTER / (vb.width || 1);
+    const k = transform.k * RASTER;
 
     // 当前可见范围（viewBox 坐标）
     const vx = vb.x - ox / sc + (0 - transform.x) / (sc * k);
@@ -5970,7 +5984,7 @@ const POL_HI = {
     if (!bar || !lab || !proj) return;
     const svg = $("#atlas");
     const vbW = (svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 1;
-    const sc = (svg.clientWidth || 1) / vbW;          // 屏幕像素/投影单位（只在停手后算一次，不必缓存）
+    const sc = (svg.clientWidth || 1) * RASTER / vbW;  // 屏幕像素/投影单位（布局盒被 RASTER 缩过，乘回来；只在停手后算一次）
     const pxPerDeg = proj.s * (Math.PI / 180) * sc * k; // 屏幕像素/经度
     const kmPerPx = 103.2 / Math.max(0.0001, pxPerDeg); // 取北纬 22° 附近
     let best = NICE_KM[0], bestW = 0, bestErr = 1e9;
@@ -6008,8 +6022,8 @@ const POL_HI = {
     // 拖动/补间中用合成层保帧率；静止后回到 2D transform，令浏览器按屏幕分辨率矢量重绘
     const moving = stage.classList.contains("is-camera-moving") || stage.classList.contains("is-cam-anim");
     stage.style.transform = moving
-      ? `translate3d(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px, 0) scale(${transform.k.toFixed(3)})`
-      : `translate(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px) scale(${transform.k.toFixed(3)})`;
+      ? `translate3d(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px, 0) scale(${(transform.k * RASTER).toFixed(3)})`
+      : `translate(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px) scale(${(transform.k * RASTER).toFixed(3)})`;
     // 字号缩放要逐元素量框（还有避让），拖动/捏合时逐帧跑等于每帧强制同步布局：移动中改成停手补一次
     if (moving) {
       clearTimeout(labelT);
