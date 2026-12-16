@@ -28,6 +28,21 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     if (LITE >= 1) document.documentElement.classList.add("is-lite", "is-android");
     if (LITE >= 2) document.documentElement.classList.add("is-plain");
   } catch (e) {}
+  // 「常驻合成层」：安卓（或已判卡降档的机器）不再在每次手势开始/结束时切换 is-camera-moving。
+  // 那套切换会一次性隐藏 5 类图层、再把整幅矢量的 shape-rendering 换一遍，慢机上等于
+  // 每次起手/松手各重建一遍整幅地图（秒级冻结），体感就是「一碰就卡死」。
+  // 改成：整层一直挂着合成层，拖动只做 translate3d 平移，浏览器直接搬纹理，不重画。
+  // ?steady=0 可临时回到旧行为做对照。
+  try {
+    if ((/Android/i.test(navigator.userAgent) || LITE >= 1) && !/[?&]steady=0/.test(location.search)) {
+      document.documentElement.classList.add("is-steady");
+    }
+  } catch (e) {}
+  // 常驻合成层的运行标志：手势进行中用 CAM_BUSY 代替原先的 is-camera-moving 类，
+  // 只用于决定用 3D 还是 2D transform（静止时切回 2D，让浏览器按屏幕分辨率重画一遍，字才锐）。
+  let STEADY = false;
+  let CAM_BUSY = false;
+  try { STEADY = document.documentElement.classList.contains("is-steady"); } catch (e) {}
 
   // 安卓栅格降采样系数：把 #atlas 的布局盒缩到 1/RASTER，再用同倍数的 scale 放大回去。
   // 屏幕上看到的尺寸、坐标、命中一个都不变（所有换算都由 clientWidth 与 transform.k 推出，
@@ -1195,12 +1210,16 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     g.querySelectorAll(".paleo-shore").forEach(el => el.style.opacity = (0.34 + shoreK * 0.66).toFixed(3));
   }
 
+  let _REG_D = null;   // 51 个区块、2.3 万个点，boot 里会调两次，算一次就够
   function buildRegions(geo) {
     const g = $("#gl-regions");
     if (!g) return;
-    let d = "";
-    geo.features.forEach(f => { d += pathOf(f.geometry, 2); });
-    g.innerHTML = `<path d="${d}" fill="none" stroke="#5f4c31" stroke-width="0.45" stroke-opacity="0.3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+    if (_REG_D === null) {
+      let d = "";
+      geo.features.forEach(f => { d += pathOf(f.geometry, 2); });
+      _REG_D = d;
+    }
+    g.innerHTML = `<path d="${_REG_D}" fill="none" stroke="#5f4c31" stroke-width="0.45" stroke-opacity="0.3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
   }
 
   // 主要河流的中文名，其余不标（原图也只标大水）
@@ -2139,6 +2158,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     put("#gl-sites g.site-tag", "site");
     put("#gl-markers text", "marker");
     const _cam = document.getElementById("atlas");
+    if (CAM_BUSY) return;   // 常驻合成层模式：手势进行中不量框、不避让，停手后由 applyTransform 补一次
     if (!_cam || !_cam.classList.contains("is-camera-moving")) declashLabelsNow();
     if (lastRegionWide !== null && (k >= 1.8) !== lastRegionWide) {
       clearTimeout(renderRegionNames._t);
@@ -5688,7 +5708,7 @@ const POL_HI = {
     cancelAnimationFrame(animateCamera._raf || 0);
     const from = { k: transform.k, x: transform.x, y: transform.y };
     const atlas = $("#atlas");
-    if (atlas) atlas.classList.add("is-cam-anim");
+    if (atlas) { if (STEADY) CAM_BUSY = true; else atlas.classList.add("is-cam-anim"); }
     const t0 = performance.now();
     const ease = p => (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
     const step = () => {
@@ -5699,7 +5719,7 @@ const POL_HI = {
       transform.y = from.y + (target.y - from.y) * e;
       applyTransform();
       if (p < 1) animateCamera._raf = requestAnimationFrame(step);
-      else if (atlas) { atlas.classList.remove("is-cam-anim"); applyTransform(); }
+      else if (atlas) { if (STEADY) CAM_BUSY = false; else atlas.classList.remove("is-cam-anim"); applyTransform(); }
     };
     step();
   }
@@ -6020,7 +6040,10 @@ const POL_HI = {
     clampTransform();
     stage.style.transformOrigin = "0 0";
     // 拖动/补间中用合成层保帧率；静止后回到 2D transform，令浏览器按屏幕分辨率矢量重绘
-    const moving = stage.classList.contains("is-camera-moving") || stage.classList.contains("is-cam-anim");
+    // 常驻合成层模式（安卓）不用类名，改看 CAM_BUSY，避免切换类名时整层重建
+    const moving = STEADY
+      ? CAM_BUSY
+      : (stage.classList.contains("is-camera-moving") || stage.classList.contains("is-cam-anim"));
     stage.style.transform = moving
       ? `translate3d(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px, 0) scale(${(transform.k * RASTER).toFixed(3)})`
       : `translate(${transform.x.toFixed(2)}px, ${transform.y.toFixed(2)}px) scale(${(transform.k * RASTER).toFixed(3)})`;
@@ -6056,7 +6079,7 @@ const POL_HI = {
     const y1 = v - (v - y0) * (k1 / k0);
     const t0 = performance.now(), dur = 220;
     const atlas = $("#atlas");
-    atlas.classList.add("is-camera-moving");
+    if (STEADY) CAM_BUSY = true; else atlas.classList.add("is-camera-moving");
     const step = () => {
       const t = Math.min(1, (performance.now() - t0) / dur);
       const e = 1 - Math.pow(1 - t, 3);
@@ -6065,7 +6088,7 @@ const POL_HI = {
       transform.k = k0 + (k1 - k0) * e;
       applyTransform();
       if (t < 1) requestAnimationFrame(step);
-      else { atlas.classList.remove("is-camera-moving"); applyTransform(); }
+      else { if (STEADY) CAM_BUSY = false; else atlas.classList.remove("is-camera-moving"); applyTransform(); }
     };
     requestAnimationFrame(step);
   }
@@ -6075,9 +6098,15 @@ const POL_HI = {
     let drag = null, svgRect = null, rafId = 0, pending = null, idleTimer = 0;
 
     // 移动视图时卸掉最贵的绘制层（国名、史迹、前代、海岸模糊、线路标注），停手再挂回
+    // 常驻合成层模式下不挂类，只翻 CAM_BUSY：图层内容一次都不动，也就没有「切层重建」这笔账
     function markMoving() {
-      svg.classList.add("is-camera-moving");
       clearTimeout(idleTimer);
+      if (STEADY) {
+        CAM_BUSY = true;
+        idleTimer = setTimeout(() => { CAM_BUSY = false; applyTransform(); }, 90);
+        return;
+      }
+      svg.classList.add("is-camera-moving");
       idleTimer = setTimeout(() => { svg.classList.remove("is-camera-moving"); applyTransform(); }, 90);
     }
 
@@ -6197,7 +6226,7 @@ const POL_HI = {
         }
       }
       clearTimeout(idleTimer);
-      svg.classList.remove("is-camera-moving");
+      if (STEADY) { CAM_BUSY = false; } else svg.classList.remove("is-camera-moving");
 
       // 松手惯性：仅平移、速度足够时滑行，120ms 内衰减到停
       if (wasDrag && wasDrag.pan && wasDrag.lastX != null) {

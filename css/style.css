@@ -1027,6 +1027,26 @@ body.is-gene-mode #atlas { cursor: crosshair; }
   #gl-polities { filter: none; }
 }
 
+/* ---------- 安卓常驻合成层（html.is-steady） ----------
+   上面那套「手势开始后卸层」在桌面上划算：重绘次数多、单次便宜。
+   但在安卓慢机上相反：每次起手/松手都要一次性撤掉 5 类图层再把整幅矢量的
+   shape-rendering 换一遍，等于把 33k 个点重画两遍（实测单帧 1 秒以上），
+   表现就是手指按下去先冻住。这里改成整层不撤：
+   一直挂着 will-change: transform，拖动只做 translate3d 平移（搬纹理），
+   图层内容一个都不动，也就没有「切层」这笔开销。?steady=0 可回旧行为对照。 */
+html.is-steady #atlas { will-change: transform; }
+html.is-steady #atlas.is-camera-moving #veil,
+html.is-steady #atlas.is-camera-moving #gl-coast-hatch,
+html.is-steady #atlas.is-camera-moving #gl-regions { visibility: visible; }
+html.is-steady #atlas.is-camera-moving #gl-sites .site-tag,
+html.is-steady #atlas.is-camera-moving #gl-phys text,
+html.is-steady #atlas.is-camera-moving #gl-rivers .river-lbl,
+html.is-steady #atlas.is-camera-moving #gl-region-labels { visibility: visible; }
+html.is-steady #atlas.is-camera-moving .polity path,
+html.is-steady #atlas.is-camera-moving #gl-rivers path,
+html.is-steady #atlas.is-camera-moving #gl-regions path { shape-rendering: auto; }
+html.is-steady #atlas.is-camera-moving #viewport { pointer-events: none; }
+
 /* 位移缩放走矢量重绘，放大后文字保持锐利；仅在拖动中临时合成 */
 /* #atlas 不再常驻 will-change，否则整体被位图化放大发虚 */
 #atlas.dragging { cursor: grabbing; }
