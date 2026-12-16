@@ -6988,6 +6988,154 @@ const POL_HI = {
       if (qc) qc.addEventListener("click", closeQr);
     }
 
+    // ---------------- 背景「梵音」：全部程序化生成，不带任何音频文件 ----------------
+    // 参考站挂的是古琴曲目（act-music / act-music-next），资源不在我们手里；与其塞一段来路不明的 mp3，
+    // 不如用 Web Audio 现算：坦布拉 drone 长鸣 + 拨弦（Karplus-Strong）+ 偶发铜钟，两首「拉格」轮换。
+    // 默认不发声：浏览器本来就禁止自动播放，用户点一次才起，点第二下就停。
+    const MUS = (() => {
+      const SA = 138.59;                              // C#3，西塔琴常用主音
+      const RAGAS = [
+        { name: "भैरव", steps: [0, 1, 4, 5, 7, 8, 11] },      // 晨曲：komal Re / komal Dha
+        { name: "मालकौंष", steps: [0, 3, 5, 7, 8, 10] }       // 夜曲：komal Ga / komal Dha / komal Ni
+      ];
+      let ctx = null, master = null, analyser = null, delay = null, built = false;
+      let on = false, pluckT = null, bellT = null, ragaT = null, raga = 0;
+      let lastPluck = 0;
+      const freqOf = semi => SA * Math.pow(2, semi / 12);
+
+      // Karplus-Strong：一段白噪声进环形延迟线，反复取相邻均值，弦味就出来了
+      function pluckBuf(f) {
+        const sr = ctx.sampleRate;
+        const N = Math.max(2, Math.round(sr / f));
+        const dur = Math.min(2.4, Math.max(0.9, 12 / Math.max(60, f)));
+        const n = Math.max(N * 3, Math.floor(sr * dur));
+        const buf = ctx.createBuffer(1, n, sr);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < N && i < n; i++) d[i] = Math.random() * 2 - 1;
+        // 起点从 N 开始：i-N-1 在 i=N 时是 d[-1]（undefined），会把整条缓冲算成 NaN
+        d[N] = d[0];
+        for (let i = N + 1; i < n; i++) d[i] = (d[i - N] + d[i - N - 1]) * 0.5 * 0.9965;
+        return buf;
+      }
+      function pluck(at, semi, g) {
+        if (!ctx) return;
+        const src = ctx.createBufferSource();
+        src.buffer = pluckBuf(freqOf(semi));
+        const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600;
+        const gn = ctx.createGain(); gn.gain.value = g;
+        src.connect(lp).connect(gn);
+        gn.connect(master); gn.connect(delay);
+        src.start(at);
+        src.stop(at + 2.6);
+      }
+      function build() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        ctx = new AC();
+        master = ctx.createGain(); master.gain.value = 0.0001;
+        const tone = ctx.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 3400;
+        analyser = ctx.createAnalyser(); analyser.fftSize = 1024;
+        master.connect(tone).connect(analyser).connect(ctx.destination);
+        // 一点点回声当空间感：不引 impulse 文件，反馈延迟就够
+        delay = ctx.createDelay(1.2); delay.delayTime.value = 0.31;
+        const fb = ctx.createGain(); fb.gain.value = 0.27;
+        const wet = ctx.createGain(); wet.gain.value = 0.2;
+        delay.connect(fb).connect(delay);
+        delay.connect(wet).connect(master);
+        // 坦布拉：主音与五度两条三角波，各自极慢地起伏
+        [0, 7, 12].forEach((semi, i) => {
+          const o = ctx.createOscillator(); o.type = "triangle";
+          o.frequency.value = freqOf(semi) * (i === 2 ? 1.002 : 1);
+          const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 760;
+          const g = ctx.createGain(); g.gain.value = [0.028, 0.019, 0.010][i];
+          const lfo = ctx.createOscillator(); lfo.frequency.value = 0.05 + i * 0.017;
+          const amp = ctx.createGain(); amp.gain.value = [0.008, 0.005, 0.003][i];
+          lfo.connect(amp).connect(g.gain);
+          o.connect(lp).connect(g).connect(master);
+          o.start(); lfo.start();
+        });
+        built = true;
+        return true;
+      }
+      function bell() {
+        const t = ctx.currentTime;
+        [0.5, 1.005, 1.51].forEach((mul, i) => {
+          const o = ctx.createOscillator(); o.type = "sine";
+          o.frequency.value = freqOf(0) * mul;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.055 / (i + 1.2), t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 6.5);
+          o.connect(g); g.connect(master); g.connect(delay);
+          o.start(t); o.stop(t + 6.6);
+        });
+      }
+      function startTimers() {
+        clearInterval(pluckT); clearInterval(bellT); clearInterval(ragaT);
+        // 拨弦：约每 1.1 s 判断一次，三成空拍，偶尔翻高八度——留白比密度好听
+        pluckT = setInterval(() => {
+          if (!on || !ctx || ctx.state !== "running") return;
+          if (Math.random() < 0.32) return;
+          const steps = RAGAS[raga].steps;
+          const semi = steps[Math.floor(Math.random() * steps.length)] + (Math.random() < 0.24 ? 12 : 0);
+          const t = ctx.currentTime + 0.02;
+          if (t - lastPluck < 0.5) return;
+          lastPluck = t;
+          pluck(t, semi, 0.07 + Math.random() * 0.05);
+        }, 1100);
+        bellT = setInterval(() => { if (on && ctx && ctx.state === "running") bell(); }, 34000);
+        ragaT = setInterval(() => { raga = (raga + 1) % RAGAS.length; }, 92000);
+      }
+      async function start() {
+        if (!built && !build()) return false;
+        try { if (ctx.state !== "running") await ctx.resume(); } catch (e) { return false; }
+        on = true;
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setTargetAtTime(0.9, ctx.currentTime, 0.6);
+        startTimers();
+        return true;
+      }
+      function stop() {
+        on = false;
+        clearInterval(pluckT); clearInterval(bellT); clearInterval(ragaT);
+        if (ctx) {
+          master.gain.cancelScheduledValues(ctx.currentTime);
+          master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.18);
+        }
+      }
+      function rms() {
+        if (!analyser) return 0;
+        const a = new Float32Array(analyser.fftSize);
+        analyser.getFloatTimeDomainData(a);
+        let s = 0;
+        for (let i = 0; i < a.length; i++) s += a[i] * a[i];
+        return Math.sqrt(s / a.length);
+      }
+      return { start, stop, rms, get on() { return on; }, get raga() { return RAGAS[raga].name; },
+        get state() { return ctx ? ctx.state : "none"; } };
+    })();
+    window.bharatMusicState = () => ({ on: MUS.on, raga: MUS.raga, state: MUS.state, rms: MUS.rms() });
+    window.__musVer = 3;
+    {
+      const mb = $("#btn-music");
+      if (mb) {
+        mb.addEventListener("click", async () => {
+          if (MUS.on) { MUS.stop(); mb.classList.remove("is-on"); mb.setAttribute("aria-pressed", "false"); return; }
+          const ok = await MUS.start();
+          if (!ok) return;
+          mb.classList.add("is-on");
+          mb.setAttribute("aria-pressed", "true");
+        });
+        // 切到后台就收声：安卓上挂了后台的 AudioContext 会一直转，费电也费流量心思
+        document.addEventListener("visibilitychange", () => {
+          if (!MUS.on || !document.hidden) return;
+          MUS.stop();
+          mb.classList.remove("is-on");
+          mb.setAttribute("aria-pressed", "false");
+        });
+      }
+    }
+
     // 长文档 sheet（使用说明 / 制作笔记）
     const docSheet = $("#doc-sheet"), docBody = $("#doc-body");
     function openDoc(kind) {
@@ -8064,6 +8212,8 @@ const POL_HI = {
     document.querySelectorAll("[data-promo]").forEach(b => { const v = pb[b.dataset.promo]; if (v) b.textContent = v; });
     $("#about-body").innerHTML = t.about;
     const lb = $("#t-lang-label"); if (lb) lb.textContent = LANG === "hant" ? "繁" : Z() ? "中文" : LANG === "en" ? "EN" : "देव";
+    { const elM = $("#t-music"); if (elM) elM.textContent = LANG === "hi" ? "संगीत" : LANG === "en" ? "Ambience" : "梵音";
+      const mb2 = $("#btn-music"); if (mb2) mb2.title = LANG === "hi" ? "पृष्ठभूमि संगीत चलाएँ / रोकें" : LANG === "en" ? "Play / pause background ambience" : "播放 / 暂停背景梵音"; }
     syncLangMenu();
     document.querySelectorAll("[data-zh][data-en]").forEach(el => {
       const v = el.dataset[Z() ? "zh" : LANG === "hi" ? (el.dataset.hi || el.dataset.en) : "en"];

@@ -132,6 +132,11 @@ ul { list-style: none; }
 .more-menu-btn { width: 32px; padding: 0; }
 .more-dots-mark { font-size: 15px; line-height: 1; letter-spacing: .04em; }
 .locale-pill-group { display: inline-flex; }
+/* 背景梵音：播放时图标微微起伏，手机上只留图标省宽度 */
+.music-btn.is-on { color: var(--vermilion); border-color: rgba(168, 64, 44, .38); background: #fffdf6; }
+.music-btn.is-on .btn-svg { animation: musicBreath 3.2s ease-in-out infinite; }
+@keyframes musicBreath { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
+@media (max-width: 699px) { .music-btn #t-music { display: none; } .music-btn { padding: 0 9px; } }
 .locale-switch { min-width: 46px; }
 .locale-pill-group { position: relative; }
 .locale-switch .caret { margin-left: 1px; opacity: .55; }
