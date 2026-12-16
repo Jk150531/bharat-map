@@ -150,3 +150,9 @@ curl -s "https://jk150531.github.io/bharat-map/index.html?x=$RANDOM" | grep -o '
 - `figures.json`（12 KB）、`polity-colors.json`（1.8 KB）、`site-coords.json`（8 KB）从 `hydrateExtras()`（500 ms 后）搬回 boot 的 `Promise.all` 关键路径。原先首帧渲染时 `POLCOL` 是空的，等 500 ms 后这几份小表回来再 `gotoFrame()` 整帧重算一次——等于首屏刚画完又重画一遍，安卓上就是「打开后一顿」。
 - `hydrateExtras()` 现在只补 `regions.json`（528 KB 的唯一大件），且**只在真拿到数据时**才动作；动作也从整帧 `gotoFrame()` 降为 `buildRegions()` + `renderRegionNames()`——政权填色和大区细线互不相干，没必要重算栅格。
 - 回归点：安卓 UA 下首帧 `#gl-polities path` 的 `fill` 应已是正确色（不是统一灰），且 500 ms 后不再出现第二次全图重绘。
+
+## 12 · v332：区界只下抽稀包
+- `data/regions.json` 原样 538 KB（23 117 点）。可 `#gl-regions` 只是 0.45 px、opacity 0.3 的细线，画到 366 px 宽的手机上根本不需要这个精度。
+- 构建时新增 `publish/data/regions-lite.json`：对 regions 做 RDP（容差 0.012°≈1.3 km，图上不到 0.2 px），23 117 → 7 914 点，125 KB / gz 24.5 KB（原包 gz 70 KB）。
+- `hydrateExtras()` 先取 `regions-lite`，404 才回退 `regions`。全量包还留在目录里给老缓存兜底。
+- 回归点：`#gl-regions path` 的 `d` 长度约 99 792（v331 是 158 110），区界仍随缩放贴住色块、无可见缝隙或裁角。
