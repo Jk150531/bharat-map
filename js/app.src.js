@@ -2962,6 +2962,23 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     });
   }
   window.addEventListener("resize", () => { if (typeof invalidateGeom === "function") invalidateGeom(); if (typeof invalidateStageWH === "function") invalidateStageWH(); if (typeof resetBalloonBox === "function") resetBalloonBox(); bubbleGeo = null; positionEventBalloon(); });
+  // 舞台盒尺寸一变就置脏：抽屉开关、右栏折叠、横竖屏切换都会改它，光靠 resize 事件收不到
+  (function () {
+    const wrap = document.getElementById("svg-stage-wrap");
+    if (!wrap || typeof ResizeObserver === "undefined") return;
+    new ResizeObserver(es => {
+      // 只看内容盒尺寸，且与缓存里的一致就当没变：气泡/标签改高度也会惊动 RO，
+      // 若无条件置脏，换一帧就白算一次几何（那正是手机档 10% 的 CPU）。
+      const e = es[es.length - 1];
+      if (!e) return;
+      const w = e.contentRect.width, h = e.contentRect.height;
+      if (_vgCache && Math.abs(_vgCache.cw - w) < 0.5 && Math.abs(_vgCache.ch - h) < 0.5) return;
+      invalidateGeom();
+      if (typeof invalidateStageWH === "function") invalidateStageWH();
+      if (typeof resetBalloonBox === "function") resetBalloonBox();
+      bubbleGeo = null;
+    }).observe(wrap);
+  })();
 
   /* ---------------- 舆图寻址小测 ---------------- */
   const QUIZ_N = 8;
@@ -3327,8 +3344,13 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   // #atlas 用 preserveAspectRatio="xMidYMid meet"，viewBox 比与元素比不一致时内容居中留白。
   // 所有「图坐标 → 屏幕」换算必须按 meet 规则算 s 与 ox/oy，否则竖屏会整体偏。
   let _geoCache = null, _geoDirty = true;
-  function invalidateGeom() { _geoDirty = true; _geoCache = null; }
+  let _vgCache = null, _vgDirty = true;
+  function invalidateGeom() { _geoDirty = true; _geoCache = null; _vgDirty = true; _vgCache = null; }
   function viewGeom() {
+    // clientWidth / getBoundingClientRect 每次都是一次强制布局：桌面 1280 档上单次能到
+    // 十几毫秒，而换一帧会被调上百次（气泡、比例尺、标签定位全走这里）。
+    // 结果只在「布局真的变了」时重算 —— 靠 ResizeObserver + invalidateGeom() 置脏。
+    if (_vgCache && !_vgDirty) return _vgCache;
     const svg = $("#atlas");
     const vb = svg.viewBox.baseVal;
     // 布局盒被 RASTER 缩过，这里乘回来得到「屏幕尺寸」，下游的 sc/ox/oy 才与 transform 同一坐标系
@@ -3336,7 +3358,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const s = Math.min(W / (vb.width || 1), H / (vb.height || 1));
     const ox = (W - vb.width * s) / 2, oy = (H - vb.height * s) / 2;
     const r = ($("#svg-stage-wrap") || svg).getBoundingClientRect();
-    return { svg, vb, W, H, s, ox, oy, r };
+    _vgCache = { svg, vb, W, H, s, ox, oy, r, cw: r.width, ch: r.height };
+    _vgDirty = false;
+    return _vgCache;
   }
   function vbBox() {
     const g = viewGeom();
@@ -6277,6 +6301,7 @@ const POL_HI = {
   let lastScaleK = -1;
   function updateScaleBar(force) {
     const k = transform.k;
+    if (!force && k === lastScaleK) return;
     if (!force && Math.abs(k - lastScaleK) / Math.max(0.001, lastScaleK) < 0.01) return;
     lastScaleK = k;
     const bar = $("#scale-ruler-bar"), lab = $("#scale-label-text");
