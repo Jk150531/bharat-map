@@ -136,3 +136,12 @@ curl -s "https://jk150531.github.io/bharat-map/index.html?x=$RANDOM" | grep -o '
    - 海岸三圈浪花 `#coast-foam-a/-b/coast-foam`（12/7/3.2 px 宽描边、透明度 10~18%，整条 2870 点海岸线各描一遍）
      轻量档整层不下：`removeAttribute("d")` + `display:none`。
    - 回归：`?lite=1` 下 `#gl-regions path` 的 `[ML]` 计数应为 12668、`#coast-foam-a` 无 `d`；`?full=1` 应回到 23117 且三圈浪花在。
+
+10. **v330：地形图延后一拍 + 文字白边收细**（都只作用于 `bh_lite≥1`）：
+   - `#relief-img` 的 `href` 不再在 boot 里同步挂上，改成 `requestAnimationFrame` 两次之后再挂（`opacity` 60 ms 后到 1）。
+     264 KB 的 JPEG 铺满全图、在 2.4 倍像素下重采样是最贵的栅格动作之一；推迟后首帧先出纸底+政权填色+海岸线，
+     地形随后淡入。素图档（档 2）仍旧整层不下载。
+   - 国名的白边（`paint-order: stroke`）是逐字形描一圈轮廓，天城文笔画多，是整幅图最贵的矢量之一。
+     每帧渲染时原按 `字号×0.12` 设 `stroke-width`，轻量档改成 `字号×0.075`：实测 366 px 竖屏下 5.81px → 3.63px。
+   - 回归：`?lite=1` 时 `#gl-labels text` 的 computed `stroke-width` 应约为 `?full=1` 的 62%；
+     首屏出现时若地形尚未铺上、200 ms 内补上，即为预期。
