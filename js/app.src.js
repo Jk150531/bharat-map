@@ -990,6 +990,39 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       .catch(() => fetch(rel2).then(r => r.json()));
   }
   const PERF = n => { try { performance.mark("b:" + n); } catch (e) {} };
+
+  /* ---------------- 首次上手引导（窄屏、只出现一次） ---------------- */
+  const GUIDE_KEY = "bs3-guide-v1";
+  function maybeShowGuide() {
+    // 宽窄交给 CSS 判（@media），这里不读 innerWidth：首屏那几十毫秒里它还没吃到
+    // viewport meta，会读成 980，于是手机上永远不弹。
+    if (document.getElementById("guide")) return;
+    let seen = null;
+    try { seen = localStorage.getItem(GUIDE_KEY); } catch (e) {}
+    if (seen) return;
+    const wrap = document.createElement("div");
+    wrap.id = "guide";
+    wrap.innerHTML = `
+      <div class="gd-card" role="dialog" aria-modal="true">
+        <b class="gd-title">${L3("怎么看这张图", "How to read this map", "यह मानचित्र कैसे देखें")}</b>
+        <ul class="gd-list">
+          <li><svg class="gd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M6.5 8.5 3 12l3.5 3.5M17.5 8.5 21 12l-3.5 3.5"/></svg><span>${L3("单指拖动看四处", "Drag with one finger to look around", "एक उँगली से खींचकर चारों ओर देखें")}</span></li>
+          <li><svg class="gd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10 3 3M14 14l7 7M3 8V3h5M21 16v5h-5"/></svg><span>${L3("双指捏合缩放，双击放大", "Pinch to zoom, double-tap to zoom in", "दो उँगलियों से ज़ूम, दोहरा टैप बड़ा करे")}</span></li>
+          <li><svg class="gd-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 7 10h10zM12 20.5 7 14h10z" fill="currentColor" stroke="none"/></svg><span>${L3("底部条拖年份，▲▼ 换一帧", "Drag the band for a year, ▲▼ step frames", "पट्टी खींचकर वर्ष चुनें, ▲▼ से अगला दृश्य")}</span></li>
+        </ul>
+        <button type="button" class="gd-ok">${L3("开始看", "Start", "शुरू करें")}</button>
+      </div>`;
+    document.body.appendChild(wrap);
+    requestAnimationFrame(() => wrap.classList.add("on"));
+    const close = () => {
+      try { localStorage.setItem(GUIDE_KEY, "1"); } catch (e) {}
+      wrap.classList.remove("on");
+      setTimeout(() => wrap.remove(), 260);
+    };
+    wrap.querySelector(".gd-ok").addEventListener("click", close);
+    wrap.addEventListener("click", e => { if (e.target === wrap) close(); });
+  }
+
   async function boot() {
     PERF("start");
     // 必须在任何取景/变换之前定好栅格降采样，否则首帧用的是「全尺寸布局 + 未补偿的 scale」
@@ -1260,6 +1293,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       setTimeout(() => { try { applyLabelScale(true); } catch (e) {} }, 420);
       const bs = $("#boot-screen");
       if (bs) { bs.classList.add("is-done"); setTimeout(() => bs.remove(), 700); }
+      // 首屏那几十毫秒里 innerWidth 还没吃到 viewport meta（会读成 980），
+      // 所以分几次试，直到布局稳定后再判断要不要弹
+      setTimeout(() => { maybeShowGuide(); }, 600);
       // 首屏海报：真图已画好，淡出后删掉，别留在合成层里
       const po = $("#map-poster");
       if (po) { po.classList.add("is-gone"); setTimeout(() => { if (po.parentNode) po.remove(); }, 620); }
