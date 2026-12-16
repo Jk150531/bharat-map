@@ -163,3 +163,8 @@ curl -s "https://jk150531.github.io/bharat-map/index.html?x=$RANDOM" | grep -o '
 - `index.html` 里那条首帧快照的 `preload`（指向 github.io）已删，避免白拉一遍。
 - boot.json 403 KB / gz 131 KB（原约 330 KB）：多 13 KB gz 换掉 4 次往返，线上首屏 3.0–3.4 s（此前 3.4–4.5 s，TTFB 抖动时更差）。
 - 回归点：`window.__BOOT.snaps` 只应含 `f_harappa_2600`；首屏 resource 列表里不再出现 `polity-colors / site-coords / figures / f_harappa_2600` 四条 github.io 请求。
+
+## 14 · v334：区界层延后到空闲/首次操作再挂（并回退一次失败的栅格实验）
+- 区界包（`regions-lite`）约 2 s 才回来，原先一到就 `buildRegions()`，正好砸在用户刚看到图、准备拖动的时候，强制整幅重栅格一次。轻量档改成先排进 `requestIdleCallback`（timeout 4 s），或等第一次 `pointerdown / wheel / touchstart` 再挂；桌面与 `?full=1` 仍是立即挂。
+- 顺手记一笔死路：把 `RASTER` 从固定 1.45 改成「按屏幕像素预算算」会让整幅画面平移约 21 px / 39 px（`zoomAt` 锚点与 `clampTransform` 都吃这个系数）。布局盒缩小量会变，但取景补偿没跟着变，所以**不要动 RASTER 的取值方式**，只能改档位本身（`is-plain` 之类）。
+- 回归点：首屏 1.2 s 内 `#gl-regions path` 应为空；首次触摸后 0.6 s 内出现，`d` 长 99 792；`#gl-polities` 的屏幕矩形应与 v333 一致（366×800 下约 left −63 / top 186 / 322×247）。
