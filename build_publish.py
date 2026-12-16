@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v332"
+BUILDNO = "v333"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -45,10 +45,18 @@ DEFER = ("regions", "figures", "genealogy", "gazetteer", "polity-notes", "quotat
          "poems", "region-tracks", "china-era", "ports", "battles", "temples", "forts", "region-poems", "routes",
          "revolts", "polity-track", "stage-essay", "role-notes", "journey-via", "polity-colors", "site-coords")
 # 只有首屏必需的 sites 内联；河网/周边陆地/古岸/地文注记由 app 在首帧后单独 fetch 真实文件
-for extra in ("sites",):
+# 首屏真正需要的小表一起内联：polity-colors 1.8 KB、site-coords 8 KB、figures 12 KB。
+# 它们原先各自从 github.io 走一次请求，实测每个约 1.1–1.2 s 延迟（不是体积问题，是域名往返），
+# 并行也只是把 1.2 s 摊平，不如直接跟着 boot.json 从 CDN 一次到。
+for extra in ("sites", "polity-colors", "site-coords", "figures"):
     fp = "data/%s.json" % extra
     if os.path.exists(os.path.join(ROOT, fp)):
         payload[extra] = json.loads(read(fp))
+# 首帧快照也内联：首帧必须等它，从 github.io 拿要 1 s 上下，改由 boot.json 一起到。
+_BOOT_SNAP = "f_harappa_2600"
+_snap_fp = os.path.join(ROOT, "data", "snap", _BOOT_SNAP + ".json")
+if os.path.exists(_snap_fp):
+    payload["snaps"][_BOOT_SNAP] = json.loads(read(_snap_fp))
 for fn in sorted(os.listdir(os.path.join(ROOT, "data/snap"))):
     if fn.endswith(".json"):
         pass  # 帧数据改为运行时按帧取，不内联
@@ -262,10 +270,20 @@ shim = """
   var MAP = { "stages":1,"land":1,"regions":1,"rivers":1,"figures":1,"genealogy":1,"land-far":1,"paleo":1,
     "sites":1,"gazetteer":1,"polity-notes":1,"quotations":1,"world":1,"passes":1,"poems":1,"region-tracks":1,
     "region-poems":1,"routes":1,"revolts":1,"polity-track":1,"stage-essay":1,"physgeo":1,"journey-via":1,
-    "china-era":1,"ports":1,"battles":1,"temples":1,"forts":1 };
+    "china-era":1,"ports":1,"battles":1,"temples":1,"forts":1,
+    "polity-colors":1,"site-coords":1,"figures":1 };
   function pick(p) { if (p === "persons") return window.__D_PERSONS; if (p === "person-bio") return window.__D_BIO; return D ? D[p] : undefined; }
   function resp(v) { return Promise.resolve(new Response(JSON.stringify(v), { headers: { "Content-Type": "application/json" } })); }
   window.fetch = function (url, opt) {
+    var sm = String(url).match(/data\/snap\/([A-Za-z0-9_\-]+)\.json/);
+    if (sm) {
+      var sn = D && D.snaps && D.snaps[sm[1]];
+      if (sn) return resp(sn);
+      return BOOTP.then(function () {
+        var sn2 = D && D.snaps && D.snaps[sm[1]];
+        return sn2 ? resp(sn2) : lsFetch(url, opt);
+      });
+    }
     var m = String(url).match(/data\/([A-Za-z0-9_\-]+)\.json/);
     if (!m || !MAP[m[1]]) return lsFetch(url, opt);
     var p = m[1], v = pick(p);
@@ -464,7 +482,8 @@ _PRE = ('<link rel="preconnect" href="https://aka.doubaocdn.com" crossorigin><li
          else '<link rel="preload" as="script" href="js/app.js?v=%s">' % BUILDNO)) +
 
         '<link rel="preload" as="image" fetchpriority="low" href="assets/relief.jpg?b=%s" media="(min-width:901px)">' % BUILDNO +
-        '<link rel="preload" as="fetch" crossorigin href="data/snap/f_harappa_2600.json?b=%s">' % BUILDNO)
+        # 首帧快照已内联进 boot.json（见 payload["snaps"]），不再单独预载，省一次 github.io 往返
+        '')
 html = html.replace("</head>", _PRE + "</head>", 1)
 SHARD_TAGS = LOADER
 html = html.replace("__SHARD_TAGS__", SHARD_TAGS)
