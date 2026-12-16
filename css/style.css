@@ -210,6 +210,28 @@ html[lang="hi"] .lang-item .li-name { font-family: var(--deva-sans); font-size: 
 .more-link-title { font-size: 12.4px; color: var(--text-main); }
 .more-link-sub { font-size: 10.4px; color: var(--text-muted); }
 
+/* 手机扫码入口：桌面用，手机上藏掉（自己扫自己没意义） */
+.qr-popover {
+  position: absolute; right: 16px; top: calc(100% - 2px); width: 232px; z-index: 41;
+  padding: 12px 12px 10px; text-align: center;
+  background: rgba(250, 245, 235, .985); border: 1px solid var(--hairline-strong);
+  border-radius: 10px; box-shadow: var(--card-shadow);
+}
+.qr-popover.is-hidden { display: none; }
+.qr-close {
+  position: absolute; top: 3px; right: 5px; width: 22px; height: 22px;
+  font-size: 15px; line-height: 1; color: #8a7860; border-radius: 50%;
+}
+.qr-close:hover { background: rgba(180, 150, 100, .16); }
+.qr-plate {
+  padding: 7px; background: #fff; border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(120, 96, 64, .14);
+}
+.qr-plate svg { display: block; width: 100%; height: auto; }
+.qr-hint { margin-top: 8px; font-size: 10.6px; line-height: 1.5; color: var(--text-main); }
+.qr-foot { margin-top: 3px; font-size: 9.8px; line-height: 1.45; color: #8a7860; }
+@media (max-width: 699px) { .qr-entry { display: none; } }
+
 /* ================= 主体 ================= */
 #workspace-body { flex: 1 1 auto; min-height: 0; display: flex; }
 #viewport-frame { position: relative; flex: 1 1 auto; display: flex; min-width: 0; }

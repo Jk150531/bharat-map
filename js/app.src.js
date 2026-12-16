@@ -32,6 +32,11 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
       const k = seg.slice(0, j), v = seg.slice(j + 1);
       (k.length >= 3 ? _hR3 : _hR2).set(k, v);
     });
+    // opencc s2t 给的是老字形：爲/裏 换成台湾通行的 為/裡（只改结果，键不动）
+    const _tidy = v => v.indexOf("爲") < 0 && v.indexOf("裏") < 0 ? v : v.replace(/爲/g, "為").replace(/裏/g, "裡");
+    _hChar.forEach((v, k) => { const t = _tidy(v); if (t !== v) _hChar.set(k, t); });
+    _hR3.forEach((v, k) => { const t = _tidy(v); if (t !== v) _hR3.set(k, t); });
+    _hR2.forEach((v, k) => { const t = _tidy(v); if (t !== v) _hR2.set(k, t); });
   }
   // 逐字 + 词组：三字优先、两字次之，未命中走字表。只认简体键，重复调用结果稳定
   function toHant(s) {
@@ -6964,6 +6969,25 @@ const POL_HI = {
       }
     });
 
+    // 扫码入口：从「⋯」里点出来，独立浮层；点地图、点外面、Esc 收
+    const qrBtn = $("#btn-qr"), qrPop = $("#qr-popover");
+    function closeQr() {
+      if (!qrPop) return;
+      qrPop.classList.add("is-hidden");
+      if (qrBtn) qrBtn.setAttribute("aria-expanded", "false");
+    }
+    if (qrBtn && qrPop) {
+      qrBtn.addEventListener("click", () => {
+        const mp = $("#more-popover");
+        if (mp) mp.classList.add("is-hidden");
+        btnMore.setAttribute("aria-expanded", "false");
+        const hidden = qrPop.classList.toggle("is-hidden");
+        qrBtn.setAttribute("aria-expanded", String(!hidden));
+      });
+      const qc = qrPop.querySelector(".qr-close");
+      if (qc) qc.addEventListener("click", closeQr);
+    }
+
     // 长文档 sheet（使用说明 / 制作笔记）
     const docSheet = $("#doc-sheet"), docBody = $("#doc-body");
     function openDoc(kind) {
@@ -7053,6 +7077,7 @@ const POL_HI = {
           lp.classList.add("is-hidden"); const b = $("#btn-layers"); if (b) b.setAttribute("aria-expanded", "false");
         }
       }
+      if (!e.target.closest("#qr-popover") && !e.target.closest("#btn-qr")) { closeQr(); }
       if (!e.target.closest("#more-popover") && !e.target.closest("#btn-about")) {
         const mp = $("#more-popover");
         if (mp && !mp.classList.contains("is-hidden") && e.target.closest("#svg-stage-wrap")) {
@@ -7061,7 +7086,7 @@ const POL_HI = {
       }
     });
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape") { $("#search-results").classList.add("is-hidden"); $("#about-sheet").classList.remove("on"); $("#layers-popover").classList.add("is-hidden"); $("#more-popover").classList.add("is-hidden"); }
+      if (e.key === "Escape") { $("#search-results").classList.add("is-hidden"); $("#about-sheet").classList.remove("on"); $("#layers-popover").classList.add("is-hidden"); $("#more-popover").classList.add("is-hidden"); closeQr(); }
       if (e.key === "/" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); $("#search-input").focus(); }
     });
 

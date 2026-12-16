@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v350"
+BUILDNO = "v351"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -11,6 +11,15 @@ def read(p):
         return f.read()
 
 html = read("index.html")
+# 手机扫码：二维码内容固定指向正式站。短链七天过期，二维码不能跟着轮换，所以不取 fast_entry。
+# 图先离线生成成 assets/qr-phone.svg（见 刷新CDN说明.md 第 30 节），构建时只做内联，不依赖构建机装 qrcode。
+if "__QR_SVG__" in html:
+    try:
+        _qr = read("assets/qr-phone.svg").strip()
+    except Exception:
+        _qr = ""
+        print("!! assets/qr-phone.svg 缺失，扫码入口会留空")
+    html = html.replace("__QR_SVG__", _qr)
 # 样式优先用 csso 压过的版本（css/style.min.css，省 17%）；没有就用源文件。
 _css_min = os.path.join(ROOT, "css/style.min.css")
 # 样式每次都从 style.css 现压一遍（csso）：以前"有 min 就用 min"会让改了源文件却上线旧样式的坑复现
