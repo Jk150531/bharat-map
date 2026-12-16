@@ -1297,10 +1297,17 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     } else {
       ["coast-foam-a", "coast-foam-b", "coast-foam"].forEach(id => { const n = $("#" + id); if (n) n.setAttribute("d", cfd); });
     }
-    $("#land-clip").setAttribute("d", cfd);
+    // 手机走烘好 alpha 的 WebP，不再需要这条 2909 点的 clip 路径：DOM 里少一份 36 KB 的 d
+    const phoneRelief0 = LITE >= 1 || window.innerWidth < 760;
+    if (!phoneRelief0) $("#land-clip").setAttribute("d", cfd);
     PERF("paths");
     const ri = $("#relief-img");
-    ri.setAttribute("clip-path", "url(#landClip)");
+    // 手机/轻量档：地形改成「陆地 alpha 已烘进图里」的 WebP（53 KB），不再挂 2909 点的
+    // clip-path。那张 clip 会在每次缩放/重绘时被 CPU 逐瓦片重新求一遍，安卓上实测占
+    // 缩放总开销的 1/3；烘进 alpha 之后同一段手势从 2.68 s 降到 1.82 s（4 倍降速模拟）。
+    const phoneRelief = phoneRelief0;
+    if (phoneRelief) ri.removeAttribute("clip-path");   // 标记里写死的 clip 要摘掉，alpha 已在图里
+    else ri.setAttribute("clip-path", "url(#landClip)");
     // 手机用调色烘焙好的小图（264KB / 1240px），并卸掉整幅底图的 CSS 滤镜——
     // 那一层 saturate+hue-rotate 会在大位图上反复重算，是手机切帧与滚动的主要开销之一
     const narrowImg = window.innerWidth < 760;
@@ -1315,13 +1322,13 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     else if (LITE >= 1) {
       // 轻量档：地形是 264 KB 的 JPEG，铺满全图后在 2.4 倍像素下重采样相当贵。
       // 推迟到首帧渲染完成之后（两个 rAF）再挂 href，先让纸底+政权填色+海岸线出来，地形随后淡入。
-      const url = cdnU((narrowImg ? "assets/relief-m.jpg" : "assets/relief.jpg") + "?b=" + BUILD);
+      const url = cdnU((phoneRelief ? "assets/relief-m.webp" : "assets/relief.jpg") + "?b=" + BUILD);
       requestAnimationFrame(() => requestAnimationFrame(() => {
         ri.setAttribute("href", url);
         setTimeout(() => ri.setAttribute("opacity", "1"), 60);
       }));
     }
-    else { ri.setAttribute("href", cdnU((narrowImg ? "assets/relief-m.jpg" : "assets/relief.jpg") + "?b=" + BUILD)); // 立刻开下，别等渐显
+    else { ri.setAttribute("href", cdnU((phoneRelief ? "assets/relief-m.webp" : "assets/relief.jpg") + "?b=" + BUILD)); // 立刻开下，别等渐显
       setTimeout(() => ri.setAttribute("opacity", "1"), 260); }
     const rx1 = proj.x(45.0), rx2 = proj.x(112.5);
     const ry1 = proj.y(45.06), ry2 = proj.y(-5.57);
@@ -6646,7 +6653,13 @@ const POL_HI = {
     stage.style.transformOrigin = "0 0";
     // 拖动/补间中用合成层保帧率；静止后回到 2D transform，令浏览器按屏幕分辨率矢量重绘
     // 常驻合成层模式（安卓）不用类名，改看 CAM_BUSY，避免切换类名时整层重建
-    const moving = STEADY
+    // 深缩放必须撤掉合成层：CSS scale(k) 下整层位图按 k² 涨（k=4 就是 16 倍像素），
+    // 366 px 的屏上看着没事，显存里就是几百 MB —— 安卓/Edge 吃到 OOM 的表现就是整机卡死。
+    // 江山时序一直走 SVG viewBox 重绘（每帧按屏幕分辨率现画，内存不随缩放涨），所以它放大不炸。
+    // 这里等价处理：k > 2.2 改回 2D transform，让浏览器逐瓦片按屏幕分辨率重绘。
+    const deep = transform.k > 2.2;
+    if (deep !== stage.classList.contains("is-deep-zoom")) stage.classList.toggle("is-deep-zoom", deep);
+    const moving = (STEADY && !deep)
       ? CAM_BUSY
       : (stage.classList.contains("is-camera-moving") || stage.classList.contains("is-cam-anim"));
     stage.style.transform = moving
@@ -6709,7 +6722,9 @@ const POL_HI = {
       clearTimeout(idleTimer);
       if (STEADY) {
         CAM_BUSY = true;
-        idleTimer = setTimeout(() => { CAM_BUSY = false; applyTransform(); }, 90);
+        // 220 ms 而不是 90 ms：连滚/连捏时上一段手势的收尾（量框+避让+气泡）还没跑完
+        // 下一段又到，等于每步都做一遍全量标签排版（实测 10 步滚轮触发 553 次布局）。
+        idleTimer = setTimeout(() => { CAM_BUSY = false; applyTransform(); }, 220);
         return;
       }
       svg.classList.add("is-camera-moving");

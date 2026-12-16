@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v359"
+BUILDNO = "v360"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -23,7 +23,10 @@ if "__QR_SVG__" in html:
 # 样式优先用 csso 压过的版本（css/style.min.css，省 17%）；没有就用源文件。
 _css_min = os.path.join(ROOT, "css/style.min.css")
 # 样式每次都从 style.css 现压一遍（csso）：以前"有 min 就用 min"会让改了源文件却上线旧样式的坑复现
-_csso = "/tmp/node_modules/.bin/csso"
+_NM = "/tmp/node_modules"
+if not os.path.isdir(_NM):
+    _NM = os.path.join(ROOT, "_tools", "node_modules")
+_csso = os.path.join(_NM, ".bin", "csso")
 if os.path.exists(_csso):
     import subprocess
     try:
@@ -365,8 +368,11 @@ def minify(src):
 def terser(src):
     import subprocess, tempfile, shutil as _sh
     node = _sh.which("node") or "/opt/nodejs/22/bin/node"
-    ters = os.path.join("/tmp", "node_modules", "terser", "bin", "terser")
-    if not (os.path.exists(ters) and os.path.exists("/tmp/node_modules/terser/bin/terser")):
+    _nm = "/tmp/node_modules"
+    if not os.path.isdir(_nm):
+        _nm = os.path.join(ROOT, "_tools", "node_modules")
+    ters = os.path.join(_nm, "terser", "bin", "terser")
+    if not os.path.exists(ters):
         return None
     if not os.path.exists(node):
         node = "node"
@@ -403,7 +409,7 @@ for _g in ("rivers", "land-far", "paleo", "physgeo"):
 
 os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
 # 手机底图与桌面底图都要随包：部署只认目录里真实存在的文件
-for _a in ("relief.jpg", "relief-m.jpg"):
+for _a in ("relief.jpg", "relief-m.jpg", "relief-m.webp"):
     _fp = os.path.join(ROOT, "assets", _a)
     if os.path.exists(_fp):
         shutil.copy(_fp, os.path.join(OUT, "assets", _a))

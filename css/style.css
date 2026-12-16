@@ -1105,6 +1105,8 @@ body.is-gene-mode #atlas { cursor: crosshair; }
    一直挂着 will-change: transform，拖动只做 translate3d 平移（搬纹理），
    图层内容一个都不动，也就没有「切层」这笔开销。?steady=0 可回旧行为对照。 */
 html.is-steady #atlas { will-change: transform; }
+/* 深缩放（k>2.2）撤掉常驻合成层：位图不再按 k² 放大，改由浏览器按屏幕分辨率逐瓦片重绘 */
+html.is-steady #atlas.is-deep-zoom { will-change: auto; }
 html.is-steady #atlas.is-camera-moving #veil,
 html.is-steady #atlas.is-camera-moving #gl-coast-hatch,
 html.is-steady #atlas.is-camera-moving #gl-regions { visibility: visible; }
