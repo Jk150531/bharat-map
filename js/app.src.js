@@ -1088,7 +1088,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       gg("quotations")
     ]).then(v => {
       const [gen, gaz, pn, pm, rt, ch, po, bp, tm, ft, rp, rs, rv, pt, es, rn, jv, ps, qt] = v;
-      QUOTES = qt || []; try{(window.__DBG=window.__DBG||[]).push('assign ch='+Object.keys(ch||{}).length+' q='+(qt?qt.length:'-')+' st='+(curStage&&curStage.id));}catch(e){}
+      QUOTES = qt || [];
       GENE = gen || null; GAZ = gaz || []; POLNOTES = pn || {}; POEMS = pm || []; REGTRACK = rt || {}; CHINAERA = ch || {};
       PORTS = po || []; BATTLES = bp || []; TEMPLES = tm || []; FORTS = ft || []; REGPOEMS = rp || {};
       ROUTES = rs || []; REVOLTS = rv || [];
@@ -4033,7 +4033,6 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     }
     sec.style.display = "";
     ul.innerHTML = "";
-    try{(window.__DBG=window.__DBG||[]).push('renderChina st='+st.id+' hit='+!!ch+' items='+((ch.items||[]).length));}catch(e){}
     const en = !Z();
     const hi = LANG === "hi";
     const head = document.createElement("li");
