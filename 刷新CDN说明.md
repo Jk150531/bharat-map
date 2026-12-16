@@ -145,3 +145,8 @@ curl -s "https://jk150531.github.io/bharat-map/index.html?x=$RANDOM" | grep -o '
      每帧渲染时原按 `字号×0.12` 设 `stroke-width`，轻量档改成 `字号×0.075`：实测 366 px 竖屏下 5.81px → 3.63px。
    - 回归：`?lite=1` 时 `#gl-labels text` 的 computed `stroke-width` 应约为 `?full=1` 的 62%；
      首屏出现时若地形尚未铺上、200 ms 内补上，即为预期。
+
+## 11 · v331：上色表进关键路径，补区界不再重画整图
+- `figures.json`（12 KB）、`polity-colors.json`（1.8 KB）、`site-coords.json`（8 KB）从 `hydrateExtras()`（500 ms 后）搬回 boot 的 `Promise.all` 关键路径。原先首帧渲染时 `POLCOL` 是空的，等 500 ms 后这几份小表回来再 `gotoFrame()` 整帧重算一次——等于首屏刚画完又重画一遍，安卓上就是「打开后一顿」。
+- `hydrateExtras()` 现在只补 `regions.json`（528 KB 的唯一大件），且**只在真拿到数据时**才动作；动作也从整帧 `gotoFrame()` 降为 `buildRegions()` + `renderRegionNames()`——政权填色和大区细线互不相干，没必要重算栅格。
+- 回归点：安卓 UA 下首帧 `#gl-polities path` 的 `fill` 应已是正确色（不是统一灰），且 500 ms 后不再出现第二次全图重绘。
