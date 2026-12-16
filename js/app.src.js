@@ -343,6 +343,9 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     while ((n = w.nextNode())) {
       const p = n.parentNode;
       if (!p || /^(SCRIPT|STYLE|CANVAS|TEXTAREA)$/.test(p.nodeName)) continue;
+      // 语言菜单是例外：里面的 EN / English / 中文 必须保持各语言本名，
+      // 一起转成天城文，不懂天城文的人就再也找不到自己那一行。
+      if (p.parentElement && p.parentElement.closest && p.parentElement.closest("#lang-menu")) continue;
       let t = n.nodeValue;
       if (!t || !/[A-Za-z]/.test(t)) continue;
       const key = t.trim();
@@ -441,17 +444,23 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     const P_L = 64.8, P_R = 96.4;
     let H = ch * (1 + padY * 2);
     let W = H * aspect;
-    if (portrait0) {
+    if (portrait0 && r.height >= r.width) {
       // 竖屏按「整幅宽度」取景：西起信德、东到阿萨姆与孟加拉都在屏内，纵向不足处可上下拖
       // 只放大 8%：屏内直接容纳东侧孟加拉湾、恒河三角洲与阿萨姆，不靠拖动找陆地
       W = (proj.x(P_R) - proj.x(P_L)) * 1.02 / 1.06;
       H = W / aspect;
+    } else if (aspect > 2.2) {
+      // 宽扁窗（横屏手机 640×320 这类，地图区只剩 640×193）：按宽度取景会把南北压成一条窄带，
+      // 一屏只看得见中印度。改成按整幅高度取景，左右多出来的都是海，看得全。
+      H = ch * 1.06; W = H * aspect;
     } else if (W < cw * (1 + padX * 2)) { W = cw * (1 + padX * 2); H = W / aspect; }
 
     // 竖屏保持完整图幅，只把图往上提，给底部控件留白
     // 桌面端左侧被图例卡压住，取景中心右移，避免右侧留大片空海
     const bias = r.width > 1100 ? -0.105 : 0;
-    const portrait = r.width < 700;
+    // 只有「竖着拿手机」才算竖屏。以前只判宽度，横屏手机（640×320）也套了竖屏那套
+    // 推近 1.2 倍 + 顶部下压，结果一横过来地图上下都被裁掉，只剩中间一条。
+    const portrait = r.width < 700 && r.height >= r.width;
     let x0 = ccx - W * (0.5 - bias);
     // 竖屏取景中心落在 80.4°E：印度本体居中，东侧孟加拉湾不再占掉半屏
     if (portrait) x0 = proj.x(80.6) - W / 2;   // 取景中心 80.6°E：西到信德、俾路支海岸，东到阿萨姆与孟加拉湾，两端都不裁
@@ -475,6 +484,16 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
           applyTransform();
         }
       }
+      // 横屏/宽扁屏：布局盒本身已大于视口（RASTER 放大那层），k=1 仍看不全整幅。
+      // 开局直接落到「刚好装下」的 k，别让用户一横屏就只看到中间一条。
+      if (!portrait && !viewFromUrl) {
+        const mk = minK();
+        if (mk < 0.999) {
+          transform.k = mk; transform.x = 0; transform.y = 0;
+          if (typeof clampTransform === "function") clampTransform();
+          applyTransform();
+        }
+      }
       fitHome = { x: transform.x, y: transform.y };
     }));
   }
@@ -490,7 +509,7 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     const g = vbBox();
     if (!g || !g.r.width) return false;
     const kMax = (window.innerWidth < 700 || Math.min(innerWidth, innerHeight) < 560) ? 2.2 : 6;
-    const k = Math.max(1, Math.min(kMax, p[0]));
+    const k = Math.max(minK(), Math.min(kMax, p[0]));
     const mx = proj.x(p[1]), my = proj.y(p[2]);
     const cx = g.r.left + g.r.width / 2, cy = g.r.top + g.r.height / 2;
     const bx = g.ox + (mx - g.vb.x) * g.sc;
@@ -5966,11 +5985,20 @@ const POL_HI = {
     const href = img.getAttribute("href") || img.getAttributeNS("http://www.w3.org/1999/xlink", "href") || "";
     if (!href) return null;                    // 素图档没下底图，导出就只出矢量
     if (href.startsWith("data:")) return href;
-    try {
-      const res = await fetch(href, { cache: "force-cache" });
-      const blob = await res.blob();
-      return await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
-    } catch (e) { return null; }
+    // 线上底图走 aka CDN，那边不发 Access-Control-Allow-Origin，直接 fetch 必被 CORS 挡掉，
+    // 存出来的图就只剩色块没有地形。先试同源那份（publish/assets 里一直有），再退回 CDN。
+    // CDN 短链里没有文件名（/s/XXXX?b=vNNN），推不出文件名，直接按构建里固定那两份试
+    const cands = ["assets/relief-m.jpg", "assets/relief.jpg", href];
+    for (const u of cands) {
+      try {
+        const res = await fetch(u, { cache: "force-cache" });
+        if (!res || !res.ok) continue;
+        const blob = await res.blob();
+        const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+        if (data) return data;
+      } catch (e) { /* 换下一个来源 */ }
+    }
+    return null;
   }
 
   async function exportFrameImage() {
@@ -5978,12 +6006,15 @@ const POL_HI = {
     const svg = $("#atlas");
     const rect = stage.getBoundingClientRect();
     const vb = svg.viewBox.baseVal;
-    const sc = svg.clientWidth * RASTER / (vb.width || 1);
-    const k = transform.k * RASTER;
+    // 一律走 vbBox()：它按 preserveAspectRatio=meet 算出了留白 ox/oy。
+    // 以前这里直接引用未定义的 ox/oy，再加裸算 sc，存图必定 ReferenceError（按钮点了没反应）。
+    const gb = vbBox();
+    const sc = gb.sc || 1;
+    const k = transform.k;
 
     // 当前可见范围（viewBox 坐标）
-    const vx = vb.x - ox / sc + (0 - transform.x) / (sc * k);
-    const vy = vb.y + (0 - transform.y) / (sc * k);
+    const vx = vb.x - gb.ox / sc - transform.x / (sc * k);
+    const vy = vb.y - gb.oy / sc - transform.y / (sc * k);
     const vw = rect.width / (sc * k);
     const vh = rect.height / (sc * k);
 
@@ -6093,6 +6124,16 @@ const POL_HI = {
       h: s.height / k
     };
     return nbox;
+  }
+
+  // 手机竖屏时整幅图比屏幕宽，k=1 也看不全：原来下限锁死 1，等于「缩不下去」。
+  // 这里按图幅与视口算出真正的「全图刚好装下」k（≤1），作为缩放下限。
+  function minK() {
+    const b = naturalBox();
+    const f = camRect || $("#svg-stage-wrap").getBoundingClientRect();
+    const W = f.width || 1, H = f.height || 1;
+    if (!b || !b.w || !b.h) return 0.6;
+    return Math.min(1, Math.max(0.5, Math.min(W / b.w, H / b.h)));
   }
 
   let camRect = null;
@@ -6211,7 +6252,7 @@ const POL_HI = {
   function animateZoom(clientX, clientY, targetK) {
     const { r } = vbBox();
     const k0 = transform.k, x0 = transform.x, y0 = transform.y;
-    const k1 = Math.max(1, Math.min(6, targetK));
+    const k1 = Math.max(minK(), Math.min(6, targetK));
     const u = clientX - r.left, v = clientY - r.top;
     const x1 = u - (u - x0) * (k1 / k0);
     const y1 = v - (v - y0) * (k1 / k0);
@@ -6303,7 +6344,7 @@ const POL_HI = {
         const pts = [...pointers.values()];
         const a = pts[0], b = pts[1];
         const d = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
-        const k = Math.max(1, Math.min(6, pinch.k0 * (d / pinch.d0)));
+        const k = Math.max(minK(), Math.min(6, pinch.k0 * (d / pinch.d0)));
         const { r, vb, sc, ox, oy } = vbBox();
         const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
         pending = {
@@ -6604,6 +6645,10 @@ const POL_HI = {
       const pop = $("#more-popover");
       const hidden = pop.classList.toggle("is-hidden");
       btnMore.setAttribute("aria-expanded", String(!hidden));
+      if (!hidden) {
+        const l = $("#layers-popover");
+        if (l && !l.classList.contains("is-hidden")) { l.classList.add("is-hidden"); const b = $("#btn-layers"); if (b) b.setAttribute("aria-expanded", "false"); }
+      }
     });
 
     // 长文档 sheet（使用说明 / 制作笔记）
@@ -6678,8 +6723,27 @@ const POL_HI = {
       if (!e.target.closest("#map-search-box")) $("#search-results").classList.add("is-hidden");
       const box = $("#map-search-box");
       if (box && window.matchMedia("(max-width: 640px)").matches) {
-        if (e.target.closest("#map-search-box")) box.classList.add("is-open");
-        else if (!box.querySelector("#search-input").value.trim()) box.classList.remove("is-open");
+        if (e.target.closest("#map-search-box")) {
+          box.classList.add("is-open");
+          // 圆钮态点开的那一下就把输入框聚焦，省掉「点开 → 再点一次才出键盘」这一下
+          const si = box.querySelector("#search-input");
+          if (si && e.target !== si && document.activeElement !== si) {
+            setTimeout(() => { try { si.focus(); } catch (_) {} }, 90);
+          }
+        } else if (!box.querySelector("#search-input").value.trim()) box.classList.remove("is-open");
+      }
+      // 点地图任意处收起两个浮层
+      if (!e.target.closest("#layers-popover") && !e.target.closest("#btn-layers")) {
+        const lp = $("#layers-popover");
+        if (lp && !lp.classList.contains("is-hidden") && e.target.closest("#svg-stage-wrap")) {
+          lp.classList.add("is-hidden"); const b = $("#btn-layers"); if (b) b.setAttribute("aria-expanded", "false");
+        }
+      }
+      if (!e.target.closest("#more-popover") && !e.target.closest("#btn-about")) {
+        const mp = $("#more-popover");
+        if (mp && !mp.classList.contains("is-hidden") && e.target.closest("#svg-stage-wrap")) {
+          mp.classList.add("is-hidden"); const b = $("#btn-about"); if (b) b.setAttribute("aria-expanded", "false");
+        }
       }
     });
     document.addEventListener("keydown", e => {
@@ -6693,6 +6757,11 @@ const POL_HI = {
       const pop = $("#layers-popover");
       const on = pop.classList.toggle("is-hidden");
       btnLayers.setAttribute("aria-expanded", String(!on));
+      // 两个浮层不许同时开着：屏幕小，叠起来互相遮
+      if (!on) {
+        const m = $("#more-popover");
+        if (m) { m.classList.add("is-hidden"); const b = $("#btn-about"); if (b) b.setAttribute("aria-expanded", "false"); }
+      }
     });
     const bindLayer = (id, fn) => { const el = $(id); if (el) el.addEventListener("change", () => fn(el.checked)); };
     bindLayer("#chk-polities", v => { $("#gl-polities").style.display = v ? "" : "none"; });
@@ -6770,8 +6839,39 @@ const POL_HI = {
       const first = sn && (sn.polities || [])[0];
       if (first) openLore("polity", first);
     });
-    const grip = document.querySelector(".pane-grip");
-    if (grip) grip.addEventListener("click", () => { $("#workspace-body").classList.remove("pane-open"); });
+    // 手机抽屉：给一个看得见的关闭按钮 + 下滑关闭手势。
+    // 原来只有「点地图空白」能收，抽屉占了大半屏时几乎点不到空白，用户会以为卡住了。
+    (function paneDismiss() {
+      const pane = $("#chronicle-pane"), wb = $("#workspace-body");
+      if (!pane || !wb) return;
+      const close = () => wb.classList.remove("pane-open");
+      if (!pane.querySelector(".pane-close-x")) {
+        const x = document.createElement("button");
+        x.type = "button"; x.className = "pane-close-x"; x.setAttribute("aria-label", "बंद / 关闭 / Close");
+        x.textContent = "✕";
+        pane.appendChild(x);
+        x.addEventListener("click", close);
+      }
+      let sy = null, dy = 0;
+      pane.addEventListener("pointerdown", e => {
+        if (window.innerWidth > 900) return;
+        if (e.target.closest("button, a, input, .seat-chip")) return;
+        sy = e.clientY; dy = 0;
+      });
+      pane.addEventListener("pointermove", e => {
+        if (sy == null) return;
+        dy = e.clientY - sy;
+        if (dy > 0 && pane.scrollTop <= 0) pane.style.transform = `translateY(${Math.min(dy, 220)}px)`;
+      });
+      const end = () => {
+        if (sy == null) return;
+        pane.style.transform = "";
+        if (dy > 70) close();
+        sy = null; dy = 0;
+      };
+      pane.addEventListener("pointerup", end);
+      pane.addEventListener("pointercancel", end);
+    })();
     const fs = $("#btn-fs");
     if (fs) fs.addEventListener("click", () => {
       if (document.fullscreenElement) document.exitFullscreen();
@@ -6927,9 +7027,13 @@ const POL_HI = {
 
     // 触屏：点击空白收起
     svg.addEventListener("click", e => {
-      if (!e.target.closest(".polity") && !e.target.closest(".ms-dot")) highlightPolity(null);
-      // 手机端：点地图空白收起编年抽屉
-      if (window.innerWidth <= 900) {
+      const t = e.target;
+      const onFeature = !!(t && t.closest && t.closest("#gl-polities, #gl-sites, #gl-markers, #gl-passes"));
+      if (!onFeature && !(t && t.closest(".ms-dot"))) highlightPolity(null);
+      // 手机端：点地图空白收起编年抽屉。
+      // 这一步原先不判断点到了什么，于是「点政权开抽屉」在同一次点击里又被关掉——
+      // 手机上抽屉只能从底部按钮打开，点地图上的国家永远没反应。只在空白处收。
+      if (window.innerWidth <= 900 && !onFeature) {
         const body = $("#workspace-body");
         if (body && body.classList.contains("pane-open") && !document.body.classList.contains("is-gene-mode")) {
           body.classList.remove("pane-open");
@@ -6969,7 +7073,7 @@ const POL_HI = {
   function zoomAt(clientX, clientY, factor, rect) {
     rect = rect || ($("#svg-stage-wrap") || $("#atlas")).getBoundingClientRect();
     const u = clientX - rect.left, v = clientY - rect.top;
-    const k2 = Math.max(1, Math.min(6, transform.k * factor));
+    const k2 = Math.max(minK(), Math.min(6, transform.k * factor));
     // 保持指针下的内容点不动
     transform.x = u - (u - transform.x) * (k2 / transform.k);
     transform.y = v - (v - transform.y) * (k2 / transform.k);
@@ -7564,12 +7668,10 @@ const POL_HI = {
     const crestEl = document.querySelector(".crest-mark");
     if (crestEl) crestEl.textContent = LANG === "hi" ? "भा" : LANG === "en" ? "IA" : "竺";
     if (typeof buildPhysLabels === "function" && document.querySelector("#gl-phys")) buildPhysLabels();
-    /* 语言菜单自身的三语写法（此前 hi 模式漏改，露出「EN / 中」） */
-    const LOPT = {
-      hi: [["देव", "देवनागरी"], ["अं", "अंग्रेज़ी"], ["ची", "चीनी"]],
-      en: [["DEV", "Devanagari"], ["EN", "English"], ["中", "Chinese"]],
-      zh: [["天", "天城文"], ["EN", "英文"], ["中", "中文"]],
-    }[LANG] || [];
+    /* 语言菜单一律用各语言自己的写法：谁进来都认得出自己那一行。
+       以前这项跟着界面语言翻译（hi 界面把「中文」写成「चीनी」），
+       不认识天城文的人根本找不到中文。 */
+    const LOPT = [["देव", "देवनागरी"], ["EN", "English"], ["中", "中文"]];
     document.querySelectorAll(".lang-item").forEach((b, i) => {
       const pair = LOPT[i]; if (!pair) return;
       const c = b.querySelector(".li-code"), n = b.querySelector(".li-name");

@@ -160,6 +160,8 @@ html[lang="hi"] .lang-item .li-name { font-family: var(--deva-sans); font-size: 
 /* 图层浮层 */
 .layers-popover {
   position: absolute; right: 16px; top: calc(100% - 2px); width: 240px; z-index: 40;
+  max-height: calc(100vh - 78px); max-height: calc(100dvh - 78px);
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   background: rgba(250, 245, 235, .98); border: 1px solid var(--hairline-strong);
   border-radius: 10px; box-shadow: var(--card-shadow); padding: 12px 13px 10px;
 }
@@ -177,6 +179,9 @@ html[lang="hi"] .lang-item .li-name { font-family: var(--deva-sans); font-size: 
 
 .more-popover {
   position: absolute; right: 16px; top: calc(100% - 2px); width: 268px; z-index: 40;
+  /* 这一层条目多，手机上原样铺开有 850+ px，底下一半在屏幕外且不能滚 */
+  max-height: calc(100vh - 78px); max-height: calc(100dvh - 78px);
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   background: rgba(250, 245, 235, .98); border: 1px solid var(--hairline-strong);
   border-radius: 10px; box-shadow: var(--card-shadow); padding: 6px;
 }
@@ -222,7 +227,11 @@ html[lang="hi"] .lang-item .li-name { font-family: var(--deva-sans); font-size: 
   content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
   background: radial-gradient(125% 95% at 50% 44%, rgba(255,251,240,0) 52%, rgba(58,48,34,.13) 100%);
 }
-#atlas { display: block; width: 100%; height: 100%; contain: paint; position: relative; z-index: 1; }
+#atlas { display: block; width: 100%; height: 100%; contain: paint; position: relative; z-index: 1;
+  /* 双指全交给地图：安卓 Edge / Chrome 里如果这一层没吃掉手势，浏览器会把捏合当成「页面缩放」，
+     地图停在原处不动、整页反而被放大——小屏上看着就是「缩不下去了」 */
+  touch-action: none; }
+#atlas * { touch-action: none; }
 /* 地图层只要换一帧就要重画整块屏幕；contain:paint 把重画范围钉在自身盒子里（实测换帧上屏 366 → 310 ms，6 倍降频） */
 #viewport-frame { contain: paint; }
 #atlas.is-fly { transition: transform .46s cubic-bezier(.22, .68, .25, 1); }
@@ -789,6 +798,27 @@ html:has(body:not(.doc-page)) { overflow: hidden; }
   }
   #chronicle-pane::before { content: ""; position: absolute; z-index: 9; left: 50%; top: 6px; width: 34px; height: 3px; margin-left: -17px; border-radius: 2px; background: rgba(43,38,34,.18); }
   #workspace-body.pane-open #chronicle-pane { transform: translateY(0); visibility: visible; }
+  #chronicle-pane { touch-action: pan-y; }
+  .pane-close-x {
+    position: absolute; right: 8px; top: 8px; z-index: 12; width: 32px; height: 32px;
+    display: none; align-items: center; justify-content: center;
+    border: 1px solid var(--hairline); border-radius: 999px; background: rgba(250,245,235,.92);
+    color: var(--text-secondary); font-size: 13px; line-height: 1;
+  }
+  #workspace-body.pane-open .pane-close-x { display: inline-flex; }
+  /* 横屏手机：底部抽屉会把仅剩的一条地图也盖掉，改成右侧抽屉 */
+  @media (max-width: 900px) and (orientation: landscape) {
+    #chronicle-pane {
+      left: auto; right: 0; width: min(52%, 430px); height: 100%;
+      transform: translateX(104%); visibility: hidden;
+      border-left: 1px solid var(--hairline); border-top: 0;
+      border-radius: 12px 0 0 12px; padding: 16px 16px 18px;
+      box-shadow: -10px 0 30px rgba(43, 38, 34, .14);
+    }
+    #chronicle-pane::before { display: none; }
+    #workspace-body.pane-open #chronicle-pane { transform: translateX(0); visibility: visible; }
+    #chronicle-pane #pane-stages { padding-right: 40px; }
+  }
   #m-open-pane {
     position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 14;
     display: inline-flex; align-items: center; height: 26px; padding: 0 12px;
