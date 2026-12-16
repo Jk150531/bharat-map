@@ -1746,13 +1746,10 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     }
     if (!opt.silent) {
       // 换帧时地图各层很轻地浮上来，和右栏一起呼吸，避免硬切
-      ["#gl-polities", "#gl-labels", "#gl-region-labels", "#gl-sites"].forEach(sel => {
-        const el = $(sel);
-        if (!el) return;
-        el.classList.remove("frame-in");
-        void el.getBoundingClientRect();
-        el.classList.add("frame-in");
-      });
+      const _fi = ["#gl-polities", "#gl-labels", "#gl-region-labels", "#gl-sites"];
+      _fi.forEach(sel => { const el = $(sel); if (el) el.classList.remove("frame-in"); });
+      void $("#gl-polities").getBoundingClientRect();   // 只强制一次重排，原来四个层各排一次
+      _fi.forEach(sel => { const el = $(sel); if (el) el.classList.add("frame-in"); });
       const q = new URLSearchParams(location.search);
       q.set("f", fid); q.delete("year");
       const qs = q.toString();
@@ -1898,9 +1895,24 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
 
   // 国名与都城：缩放跨过阈值时重排，放大后补出小地名
   let labelDensity = 0;
+  // 标签节点池：翻帧时不再 innerHTML="" 重建，改成就地改属性 + display 开关。
+  // 参考站 407 个 path、3634 节点，换一帧只要 ~60 ms，靠的就是「只改属性不建节点」；
+  // 我们原来每帧销毁重建上百个带白边描边的 <text>，插入即触发布局，这才是换帧 300–400 ms 的主因。
+  const TPOOL = { lab: new Map(), mark: new Map() };
+  function keepNode(map, key, parent, make) {
+    let el = map.get(key);
+    if (!el) { el = make(); map.set(key, el); }
+    if (el.parentNode !== parent) parent.appendChild(el);
+    if (el.style.display === "none") el.style.display = "";
+    return el;
+  }
+  function hideUnused(map, used) {
+    map.forEach((el, k) => { if (!used.has(k) && el.style.display !== "none") el.style.display = "none"; });
+  }
+
   function renderLabels(snap, totalArea) {
     const lg = $("#gl-labels"), gm = $("#gl-markers");
-    lg.innerHTML = ""; gm.innerHTML = "";
+    const usedLab = new Set(), usedMark = new Set();
     labelBoxes = [];
     const dens = transform.k >= 2.6 ? 3 : transform.k >= 1.6 ? 2 : 1;
     labelDensity = dens;
@@ -1936,8 +1948,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         else if (anchor[1] > maxY) anchor[1] = maxY;
       }
       boxes.push(box);
-      const t = document.createElementNS(NS, "text");
-      t.textContent = name;
+      const t = keepNode(TPOOL.lab, p.id, lg, () => document.createElementNS(NS, "text"));
+      if (t.textContent !== name) t.textContent = name;
       t.dataset.lx = anchor[0].toFixed(1);
       t.dataset.ly = anchor[1].toFixed(1);
       t.setAttribute("x", "0");
@@ -1949,12 +1961,13 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       // 白边描边：逐字形画一圈轮廓，天城文笔画多，这是整幅图最贵的矢量之一。
       // 轻量档收细到 0.075 倍字号（原来 0.12），可读性几乎不变，栅格量少一截。
       t.style.strokeWidth = (fs * (LITE >= 1 ? 0.075 : 0.12)).toFixed(2) + "px";
-      lg.appendChild(t);
+      usedLab.add(p.id);
     });
 
     ordered.slice(0, dens >= 2 ? 8 : 6).forEach(p => {
       const cx = proj.x(p.lon), cy = proj.y(p.lat);
-      const dot = document.createElementNS(NS, "circle");
+      const dot = keepNode(TPOOL.mark, p.id, gm, () => document.createElementNS(NS, "circle"));
+      usedMark.add(p.id);
       dot.setAttribute("cx", cx.toFixed(1)); dot.setAttribute("cy", cy.toFixed(1));
       dot.setAttribute("r", 2.6);
       dot.dataset.br = "2.6";
@@ -1962,12 +1975,13 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       dot.setAttribute("stroke", "#3a2f22");
       dot.setAttribute("stroke-width", 1);
       dot.setAttribute("opacity", "0.9");
-      gm.appendChild(dot);
       /* 事件点只留圆点与悬停气泡，不再写第二个地名：站点层已有同名标签，两层同写会叠成重影 */
     });
 
 
     labelBoxes = boxes;
+    hideUnused(TPOOL.lab, usedLab);
+    hideUnused(TPOOL.mark, usedMark);
     applyLabelScale(true);
     dedupeSiteLabels();
   }
@@ -2095,8 +2109,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   const POL_NODES = new Map();
   const POL_D = new Map();      // "帧|id" → path d，回到看过的帧直接复用
   function renderPolities(snap, frame) {
-    const g = $("#gl-polities"), lg = $("#gl-labels"), gm = $("#gl-markers");
-    lg.innerHTML = ""; gm.innerHTML = "";
+    const g = $("#gl-polities");
+    // 标签/圆点层不再清空：renderLabels 用节点池就地更新（见 TPOOL）
     const fid = curFrame || "x";
     const keepIds = new Set((snap.polities || []).map(p => p.id));
     POL_NODES.forEach((node, id) => { if (!keepIds.has(id)) { node.remove(); POL_NODES.delete(id); } });
