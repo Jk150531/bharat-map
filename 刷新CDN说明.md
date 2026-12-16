@@ -1,0 +1,129 @@
+# 首包 CDN 刷新（每周一次）
+
+aka.doubaocdn 的短链是**带签名的临时链接**（`x-expires` 约 7 天）。过期后线上不会白屏——加载器 4.5/6 s 后自动退回 github.io——但首屏会退回慢速。所以每周一重传重发一次。
+
+现在 CDN 上有 **33 个对象**（体积按"首屏必须"和"翻帧才用"分开，弱网首屏从 11.7 s 降到 5.7 s）：
+
+| 对象 | 来源文件 | 备注 |
+| --- | --- | --- |
+| 主脚本 | `gzip -9 -c publish/js/app.js > /tmp/app.js.gz` | `cdn.json` 的 `js/app.js`，带 `?gz=1` |
+| 首屏数据 | `gzip -9 -c publish/data/boot.json > /tmp/boot.json.gz` | `cdn.json` 的 `data/boot.json`，带 `?gz=1` |
+| 两张底图 | `publish/assets/relief-m.jpg`、`relief.jpg` | 直接传，不压 |
+| 核心数据包 | `/tmp/data-core2.tar.gz` | 25 个 json（regions/rivers/land-far/paleo/physgeo/site-coords/polity-colors/figures + evx-* 17），371 KB，`fast-bundle.json` |
+| 28 个断代快照 | `publish/data/snap/*.json` 逐个传（单个最大 181 KB） | 一条一个短链，写进 `fast-frames.json`，翻到哪帧取哪个 |
+| 人物库 | `/tmp/bio.tar`（256 个 `bio-*.json`，109 MB，**不压缩**） | 一个短链 + 一份偏移表，浏览器按 `Range: bytes=起-止` 只取那一个文件，实测 100–330 ms |
+| 人物库 | `/tmp/bio.tar`（256 个 `bio-*.json`，109 MB，**不压缩**） | 一个短链 + 一份偏移表，浏览器按 `Range: bytes=起-止` 只取那一个文件，实测 100–330 ms |
+| 人物库 | `/tmp/bio.tar`（256 个 `bio-*.json`，109 MB，**不压缩**） | 一个短链 + 一份偏移表，浏览器按 `Range: bytes=起-止` 只取那一个文件，实测 100–330 ms |
+| CDN 入口页 | `publish/fast.html` | 构建时自动生成，见第三节 |
+
+## 一、步骤
+
+1. 进项目、切到 vm 环境：
+   `cd /home/user/Doubao/chats/38459493251114242/bharat-site`
+
+2. 版本号 +1（三处一起：`build_publish.py` 的 `BUILDNO`、`sw.js` 的 `CACHE`/`MIRC`、`version.json` 的 `build`），然后
+   `python3 build_publish.py && cp sw.js version.json manifest.webmanifest publish/`
+
+3. 压包 + 上传，拿新短链：
+   `gzip -9 -c publish/js/app.js > /tmp/app.js.gz`、`gzip -9 -c publish/data/boot.json > /tmp/boot.json.gz`，
+   用 FileBatchUpload 传 `app.js.gz`、`boot.json.gz`、两张底图、`/tmp/data-core2.tar.gz`、`publish/data/snap/*.json`（28 个，一次传）。
+
+4. 写回配置：`cdn.json` 四条（两条 gz 带 `?gz=1`）、`fast-bundle.json` 的 `url`、`fast-frames.json` 的 28 条键值（键是 `data/snap/f_xxx.json`）。
+
+5. **再构建一次**（这一步会顺手重生成 `publish/fast.html`，把新短链嵌进去）：
+   `python3 build_publish.py && cp sw.js version.json manifest.webmanifest publish/`
+
+6. 传 `publish/fast.html` 到 CDN，得到新的入口短链——这条就是给手机用的秒开地址。
+
+7. 发布：`bash deploy_pages.sh "vNNN 刷新 CDN 首包"`
+
+## 二、核心数据包（改了 data 目录才需重打）
+
+```bash
+cd publish && python3 - <<'PY'
+import tarfile, os
+core = ["regions.json","rivers.json","land-far.json","paleo.json","physgeo.json",
+        "site-coords.json","polity-colors.json","figures.json"]
+files = ["data/"+f for f in core]
+files += ["data/"+f for f in sorted(os.listdir("data")) if f.startswith("evx-")]
+with tarfile.open("/tmp/data-core2.tar.gz","w:gz",compresslevel=9) as t:
+    for p in files: t.add(p, arcname=p)
+print(len(files), os.path.getsize("/tmp/data-core2.tar.gz")//1024, "KB")   # 25 个，371 KB
+PY
+```
+
+## 三、人物库（bio.tar + 偏移表）
+
+人物不要切成 256 个短链，也不要压——压了就没法按字节范围取。做法是打一个**不压缩的 tar**，
+浏览器发 `Range: bytes=起点-终点`，只下那一个约 435 KB 的文件（CDN 返回 206，跨域可用）。
+
+```bash
+cd publish && python3 _tools/pack_bio.py
+```
+
+脚本做两件事：把 `data/bio-*.json` 按序号打进 `/tmp/bio.tar`，同时把每个文件的
+`[内容起点, 长度]` 写进项目根 `bios-index.json`。上传 `/tmp/bio.tar` 后把短链写进
+`fast-bios.json` 的 `url`；`bios-index.json` 由 `make_fast.py` 直接嵌进 `fast.html`（约 9 KB）。
+人物数据没变也要重传——短链 7 天过期。
+
+## 四、fast.html 是什么
+
+`build_publish.py` 每次构建结束都会跑 `make_fast.py`，把 `publish/index.html` 变成能脱离 github.io 独立起站的版本：底图预取、app.js、boot.json 全换 CDN 绝对短链；摘掉 `manifest`/`apple-touch-icon`/同源快照预取；注入一段 fetch 补丁，`data/*.json` 先在 `data-core.tar.gz` 里找，找不到才回 github.io。
+
+顺序不能反：**先改 `cdn.json`、`fast-bundle.json`，再构建，再传 `fast.html`**。
+
+## 五、验收
+
+```bash
+curl -s "https://jk150531.github.io/bharat-map/index.html?x=$RANDOM" | grep -o '__BUILD = "v3[0-9][0-9]"'
+```
+
+再用 393 宽安卓 UA 打开 CDN 入口短链，确认：`window.__BUILD` 是新版本、河名 10.8 px、`#ms-evt-n` 显示 `(91)`（说明数据包命中）、控制台无报错、到地图可见 ≤ 3 s。
+
+## 六、兜底
+
+- `cdn.json` 写坏 → 加载器 6 s 后回落 github.io；
+- `fast-bundle.json` 写坏 → `data/*.json` 全回 github.io（慢，功能不缺）；
+- 最干脆：删 `cdn.json` 重新构建发布，整站回到全走 github.io。
+
+## 七、两个容易踩的顺序坑（v319 记）
+
+1. **预载链接是构建时写死进 HTML 的**：`<link rel="preload" as="fetch">`
+   指向 `cdn.json` 里的脚本短链和 `fast-frames.json` 里的首帧短链。
+   换脚本或换首帧后必须先改这两个 json、再 build、最后传 `fast.html`，
+   否则页面里预载一条、加载器要另一条，等于白预载还多下一次。
+2. **gz 脚本的预载必须写 `as="fetch"`**，不能写 `as="script"`：加载器是用
+   `fetch` 拉 gz 自己解压的，写成 script 通道浏览器不复用，147 KB 会下两遍。
+3. 改完 `js/app.js` 一定要重传 gz 并更新 `cdn.json`；否则入口跑的是 CDN 上的旧脚本。
+   v318 期间就因为改脚本没同步回退，出现了「脚本换了、界面没换」的假象。
+4. **本地验证前必须把 `cdn.json` 清空**（`cp cdn.json /tmp/cdn.bak; echo '{}' > cdn.json`，
+   测完再还原并重建）。否则本地页面首选的仍是 CDN 上的旧脚本，你会看到「改了没生效」，
+   v320 就因为这一点白测了两轮。
+5. **样式只认 `css/style.css`**：构建时用 `/tmp/node_modules/.bin/csso` 现压成 `style.min.css` 再内联。
+   v320–v322 的坑：构建脚本写的是「有 style.min.css 就用它」，而那个文件一直停在旧版，
+   于是改在 style.css 里的安卓轻量档样式连续三版都没上线，线上只有 JS 的减负生效。
+   现在 min 每次构建重写；`/tmp/node_modules` 会随环境重置消失，缺 csso 时构建自动退回未压缩源文件
+   （只是大 23 KB，样式内容一定是最新的）。装法：`cd /tmp && npm i csso-cli terser --no-audit --no-fund`。
+6. **v323/v324 的自动降档（两级）**：安卓上页面自己量帧，首次交互后 8 s 内出现 5 次 >120 ms 长帧，
+   `localStorage.bh_lite` 加一档，下次打开以该档启动：
+   - `1` 轻量：不建纸纹/排线层、关背景模糊、轻阴影；
+   - `2` 素图：再撤地形底图与纸色罩（连 87 KB 底图都不下载），只留分区填色+海岸线+河网。
+   一轮只升一档，最多到 2。要临时看全效果加 `?full=1`；要让某台机器重新测，清掉 bh_lite 即可。
+
+7. **v326 的栅格降采样（RASTER）**：已判定过卡的机器（bh_lite≥1）启动时把 `#atlas` 的布局盒缩到 1/1.45，
+   再用同倍数的 scale 放大回去——屏幕尺寸、坐标、命中全不变，浏览器真正栅格化的像素少 52%。
+   实现要点：`RASTER` 必须在 `boot()` 最开头、任何取景之前定好；`viewGeom()` 里 `clientWidth*RASTER`
+   乘回来，与 `applyTransform` 的 `k*RASTER` 互相抵消；比例尺与导出两处也各乘一次。
+   改动这里必须回归：取景是否一致（截图 dy=0 对齐）、比例尺数字、拖动是否 1:1、导出图坐标。
+
+8. **v327/v328 的「常驻合成层」与安卓默认轻量档**：
+   - v327 起，安卓（以及任何 `bh_lite≥1` 的机器）在 `<html>` 上加 `is-steady`。
+     旧行为是每次手势开始/结束都切 `#atlas.is-camera-moving`：一次隐藏 5 类图层、再把整幅矢量的
+     `shape-rendering` 换一遍，慢机上等于把 33k 个点连着重画两遍（单帧到秒级），手指一按就冻住。
+     `is-steady` 下不再挂这个类，改看 JS 里的 `CAM_BUSY` 决定用 3D 还是 2D transform：
+     拖动只做 `translate3d` 平移（搬纹理），图层内容一次都不动。
+     `?steady=0` 可回旧行为做 A/B。
+   - v328 起，安卓首次打开即 `LITE=1`（原先要等看门狗测到掉帧才升档，可第一屏最贵的那次栅格化
+     早就把机器卡死了，压根等不到看门狗）。全效果仍可用 `?full=1`；`?lite=0/1/2` 仍旧手动指定。
+   - 改这两处要回归：`html.is-steady` 是否存在、拖动中 `#gl-regions`/河名/地貌名是否仍可见、
+     松手后文字是否恢复锐利（缩放动画结束会走一次 2D transform 重栅格化）。
