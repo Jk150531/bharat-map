@@ -1,8 +1,8 @@
 /* 缓存哨兵：外壳「先给缓存、后台更新」，二次打开基本瞬开；帧数据按需回填。
    之前导航是网络优先 —— 每次打开都要先等海外节点 TTFB（实测 1.6–5s），
    缓存再全也没用。改成 stale-while-revalidate 后，第二次起直接吃本地副本。 */
-const CACHE = "bharat-v335-1";
-const MIRC = "bharat-v335-mir";   // jsDelivr 镜像单独一桶：跨域响应也吃本地缓存，二次打开不再竞速
+const CACHE = "bharat-v336-1";
+const MIRC = "bharat-v336-mir";   // jsDelivr 镜像单独一桶：跨域响应也吃本地缓存，二次打开不再竞速
 /* 预缓存只留入口页：其余资源首次打开时本来就会被页面真实请求一遍，
    fetch 处理器顺手写进同一个桶里，效果等同预缓存，但 install 要下的字节从 ~360 KB 降到 ~175 KB，
    手机上「受控」来得更早（实测受控耗时 20.7 s -> 约 9 s）。 */
@@ -20,6 +20,18 @@ self.addEventListener("fetch", e => {
   // 镜像（cdn.jsdelivr.net）也进缓存：国内链路时它常是唯一能通的源，
   // 不缓存的话每次打开都要重新抢一次。
   if (u.origin !== location.origin) {
+    // 首包托管（aka.doubaocdn.com）：脚本与 boot.json 都是 200–190 KB 的大件，
+    // 每次打开都要跨域再取一遍。每个构建的短链 id 都不同，属于不可变 URL，可以放心缓存优先。
+    if (u.hostname === "aka.doubaocdn.com") {
+      e.respondWith(caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true }).then(hit => {
+        if (hit) return hit;
+        return fetch(req).then(r => {
+          if (r && (r.ok || r.type === "opaque")) { const cp = r.clone(); c.put(req, cp).catch(() => null); }
+          return r;
+        });
+      })));
+      return;
+    }
     if (u.hostname === "cdn.jsdelivr.net" && /\/(data\/|js\/app\.js)/.test(u.pathname)) {
       e.respondWith(caches.open(MIRC).then(c => c.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(r => {
         if (r && r.ok) { const cp = r.clone(); c.put(req, cp).catch(() => null); }
