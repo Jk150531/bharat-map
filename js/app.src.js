@@ -548,6 +548,36 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     return `${transform.k.toFixed(2)},${lon.toFixed(2)},${lat.toFixed(2)}`;
   }
 
+  /* 折线简化（Ramer–Douglas–Peucker）。区内界是 2.3 万个点的细线，安卓上栅格化最贵，
+     容差 0.05° 在总览比例下不到半个像素，缩到 6 倍也才 1 个像素，肉眼看不出来。 */
+  function simplifyRing(pts, eps) {
+    const n = pts.length;
+    if (n < 3) return pts;
+    const keep = new Uint8Array(n);
+    keep[0] = keep[n - 1] = 1;
+    const stack = [[0, n - 1]];
+    while (stack.length) {
+      const seg = stack.pop();
+      const i0 = seg[0], i1 = seg[1];
+      if (i1 <= i0 + 1) continue;
+      const ax = pts[i0][0], ay = pts[i0][1], bx = pts[i1][0], by = pts[i1][1];
+      const dx = bx - ax, dy = by - ay;
+      const den = Math.sqrt(dx * dx + dy * dy);
+      let best = -1, bestD = eps;
+      for (let i = i0 + 1; i < i1; i++) {
+        const px = pts[i][0], py = pts[i][1];
+        const d = den === 0
+          ? Math.sqrt((px - ax) * (px - ax) + (py - ay) * (py - ay))
+          : Math.abs(dy * px - dx * py + bx * ay - by * ax) / den;
+        if (d > bestD) { bestD = d; best = i; }
+      }
+      if (best >= 0) { keep[best] = 1; stack.push([i0, best], [best, i1]); }
+    }
+    const out = [];
+    for (let i = 0; i < n; i++) if (keep[i]) out.push(pts[i]);
+    return out;
+  }
+
   function pathOf(geom, lineMode) {
     const out = [];
     const ring = r => {
@@ -1028,10 +1058,20 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     fitView();
     if (!applyPinFromUrl()) applyUrlView();
     const cfd = pathOf(land.geometry);          // 2870 点，只算一次，四处复用
-    $("#land").setAttribute("d", cfd);
+    // #land 实测 fill:none / stroke:none —— 画了也看不见，轻量档干脆不塞 d（省一条 2870 点的路径）
+    if (LITE >= 1) { const ln = $("#land"); if (ln) ln.removeAttribute("d"); }
+    else $("#land").setAttribute("d", cfd);
     const sh = $("#land-shadow"); if (sh) sh.setAttribute("d", cfd);
     $("#coast").setAttribute("d", cfd);
-    ["coast-foam-a", "coast-foam-b", "coast-foam"].forEach(id => { const n = $("#" + id); if (n) n.setAttribute("d", cfd); });
+    // 海岸三圈「浪花」是 12/7/3.2 px 的宽描边、透明度 10~18%，整条海岸线要描三遍；
+    // 手机上肉眼看只是层淡白光，轻量档整层不下（省三条 2870 点的宽描边）
+    if (LITE >= 1) {
+      ["coast-foam-a", "coast-foam-b", "coast-foam"].forEach(id => {
+        const n = $("#" + id); if (n) { n.removeAttribute("d"); n.style.display = "none"; }
+      });
+    } else {
+      ["coast-foam-a", "coast-foam-b", "coast-foam"].forEach(id => { const n = $("#" + id); if (n) n.setAttribute("d", cfd); });
+    }
     $("#land-clip").setAttribute("d", cfd);
     PERF("paths");
     const ri = $("#relief-img");
@@ -1221,8 +1261,21 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const g = $("#gl-regions");
     if (!g) return;
     if (_REG_D === null) {
+      // 轻量档把区内界抽稀到 55%（2.3 万点 → 1.26 万点），这层是常驻可见的，
+      // 每次栅格化都要把整圈细线描一遍，抽稀是安卓上最直接的一笔
+      const eps = (typeof LITE !== "undefined" && LITE >= 1) ? 0.05 : 0;
+      const slim = geom => {
+        if (!eps) return geom;
+        const t = geom.type;
+        const cut = ring => simplifyRing(ring, eps);
+        if (t === "Polygon") return { type: t, coordinates: geom.coordinates.map(cut) };
+        if (t === "MultiPolygon") return { type: t, coordinates: geom.coordinates.map(poly => poly.map(cut)) };
+        if (t === "LineString") return { type: t, coordinates: cut(geom.coordinates) };
+        if (t === "MultiLineString") return { type: t, coordinates: geom.coordinates.map(cut) };
+        return geom;
+      };
       let d = "";
-      geo.features.forEach(f => { d += pathOf(f.geometry, 2); });
+      geo.features.forEach(f => { d += pathOf(slim(f.geometry), 2); });
       _REG_D = d;
     }
     g.innerHTML = `<path d="${_REG_D}" fill="none" stroke="#5f4c31" stroke-width="0.45" stroke-opacity="0.3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
