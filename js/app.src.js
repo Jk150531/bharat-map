@@ -1087,8 +1087,17 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       if (lowEnd) { document.body.classList.add("rid-flat", "is-lowend"); }
     } catch (e) {}
     if (LITE >= 2) { ri.style.display = "none"; }   // 素图档：连图都不下
-    else ri.setAttribute("href", cdnU((narrowImg ? "assets/relief-m.jpg" : "assets/relief.jpg") + "?b=" + BUILD)); // 立刻开下，别等渐显
-    setTimeout(() => ri.setAttribute("opacity", "1"), 260);
+    else if (LITE >= 1) {
+      // 轻量档：地形是 264 KB 的 JPEG，铺满全图后在 2.4 倍像素下重采样相当贵。
+      // 推迟到首帧渲染完成之后（两个 rAF）再挂 href，先让纸底+政权填色+海岸线出来，地形随后淡入。
+      const url = cdnU((narrowImg ? "assets/relief-m.jpg" : "assets/relief.jpg") + "?b=" + BUILD);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        ri.setAttribute("href", url);
+        setTimeout(() => ri.setAttribute("opacity", "1"), 60);
+      }));
+    }
+    else { ri.setAttribute("href", cdnU((narrowImg ? "assets/relief-m.jpg" : "assets/relief.jpg") + "?b=" + BUILD)); // 立刻开下，别等渐显
+      setTimeout(() => ri.setAttribute("opacity", "1"), 260); }
     const rx1 = proj.x(45.0), rx2 = proj.x(112.5);
     const ry1 = proj.y(45.06), ry2 = proj.y(-5.57);
     ri.setAttribute("x", rx1.toFixed(1)); ri.setAttribute("y", ry1.toFixed(1));
@@ -1905,7 +1914,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       t.setAttribute("text-anchor", "middle");
       t.setAttribute("dominant-baseline", "middle");
       t.setAttribute("letter-spacing", LANG !== "zh" ? "0.02em" : "0.07em");
-      t.style.strokeWidth = (fs * 0.12).toFixed(2) + "px";
+      // 白边描边：逐字形画一圈轮廓，天城文笔画多，这是整幅图最贵的矢量之一。
+      // 轻量档收细到 0.075 倍字号（原来 0.12），可读性几乎不变，栅格量少一截。
+      t.style.strokeWidth = (fs * (LITE >= 1 ? 0.075 : 0.12)).toFixed(2) + "px";
       lg.appendChild(t);
     });
 

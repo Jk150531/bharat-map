@@ -1905,3 +1905,12 @@ html.is-lite #nav-bar { box-shadow: 0 2px 8px rgba(43, 38, 34, .10); }
 html.is-plain #relief-img,
 html.is-plain #veil,
 html.is-plain #land-veil { display: none; }
+
+/* 轻量档：文字的白边描边（paint-order:stroke）是逐字形画一圈 4.1px 宽的轮廓，
+   天城文笔画多，这是整幅图里最贵的矢量之一；缩到 2.8px 视觉几乎不变，栅格量少一截。 */
+html.is-lite #gl-labels text { stroke-width: 2.8px; }
+html.is-lite #gl-phys text { stroke-width: 2.4px; }
+html.is-lite .region-lbl { stroke-width: 2.4px; }
+html.is-lite .ms-dot .ms-lbl { stroke-width: 2.2px; }
+html.is-lite #gl-sites .site-tag text { stroke-width: 2.6px; }
+html.is-lite #gl-rivers .river-lbl { stroke-width: 2.6px; }
