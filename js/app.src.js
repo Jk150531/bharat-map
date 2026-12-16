@@ -21,7 +21,10 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
   let LITE = 0;
   try {
     const lv = parseInt(localStorage.getItem("bh_lite") || "0", 10) || 0;
-    LITE = /[?&]full=1/.test(location.search) ? 0 : Math.max(0, Math.min(2, lv));
+    const q = new URLSearchParams(location.search);
+    LITE = Math.max(0, Math.min(2, lv));                 // 本机实测过的档位
+    if (/[?&]full=1/.test(location.search)) LITE = 0;    // ?full=1 临时回全效果
+    if (q.has("lite")) LITE = Math.max(0, Math.min(2, parseInt(q.get("lite"), 10) || 0)); // ?lite=0/1/2 手动指定
     if (LITE >= 1) document.documentElement.classList.add("is-lite", "is-android");
     if (LITE >= 2) document.documentElement.classList.add("is-plain");
   } catch (e) {}
