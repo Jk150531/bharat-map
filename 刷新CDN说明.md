@@ -127,3 +127,12 @@ curl -s "https://jk150531.github.io/bharat-map/index.html?x=$RANDOM" | grep -o '
      早就把机器卡死了，压根等不到看门狗）。全效果仍可用 `?full=1`；`?lite=0/1/2` 仍旧手动指定。
    - 改这两处要回归：`html.is-steady` 是否存在、拖动中 `#gl-regions`/河名/地貌名是否仍可见、
      松手后文字是否恢复锐利（缩放动画结束会走一次 2D transform 重栅格化）。
+
+9. **v329 的安卓减面**（只作用于 `bh_lite≥1`，即安卓默认档）：
+   - `#gl-regions`（51 个区块的区界细线）在 `buildRegions()` 里先用 `simplifyRing()` 做 RDP 抽稀，
+     容差 `0.05°`：2.31 万点 → 1.27 万点（保留 55%），`d` 长度 289 KB → 158 KB。
+     0.05° 在总览比例下不到半个像素，缩到 6 倍才 1 像素，肉眼无差。抽稀后的 `d` 缓存在 `_REG_D`（boot 会调两次）。
+   - `#land` 实测 `fill:none; stroke:none`（本来就看不见），轻量档不再给它塞 `d`。
+   - 海岸三圈浪花 `#coast-foam-a/-b/coast-foam`（12/7/3.2 px 宽描边、透明度 10~18%，整条 2870 点海岸线各描一遍）
+     轻量档整层不下：`removeAttribute("d")` + `display:none`。
+   - 回归：`?lite=1` 下 `#gl-regions path` 的 `[ML]` 计数应为 12668、`#coast-foam-a` 无 `d`；`?full=1` 应回到 23117 且三圈浪花在。
