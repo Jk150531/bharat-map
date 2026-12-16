@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v334"
+BUILDNO = "v335"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -52,6 +52,19 @@ for extra in ("sites", "polity-colors", "site-coords", "figures"):
     fp = "data/%s.json" % extra
     if os.path.exists(os.path.join(ROOT, fp)):
         payload[extra] = json.loads(read(fp))
+# 河网（32 KB）与三块小图层（古岸/周边陆地/地文注记，合计 12 KB）也一起走 boot.json：
+# 它们画在第一屏上，从 github.io 单独取要 0.3–0.45 s，河名就是「先出来再补」的观感来源。
+for extra in ("rivers", "paleo", "land-far", "physgeo"):
+    fp = "data/%s.json" % extra
+    if os.path.exists(os.path.join(ROOT, fp)):
+        payload[extra] = json.loads(read(fp))
+# 首段的事件卡内容（13 KB）：首帧就要显示，别让它自己再走一趟（源是整包 events-extra，构建时才拆分）
+try:
+    _evx_all = json.loads(read("data/events-extra.json"))
+    if _evx_all.get("sindhu"):
+        payload["evx-sindhu"] = _evx_all["sindhu"]
+except Exception as _e:
+    print("evx 内联跳过:", _e)
 # 首帧快照也内联：首帧必须等它，从 github.io 拿要 1 s 上下，改由 boot.json 一起到。
 _BOOT_SNAP = "f_harappa_2600"
 _snap_fp = os.path.join(ROOT, "data", "snap", _BOOT_SNAP + ".json")
@@ -271,7 +284,8 @@ shim = """
     "sites":1,"gazetteer":1,"polity-notes":1,"quotations":1,"world":1,"passes":1,"poems":1,"region-tracks":1,
     "region-poems":1,"routes":1,"revolts":1,"polity-track":1,"stage-essay":1,"physgeo":1,"journey-via":1,
     "china-era":1,"ports":1,"battles":1,"temples":1,"forts":1,
-    "polity-colors":1,"site-coords":1,"figures":1 };
+    "polity-colors":1,"site-coords":1,"figures":1,
+    "rivers":1,"paleo":1,"land-far":1,"physgeo":1 };
   function pick(p) { if (p === "persons") return window.__D_PERSONS; if (p === "person-bio") return window.__D_BIO; return D ? D[p] : undefined; }
   function resp(v) { return Promise.resolve(new Response(JSON.stringify(v), { headers: { "Content-Type": "application/json" } })); }
   window.fetch = function (url, opt) {
@@ -285,7 +299,8 @@ shim = """
       });
     }
     var m = String(url).match(/data\/([A-Za-z0-9_\-]+)\.json/);
-    if (!m || !MAP[m[1]]) return lsFetch(url, opt);
+    if (!m) return lsFetch(url, opt);
+    if (!MAP[m[1]] && m[1].indexOf("evx-") !== 0) return lsFetch(url, opt);
     var p = m[1], v = pick(p);
     if (v !== undefined && v !== null) return resp(v);
     return BOOTP.then(function () {
