@@ -1899,6 +1899,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   // 参考站 407 个 path、3634 节点，换一帧只要 ~60 ms，靠的就是「只改属性不建节点」；
   // 我们原来每帧销毁重建上百个带白边描边的 <text>，插入即触发布局，这才是换帧 300–400 ms 的主因。
   const TPOOL = { lab: new Map(), mark: new Map() };
+  const ANCH_CACHE = new Map();
   function keepNode(map, key, parent, make) {
     let el = map.get(key);
     if (!el) { el = make(); map.set(key, el); }
@@ -1926,7 +1927,15 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       if (share < minShare) return;
       const name = LANG === "hi" ? (polHi(p.zh, p.en) || "") : LANG === "en" ? p.en : p.zh;
       if (!name) return;
-      const anchor = labelAnchor(p);
+      const __ak = (curFrame || "x") + "|" + p.id;
+      let anchor = ANCH_CACHE.get(__ak);
+      if (!anchor) {
+        // labelAnchor 里要做一次整圈 pointInGeom，几千个顶点 × 二十来个政权 = 每帧 40–70 ms，
+        // 而同一帧同一政权的锚点永远不变，按「帧|id」缓存就不再重算。
+        anchor = labelAnchor(p);
+        if (ANCH_CACHE.size > 800) ANCH_CACHE.clear();
+        ANCH_CACHE.set(__ak, anchor);
+      }
       const fsBase = share > 0.16 ? 21.5 : share > 0.09 ? 18.2 : share > 0.04 ? 15.6 : 13;
       // 字号按「屏幕像素」定，竖屏整幅取景时不会被缩成小字
       const vs = Math.max(viewScale || 1, .18);
