@@ -1524,23 +1524,28 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   /* 历史大区名：缩小时只放最大的十几个，放大后全出（与国名不同层，补历史地理细节） */
   let lastRegionWide = null;
   let siteBoxes = [];
+  let REGION_PICK = null;   // {src: REGIONS, list: 按面积降序}
   function renderRegionNames() {
     const g = $("#gl-region-labels");
     if (!g || !REGIONS || !REGIONS.features) return;
     g.innerHTML = "";
     const wide = transform.k >= 1.8;
     lastRegionWide = wide;
-    const pick = REGIONS.features.map(f => {
-      const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
-      let x0 = 999, x1 = -999, y0 = 999, y1 = -999;
-      polys.forEach(poly => poly[0].forEach(pt => {
-        if (pt[0] < x0) x0 = pt[0];
-        if (pt[0] > x1) x1 = pt[0];
-        if (pt[1] < y0) y0 = pt[1];
-        if (pt[1] > y1) y1 = pt[1];
-      }));
-      return { f, a: (x1 - x0) * (y1 - y0) };
-    }).sort((p, q) => q.a - p.a);
+    // 包围盒/排序只跟静态 REGIONS 有关：第一次算完存着，之后每帧都省掉这一轮全量遍历
+    if (!REGION_PICK || REGION_PICK.src !== REGIONS) {
+      REGION_PICK = { src: REGIONS, list: REGIONS.features.map(f => {
+        const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+        let x0 = 999, x1 = -999, y0 = 999, y1 = -999;
+        polys.forEach(poly => poly[0].forEach(pt => {
+          if (pt[0] < x0) x0 = pt[0];
+          if (pt[0] > x1) x1 = pt[0];
+          if (pt[1] < y0) y0 = pt[1];
+          if (pt[1] > y1) y1 = pt[1];
+        }));
+        return { f, a: (x1 - x0) * (y1 - y0) };
+      }).sort((p, q) => q.a - p.a) };
+    }
+    const pick = REGION_PICK.list;
     const list = wide ? pick : pick.slice(0, 6);
     const boxes = [];
     list.forEach(({ f }) => {
@@ -1591,12 +1596,44 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     });
   }
 
+  /* 站点节点改成显式建元素：原来每帧给十几个节点各写一次 innerHTML，
+     浏览器要走一遍 HTML 解析器再进 SVG 命名空间，4× 降频下这一层就要 25 ms。 */
+  function mkSiteNode(cx, cy, r, col, op, label, fs, baseX, txtOp) {
+    const NSV = "http://www.w3.org/2000/svg";
+    const node = document.createElementNS(NSV, "g");
+    const dot = document.createElementNS(NSV, "circle");
+    dot.setAttribute("cx", cx.toFixed(1)); dot.setAttribute("cy", cy.toFixed(1));
+    dot.setAttribute("r", r);
+    dot.setAttribute("fill", col); dot.setAttribute("fill-opacity", op);
+    dot.setAttribute("stroke", "#f7f0e0"); dot.setAttribute("stroke-width", ".9");
+    dot.style.pointerEvents = "auto"; dot.style.cursor = "pointer";
+    node.appendChild(dot);
+    const tag = document.createElementNS(NSV, "g");
+    tag.setAttribute("class", "site-tag");
+    tag.dataset.lx = (cx + 5).toFixed(1); tag.dataset.ly = (cy + 3.1).toFixed(1);
+    tag.setAttribute("transform", `translate(${(cx + 5).toFixed(1)} ${(cy + 3.1).toFixed(1)})`);
+    const t = document.createElementNS(NSV, "text");
+    t.style.pointerEvents = "none";
+    t.style.paintOrder = "stroke";
+    t.style.stroke = "#f8f2e4";
+    t.style.strokeWidth = (fs * 0.09).toFixed(2) + "px";
+    t.style.strokeLinejoin = "round";
+    t.setAttribute("font-size", fs);
+    t.setAttribute("fill", col);
+    t.setAttribute("fill-opacity", txtOp);
+    t.textContent = label;
+    tag.appendChild(t);
+    node.appendChild(tag);
+    tag.dataset.base = baseX.toFixed(1);
+    return node;
+  }
+
   function renderSites(frame) {
     const g = $("#gl-sites");
     if (!g) return;
-    g.innerHTML = "";
     const on = $("#chk-sites") && $("#chk-sites").checked;
-    if (!on || !SITES || !SITES.length || !frame) return;
+    if (!on || !SITES || !SITES.length || !frame) { g.replaceChildren(); return; }
+    const frag = document.createDocumentFragment();
     const y = frame.year;
     const maxR = transform.k >= 2.6 ? 3 : transform.k >= 1.6 ? 2 : 2;
     const used = [];
@@ -1631,13 +1668,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       used.push(box);
       shown++;
       const col = KIND_COLOR[s.kind] || "#3f3428";
-      const node = document.createElementNS(NS, "g");
+      const node = mkSiteNode(x, yy, s.kind === "temple" ? 2.4 : 2.1, col, ".8", label, fs, box.x, ".92");
       node.setAttribute("class", "site " + s.kind);
-      // 白底用矩形块而非描边晕：描边白晕在部分系统上（Windows/ClearType）会被渲染成蓝色彩边
-      node.innerHTML = `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="${s.kind === "temple" ? 2.4 : 2.1}" fill="${col}" fill-opacity=".8" stroke="#f7f0e0" stroke-width=".9" style="pointer-events:auto;cursor:pointer"/>`
-        + `<g class="site-tag" data-lx="${(x + 5).toFixed(1)}" data-ly="${(yy + 3.1).toFixed(1)}" transform="translate(${(x + 5).toFixed(1)} ${(yy + 3.1).toFixed(1)})">`
-        + `<text style="pointer-events:none;paint-order:stroke;stroke:#f8f2e4;stroke-width:${(fs * .09).toFixed(2)}px;stroke-linejoin:round" font-size="${fs}" fill="${col}" fill-opacity=".92">${label}</text></g>`;
-      node.querySelector(".site-tag").dataset.base = box.x.toFixed(1);
       const KIND_ZH = { temple: "圣迹", city: "名城", port: "海港" };
       const KIND_EN = { temple: "Shrine", city: "City", port: "Port" };
       const kin = LANG === "hi" ? (L(KIND_ZH[s.kind], KIND_EN[s.kind])) : LANG === "en" ? KIND_EN[s.kind] : KIND_ZH[s.kind];
@@ -1664,13 +1696,13 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         hideTip();
         focusSite({ lon: s.lon, lat: s.lat, site: LANG === "hi" ? (siteHi(s.zh) || s.zh) : LANG === "en" ? s.en : s.zh });
       });
-      g.appendChild(node);
+      frag.appendChild(node);
     });
 
     /* 都城名统一由这一层画：站点表里没有的都城在这里补齐，两层不再各写一遍 */
     const sn = snapCache.get(curFrame);
     if (sn && sn.polities) {
-      const have = new Set([...g.querySelectorAll(".site-tag text")].map(t => t.textContent.trim()));
+      const have = new Set([...frag.querySelectorAll(".site-tag text")].map(t => t.textContent.trim()));
       sn.polities.slice().sort((a, b) => (b.area || 0) - (a.area || 0)).forEach(p => {
         const nm = LANG === "hi" ? (polHi(p.cap, p.capEn) || p.capEn || "") : LANG === "en" ? (p.capEn || "") : (p.cap || "");
         if (!nm || have.has(nm)) return;
@@ -1680,16 +1712,14 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         const box = { x: x + 5, y: yy - fsz * 0.62, w: lw, h: fsz * 1.1 };
         if (used.some(b => !(box.x - 3 > b.x + b.w || box.x + box.w + 3 < b.x || box.y - 2 > b.y + b.h || box.y + box.h + 2 < b.y))) return;
         used.push(box); have.add(nm);
-        const node = document.createElementNS(NS, "g");
+        const node = mkSiteNode(x, yy, 2.1, "#3f3428", ".72", nm, fsz, box.x, ".92");
         node.setAttribute("class", "site city");
-        node.innerHTML = `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="2.1" fill="#3f3428" fill-opacity=".72" stroke="#f7f0e0" stroke-width=".9" style="pointer-events:auto;cursor:pointer"/>`
-          + `<g class="site-tag" data-lx="${(x + 5).toFixed(1)}" data-ly="${(yy + 3.1).toFixed(1)}" transform="translate(${(x + 5).toFixed(1)} ${(yy + 3.1).toFixed(1)})">`
-          + `<text style="pointer-events:none;paint-order:stroke;stroke:#f8f2e4;stroke-width:${(fsz * .09).toFixed(2)}px;stroke-linejoin:round" font-size="${fsz}" fill="#3f3428" fill-opacity=".92">${nm}</text></g>`;
         node.addEventListener("pointerdown", ev => { ev.stopPropagation(); });
         node.addEventListener("click", ev => { ev.stopPropagation(); focusSite({ lon: p.lon, lat: p.lat, site: nm }); });
-        g.appendChild(node);
+        frag.appendChild(node);
       });
     }
+    g.replaceChildren(frag);
     dedupeSiteLabels();
   }
 
@@ -1834,9 +1864,38 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       const ids = flatFrames();
       const i = ids.indexOf(curFrame);
       const want = [ids[i + 1], ids[i + 2], ids[i - 1]].filter(Boolean).filter(x => !snapCache.has(x));
-      const run = () => { const f = want.shift(); if (!f) return; getSnap(f).then(run).catch(run); };
+      // 取回快照顺手把 path d 也烤好：pathOf 是逐顶点拼字符串，跨断代那一跳光这一项就 15–30 ms，
+      // 放在空闲里做完，真正换帧时 POL_D 直接命中。
+      const run = () => {
+        const f = want.shift(); if (!f) return;
+        getSnap(f).then(sn => { try { prebuildSnapD(f, sn); } catch (e) {} run(); }).catch(run);
+      };
       if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 4000 }); else run();
     }, 700);
+  }
+
+  // 空闲期把某帧的政区轮廓先序列化成 path d（同一个「帧|id」键，renderPolities 直接复用）
+  function prebuildSnapD(fid, snap) {
+    if (!snap || !snap.polities || !snap.polities.length) return;
+    let n = 0;
+    const work = () => {
+      const t0 = performance.now();
+      while (n < snap.polities.length && performance.now() - t0 < 8) {   // 每片最多 8 ms，别把主线程占住
+        const p = snap.polities[n++];
+        const ck = fid + "|" + p.id;
+        if (POL_D.has(ck)) continue;
+        if (POL_D.size > 380) return;                                    // 快到上限就让给换帧时的 LRU 清理
+        POL_D.set(ck, pathOf(p.geom) || "");
+        // 国名锚点也是纯几何（pointInGeom 要绕整圈顶点），一并烤好
+        if (!ANCH_CACHE.has(ck) && ANCH_CACHE.size < 700) {
+          try { ANCH_CACHE.set(ck, labelAnchor(p)); } catch (e) {}
+        }
+      }
+      if (n < snap.polities.length) {
+        if (window.requestIdleCallback) requestIdleCallback(work, { timeout: 2000 }); else setTimeout(work, 30);
+      }
+    };
+    work();
   }
 
   async function gotoFrame(fid, opt) {
@@ -2169,8 +2228,10 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       const hit = boxes.some(b => !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
       if (hit) return;
       // 竖屏整幅取景会把图幅左右裁掉，名字要收进可视框，别只剩半个词
+      // （先拷一份再裁：anchor 是 ANCH_CACHE 里的同一个数组，直接改会把裁切值写回缓存）
       const vb = ($("#atlas") && $("#atlas").viewBox && $("#atlas").viewBox.baseVal) || null;
       if (vb && vb.width) {
+        anchor = [anchor[0], anchor[1]];
         const minX = vb.x + w / 2 + 2, maxX = vb.x + vb.width - w / 2 - 2;
         if (anchor[0] < minX) anchor[0] = minX;
         else if (anchor[0] > maxX) anchor[0] = maxX;
@@ -2213,8 +2274,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     labelBoxes = boxes;
     hideUnused(TPOOL.lab, usedLab);
     hideUnused(TPOOL.mark, usedMark);
-    applyLabelScale(true);
-    dedupeSiteLabels();
+    // applyLabelScale / dedupeSiteLabels 由调用方收尾：原来这里各跑一遍、renderPolities 又跑一遍，
+    // 每换一帧白做两次全量遍历。
   }
 
   // 断代切换时，把「易主」的大区轻轻闪一下，提示这一代换了谁
@@ -2392,15 +2453,37 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     });
 
     renderLabels(snap, totalArea);
-    renderSites(curFrameObj());
-    dedupeSiteLabels();
-    renderRegionNames();
-    renderRiverLabels();
     applyLabelScale(true);
-    updateScaleBar(true);
     renderLegend(snap);
     $("#lg-note").textContent = Z() ? (snap.note || "") : LANG === "hi" ? (snap.note_hi || snap.note_en || snap.note || "") : (snap.note_en || snap.note || "");
     renderLegendDelta(curFrame);
+    // 地名/大区/河名三层放到这一次绘制之后补（见 scheduleSecondaryLayers）
+    scheduleSecondaryLayers(fid);
+  }
+
+  /* 4× 降频的手机实测：换帧这一拍里，面 15 ms、国名 34 ms、地名 25 ms、大区 12 ms、字号下限 10 ms。
+     面和国名决定「这张图换没换」，先画；地名/大区/河名合计约 40 ms，等这次绘制落地后再补，
+     用户的感受是「图立刻换了，名字随后落上去」，而不是点下去停一百毫秒。 */
+  let SEC_SEQ = 0;
+  function scheduleSecondaryLayers(fid) {
+    const seq = ++SEC_SEQ;
+    const run = () => {
+      if (seq !== SEC_SEQ || curFrame !== fid) return;   // 又换了帧：这一批作废
+      const f = curFrameObj();
+      try { renderSites(f); } catch (e) {}
+      try { renderRegionNames(); } catch (e) {}
+      try { renderRiverLabels(); } catch (e) {}
+      try { updateScaleBar(true); } catch (e) {}
+      // 这些层在 gotoFrame 里已经淡入过一轮，节点补进来时再给一次极短的浮现，避免硬弹
+      ["#gl-sites", "#gl-region-labels", "#gl-rivers"].forEach(sel => {
+        const el = $(sel); if (!el) return;
+        el.classList.remove("frame-in");
+        void el.getBoundingClientRect();
+        el.classList.add("frame-in");
+      });
+    };
+    if (window.requestAnimationFrame) requestAnimationFrame(() => setTimeout(run, 0));
+    else setTimeout(run, 0);
   }
 
   // 缩放时让字号/圆点保持在屏幕上的稳定大小（0.66 次幂，既收敛又不至于太小）
