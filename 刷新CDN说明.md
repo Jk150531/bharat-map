@@ -180,3 +180,9 @@ curl -s "https://jk150531.github.io/bharat-map/index.html?x=$RANDOM" | grep -o '
 - 现在 SW 增加一条：`aka.doubaocdn.com` 的请求「缓存优先、未命中再取并回填」。每个构建的短链 id 都不同，是不可变 URL，缓存不会串版本；`activate` 时随旧版本桶一起清掉。
 - 实测（本地服务，安卓 UA，6 倍降频）：首次 2.42 s；二次 1.26 s，三次 1.23 s；`app.js` 从 671 ms 降到 27 ms，`boot.json` 直接不进请求列表（已被 localStorage 攒住）。
 - 回归点：`navigator.serviceWorker` 生效后，二次打开 CDN 脚本的 `duration` 应在 50 ms 内；若 CDN 短链过期（7 天），SW 缓存里的旧副本仍可用，页面不会白屏。
+
+## 17 · v337：轻量档低缩放不出区界细线
+- `#gl-regions` 是 1.2 万点的常驻路径，但它是 0.45 px、30% 不透明的细线，整幅视图下几乎看不见，却要跟着每次重绘描一遍。
+- 轻量档现在 `transform.k < 1.45` 时直接 `display:none`（大区名本来也要 1.8 才出），放大到 1.45 以上再出；桌面与 `?full=1` 不变。
+- 「图层」里手动关掉区界后，`regionUserOff` 会记住，缩放不再把它抢回来。
+- 回归点：竖屏默认取景（k=1.2）下 `#gl-regions` 的 `style.display` 应为 `none`；双击放大后变 `""`；点复位又回 `none`。`#gl-polities` 屏幕矩形不变（left −63 / top 186 / 322×247）。
