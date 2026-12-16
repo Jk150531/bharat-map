@@ -2245,53 +2245,58 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       const fsBase = share > 0.16 ? 21.5 : share > 0.09 ? 18.2 : share > 0.04 ? 15.6 : 13;
       // 字号按「屏幕像素」定，竖屏整幅取景时不会被缩成小字
       const vs = Math.max(viewScale || 1, .18);
-      const fs = (LANG === "hi" ? fsBase * 1.02 : LANG === "en" ? fsBase * 1.16 : fsBase) / vs * 0.68 * (window.innerWidth < 900 ? 1.14 : 1);
-      let w = name.length * fs * (LANG === "hi" ? 0.60 : LANG === "en" ? 0.56 : 1.02);
-      let h = fs * 1.2;
-      const box = { x: anchor[0] - w / 2, y: anchor[1] - h / 2, w, h, __fs: fs };
-      const pad = 4;
-      const clashWith = b => !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y);
-      if (boxes.some(clashWith)) {
-        // 排不进先缩一号、再上下挪半行试试（下限 10.5 px）。以前这里直接 return，
-        // 结果中等政权在地图上彻底没名，整幅图看着「好多都没有字」。
-        const fs2 = Math.max(10.5, fs * 0.8), r2 = fs2 / fs;
-        w *= r2; h *= r2; box.__fs = fs2; box.w = w; box.h = h;
-        const cx0 = anchor[0], cy0 = anchor[1];
-        const spots = [[cx0, cy0], [cx0, cy0 - h * 1.15], [cx0, cy0 + h * 1.15]];
-        let okAt = null;
-        for (const sp of spots) {
-          box.x = sp[0] - w / 2; box.y = sp[1] - h / 2;
-          if (!boxes.some(clashWith)) { okAt = sp; break; }
-        }
-        if (!okAt) return;
-        anchor = okAt;
-      }
-      // 竖屏整幅取景会把图幅左右裁掉，名字要收进可视框，别只剩半个词
-      // （先拷一份再裁：anchor 是 ANCH_CACHE 里的同一个数组，直接改会把裁切值写回缓存）
-      const vb = ($("#atlas") && $("#atlas").viewBox && $("#atlas").viewBox.baseVal) || null;
-      if (vb && vb.width) {
-        anchor = [anchor[0], anchor[1]];
-        const minX = vb.x + w / 2 + 2, maxX = vb.x + vb.width - w / 2 - 2;
-        if (anchor[0] < minX) anchor[0] = minX;
-        else if (anchor[0] > maxX) anchor[0] = maxX;
-        const minY = vb.y + h / 2 + 2, maxY = vb.y + vb.height - h / 2 - 2;
-        if (anchor[1] < minY) anchor[1] = minY;
-        else if (anchor[1] > maxY) anchor[1] = maxY;
-      }
-      boxes.push(box);
+      const fs0 = (LANG === "hi" ? fsBase * 1.02 : LANG === "en" ? fsBase * 1.16 : fsBase) / vs * 0.68 * (window.innerWidth < 900 ? 1.14 : 1);
+
       const t = keepNode(TPOOL.lab, p.id, lg, () => document.createElementNS(NS, "text"));
       if (t.textContent !== name) t.textContent = name;
-      t.dataset.lx = anchor[0].toFixed(1);
-      t.dataset.ly = anchor[1].toFixed(1);
       t.setAttribute("x", "0");
       t.setAttribute("y", "0");
-      t.setAttribute("font-size", box.__fs || fs);
       t.setAttribute("text-anchor", "middle");
       t.setAttribute("dominant-baseline", "middle");
       t.setAttribute("letter-spacing", !Z() ? "0.02em" : "0.07em");
+      // 字宽必须实测：同一个词在不同设备/字体档下宽度差能到 20%（中文字体、天城文回退字体都在变），
+      // 以前按「字数 × 系数」估，估宽了就把多半政权判成撞车直接丢掉——真机「好多都没有字」就是这么来的。
+      const measure = f => {
+        t.setAttribute("font-size", f);
+        let W2 = 0;
+        try { W2 = t.getComputedTextLength(); } catch (e) { W2 = 0; }
+        if (!W2 || !isFinite(W2)) W2 = name.length * f * (LANG === "hi" ? 0.60 : LANG === "en" ? 0.56 : 1.02);
+        return { w: W2, h: f * 1.2 };
+      };
+      const vb = ($("#atlas") && $("#atlas").viewBox && $("#atlas").viewBox.baseVal) || null;
+      const clampA = (x, y, w, h) => {
+        if (!(vb && vb.width)) return [x, y];
+        const minX = vb.x + w / 2 + 2, maxX = vb.x + vb.width - w / 2 - 2;
+        const minY = vb.y + h / 2 + 2, maxY = vb.y + vb.height - h / 2 - 2;
+        return [Math.min(Math.max(x, minX), maxX), Math.min(Math.max(y, minY), maxY)];
+      };
+      const pad = 4;
+      const clashAt = (x, y, w, h) => {
+        const bx = x - w / 2, by = y - h / 2;
+        return boxes.some(b => !(bx - pad > b.x + b.w || bx + w + pad < b.x || by - pad > b.y + b.h || by + h + pad < b.y));
+      };
+      // 三级重试：原字号 → 缩到 0.8 倍（下限 10.5 px）→ 每档再试上下挪 1.15 行
+      let chosen = null;
+      for (const f of [fs0, Math.max(10.5, fs0 * 0.8)]) {
+        const m = measure(f);
+        const [ax, ay] = clampA(anchor[0], anchor[1], m.w, m.h);
+        for (const dy of [0, -m.h * 1.15, m.h * 1.15]) {
+          const [px2, py2] = clampA(ax, ay + dy, m.w, m.h);
+          if (clashAt(px2, py2, m.w, m.h)) continue;
+          chosen = { x: px2, y: py2, fs: f, w: m.w, h: m.h };
+          break;
+        }
+        if (chosen) break;
+      }
+      if (!chosen) return;   // 这一条没地方放；hideUnused 会把节点收掉
+      const anchor2 = [chosen.x, chosen.y];
+      boxes.push({ x: chosen.x - chosen.w / 2, y: chosen.y - chosen.h / 2, w: chosen.w, h: chosen.h, __fs: chosen.fs });
+      t.dataset.lx = anchor2[0].toFixed(1);
+      t.dataset.ly = anchor2[1].toFixed(1);
+      t.setAttribute("font-size", chosen.fs);
       // 白边描边：逐字形画一圈轮廓，天城文笔画多，这是整幅图最贵的矢量之一。
       // 轻量档收细到 0.075 倍字号（原来 0.12），可读性几乎不变，栅格量少一截。
-      t.style.strokeWidth = ((box.__fs || fs) * (LITE >= 1 ? 0.075 : 0.12)).toFixed(2) + "px";
+      t.style.strokeWidth = (chosen.fs * (LITE >= 1 ? 0.075 : 0.12)).toFixed(2) + "px";
       usedLab.add(p.id);
     });
 
@@ -2586,31 +2591,21 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       document.querySelectorAll("#gl-phys text"),
       document.querySelectorAll("#gl-rivers .river-lbl")
     ];
-    const tol = 6 / Math.max(0.05, ROOT_A || 1);
+    // 只判「屏幕上真的叠在一起」：以前按「字数 × EM_W」估宽再乘字号，中文/天城文/回退字体
+    // 一换估算就偏，宽估会把整片政权名判成撞车集体 visibility:hidden —— 真机上「好多都没有字」。
+    // 现在直接拿每个节点自己的 getBoundingClientRect（屏幕像素，含倾斜/缩放），容差 6 px。
+    const tol = 6;
     const kept = [], hide = [];
     for (let gi = 0; gi < groups.length; gi++) {
       const g = groups[gi];
       for (let n = 0; n < g.length; n++) {
         const el = g[n];
         const txt = el.textContent;
-        if (!txt) { if (el.__cl) { el.__cl = 0; el.style.visibility = ""; } continue; }
-        const lx = parseFloat(el.dataset.lx);
-        const ly = parseFloat(el.dataset.ly);
-        if (!isFinite(lx) || !isFinite(ly)) continue;
-        const tr = el.getAttribute("transform") || "";
-        const si = tr.indexOf("scale(");
-        const sc = si < 0 ? 1 : (parseFloat(tr.slice(si + 6)) || 1);
-        let fs = parseFloat(el.getAttribute("font-size"));
-        if (!isFinite(fs)) {
-          const t = el.querySelector("text");
-          fs = t ? (parseFloat(t.getAttribute("font-size")) || 11) : 11;
-        }
-        const k = (sc * fs);
-        const w = txt.trim().length * (EM_W[LANG] || 0.62) * k;
-        const h = fs * 1.2 * sc;
-        const anc = el.getAttribute("text-anchor") || (gi === 1 ? "start" : "middle");
-        const x0 = anc === "middle" ? lx - w / 2 : lx;
-        const box = { l: x0, t: ly - h / 2, r: x0 + w, b: ly + h / 2 };
+        if (!txt || !txt.trim()) { if (el.__cl) { el.__cl = 0; el.style.visibility = ""; } continue; }
+        if (el.style.display === "none") continue;
+        const r = el.getBoundingClientRect();
+        if (!r || r.width < 1 || r.height < 1) continue;
+        const box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
         let bad = false;
         for (let i = 0; i < kept.length; i++) {
           const q = kept[i];
