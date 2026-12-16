@@ -892,7 +892,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   async function hydrateExtras() {
     const g = (n, d) => fetch("data/" + n + ".json?b=" + BUILD).then(r => r.json()).catch(() => d);
     // figures / 上色表 / 城名坐标都已在 boot 关键路径里拿到，这里只补 regions（528 KB 的大件）
-    const rg = REGIONS ? null : await g("regions", null);
+    // 只取抽稀过的区界包（186 KB / 48 KB gz）：全量 regions 528 KB 带 23117 个点，
+    // 画到 366 px 宽的手机上其实看不出差别，却要多下 3 倍、多解 3 倍。
+    const rg = REGIONS ? null : (await g("regions-lite", null)) || (await g("regions", null));
     // 原先不管拿没拿到新东西都会 gotoFrame() 重画一次整图：安卓上等于首屏刚出来又冻一下。
     // 现在只在区界真的补上了才重画——区块细线是首帧里唯一缺的那层。
     if (rg) {

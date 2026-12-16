@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v331"
+BUILDNO = "v332"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -488,6 +488,47 @@ for n in DEFER:
             f.write(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
     else:
         shutil.copy(fp, os.path.join(OUT, "data", n + ".json"))
+# 区界细线只需要轮廓：把 regions 再抽一遍稀（RDP，容差 0.012°，约 1.3 km，图上 <0.2 px），
+# 23117 点 → 7914 点、538 KB → 186 KB。首帧之后只取这份小包，528 KB 的全量不再下。
+def _rdp(pts, eps=0.012):
+    n = len(pts)
+    if n < 4:
+        return pts
+    keep = [False] * n
+    keep[0] = keep[-1] = True
+    stack = [(0, n - 1)]
+    while stack:
+        a, b = stack.pop()
+        if b - a < 2:
+            continue
+        ax, ay = pts[a]; bx, by = pts[b]
+        dx, dy = bx - ax, by - ay
+        L = (dx * dx + dy * dy) ** 0.5 or 1e-12
+        best = -1.0; bi = -1
+        for i in range(a + 1, b):
+            px, py = pts[i]
+            dist = abs(dy * (px - ax) - dx * (py - ay)) / L
+            if dist > best:
+                best = dist; bi = i
+        if best > eps:
+            keep[bi] = True
+            stack.append((a, bi)); stack.append((bi, b))
+    return [q for q, k in zip(pts, keep) if k]
+
+_rg_fp = os.path.join(ROOT, "data", "regions.json")
+if os.path.exists(_rg_fp):
+    _rg = _q(json.loads(read("data/regions.json")))
+    for _f in _rg.get("features", []):
+        _g = _f.get("geometry") or {}
+        _c = _g.get("coordinates")
+        if _g.get("type") == "Polygon":
+            _g["coordinates"] = [_rdp(r) for r in _c]
+        elif _g.get("type") == "MultiPolygon":
+            _g["coordinates"] = [[_rdp(r) for r in poly] for poly in _c]
+    with open(os.path.join(OUT, "data", "regions-lite.json"), "w", encoding="utf-8") as f:
+        f.write(json.dumps(_rg, ensure_ascii=False, separators=(",", ":")))
+    print("regions-lite.json written")
+
 # 首屏不再整包下 events-extra（540KB），按断代拆成 evx-<断代>.json（每份 ~30KB），换帧时才取
 _evx = json.loads(read("data/events-extra.json"))
 for _k, _v in _evx.items():
