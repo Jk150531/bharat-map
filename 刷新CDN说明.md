@@ -174,3 +174,9 @@ curl -s "https://jk150531.github.io/bharat-map/index.html?x=$RANDOM" | grep -o '
 - 现在进 `payload`，跟 `boot.json` 一次到；shim 的 `MAP` 补了 `rivers / paleo / land-far / physgeo`，并加了 `evx-` 前缀规则（`data/evx-<断代>.json` 先在 `D["evx-<断代>"]` 里找）。首段事件取自 `data/events-extra.json` 的 `sindhu` 键（源文件里没有拆好的 `evx-*.json`，别照文件名去找）。
 - boot.json 403 → 549 KB（gz 131 → 188 KB）。首屏后只剩 `regions-lite`、下一帧快照预取、`assets/relief-m.jpg` 三条请求，线上 dcl 1.12 s、首屏 3.0 s、画面一次到位（河名不再后补）。
 - 顺手记住：`lsPut` 只缓存 boot 与 rivers，boot 变大后二次访问仍然靠 localStorage，不受影响。
+
+## 16 · v336：Service Worker 连 CDN 首包一起缓存
+- 入口页走的是 `stale-while-revalidate`（有缓存就先给），同源资源也顺手进缓存；但 `aka.doubaocdn.com` 的 `js/app.js`（149 KB gz）与 `data/boot.json`（188 KB gz）属于跨域，SW 原先不碰，每次打开都要重新走一趟 CDN。
+- 现在 SW 增加一条：`aka.doubaocdn.com` 的请求「缓存优先、未命中再取并回填」。每个构建的短链 id 都不同，是不可变 URL，缓存不会串版本；`activate` 时随旧版本桶一起清掉。
+- 实测（本地服务，安卓 UA，6 倍降频）：首次 2.42 s；二次 1.26 s，三次 1.23 s；`app.js` 从 671 ms 降到 27 ms，`boot.json` 直接不进请求列表（已被 localStorage 攒住）。
+- 回归点：`navigator.serviceWorker` 生效后，二次打开 CDN 脚本的 `duration` 应在 50 ms 内；若 CDN 短链过期（7 天），SW 缓存里的旧副本仍可用，页面不会白屏。
