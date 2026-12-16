@@ -6129,6 +6129,18 @@ const POL_HI = {
     if (typeof syncViewUrl === "function") { try { syncViewUrl(); } catch (e) {} }
   }
 
+  // 区界细线（1.2 万点）在整幅视图下几乎看不见（0.45 px、30% 不透明），
+  // 却要跟着每一次重绘描一遍。轻量档只在 k≥1.45 时画——大区名本来也要到 1.8 才出。
+  let regionShown = null, regionUserOff = false;
+  function syncRegionLayer() {
+    const el = $("#gl-regions");
+    if (!el || regionUserOff) return;
+    const want = LITE >= 1 ? transform.k >= 1.45 : true;
+    if (regionShown === want) return;
+    regionShown = want;
+    el.style.display = want ? "" : "none";
+  }
+
   function applyTransform() {
     const stage = $("#atlas");
     if (!stage) return;
@@ -6152,6 +6164,7 @@ const POL_HI = {
       clearTimeout(cameraLightT);
       cameraLightT = setTimeout(cameraLightSync, 110);
     } else cameraLightSync();
+    syncRegionLayer();
     if (labelDensity) {
       const dens = transform.k >= 2.6 ? 3 : transform.k >= 1.6 ? 2 : 1;
       if (dens !== labelDensity) {
@@ -6662,7 +6675,10 @@ const POL_HI = {
       const st = stageOfFrame(curFrame), fr = st ? st.frames.find(f => f.id === curFrame) : null;
       fadePaleo(fr ? fr.year : 0);
     });
-    bindLayer("#chk-regions", v => { const el = $("#gl-regions"); if (el) el.style.display = v ? "" : "none"; });
+    bindLayer("#chk-regions", v => {
+      const el = $("#gl-regions"); if (el) el.style.display = v ? "" : "none";
+      regionUserOff = !v; regionShown = v ? null : false;   // 手动关掉就交给用户，缩放不再抢
+    });
     bindLayer("#chk-rivers", v => { const el = $("#gl-rivers"); if (el) el.style.display = v ? "" : "none"; });
 
     // 侧栏收起 / 移动端抽屉
