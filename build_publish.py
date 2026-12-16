@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v337"
+BUILDNO = "v338"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -267,14 +267,37 @@ shim = """
     });
   }
   var BK = LSN + "data/boot.json";
+  // head 里的 kickstart 已经把 boot 那一趟开出去了（省掉「等 165 KB HTML 解析完」那 300–600 ms），
+  // 这里直接接现成的 buffer；它失败或没开（弱网/存档命中）就走原竞速逻辑。
+  function fromKick() {
+    var kb = window.__BOOTKB;
+    if (!kb) return null;
+    // 记分：kick 这一趟若 7 s 还没回（国内偶发「连上不回包」），立刻让竞速逻辑接手，别干等
+    var guard = new Promise(function (_, rej) { setTimeout(function () { rej(new Error("kick timeout")); }, 7000); });
+    return Promise.race([kb, guard]).then(function (buf) {
+      var t = window.__BOOTKGZ ? window.__UZT(buf) : new TextDecoder("utf-8").decode(buf);
+      return Promise.resolve(t).then(function (x) {
+        if (!x || x.length < 1000) throw new Error("short");
+        return JSON.parse(x);
+      });
+    });
+  }
   var BOOTP = (function () {
     var hit = lsGet(BK);
     if (hit) {
       try { var j = JSON.parse(hit); return Promise.resolve(j); } catch (e) { try { localStorage.removeItem(BK); } catch (e2) {} }
     }
-    return raceBoot().then(function (t) {
-      lsPut(BK, t);
-      return JSON.parse(t);
+    var kick = null;
+    try { kick = fromKick(); } catch (e) { kick = null; }
+    var net = function () { return raceBoot(); };
+    var p = kick ? kick.then(function (j) {
+      // 吃到 kick 的那份就不再重复竞速；顺手把原始文本落档，下次直接免网
+      try { if (!lsGet(BK)) lsPut(BK, JSON.stringify(j)); } catch (e) {}
+      return j;
+    }).catch(function () { return net(); }) : net();
+    return p.then(function (t) {
+      if (typeof t === "string") { lsPut(BK, t); return JSON.parse(t); }
+      return t;
     });
   })()
     .then(function (j) { D = j || {}; window.__BOOT = j; return D; })
@@ -496,10 +519,23 @@ _PRE = ('<link rel="preconnect" href="https://aka.doubaocdn.com" crossorigin><li
    else ('<link rel="preload" as="script" href="%s" crossorigin>' % CDN_JS if CDN_JS
          else '<link rel="preload" as="script" href="js/app.js?v=%s">' % BUILDNO)) +
 
+        # 手机底图同理：app.js 要等 boot 装配完才设 <image href>，先按屏幕宽度预载窄图
+        ('<link rel="preload" as="image" href="%s" media="(max-width:900px)">'
+         % ((CDN.get("assets/relief-m.jpg") or "assets/relief-m.jpg") + "?b=" + BUILDNO)) +
         '<link rel="preload" as="image" fetchpriority="low" href="assets/relief.jpg?b=%s" media="(min-width:901px)">' % BUILDNO +
         # 首帧快照已内联进 boot.json（见 payload["snaps"]），不再单独预载，省一次 github.io 往返
         '')
 html = html.replace("</head>", _PRE + "</head>", 1)
+# ── head 里就把首帧 JSON 甩出去（对照 jiangshan-map-epe：它靠 Cloudflare 的 103 Early Hints 让
+#    所有脚本在首字节就并行起飞；github.io 没有 Early Hints，就在 <meta charset> 后面自己起跑）
+_BOOTURL = CDN.get("data/boot.json") or ("data/boot.json?b=" + BUILDNO)
+_KICK = ('<script>(function(){try{var U=%s;'
+         'if(localStorage.getItem("bs3:%s:data/boot.json"))return;'
+         'window.__BOOTKGZ=/[?&]gz=1|\\.gz($|\\?)/.test(U);'
+         'window.__BOOTKB=fetch(U,{cache:"force-cache"}).then(function(r){'
+         'if(!r.ok)throw 0;return r.arrayBuffer()});}catch(e){}})();</script>'
+         % (__import__("json").dumps(_BOOTURL), BUILDNO))
+html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + _KICK, 1)
 SHARD_TAGS = LOADER
 html = html.replace("__SHARD_TAGS__", SHARD_TAGS)
 os.makedirs(os.path.join(OUT, "data", "snap"), exist_ok=True)
