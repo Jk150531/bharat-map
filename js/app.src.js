@@ -891,13 +891,17 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   // 首屏真正要用的：区域晕渲、政体配色、城址坐标、人物索引、事件。合计约 1.3MB
   async function hydrateExtras() {
     const g = (n, d) => fetch("data/" + n + ".json?b=" + BUILD).then(r => r.json()).catch(() => d);
-    const [rg, fig, pc, sc] = await Promise.all([
-      g("regions", null), g("figures", null),
-      g("polity-colors", {}), g("site-coords", {})
-    ]);
-    if (rg) { REGIONS = rg; try { buildRegions(rg); } catch (e) {} }
-    FIGURES = fig || {}; POLCOL = pc || {}; SITECOORD = sc || {};
-    try { gotoFrame(curFrame, { silent: true }); } catch (e) {}
+    // figures / 上色表 / 城名坐标都已在 boot 关键路径里拿到，这里只补 regions（528 KB 的大件）
+    const rg = REGIONS ? null : await g("regions", null);
+    // 原先不管拿没拿到新东西都会 gotoFrame() 重画一次整图：安卓上等于首屏刚出来又冻一下。
+    // 现在只在区界真的补上了才重画——区块细线是首帧里唯一缺的那层。
+    if (rg) {
+      REGIONS = rg;
+      try { buildRegions(rg); } catch (e) {}
+      // 区块细线 / 大区名都不影响政权填色，补上后只刷这两层，
+      // 不再整帧重算（百来毫秒的栅格化省掉，安卓上感知明显）
+      try { renderRegionNames(); } catch (e) {}
+    }
     // 面板专用的 1.4MB + 引文/寰宇 640KB 都不跟首屏：等用户真去开面板，或者空闲后补
     schedulePanelData();
   }
@@ -977,12 +981,13 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       devaPass();
     })();
     const [stages, land, regions, rivers, figures, gene, paleo, sites, landFar,
-      persons, gaz, polnotes, quotes, evExtra, pBio, world, passes, poems, rtrack, chin, ports, btl, tmpl, frts, rpoem, rts, rvt, pTrack, essay, phys, rnotes, jvia] = await Promise.all([
+      persons, gaz, polnotes, quotes, evExtra, pBio, world, passes, poems, rtrack, chin, ports, btl, tmpl, frts, rpoem, rts, rvt, pTrack, essay, phys, rnotes, jvia, pcol, scoord] = await Promise.all([
       jget("data/stages.json"),
       jget("data/land.json"),
       Promise.resolve(null),
       Promise.resolve(null),   // rivers：只给首帧后的装饰层，移出关键路径
-      Promise.resolve(null),
+      // figures：几 KB 的小文件，却决定首屏人物索引对不对，放进关键路径
+      jget("data/figures.json").catch(() => null),
       Promise.resolve(null),
       Promise.resolve(null),   // paleo：同上
       jget("data/sites.json").catch(() => null),
@@ -1014,12 +1019,16 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       Promise.resolve(null),
       Promise.resolve(null),
       Promise.resolve(null),
-      Promise.resolve(null)
+      Promise.resolve(null),
+      jget("data/polity-colors.json").catch(() => null),
+      jget("data/site-coords.json").catch(() => null)
     ]);
     PERF("data");
     DATA = stages;
     LAND = land;
     FIGURES = figures || {};
+    POLCOL = pcol || {};
+    SITECOORD = scoord || {};
     PERSONS = (persons && persons.length) ? persons : (window.__D_PERSONS || []);
     GAZ = gaz || [];
     POLNOTES = polnotes || {};
