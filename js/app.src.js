@@ -1562,7 +1562,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       }).sort((p, q) => q.a - p.a) };
     }
     const pick = REGION_PICK.list;
-    const list = wide ? pick : pick.slice(0, 6);
+    // 缩略态原来只放 6 个大区名，窄屏上大片同色区域读不出是哪一块；手机放到 10 条
+    const list = wide ? pick : pick.slice(0, window.innerWidth < 900 ? 10 : 6);
     const boxes = [];
     list.forEach(({ f }) => {
       const nm = !Z() ? (f.properties.en || f.properties.zh) : f.properties.zh;
@@ -2214,7 +2215,10 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     labelBoxes = [];
     const dens = transform.k >= 2.6 ? 3 : transform.k >= 1.6 ? 2 : 1;
     labelDensity = dens;
-    const minShare = dens === 3 ? 0.0022 : dens === 2 ? 0.0035 : 0.006;
+    // 窄屏整幅取景时 0.006 会把一堆中小政权整条跳过，图上一大片色块没名字；
+    // 手机上阈值放软，重叠交给下面「缩一号再试」处理，宁可小字也不留空白。
+    const narrowLbl = window.innerWidth < 900;
+    const minShare = dens === 3 ? 0.0016 : dens === 2 ? (narrowLbl ? 0.0018 : 0.0035) : (narrowLbl ? 0.0026 : 0.006);
     if (!totalArea) totalArea = snap.polities.reduce((n, p) => n + p.area, 0) || 1;
 
     const boxes = [];
@@ -2237,12 +2241,20 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       // 字号按「屏幕像素」定，竖屏整幅取景时不会被缩成小字
       const vs = Math.max(viewScale || 1, .18);
       const fs = (LANG === "hi" ? fsBase * 1.02 : LANG === "en" ? fsBase * 1.16 : fsBase) / vs * 0.68 * (window.innerWidth < 900 ? 1.14 : 1);
-      const w = name.length * fs * (LANG === "hi" ? 0.60 : LANG === "en" ? 0.56 : 1.02);
-      const h = fs * 1.2;
-      const box = { x: anchor[0] - w / 2, y: anchor[1] - h / 2, w, h };
+      let w = name.length * fs * (LANG === "hi" ? 0.60 : LANG === "en" ? 0.56 : 1.02);
+      let h = fs * 1.2;
+      const box = { x: anchor[0] - w / 2, y: anchor[1] - h / 2, w, h, __fs: fs };
       const pad = 4;
-      const hit = boxes.some(b => !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
-      if (hit) return;
+      const clashWith = b => !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y);
+      if (boxes.some(clashWith)) {
+        // 排不进先缩一号再试（下限 10.5 px）。以前这里直接 return，
+        // 结果中等政权在地图上彻底没名，整幅图看着「好多都没有字」。
+        const fs2 = Math.max(10.5, fs * 0.8), r2 = fs2 / fs;
+        box.w *= r2; box.h *= r2; box.__fs = fs2;
+        box.x = anchor[0] - box.w / 2; box.y = anchor[1] - box.h / 2;
+        if (boxes.some(clashWith)) return;
+        w = box.w; h = box.h;
+      }
       // 竖屏整幅取景会把图幅左右裁掉，名字要收进可视框，别只剩半个词
       // （先拷一份再裁：anchor 是 ANCH_CACHE 里的同一个数组，直接改会把裁切值写回缓存）
       const vb = ($("#atlas") && $("#atlas").viewBox && $("#atlas").viewBox.baseVal) || null;
@@ -2262,13 +2274,13 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       t.dataset.ly = anchor[1].toFixed(1);
       t.setAttribute("x", "0");
       t.setAttribute("y", "0");
-      t.setAttribute("font-size", fs);
+      t.setAttribute("font-size", box.__fs || fs);
       t.setAttribute("text-anchor", "middle");
       t.setAttribute("dominant-baseline", "middle");
       t.setAttribute("letter-spacing", !Z() ? "0.02em" : "0.07em");
       // 白边描边：逐字形画一圈轮廓，天城文笔画多，这是整幅图最贵的矢量之一。
       // 轻量档收细到 0.075 倍字号（原来 0.12），可读性几乎不变，栅格量少一截。
-      t.style.strokeWidth = (fs * (LITE >= 1 ? 0.075 : 0.12)).toFixed(2) + "px";
+      t.style.strokeWidth = ((box.__fs || fs) * (LITE >= 1 ? 0.075 : 0.12)).toFixed(2) + "px";
       usedLab.add(p.id);
     });
 
@@ -2509,7 +2521,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   // 单独多放大一点，宁可少画几个字，也不要一堆灰点。桌面不受影响。
   const LBL_FLOOR = { labels: 10.6, phys: 9.2, river: 8.2, site: 9.2, marker: 10.2 };
   // 手机竖屏 393 px 下 8 px 的河名照样费眼，窄屏整体再抬一档（重叠交给 declashLabelsNow 收拾）
-  const LBL_FLOOR_N = { labels: 12.4, phys: 11.6, river: 11.6, site: 11.6, marker: 12.2 };
+  const LBL_FLOOR_N = { labels: 11.2, phys: 10.4, river: 10.2, site: 11.0, marker: 11.4 };
   // 视口系数：优先用「屏幕框宽 / viewBox 宽」，它不依赖 CTM 是否已经算好样式；
   // 冷启动时 getScreenCTM 有可能在布局前就返回 1，那样字号下限会全部失效（线上确实撞到过）。
   let ROOT_A_K = -1, ROOT_A_V = 1;
