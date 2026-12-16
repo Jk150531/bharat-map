@@ -156,3 +156,10 @@ curl -s "https://jk150531.github.io/bharat-map/index.html?x=$RANDOM" | grep -o '
 - 构建时新增 `publish/data/regions-lite.json`：对 regions 做 RDP（容差 0.012°≈1.3 km，图上不到 0.2 px），23 117 → 7 914 点，125 KB / gz 24.5 KB（原包 gz 70 KB）。
 - `hydrateExtras()` 先取 `regions-lite`，404 才回退 `regions`。全量包还留在目录里给老缓存兜底。
 - 回归点：`#gl-regions path` 的 `d` 长度约 99 792（v331 是 158 110），区界仍随缩放贴住色块、无可见缝隙或裁角。
+
+## 13 · v333：首屏小表与首帧快照并入 boot
+- 实测每个 github.io 请求有 0.3–1.2 s 的域名往返，跟体积无关：`polity-colors`（1.8 KB）、`site-coords`（8 KB）、`figures`（12 KB）各自一次请求，加起来只是并行摊平，仍然拖住首帧。
+- 现在这三张表和首帧快照 `f_harappa_2600` 一起进 `payload`，跟着 `data/boot.json` 从 CDN 一次到；shim 的 `MAP` 增加了这三个键，`window.fetch` 增加 `data/snap/<id>.json` 分支先查 `D.snaps`。
+- `index.html` 里那条首帧快照的 `preload`（指向 github.io）已删，避免白拉一遍。
+- boot.json 403 KB / gz 131 KB（原约 330 KB）：多 13 KB gz 换掉 4 次往返，线上首屏 3.0–3.4 s（此前 3.4–4.5 s，TTFB 抖动时更差）。
+- 回归点：`window.__BOOT.snaps` 只应含 `f_harappa_2600`；首屏 resource 列表里不再出现 `polity-colors / site-coords / figures / f_harappa_2600` 四条 github.io 请求。
