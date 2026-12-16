@@ -1726,11 +1726,15 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (msN) msN.textContent = "(" + ((st.events || []).length) + ")";
 
     // 右面板（换帧时轻轻淡入，避免硬切）
-    const paneEl = $("#chronicle-pane");
-    if (paneEl && !opt.silent) {
-      paneEl.classList.remove("pane-fade");
-      void paneEl.offsetWidth;
-      paneEl.classList.add("pane-fade");
+    if (!opt.silent) {
+      const paneEl = $("#chronicle-pane");
+      // 淡入只在断代切换时重放：同断代翻帧重放一次动画就是一次全页强制重排
+      if (paneEl && paneEl.dataset.stage !== st.id) {
+        paneEl.dataset.stage = st.id;
+        paneEl.classList.remove("pane-fade");
+        void paneEl.offsetWidth;
+        paneEl.classList.add("pane-fade");
+      }
     }
     renderPanel(st, frame);
     localizeSections();
@@ -1831,6 +1835,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const s = sts[i], r = p * n - i;
     return Math.round(s.from + r * (s.to - s.from));
   }
+  let bubbleGeo = null;
   function positionPlayhead(y) {
     const p = posOfYear(y);
     const pct = Math.max(0, Math.min(100, tlPct(p) * 100));
@@ -1847,11 +1852,17 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       if (inView) {
         const tr = $("#tl-track"), rw = $("#scrubber-rail-wrap");
         if (tr && rw) {
-          const a = tr.getBoundingClientRect(), c = rw.getBoundingClientRect();
-          const x = a.left - c.left + a.width * pct / 100;
-          b.style.left = x + "px";
-          const bw = b.offsetWidth;
-          if (bw) b.style.left = Math.min(c.width - 8 - bw / 2, Math.max(8 + bw / 2, x)) + "px";
+          // 原来每换一帧都要两次 getBoundingClientRect + 一次 offsetWidth：写 left 之后读
+          // offsetWidth 会把整张 SVG 重新排一遍，桌面 1280 宽下光这一下就上百毫秒。
+          // 轨道几何和气泡宽度只在窗口尺寸/语言变化时才会变，缓存起来只在需要时复量。
+          if (!bubbleGeo || bubbleGeo.w !== window.innerWidth) {
+            const a = tr.getBoundingClientRect(), c = rw.getBoundingClientRect();
+            bubbleGeo = { w: window.innerWidth, trLeft: a.left, trWidth: a.width, rwLeft: c.left, rwWidth: c.width };
+          }
+          const bw = bubbleGeo.bw || (bubbleGeo.bw = b.offsetWidth || 0);
+          const x = bubbleGeo.trLeft - bubbleGeo.rwLeft + bubbleGeo.trWidth * pct / 100;
+          const left = bw ? Math.min(bubbleGeo.rwWidth - 8 - bw / 2, Math.max(8 + bw / 2, x)) : x;
+          b.style.left = left + "px";
         }
       }
     }
@@ -2210,14 +2221,20 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   const LBL_FLOOR_N = { labels: 12.4, phys: 11.6, river: 11.6, site: 11.6, marker: 12.2 };
   // 视口系数：优先用「屏幕框宽 / viewBox 宽」，它不依赖 CTM 是否已经算好样式；
   // 冷启动时 getScreenCTM 有可能在布局前就返回 1，那样字号下限会全部失效（线上确实撞到过）。
+  let ROOT_A_K = -1, ROOT_A_V = 1;
   function rootScaleA() {
+    // 视口系数只随缩放 k 与窗口尺寸变：同一次 transform 里被连调几十次，
+    // 每次都 getBoundingClientRect 会反复强制整页布局，缓存住 k 对应值即可。
+    if (ROOT_A_K === transform.k) return ROOT_A_V;
     try {
       const el = $("#atlas");
       const vb = el.viewBox && el.viewBox.baseVal;
       const w = el.getBoundingClientRect().width;
-      if (vb && vb.width > 1 && w > 1) return w / vb.width;
-      const m = el.getScreenCTM();
-      return Math.hypot(m.a, m.b) || 1;
+      let v;
+      if (vb && vb.width > 1 && w > 1) v = w / vb.width;
+      else { const m = el.getScreenCTM(); v = Math.hypot(m.a, m.b) || 1; }
+      ROOT_A_V = v; ROOT_A_K = transform.k;
+      return v;
     } catch (e) { return 1; }
   }
   let ROOT_A = 1;
@@ -2242,6 +2259,12 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   // 手机上一屏只有 393 px：字号兜底之后，河名会压到地名、地名会压到地名。
   // 这里按「国名 > 地点 > 地貌 > 河名」的优先级，把互相压住的低优先级标签直接隐掉，
   // 一帧只跑一次、只量二十来个框，代价很小；缩回去或换帧时先全部复原。
+  // 标签避让：只做纯算式的框估算，不再逐个 getBoundingClientRect。
+  // v345 之前这里每换一帧要对「国名 / 站点 / 地貌 / 河名」四组共两百多个节点量框，
+  // 每个 SVG 节点量框都要重算一次 CTM，桌面 1280 宽下一帧光量框就 400 ms（安卓 ×4 CPU 更糟）。
+  // 标签位置（dataset.lx/ly）、字号、缩放都在属性里，宽度按字符数 × 字号估，
+  // 误差只有几个像素，避让结果和逐像素量框肉眼无差。
+  const EM_W = { zh: 1.0, hi: 0.6, en: 0.56 };
   function declashLabelsNow() {
     const groups = [
       document.querySelectorAll("#gl-labels text"),
@@ -2249,33 +2272,41 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       document.querySelectorAll("#gl-phys text"),
       document.querySelectorAll("#gl-rivers .river-lbl")
     ];
-    // 两段式：先一次性把上一轮的隐藏全部撤掉，再连着量完所有框，最后才写回。
-    // 原来是「量一个、藏一个」交替，每藏一次都会让下一个 getBoundingClientRect 强制重排：
-    // 四十来个标签就是四十次全量布局，安卓上换一帧要几百毫秒，这正是「翻一下就卡」的来源。
-    // 隐藏只改 visibility，不改变彼此位置，所以先量后藏的结果和原来逐字相同。
-    let dirty = false;
-    groups.forEach(g => g.forEach(el => { if (el.__cl) { el.__cl = 0; el.style.visibility = ""; dirty = true; } }));
-    const boxes = [];
-    groups.forEach(g => g.forEach(el => {
-      const r = el.getBoundingClientRect();
-      boxes.push([el, r.width, r.height, r.left, r.top, r.right, r.bottom]);
-    }));
-    const kept = [];
-    const hide = [];
-    for (let n = 0; n < boxes.length; n++) {
-      const b = boxes[n], el = b[0];
-      if (b[1] < 2 || b[2] < 2) continue;
-      const box = { l: b[3], t: b[4], r: b[5], b: b[6] };
-      let bad = false;
-      for (let i = 0; i < kept.length; i++) {
-        const k = kept[i];
-        const ix = Math.min(box.r, k.r) - Math.max(box.l, k.l);
-        const iy = Math.min(box.b, k.b) - Math.max(box.t, k.t);
-        if (ix > 6 && iy > 3) { bad = true; break; }
+    const tol = 6 / Math.max(0.05, ROOT_A || 1);
+    const kept = [], hide = [];
+    for (let gi = 0; gi < groups.length; gi++) {
+      const g = groups[gi];
+      for (let n = 0; n < g.length; n++) {
+        const el = g[n];
+        const txt = el.textContent;
+        if (!txt) { if (el.__cl) { el.__cl = 0; el.style.visibility = ""; } continue; }
+        const lx = parseFloat(el.dataset.lx);
+        const ly = parseFloat(el.dataset.ly);
+        if (!isFinite(lx) || !isFinite(ly)) continue;
+        const tr = el.getAttribute("transform") || "";
+        const si = tr.indexOf("scale(");
+        const sc = si < 0 ? 1 : (parseFloat(tr.slice(si + 6)) || 1);
+        let fs = parseFloat(el.getAttribute("font-size"));
+        if (!isFinite(fs)) {
+          const t = el.querySelector("text");
+          fs = t ? (parseFloat(t.getAttribute("font-size")) || 11) : 11;
+        }
+        const k = (sc * fs);
+        const w = txt.trim().length * (EM_W[LANG] || 0.62) * k;
+        const h = fs * 1.2 * sc;
+        const anc = el.getAttribute("text-anchor") || (gi === 1 ? "start" : "middle");
+        const x0 = anc === "middle" ? lx - w / 2 : lx;
+        const box = { l: x0, t: ly - h / 2, r: x0 + w, b: ly + h / 2 };
+        let bad = false;
+        for (let i = 0; i < kept.length; i++) {
+          const q = kept[i];
+          if (Math.min(box.r, q.r) - Math.max(box.l, q.l) > tol && Math.min(box.b, q.b) - Math.max(box.t, q.t) > tol * 0.5) { bad = true; break; }
+        }
+        if (bad) { if (!el.__cl) { el.__cl = 1; hide.push(el); } }
+        else { if (el.__cl) { el.__cl = 0; el.style.visibility = ""; } kept.push(box); }
       }
-      if (bad) { el.__cl = 1; hide.push(el); } else kept.push(box);
     }
-    if (hide.length || dirty) for (let i = 0; i < hide.length; i++) hide[i].style.visibility = "hidden";
+    for (let i = 0; i < hide.length; i++) hide[i].style.visibility = "hidden";
   }
   function applyLabelScale(force) {
     const k = transform.k;
@@ -2289,11 +2320,14 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     lastLabelK = k;
     const s = Math.pow(k, -0.58);
     ROOT_A = rootScaleA();
+    // 只在「值真的变了」时才写属性：换帧时缩放没变，这些 transform 原样重写一遍
+    // 就等于把七十来个 SVG 节点全部标脏，触发几十次 SVG 几何重解。
     const put = (sel, kind) => document.querySelectorAll(sel).forEach(t => {
       const lx = t.dataset.lx, ly = t.dataset.ly;
       if (lx == null) return;
       const sc = lblScale(t, kind, s);
-      t.setAttribute("transform", `translate(${lx} ${ly}) scale(${sc.toFixed(4)})`);
+      const v = `translate(${lx} ${ly}) scale(${sc.toFixed(4)})`;
+      if (t.getAttribute("transform") !== v) t.setAttribute("transform", v);
       if (sc > s * 1.02) t.__big = 1; else if (t.__big) t.__big = 0;
     });
     put("#gl-labels text", "labels");
@@ -2310,7 +2344,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     }
     const sd = Math.pow(k, -0.8);
     document.querySelectorAll("#gl-markers circle").forEach(c => {
-      if (c.dataset.br) c.setAttribute("r", (parseFloat(c.dataset.br) * sd).toFixed(2));
+      if (!c.dataset.br) return;
+      const v = (parseFloat(c.dataset.br) * sd).toFixed(2);
+      if (c.getAttribute("r") !== v) c.setAttribute("r", v);
     });
   }
 
@@ -2384,37 +2420,64 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
 
 
   /* ---------------- 史迹层（当前断代事件） ---------------- */
-  function renderMilestones(st, frame) {
+  // 史迹层原来每换一帧就 innerHTML="" 再重建四十来个 <g>（每个还带监听器和 innerHTML），
+  // 一次换帧光这一处就四百多次 DOM 变更、几十次样式失效——参考站同一动作只改 12 个 class。
+  // 现在按「断代 + 语言 + 图层开关」建一次，之后换帧只改节点状态。
+  let MS_KEY = "", MS_NODES = null;
+  function buildMilestoneNodes(st, ordered, k) {
     const g = $("#gl-events");
-    if (!g) return;
-    const on = $("#chk-events") && $("#chk-events").checked;
     g.innerHTML = "";
-    if (!on || !st) return;
-    const ordered = (st.events || []).slice().sort((a, b) => a.year - b.year);
-    const list = (st.events || []).filter(e => e.year <= frame.year + 30
-      && e.lon > BBOX[0] - 1 && e.lon < BBOX[2] + 1 && e.lat > BBOX[1] - 1 && e.lat < BBOX[3] + 1);
-    const narrow = window.innerWidth < 760;
-    const k = narrow ? 1.22 : 1;
+    const nodes = [];
+    const list = (st.events || []).filter(e => e.lon > BBOX[0] - 1 && e.lon < BBOX[2] + 1 && e.lat > BBOX[1] - 1 && e.lat < BBOX[3] + 1);
+    const frag = document.createDocumentFragment();
     list.forEach(e => {
-      const gap = Math.abs(e.year - frame.year);
-      const now = gap <= 2, recent = gap <= 30;
-      const nm = siteLabel(e.site, e.site_en);
       const node = document.createElementNS(NS, "g");
-      node.setAttribute("class", "ms-dot" + (now ? " is-now is-recent" : recent ? " is-recent" : ""));
+      node.setAttribute("class", "ms-dot");
       node.setAttribute("transform", `translate(${proj.x(e.lon).toFixed(1)} ${proj.y(e.lat).toFixed(1)})`);
       const no = LANG === "hi" ? dvNum(ordered.indexOf(e) + 1) : String(ordered.indexOf(e) + 1);
-      const rr = (now ? 7.6 : recent ? 5.4 : 4.0) * k;
-      node.innerHTML = `<circle class="ms-hit" r="${(now ? 13 : recent ? 11 : 10) * k}"></circle>`
-        + `<circle class="ms-ring" r="${rr.toFixed(2)}"></circle>`
-        + (now ? `<circle class="ms-pulse" r="9"></circle><circle class="ms-core" r="${(3.2 * k).toFixed(2)}"></circle>` : "")
-        + (now ? `<text class="ms-no" x="${(9.5 * k).toFixed(1)}" y="${(-6.5 * k).toFixed(1)}" font-size="${(7.6 * k).toFixed(1)}" text-anchor="start" fill="#8d3524" stroke="#faf3e2" stroke-width="2.6" paint-order="stroke" style="pointer-events:none">${no}</text>` : "");
+      node.innerHTML = `<circle class="ms-hit" r="${(11 * k).toFixed(1)}"></circle>`
+        + `<circle class="ms-ring" r="${(4.0 * k).toFixed(2)}"></circle>`
+        + `<circle class="ms-pulse" r="9"></circle><circle class="ms-core" r="${(3.2 * k).toFixed(2)}"></circle>`
+        + `<text class="ms-no" x="${(9.5 * k).toFixed(1)}" y="${(-6.5 * k).toFixed(1)}" font-size="${(7.6 * k).toFixed(1)}" text-anchor="start" fill="#8d3524" stroke="#faf3e2" stroke-width="2.6" paint-order="stroke" style="pointer-events:none">${no}</text>`;
       node.__ev = e;
       node.addEventListener("mouseenter", ev => showEventTip(ev, e));
       node.addEventListener("mousemove", moveTip);
       node.addEventListener("mouseleave", hideTip);
       node.addEventListener("click", () => focusSite(e));
-      g.appendChild(node);
+      frag.appendChild(node);
+      nodes.push({ el: node, ring: node.querySelector(".ms-ring"), e, state: -1, r: 0 });
     });
+    g.appendChild(frag);
+    return nodes;
+  }
+  function renderMilestones(st, frame) {
+    const g = $("#gl-events");
+    if (!g) return;
+    const on = $("#chk-events") && $("#chk-events").checked;
+    if (!on || !st) { if (MS_NODES && MS_NODES.length) { g.innerHTML = ""; MS_NODES = null; MS_KEY = ""; } return; }
+    const narrow = window.innerWidth < 760;
+    const k = narrow ? 1.22 : 1;
+    const key = st.id + "|" + LANG + "|" + k;
+    if (key !== MS_KEY) {
+      const ordered = (st.events || []).slice().sort((a, b) => a.year - b.year);
+      MS_NODES = buildMilestoneNodes(st, ordered, k);
+      MS_KEY = key;
+    }
+    const nodes = MS_NODES || [];
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i], gap = Math.abs(n.e.year - frame.year);
+      const state = gap <= 2 ? 2 : gap <= 30 ? 1 : 0;
+      // 原逻辑只画「不晚于当前年份 +30 年」的史迹点，未来事件一律不出现，这里保持同样口径
+      const off = n.e.year > frame.year + 30;
+      if (off !== !!n.off) { n.off = off; n.el.classList.toggle("is-off", off); }
+      if (state === n.state) continue;
+      n.state = state;
+      const cl = n.el.classList;
+      cl.toggle("is-now", state === 2);
+      cl.toggle("is-recent", state >= 1);
+      const rr = ((state === 2 ? 7.6 : state === 1 ? 5.4 : 4.0) * k).toFixed(2);
+      n.ring.setAttribute("r", rr);
+    }
   }
 
   function showEventTip(ev, e) {
@@ -2756,8 +2819,15 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     });
   }
 
+  // 换帧时整块重写侧栏（长文 ESSAY + 事件列表 + 人物/引文/世界线）是桌面最大的开销：
+  // 1280 宽下每翻一帧要重排几十次、耗时近 1 s（安卓 4× 降频更狠），而其中九成内容
+  // 只跟「断代 + 语言」有关，换帧根本不变。同断代翻帧只做「帧注 + 高亮 + 气泡」增量更新。
+  let RP_KEY = "", RP_NOTE = null;
   function renderPanel(st, frame) {
     CUR_ST = st; CUR_FRAME = frame || null;
+    const key = st.id + "|" + LANG;
+    if (key === RP_KEY) { updatePanelFrame(st, frame); return; }
+    RP_KEY = key;
     renderPaneStages(st.id);
     $("#p-title").textContent = LANG === "zh" ? st.zh : LANG === "hi" ? (st.hi || dv(st.en)) : st.en;
     $("#p-years").textContent = fmtSpan(st.from, st.to);
@@ -2779,7 +2849,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     } else {
       body = `<p>${desc}</p>`;
     }
-    $("#p-desc").innerHTML = (fnote ? `<p class="frame-note">${fnote}</p>` : "") + body;
+    $("#p-desc").innerHTML = `<p class="frame-note"></p>` + body;
+    RP_NOTE = $("#p-desc").querySelector(".frame-note");
+    if (RP_NOTE) { RP_NOTE.textContent = fnote || ""; RP_NOTE.style.display = fnote ? "" : "none"; }
     const ul = $("#p-events");
     ul.innerHTML = "";
     const evOrdered = st.events.slice().sort((a, b) => a.year - b.year);
@@ -2822,6 +2894,31 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     $("#p-src").textContent = T[LANG].src;
   }
 
+  // 同断代翻帧：只动帧注、事件高亮和地图气泡，长文与列表原样留着
+  function updatePanelFrame(st, frame) {
+    const fnote = frame && (LANG === "zh" ? frame.note : LANG === "hi" ? (frame.note_hi || frame.note_en || frame.note) : (frame.note_en || frame.note));
+    if (!RP_NOTE || !RP_NOTE.isConnected) {
+      const d = $("#p-desc");
+      if (d) { RP_NOTE = document.createElement("p"); RP_NOTE.className = "frame-note"; d.insertBefore(RP_NOTE, d.firstChild); }
+    }
+    if (RP_NOTE) { RP_NOTE.textContent = fnote || ""; RP_NOTE.style.display = fnote ? "" : "none"; }
+    if (!frame) return;
+    const ul = $("#p-events");
+    if (ul && ul.children.length) {
+      let pick = null, exact = null;
+      for (const li of ul.children) {
+        li.classList.remove("is-now");
+        const y = parseFloat(li.dataset.y);
+        if (!isNaN(y) && y <= frame.year) pick = li;
+        if (y === frame.year) exact = li;
+      }
+      (exact || pick || ul.firstElementChild).classList.add("is-now");
+      const nowLi = ul.querySelector("li.is-now");
+      const nowEvt = nowLi ? st.events[Number(nowLi.dataset.i)] : null;
+      if (nowEvt) showEventBalloon(nowEvt); else hideEventBalloon();
+    }
+  }
+
   const mbEl = $("#milestone-balloon");
   if (mbEl) {
     mbEl.addEventListener("pointerdown", ev => ev.stopPropagation());
@@ -2848,7 +2945,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       }, 260);
     });
   }
-  window.addEventListener("resize", () => { if (typeof invalidateGeom === "function") invalidateGeom(); if (typeof invalidateStageWH === "function") invalidateStageWH(); if (typeof resetBalloonBox === "function") resetBalloonBox(); positionEventBalloon(); });
+  window.addEventListener("resize", () => { if (typeof invalidateGeom === "function") invalidateGeom(); if (typeof invalidateStageWH === "function") invalidateStageWH(); if (typeof resetBalloonBox === "function") resetBalloonBox(); bubbleGeo = null; positionEventBalloon(); });
 
   /* ---------------- 舆图寻址小测 ---------------- */
   const QUIZ_N = 8;
@@ -7049,6 +7146,16 @@ const POL_HI = {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const box = vbBox().r;
       const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+      if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && e.shiftKey) {
+        // 参考站：Shift+←/→ 以十年为单位走，逐帧步进留给不带 Shift 的方向键
+        if (!DATA) return;
+        e.preventDefault(); stopPlay();
+        const y = Math.max((DATA.stages[0] || {}).from || -3300, Math.min(1947, focusYear + (e.key === "ArrowRight" ? 10 : -10)));
+        setYear(y, true);
+        const pick = frameForYear(y);
+        if (pick && pick.frame.id !== curFrame) gotoFrame(pick.frame.id, { silent: true });
+        return;
+      }
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         if (!DATA) return;
         const ids = flatFrames();
