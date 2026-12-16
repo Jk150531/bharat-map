@@ -1116,6 +1116,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   function schedulePanelData() {
     if (PANEL_DATA) return;
     const go = () => { if (!PANEL_DATA) panelData().catch(() => {}); };
+    // 空闲回调在长动画页面上可能永远轮不到（线上实测过：首屏 rAF 不断，idle 饿死，
+    // 面板数据一条都不取，右栏引文与「同期唐土」永远空着）。加一条硬保底。
+    setTimeout(go, (window.innerWidth < 900) ? 7000 : 5000);
     if (window.innerWidth < 900) setTimeout(go, 9000);
     else (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 1800));
   }
