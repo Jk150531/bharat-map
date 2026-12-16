@@ -869,6 +869,8 @@ html:has(body:not(.doc-page)) { overflow: hidden; }
   #legend.is-collapsed .legend-head { padding: 4px 24px 4px 11px; border-bottom: 0; }
   #legend.is-collapsed #lg-stage, #legend.is-collapsed .lg-idx, #legend.is-collapsed #lg-years, #legend.is-collapsed #lg-caption, #legend.is-collapsed .lg-dots { display: none; }
   #legend.is-collapsed .legend-head::after { content: "图例"; font-size: 11px; color: var(--text-secondary); letter-spacing: .08em; }
+  /* 繁体档：CSS 里写死的折叠标题单独给一份，DOM 转换碰不到它 */
+  html.is-hant #legend.is-collapsed .legend-head::after { content: "圖例"; }
   html[lang="hi"] #legend.is-collapsed .legend-head::after { content: "लेजेंड"; }
   html[lang="en"] #legend.is-collapsed .legend-head::after { content: "Legend"; letter-spacing: .02em; }
   .legend-collapse { width: 30px; height: 30px; right: 4px; top: 4px; opacity: .6; }

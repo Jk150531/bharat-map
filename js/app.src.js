@@ -13,7 +13,136 @@
 const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date.now()) : (window.__BUILD || "v1");
   const QL = new URLSearchParams(location.search).get("lang");
   // 只认已知语言码，别让二手链接把 hi 写成 en 之后再吃掉
-  let LANG = /^(hi|en|zh)$/.test(QL || "") ? QL : (localStorage.getItem("bharat-lang") || "hi");
+  let LANG = /^(hi|en|zh|hant)$/.test(QL || "") ? QL : (localStorage.getItem("bharat-lang") || "hi");
+  // 繁體走简体数据的同一支，只是渲染后再做一次简→繁，故所有"是否中文"的判断都过这一个口
+  const Z = () => LANG === "zh" || LANG === "hant";
+  /* 繁體（zh-Hant）：站内正文与数据都是简体，繁体走「词表优先、字表兜底」的即时转换。
+     词表由 opencc s2t 在本项目全部中文串上逐串比对生成，只收那 2–3 字里逐字映射会错的片段
+     （公里 / 干支 / 王后 / 斯里 / 咸阳 等），其余按字表映射；两份表合计二十来 KB，只在選繁體时启用。 */
+  const HANT_C = "万萬与與专專业業丛叢东東丝絲丢丟两兩严嚴丧喪个個丰豐临臨为為丽麗举舉么麼义義乌烏乐樂乔喬习習乡鄉书書买買乱亂争爭于於亏虧云雲亚亞产產亩畝亲親仅僅仆僕从從仑侖仓倉仪儀们們价價众衆优優伙夥会會伞傘伟偉传傳伤傷伦倫伪僞体體余餘佣傭侣侶侦偵侧側侨僑债債倾傾偿償储儲儿兒兑兌党黨兰蘭关關兴興兹茲养養兽獸内內冈岡册冊写寫军軍农農冲衝决決况況冻凍净淨准準凉涼减減凑湊几幾凭憑凯凱凶兇击擊凿鑿划劃刘劉则則刚剛创創删刪别別刹剎剂劑剑劍剥剝剧劇劝勸办辦务務动動励勵劲勁劳勞势勢勋勳匀勻匮匱区區医醫华華协協单單卖賣占佔卢盧卤滷卧臥卫衛却卻厂廠厅廳历歷厉厲压壓厕廁厘釐厢廂厨廚厩廄县縣参參双雙发發变變叙敘叠疊台臺叶葉号號叹嘆吁籲后後吕呂吗嗎吨噸听聽启啓吴吳呐吶员員咏詠咸鹹响響哑啞哒噠哗譁唢嗩唤喚啮齧啸嘯喷噴噜嚕团團园園囱囪围圍国國图圖圆圓圣聖场場坏壞块塊坚堅坛壇坝壩坞塢坟墳坠墜垄壟垒壘垦墾垩堊垫墊埚堝堕墮墙牆壮壯声聲壳殼壶壺处處备備复復够夠头頭夸誇夹夾夺奪奖獎奥奧妆妝妇婦娄婁娅婭婴嬰嫔嬪孙孫学學宁寧宝寶实實宠寵审審宪憲宫宮宽寬宾賓寝寢对對寻尋导導寿壽将將尔爾尘塵尝嘗尸屍尽盡层層屉屜属屬屡屢屿嶼岁歲岗崗岛島岩巖岭嶺岳嶽峡峽巅巔币幣帅帥师師帐帳帘簾帜幟带帶帧幀幂冪并並广廣庄莊庆慶庐廬库庫应應庙廟庞龐废廢廪廩开開异異弃棄弑弒张張弥彌弯彎弹彈强強归歸当當录錄彻徹征徵径徑忆憶忏懺忧憂怀懷态態总總恋戀恒恆恶惡悬懸惊驚惧懼惨慘惯慣愿願戏戲战戰户戶扑撲托託执執扩擴扫掃扬揚扰擾抚撫抛拋抢搶护護报報担擔拟擬拥擁拦攔拧擰拨撥择擇挂掛挟挾挠撓挡擋挤擠挥揮捞撈损損换換捣搗据據掳擄掷擲掸撣掺摻揽攬搁擱搅攪携攜摄攝摆擺摇搖摈擯摊攤撑撐攒攢敌敵敛斂数數斋齋斗鬥斩斬断斷无無旧舊时時昙曇昼晝显顯晋晉晒曬晓曉晕暈暂暫术術朴樸机機杀殺杂雜权權杠槓条條来來杰傑极極构構枢樞枣棗枪槍柜櫃柠檸栅柵标標栈棧栋棟栎櫟栏欄树樹栗慄样樣档檔桥橋桦樺桨槳桩樁梦夢检檢椁槨楼樓榄欖榈櫚槛檻槟檳横橫樯檣欢歡欧歐殁歿残殘殴毆毁毀毕畢毙斃毡氈气氣氢氫汇匯汉漢汤湯沟溝没沒沤漚沥瀝泪淚泼潑泽澤洁潔洒灑洼窪浅淺浆漿浇澆浊濁测測济濟浏瀏浑渾浓濃涂塗涌湧涡渦涤滌润潤涨漲涩澀淀澱渊淵渍漬渐漸渔漁渗滲温溫湾灣湿溼溃潰滚滾滞滯满滿滤濾滥濫滨濱滩灘潜潛灭滅灯燈灵靈灾災炉爐点點炼煉炽熾烂爛烛燭烟煙烦煩烧燒烫燙烬燼热熱焖燜熏燻爱愛爷爺牍牘牵牽犊犢状狀犹猶独獨狭狹狮獅狱獄猎獵猫貓献獻玛瑪环環现現玺璽珰璫琼瓊瓮甕电電画畫畅暢畴疇疗療疟瘧疮瘡疯瘋皱皺盏盞盐鹽监監盖蓋盗盜盘盤矾礬矿礦码碼砖磚砾礫础礎硕碩确確碍礙碱鹼礼禮祷禱祸禍禄祿禅禪离離秃禿种種积積称稱秽穢税稅稣穌稳穩穷窮窃竊窑窯窥窺窦竇竖豎竞競笃篤笔筆笼籠筑築筛篩筹籌签籤简簡篓簍篮籃篱籬籴糴类類粜糶粪糞粮糧紧緊纠糾红紅纣紂纤纖约約级級纪紀纬緯纯純纱紗纲綱纳納纵縱纷紛纸紙纹紋纺紡纽紐线線练練组組细細织織终終绋紼绌絀绎繹经經绑綁绒絨结結绕繞绘繪给給绛絳络絡绝絕绞絞统統绢絹绣繡继繼绩績绪緒续續绰綽绳繩维維绵綿绷繃绸綢综綜绿綠缀綴缅緬缆纜缎緞缒縋缓緩缔締缕縷编編缘緣缚縛缝縫缠纏缩縮缫繅缮繕缴繳罂罌网網罗羅罚罰罢罷羁羈翘翹职職联聯肃肅肠腸肿腫胀脹胁脅胆膽胜勝胶膠脉脈脏髒脐臍脑腦脚腳脱脫脸臉腊臘腌醃腻膩腾騰舆輿舰艦舱艙艰艱艳豔艺藝节節芦蘆苇葦苌萇苏蘇范範茎莖茧繭荐薦荡蕩荣榮荤葷荫蔭药藥莱萊莲蓮获獲莺鶯营營萧蕭萨薩葱蔥蓝藍蕴蘊薮藪虚虛虫蟲虽雖蚀蝕蚁蟻蚕蠶蜡蠟蝇蠅蝉蟬衔銜补補衬襯袭襲装裝裤褲见見观觀规規觅覓视視览覽觉覺觐覲触觸誊謄计計订訂认認讥譏讦訐讨討让讓讫訖训訓议議讯訊记記讲講讷訥许許讹訛论論讼訟讽諷设設访訪诀訣证證诃訶评評诅詛识識诈詐诉訴诊診词詞诏詔译譯试試诗詩诘詰诚誠诛誅话話诞誕诟詬诠詮诡詭询詢诤諍该該详詳诬誣语語误誤诱誘说說诵誦请請诸諸诺諾读讀课課谁誰调調谈談谋謀谍諜谎謊谐諧谑謔谓謂谕諭谛諦谜謎谟謨谢謝谣謠谥諡谦謙谬謬谱譜谶讖贝貝贞貞负負贡貢财財责責贤賢败敗账賬货貨质質贩販贪貪贫貧贬貶购購贮貯贯貫贱賤贴貼贵貴贷貸贸貿费費贺賀贼賊贾賈贿賄赂賂资資赈賑赊賒赋賦赌賭赎贖赏賞赐賜赔賠赖賴赛賽赞贊赠贈赡贍赢贏赶趕趋趨践踐踪蹤躯軀车車轧軋轨軌转轉轮輪软軟轳轤轴軸轻輕载載轿轎较較辄輒辅輔辆輛辇輦辈輩辉輝辋輞辍輟辎輜辐輻辑輯输輸辕轅辖轄辗輾辘轆辙轍辞辭辟闢辩辯边邊辽遼达達迁遷过過迈邁运運还還这這进進远遠违違连連迟遲迹跡适適选選递遞逻邏遗遺遥遙邓鄧邬鄔邮郵邻鄰郑鄭酝醞酱醬酿釀采採释釋鉴鑑錾鏨针針钉釘钝鈍钞鈔钟鍾钢鋼钤鈐钥鑰钦欽钧鈞钩鉤钮鈕钱錢钳鉗钴鈷钵鉢钹鈸钻鑽钿鈿铁鐵铃鈴铅鉛铆鉚铜銅铝鋁铢銖铣銑铧鏵铬鉻铭銘铰鉸铲鏟铳銃铵銨银銀铸鑄铺鋪链鏈销銷锁鎖锄鋤锅鍋锈鏽锉銼锋鋒锌鋅锐銳锑銻错錯锚錨锡錫锣鑼锤錘锥錐锦錦锭錠键鍵锯鋸锰錳锻鍛镀鍍镂鏤镇鎮镌鐫镍鎳镐鎬镜鏡镞鏃镫鐙镯鐲镰鐮镶鑲长長门門闩閂闪閃闭閉问問闰閏闲閒间間闷悶闸閘闻聞闼闥闽閩阁閣阅閱阇闍阈閾阎閻阔闊阖闔阗闐队隊阳陽阴陰阵陣阶階际際陆陸陇隴陈陳险險随隨隐隱隶隸难難雇僱雏雛雾霧霉黴静靜鞯韉韦韋韧韌韵韻页頁顶頂顷頃项項顺順须須顾顧顿頓颁頒颂頌预預颅顱领領颇頗颈頸颊頰频頻颗顆题題颜顏额額颠顛颤顫风風飞飛饥飢饬飭饭飯饮飲饰飾饱飽饲飼饷餉饼餅馆館馈饋馏餾馕饢马馬驭馭驮馱驯馴驰馳驱驅驳駁驴驢驻駐驼駝驽駑驾駕驿驛骄驕骆駱骈駢验驗骏駿骑騎骗騙骚騷骞騫骠驃骡騾骤驟鱼魚鲁魯鲍鮑鲜鮮鲤鯉鲥鰣鲭鯖鳔鰾鳗鰻鳞鱗鸟鳥鸠鳩鸡雞鸣鳴鸦鴉鸯鴦鸽鴿鹉鵡鹦鸚鹰鷹麦麥黄黃齐齊齿齒龄齡龙龍龛龕龟龜";
+  const HANT_P = "干燥:乾燥|干旱:乾旱|干湿:乾濕|王后:王后|太后:太后|皇后:皇后|后妃:后妃|王太后:王太后|这里:這裏|那里:那裏|哪里:哪裏|里面:裏面|里头:裏頭|里外:裏外|心里:心裏|夜里:夜裏|里边:裏邊|历法:曆法|日历:日曆|算历:算曆|星历:星曆|年历:年曆|历书:曆書|历元:曆元|游牧:遊牧|游历:遊歷|游戏:遊戲|旅游:旅遊|游览:遊覽|游说:遊說|游侠:遊俠|游记:遊記|游荡:遊蕩|制作:製作|制造:製造|制品:製品|制图:製圖|制表:製表|制革:製革|制陶:製陶|制糖:製糖|制盐:製鹽|制砖:製磚|制器:製器|制衣:製衣|制药:製藥|制纸:製紙|制革厂:製革廠|制陶器:製陶器|复制:複製|定制:定製|精制:精製|熏制:燻製|腌制:醃製|炮制:炮製|熬制:熬製|炼制:煉製|酿制:釀製|绘制:繪製|烧制:燒製|锻制:鍛製|铸制:鑄製|缝制:縫製|印制:印製|录制:錄製|摄制:攝製|调制:調製|配制:配製|当，:噹，|，常为:，常爲|为商队:爲商隊|常为商:常爲商|为商:爲商|常为:常爲|钟匠:鐘匠|钟匠·:鐘匠·|铸钟匠:鑄鐘匠|铜钟匠:銅鐘匠|向导:嚮導|铸钟:鑄鐘|铜钟:銅鐘|山道向:山道嚮|道向导:道嚮導|道向:道嚮|·向导:·嚮導|·铜钟:·銅鐘|向导，:嚮導，|·铸钟:·鑄鐘|钟匠，:鐘匠，|向导 :嚮導 |钟匠 :鐘匠 |城铸钟:城鑄鐘|·向:·嚮|的铸钟:的鑄鐘|向导·:嚮導·|的向导:的嚮導|向导2:嚮導2|的铜钟:的銅鐘|钟匠2:鐘匠2|，为:，爲|带的向:帶的嚮|向导3:嚮導3|A 向:A 嚮| 向导: 嚮導| 铜钟: 銅鐘|陀铜钟:陀銅鐘|钟匠3:鐘匠3|城铜钟:城銅鐘|的向:的嚮| 铸钟: 鑄鐘|罗铸钟:羅鑄鐘|匠·向:匠·嚮|尸铸钟:屍鑄鐘|向导4:嚮導4| 向: 嚮|沙铸钟:沙鑄鐘|因铸钟:因鑄鐘|拉铸钟:拉鑄鐘|陀铸钟:陀鑄鐘|奇铸钟:奇鑄鐘|拉铜钟:拉銅鐘|钟匠4:鐘匠4|尸铜钟:屍銅鐘|奇铜钟:奇銅鐘|沙铜钟:沙銅鐘|朝圣向:朝聖嚮|圣向导:聖嚮導|迦尸弦:迦屍絃|尸弦乐:屍絃樂|因铜钟:因銅鐘|伊拜克:伊拜剋|向导行:嚮導行|为印度:爲印度|钟匠行:鐘匠行|圣向:聖嚮|尸弦:屍絃|，为印:，爲印|为印:爲印|拜克:拜剋|为「:爲「|皂行当:皁行當|师·向:師·嚮|群行当:羣行當|后为:後爲|床行当:牀行當|世纪为:世紀爲|，为南:，爲南|为南印:爲南印|」为:」爲|为南:爲南|，后为:，後爲|人·向:人·嚮|吏·向:吏·嚮|为都，:爲都，|为一:爲一|为都:爲都|纪为:紀爲|」，为:」，爲|为马拉:爲馬拉|石为:石爲|为其:爲其|此为:此爲|为中心:爲中心|德·向:德·嚮|向导5:嚮導5|为中:爲中|，为「:，爲「|尔的向:爾的嚮|主·向:主·嚮|手·向:手·嚮|成为:成爲|为北印:爲北印|为准:爲準|》，为:》，爲|者为:者爲|为马:爲馬|为阿:爲阿|为莫卧:爲莫臥|为德:爲德|者·向:者·嚮|拉·向:拉·嚮|商·向:商·嚮|钟匠5:鐘匠5|远征:遠征|千，:韆，|为后:爲後|罗为:羅爲|与朱:與硃|格·向:格·嚮|尔为:爾爲|为王:爲王|今为:今爲|为笈多:爲笈多|，为莫:，爲莫|克·弦:克·絃|东征:東征|为北:爲北|钟，:鐘，|为主:爲主|木为:木爲|为宫廷:爲宮廷|，今为:，今爲|之为:之爲|，为德:，爲德|陀·向:陀·嚮|谷，:穀，|为后世:爲後世|为孟加:爲孟加|为准。:爲準。|头·向:頭·嚮|提·向:提·嚮|尔·向:爾·嚮|钟匠6:鐘匠6|年为:年爲|为《:爲《|为莫:爲莫|为准，:爲準，|为上:爲上|为国:爲國|为波斯:爲波斯|，为马:，爲馬|分钟:分鐘|为世界:爲世界|为西:爲西|为梵语:爲梵語|工·向:工·嚮|向导6:嚮導6|为最:爲最|系于:繫於|立为:立爲|为佛:爲佛|为十:爲十|，须:，鬚|以此为:以此爲|，为北:，爲北|为界，:爲界，|为十六:爲十六|，为梵:，爲梵|尔为都:爾爲都|被称为:被稱爲|为乌尔:爲烏爾|，为旁:，爲旁|为旁遮:爲旁遮|裂为:裂爲|不为:不爲|岩为:巖爲|人为:人爲|为号:爲號|为波:爲波|为巴:爲巴|为界:爲界|为帝:爲帝|为笈:爲笈|为孟:爲孟|为梵:爲梵|后与:后與|志</:誌</|城为:城爲|为贵:爲貴|为宫:爲宮|为基:爲基|为苏:爲蘇|为英:爲英|或为:或爲|为帝国:爲帝國|为僧团:爲僧團|以之为:以之爲|说为:說爲|被视为:被視爲|视为:視爲|为基，:爲基，|为朱罗:爲朱羅|，为阿:，爲阿|为阿克:爲阿克|称为「:稱爲「|为孔雀:爲孔雀|，为乌:，爲烏|为印地:爲印地|罗·向:羅·嚮|卒·向:卒·嚮|那·向:那·嚮|事·向:事·嚮|哈·向:哈·嚮|以为:以爲|为常:爲常|，钟:，鐘|为世:爲世|于岩:於岩|为僧:爲僧|其为:其爲|为东:爲東|为帕:爲帕|系。:繫。|，面:，麪|为独立:爲獨立|凿岩为:鑿巖爲|者为上:者爲上|分裂为:分裂爲|为最早:爲最早|为佛教:爲佛教|，为西:，爲西|自此为:自此爲|，为十:，爲十|，此为:，此爲|为「印:爲「印|为卡纳:爲卡納|丞·向:丞·嚮|摩·向:摩·嚮|婆·向:婆·嚮|女·向:女·嚮|钟匠7:鐘匠7|为凭:爲憑|为祭:爲祭|合为:合爲|为之:爲之|为官:爲官|为不:爲不|为大:爲大|国于:國于|称为:稱爲|为政:爲政|后于:后於|为诸:爲諸|远征室:遠征室|为凭，:爲憑，|以竹为:以竹爲|金为:金爲|为骨，:爲骨，|为线，:爲線，|为常，:爲常，|为地方:爲地方|为上。:爲上。|征至马:征至馬|为苏丹:爲蘇丹|反复:反覆|为号。:爲號。|，或为:，或爲|传为:傳爲|法，为:法，爲|亦为:亦爲|城，为:城，爲|为吠陀:爲吠陀|为南亚:爲南亞|年，为:年，爲|为主，:爲主，|称之为:稱之爲|之为「:之爲「|传说为:傳說爲|为亚洲:爲亞洲|分钟，:分鐘，|，为孟:，爲孟|为不二:爲不二|》为:》爲|书，为:書，爲|为帕什:爲帕什|至今为:至今爲|为乌:爲烏|为旁:爲旁|，为后:，爲後|为一切:爲一切|三卷:三捲|衍那为:衍那爲|汗·向:汗·嚮|尼·向:尼·嚮|伊·向:伊·嚮|向导7:嚮導7|，不为:，不爲|为地:爲地|分为:分爲|为五:爲五|志<:誌<|牛为:牛爲|为骨:爲骨|语为:語爲|绳系:繩繫|王为:王爲|为卡:爲卡|为城:爲城|为吠:爲吠|为拉:爲拉|为朱:爲朱|家为:家爲|为孔:爲孔|系，:係，|志，:誌，|地为:地爲|是为:是爲|为遮娄:爲遮婁|，成为:，成爲|牙雕为:牙雕爲|合为一:合爲一|砂岩为:砂岩爲|自立为:自立爲|为号，:爲號，|为底，:爲底，|三分钟:三分鐘|，传为:，傳爲|河为界:河爲界|之，为:之，爲|为锡克:爲錫克|，为拉:，爲拉|为拉杰:爲拉傑|，为笈:，爲笈|为阿拉:爲阿拉|尔，为:爾，爲|为国大:爲國大|为巴基:爲巴基|」为号:」爲號|，为吠:，爲吠|，为一:，爲一|女城为:女城爲|，为林:，爲林|为林伽:爲林伽|，为泰:，爲泰|半分钟:半分鐘|为摩揭:爲摩揭|赫·向:赫·嚮|医·向:醫·嚮|罗为都:羅爲都|而为:而爲|为线:爲線|并为:併爲|为独:爲獨|关系:關係|竹为:竹爲|为本:爲本|为神:爲神|日为:日爲|梵为:梵爲|为市:爲市|为信:爲信|为墙:爲牆|系绳:繫繩|河为:河爲|世为:世爲|为法:爲法|为生:爲生|遂为:遂爲|为古:爲古|汇，:彙，|为名:爲名|皆为:皆爲|山为:山爲|为泰:爲泰|钟。:鐘。|皮为:皮爲|为婆罗:爲婆羅|转为:轉爲|罗为中:羅爲中|为诸小:爲諸小|征恒河:征恆河|为土邦:爲土邦|，为 :，爲 |为 1:爲 1|，为其:，爲其|为底:爲底|大东征:大東征|东征至:東征至|为旧大:爲舊大|，系于:，繫於|为田:爲田|为币，:爲幣，|为神像:爲神像|象牙为:象牙爲|牙为:牙爲|为记:爲記|为墙，:爲牆，|镜为:鏡爲|国裂为:國裂爲|裂为地:裂爲地|、姜:、薑|系绳，:繫繩，|凿石为:鑿石爲|水为:水爲|为三:爲三|典为:典爲|为治:爲治|为上，:爲上，|改为:改爲|定为:定爲|为教:爲教|午炮为:午炮爲|为日:爲日|，为世:，爲世|以河为:以河爲|今为印:今爲印|后为阿:後爲阿|为东方:爲東方|，亦为:，亦爲|为「东:爲「東|文，为:文，爲|为英人:爲英人|，为锡:，爲錫|为锡:爲錫|此为其:此爲其|传，为:傳，爲|道，为:道，爲|，为奥:，爲奧|为奥:爲奧|为罗:爲羅|，为僧:，爲僧|为迦:爲迦|心为:心爲|，实为:，實爲|，为巴:，爲巴|为题材:爲題材|为题:爲題|年为纪:年爲紀|为纪元:爲紀元|为纪:爲紀|为迦腻:爲迦膩|颂，为:頌，爲|立，为:立，爲|为亚:爲亞|之总汇:之總彙|总汇:總彙|为寺:爲寺|为帕拉:爲帕拉|为王，:爲王，|，为不:，爲不|，为朱:，爲朱|，为帝:，爲帝|卷，为:卷，爲|法为:法爲|为名，:爲名，|为伊斯:爲伊斯|拉为:拉爲|，为比:，爲比|为比丘:爲比丘|为摩:爲摩|，为孔:，爲孔|出家为:出家爲|我为:我爲|志。:誌。|为林:爲林|爱，为:愛，爲|，为卡:，爲卡|为瓦卡:爲瓦卡|为信德:爲信德|为泰卢:爲泰盧|系石:繫石|系石，:繫石，|钟一:鐘一|复。:複。|拉的向:拉的嚮|罗的向:羅的嚮|那为:那爲| 年为: 年爲|监·向:監·嚮|亚·向:亞·嚮|僧·向:僧·嚮|多·向:多·嚮|司·向:司·嚮|特·向:特·嚮|士·向:士·嚮|竭·向:竭·嚮|扎·向:扎·嚮|奴·向:奴·嚮|利·向:利·嚮|丁·向:丁·嚮|亲·向:親·嚮|卢·向:盧·嚮|玛·向:瑪·嚮|难·向:難·嚮|维·向:維·嚮|向导8:嚮導8|钟匠8:鐘匠8|是为了:是爲了|纪为摩:紀爲摩|以法为:以法爲|地志:地誌|为遮:爲遮|为土:爲土|为 :爲 |为天:爲天|、朱:、硃|朱砂:硃砂|为旧:爲舊|只，:隻，|，系:，繫|为使:爲使|为四:爲四|角为:角爲|子为:子爲|林为:林爲|雕为:雕爲|为香:爲香|钟声:鐘聲|姜黄:薑黃|色为:色爲|兼为:兼爲|为经:爲經|为学:爲學|腰系:腰繫|文为:文爲|为新:爲新|钟楼:鐘樓|为先:爲先|为沙:爲沙|为联:爲聯|为汉:爲漢|为藏:爲藏|为海:爲海|列为:列爲|特为:特爲|事为:事爲|为希:爲希|为万:爲萬|译为:譯爲|为众:爲衆|诗为:詩爲|与征:與征|为共:爲共|为人:爲人|、为:、爲|一只:一隻|杂志:雜誌|后复:後複|为文:爲文|为自:爲自|自为:自爲|本为:本爲|为是:爲是|为真:爲真|为我:爲我|为小:爲小|罗南征:羅南征|裂为诸:裂爲諸|罗远征:羅遠征|远征恒:遠征恆|度分为:度分爲|，东征:，東征|为天下:爲天下|大区为:大區爲|为什么:爲什麼|，为旧:，爲舊|城为中:城爲中|为史诗:爲史詩|以牛为:以牛爲|五日为:五日爲|界石为:界石爲|柚木为:柚木爲|垒石为:壘石爲|为料，:爲料，|为贵霜:爲貴霜|为多，:爲多，|之年为:之年爲|为香客:爲香客|为质，:爲質，|、姜黄:、薑黃|，金为:，金爲|岩为庙:巖爲廟|为庙，:爲廟，|为之一:爲之一|斯语为:斯語爲|语为官:語爲官|者以为:者以爲|以木为:以木爲|石为塔:石爲塔|为塔，:爲塔，|，刻为:，刻爲|为国用:爲國用|册为凭:冊爲憑|为凭。:爲憑。|石为记:石爲記|盐长征:鹽長征|语定为:語定爲|为官学:爲官學|或为最:或爲最|，为王:，爲王|为瑜伽:爲瑜伽|国变为:國變爲|为起义:爲起義|凿于岩:鑿於岩|，白为:，白爲|后为笈:後爲笈|为联邦:爲聯邦|为英属:爲英屬|后成为:後成爲|，为东:，爲東|之世为:之世爲|为东印:爲東印|出，为:出，爲|纪为马:紀爲馬|列其为:列其爲|纪为印:紀爲印|为西北:爲西北|柱，为:柱，爲|意为「:意爲「|纪为德:紀爲德|年代为:年代爲|，为最:，爲最|米按钟:米按鐘|路，为:路，爲|为「大:爲「大|，为克:，爲克|为克什:爲克什|年后为:年後爲|成，为:成，爲|为其所:爲其所|为奥义:爲奧義|为生，:爲生，|萨罗为:薩羅爲|为精舍:爲精舍|为频毗:爲頻毗|术，为:術，爲|为阿育:爲阿育|为古代:爲古代|说，为:說，爲|其说为:其說爲|为希腊:爲希臘|为一人:爲一人|征至华:征至華|为百乘:爲百乘|」为万:」爲萬|，为大:，爲大|，为佛:，爲佛|名，为:名，爲|诗，为:詩，爲|总汇，:總彙，|为旃陀:爲旃陀|拉，为:拉，爲|，为众:，爲衆|为玄奘:爲玄奘|尔为基:爾爲基|为波罗:爲波羅|为罗湿:爲羅溼|吉，为:吉，爲|为新都:爲新都|为经，:爲經，|总汇。:總彙。|为喻，:爲喻，|远征。:遠征。|东征取:東征取|兵，为:兵，爲|为古尔:爲古爾|都，为:都，爲|为十四:爲十四|，为苏:，爲蘇|军南征:軍南征|东征孟:東征孟|军，为:軍，爲|」为名:」爲名|为共和:爲共和|独立为:獨立爲|奖，为:獎，爲|，为亚:，爲亞|，兼为:，兼爲|人，为:人，爲|称，为:稱，爲|那，为:那，爲|合尔为:合爾爲|为材，:爲材，|为祭司:爲祭司|为后来:爲後來|塔，为:塔，爲|，为早:，爲早|为早期:爲早期|变，为:變，爲|为巽伽:爲巽伽|盛，为:盛，爲|铸铜钟:鑄銅鐘|家为僧:家爲僧|别，为:別，爲|后为国:後爲國|地，为:地，爲|经，为:經，爲|净，为:淨，爲|》杂志:》雜誌|杂志，:雜誌，|为五苏:爲五蘇|多尔为:多爾爲|为藏传:爲藏傳|，为瓦:，爲瓦|为泰米:爲泰米|，为信:，爲信|论，为:論，爲|各自为:各自爲|自为政:自爲政|为政。:爲政。|为王师:爲王師|为本，:爲本，|为架，:爲架，|为衣，:爲衣，|那的向:那的嚮|世视为:世視爲|农·向:農·嚮|曼·向:曼·嚮|吉·向:吉·嚮|妮·向:妮·嚮|阇·向:闍·嚮|却·向:卻·嚮|齐·向:齊·嚮|卡·向:卡·嚮|沙·向:沙·嚮|娅·向:婭·嚮|羅·向:羅·嚮|官·向:官·嚮|贩·向:販·嚮|克·向:克·嚮|纳·向:納·嚮|地为母:地爲母|为母，:爲母，|不是为:不是爲|为小邦:爲小邦|瞻波为:瞻波爲|后并入:後併入|纪为伽:紀爲伽|为大宗:爲大宗|亦为是:亦爲是|为是假:爲是假|，永为:，永爲|，非为:，非爲|为政之:爲政之|石为界:石爲界|为词，:爲詞，|三格为:三格爲|结为:結爲|为婆:爲婆|维系:維繫|系统:繫統|即为:即爲|陀为:陀爲|征恒:征恆|为据:爲據|为什:爲什|，谷:，穀|一为:一爲|为度:爲度|为史:爲史|为币:爲幣|为家:爲家|为誓:爲誓|为权:爲權|为白:爲白|为黑:爲黑|军为:軍爲|为料:爲料|盐为:鹽爲|中为:中爲|为饰:爲飾|为多:爲多|秋千:鞦韆|为质:爲質|为庙:爲廟|刻为:刻爲|庙为:廟爲|为节:爲節|为塔:爲塔|为省:爲省|身为:身爲|为镜:爲鏡|鸣钟:鳴鐘|为副:爲副|白为:白爲|队为:隊爲|半为:半爲|炮为:炮爲|钟差:鐘差|为词:爲詞|以复:以複|为伽:爲伽|变为:變爲|则为:則爲|为守:爲守|塔为:塔爲|作为:作爲|代为:代爲|为车:爲車|复为:復爲|为业:爲業|棉为:棉爲|非为:非爲|为外:爲外|为频:爲頻|象为:象爲|实为:實爲|数为:數爲|为戒:爲戒|汇。:彙。|十为:十爲|军于:軍于|为伊:爲伊|为比:爲比|帝为:帝爲|为诗:爲詩|渐为:漸爲|名为:名爲|国为:國爲|为高:爲高|终为:終爲|为民:爲民|为瓦:爲瓦|扩为:擴爲|为根:爲根|面为:面爲|泥为:泥爲|为。:爲。|以舍:以捨|为了:爲了|后并:後併|永为:永爲|系舟:繫舟|陀罗为:陀羅爲|贾汗为:賈汗爲|为次大:爲次大|为次:爲次|分为印:分爲印|征止于:征止於|尔为土:爾爲土|为障:爲障|长安为:長安爲|安为都:安爲都|安为:安爲|京为都:京爲都|区为最:區爲最|为最小:爲最小|区为:區爲|纹为:紋爲|段为:段爲|表为:表爲|归并为:歸併爲|并为五:併爲五|为五十:爲五十|人物志:人物誌|1>为:1>爲|>为什:>爲什|棉，为:棉，爲|，纹为:，紋爲|上为:上爲|牛为耕:牛爲耕|为燃料:爲燃料|三只:三隻|象城为:象城爲|立为王:立爲王|为本。:爲本。|为田。:爲田。|化为:化爲|为祭，:爲祭，|，南为:，南爲|南为:南爲|牛为财:牛爲財|为顶，:爲頂，|四者为:四者爲|者为正:者爲正|为正，:爲正，|为正:爲正|者为权:者爲權|为贵，:爲貴，|为价，:爲價，|为憍萨:爲憍薩|为石:爲石|为信。:爲信。|为记；:爲記；|木为框:木爲框|为框，:爲框，|石为墙:石爲牆|为浮桥:爲浮橋|为浮:爲浮|军为四:軍爲四|牛角为:牛角爲|以绳系:以繩繫|须发:鬚髮|红石为:紅石爲|雕为饰:雕爲飾|像为:像爲|悬钟，:懸鐘，|钟，晨:鐘，晨|者为常:者爲常|处为:處爲|佛，为:佛，爲|钟与:鐘與|，铜钟:，銅鐘|靛、姜:靛、薑|白者为:白者爲|为浆，:爲漿，|为贵。:爲貴。|为饰，:爲飾，|，合为:，合爲|日王为:日王爲|以朱砂:以硃砂|晨钟:晨鐘|钟三:鐘三|寺，为:寺，爲|为枢:爲樞|车为:車爲|，向:，嚮|雕为宫:雕爲宮|远征三:遠征三|坊，为:坊，爲|腰系绳:腰繫繩|之石为:之石爲|石为基:石爲基|尔南征:爾南征|立为苏:立爲蘇|斯文为:斯文爲|文为官:文爲官|为官书:爲官書|为墙；:爲牆；|初为:初爲|木为胎:木爲胎|为胎，:爲胎，|为供:爲供|征比贾:征比賈|为省会:爲省會|义书为:義書爲|书为波:書爲波|书为:書爲|砖石为:磚石爲|以舟为:以舟爲|典为波:典爲波|人身为:人身爲|身为尺:身爲尺|为尺:爲尺|册为:冊爲|自鸣钟:自鳴鐘|下为:下爲|征，马:征，馬|硝石为:硝石爲|石为军:石爲軍|为军需:爲軍需|林为屏:林爲屏|为屏障:爲屏障|端系:端繫|拆为:拆爲|三段系:三段繫|铸钟之:鑄鐘之|钟之坊:鐘之坊|长征:長征|定为官:定爲官|英语为:英語爲|为六:爲六|为食，:爲食，|为食:爲食|人为多:人爲多|一队为:一隊爲|红为:紅爲|为限:爲限|一年复:一年複|年复测:年複測|复测一:複測一|年复:年複|度半为:度半爲|半为准:半爲準|炮为号:炮爲號|；钟:；鐘|镜为日:鏡爲日|为日用:爲日用|者，为:者，爲|为王之:爲王之|为瑜:爲瑜|今为南:今爲南|变为帝:變爲帝|被推为:被推爲|为起:爲起|一年为:一年爲|此为都:此爲都|为都。:爲都。|为障。:爲障。|夯土为:夯土爲|土为:土爲|为城防:爲城防|，为守:，爲守|为他:爲他|以石为:以石爲|其为「:其爲「|为「世:爲「世|米，为:米，爲|为西岸:爲西岸|为孟买:爲孟買|今为世:今爲世|，为中:，爲中|为其盛:爲其盛|今为中:今爲中|此，为:此，爲|为东西:爲東西|儿南征:兒南征|克，为:克，爲|宫，为:宮，爲|意为:意爲|纪成为:紀成爲|为首:爲首|为保护:爲保護|河，为:河，爲|为最古:爲最古|；后为:；後爲|以船为:以船爲|船为:船爲|按钟:按鐘|与钟楼:與鐘樓|炮为准:炮爲準|，钟面:，鐘面|日校钟:日校鐘|校钟差:校鐘差|钟差，:鐘差，|为克:爲克|为中印:爲中印|藏，为:藏，爲|，为喜:，爲喜|为喜马:爲喜馬|为喜:爲喜|，为治:，爲治|为西印:爲西印|纺棉为:紡棉爲|棉为线:棉爲線|线，为:線，爲|为苏达:爲蘇達|为父:爲父|此为史:此爲史|「梵为:「梵爲";
+  let _hChar = null, _hR3 = null, _hR2 = null;
+  const _hCache = new Map();
+  function hantInit() {
+    _hChar = new Map(); _hR3 = new Map(); _hR2 = new Map();
+    for (let i = 0; i + 1 < HANT_C.length; i += 2) _hChar.set(HANT_C[i], HANT_C[i + 1]);
+    HANT_P.split("|").forEach(seg => {
+      const j = seg.indexOf(":");
+      if (j < 1) return;
+      const k = seg.slice(0, j), v = seg.slice(j + 1);
+      (k.length >= 3 ? _hR3 : _hR2).set(k, v);
+    });
+  }
+  // 逐字 + 词组：三字优先、两字次之，未命中走字表。只认简体键，重复调用结果稳定
+  function toHant(s) {
+    if (!s) return s;
+    if (!_hChar) hantInit();
+    const hit = _hCache.get(s);
+    if (hit !== undefined) return hit;
+    let out = "", i = 0;
+    const n = s.length;
+    while (i < n) {
+      if (i + 2 < n) { const t = _hR3.get(s.substr(i, 3)); if (t) { out += t; i += 3; continue; } }
+      if (i + 1 < n) { const t = _hR2.get(s.substr(i, 2)); if (t) { out += t; i += 2; continue; } }
+      const ch = s[i];
+      out += _hChar.get(ch) || ch;
+      i++;
+    }
+    if (_hCache.size < 6000) _hCache.set(s, out);
+    return out;
+  }
+  // 只在繁體档生效：把一棵子树里的汉字文本节点、以及 title / aria-label / placeholder 换成繁体
+  function hantSweep(root) {
+    if (LANG !== "hant" || !root || !root.nodeType) return;
+    if (!_hChar) hantInit();
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+      acceptNode(n) {
+        if (n.nodeType === 1) {
+          const tag = n.tagName;
+          return (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+        }
+        return /[\u4e00-\u9fff]/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    const hits = [];
+    let n;
+    while ((n = walker.nextNode())) hits.push(n);
+    for (let k = 0; k < hits.length; k++) {
+      const cur = hits[k].nodeValue, nv = toHant(cur);
+      if (nv !== cur) hits[k].nodeValue = nv;
+    }
+    if (root.querySelectorAll) {
+      root.querySelectorAll("[title],[aria-label],[placeholder]").forEach(el => {
+        ["title", "aria-label", "placeholder"].forEach(a => {
+          const v = el.getAttribute(a);
+          if (v && /[\u4e00-\u9fff]/.test(v)) { const nv2 = toHant(v); if (nv2 !== v) el.setAttribute(a, nv2); }
+        });
+      });
+    }
+  }
+  /* 繁體档另挂一个观察器：时间轴刻度、断代按钮文案、异步补进来的图面文字与长文，
+     都是在我们"渲染后扫一遍"之后才写进 DOM 的，光靠那一次会漏。
+     做法是记下变动节点，按帧合并处理；地图层（#svg-stage-wrap）里的变动不逐个走树，
+     只置一次脏标记、整层扫一遍，免得每帧多出几十次重复遍历。 */
+  let _hObs = null, _hPend = null, _hRaf = 0, _hBusy = false, _hStageEl = null;
+  function hantFlush() {
+    _hRaf = 0;
+    if (LANG !== "hant" || !_hPend || !_hPend.size) { if (_hPend) _hPend.clear(); return; }
+    const list = [..._hPend];
+    _hPend.clear();
+    const stage = _hStageEl || (_hStageEl = document.getElementById("svg-stage-wrap"));
+    let stageDirty = false;
+    _hBusy = true;
+    try {
+      for (let i = 0; i < list.length; i++) {
+        const n = list[i];
+        if (!n || !n.isConnected) continue;
+        if (stage && stage.contains(n)) { stageDirty = true; continue; }
+        if (n.nodeType === 1) hantSweep(n);
+        else if (n.parentNode && n.parentNode.nodeType === 1) hantSweep(n.parentNode);
+      }
+      if (stageDirty && stage) hantSweep(stage);
+    } finally { _hBusy = false; }
+  }
+  function hantWatch(on) {
+    if (on) {
+      if (_hObs || !window.MutationObserver) return;
+      _hPend = new Set();
+      _hObs = new MutationObserver(list => {
+        if (_hBusy) return;
+        for (let i = 0; i < list.length; i++) {
+          const m = list[i];
+          if (m.type === "characterData") {
+            if (/[\u4e00-\u9fff]/.test(m.target.nodeValue || "")) _hPend.add(m.target);
+          } else if (m.addedNodes) {
+            for (let j = 0; j < m.addedNodes.length; j++) {
+              const nd = m.addedNodes[j];
+              if (nd.nodeType === 1 || nd.nodeType === 3) _hPend.add(nd);
+            }
+          }
+        }
+        if (_hPend.size && !_hRaf) _hRaf = requestAnimationFrame(hantFlush);
+      });
+      _hObs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    } else if (_hObs) {
+      _hObs.disconnect(); _hObs = null;
+      if (_hPend) _hPend.clear();
+      if (_hRaf) { cancelAnimationFrame(_hRaf); _hRaf = 0; }
+    }
+  }
+
+  // 换帧 / 换语言后统一扫一遍会变的那几块
+  const HANT_SEL = ["#p-title", "#p-years", "#p-desc", "#p-events", "#p-src", "#lg-stage", "#lg-caption",
+    "#lg-years", "#ms-stage", "#ms-years", "#act-mobile-chronicle", "#tl-bands", "#tl-cur", "#legend",
+    "#svg-stage-wrap", "#chronicle-pane", "#milestone-balloon", "#search-results", "#pane-stages"];
+  function hantRefresh() {
+    if (LANG !== "hant") return;
+    for (let i = 0; i < HANT_SEL.length; i++) {
+      const el = document.querySelector(HANT_SEL[i]);
+      if (el) hantSweep(el);
+    }
+  }
+
   // 轻量档：上一轮在本机实测掉帧就会被写进 bh_lite，下次直接以轻量档启动（?full=1 临时解除）。
   // 只在安卓上自动升档——桌面端掉帧多半是同时开了别的东西，不该永久降配。
   // 0 = 全效果，1 = 轻量（撤纸纹层/背景模糊/重阴影），2 = 素图（再撤地形底图）。
@@ -184,6 +313,9 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
       <h3>स्रोत</h3>
       <p>आधार सीमाएँ: गाडम 4.1 (भारत ज़िला स्तर, पड़ोसी प्रांत), शैपली से समाहित। कालक्रम: अर्थशास्त्र, सी-यू-की, मानक इतिहास ग्रंथ।</p>`
   };
+
+  // 繁體界面的静态文案先取简体表，渲染完再整体转繁
+  T.hant = T.zh;
 
   /* ---------- 天城文（IAST → Devanagari） ---------- */
   const DVCONS = [["chh","छ"],["kh","ख"],["gh","घ"],["ch","च"],["jh","झ"],["sh","श"],["ṭh","ठ"],["ḍh","ढ"],["th","थ"],["dh","ध"],["ph","फ"],["bh","भ"],
@@ -701,7 +833,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       return head + list.map(p2 => `<li>
           <b>${sName(p2.zh, p2.en, p2.hi)}</b><em>${passAlt(p2.alt)} ${sKind("米","m","मी")}${p2.era ? " · " + passEraText(p2.era) : ""}</em>
           ${passEnds(p2)}
-          <span class="ps-note">${(LANG === "zh" ? p2.note : LANG === "hi" ? (p2.note_hi || p2.note_en || p2.note) : (p2.note_en || p2.note))}</span>
+          <span class="ps-note">${(Z() ? p2.note : LANG === "hi" ? (p2.note_hi || p2.note_en || p2.note) : (p2.note_en || p2.note))}</span>
           <button type="button" class="tr-site" data-lore-go="${p2.lon},${p2.lat}">${L3("定位","Locate","यहाँ जाएँ")}</button>
         </li>`).join("");
     }).join("");
@@ -710,7 +842,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (!e) return "";
     if (!PASS_ERA[e]) return eraText(e);           // 若是断代 id 走原逻辑
     const via = PASS_VIA.has(e);
-    if (LANG === "zh") return (via ? "走向 " : "年代 ") + e;
+    if (Z()) return (via ? "走向 " : "年代 ") + e;
     const rec = PASS_ERA[e];
     return LANG === "en" ? (via ? "Route: " : "Era: ") + rec[0]
                          : (via ? "मार्ग: " : "काल: ") + rec[1];
@@ -724,12 +856,12 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   /* 手机时间轴刻度：只写数字，前缀「ई.पू.」在七格里重复七遍挤成一团 */
   function fmtYearTick(y) {
     if (LANG === "hi") return dvNum(y);
-    if (LANG === "zh") return String(y < 0 ? -y : y);
+    if (Z()) return String(y < 0 ? -y : y);
     return String(y < 0 ? -y : y);
   }
   function fmtYearShort(y) {
     if (LANG === "hi") return (y < 0 ? "ई.पू. " : "") + dvNum(y);
-    if (y < 0) return (LANG !== "zh" ? "" : "前") + (-y);
+    if (y < 0) return (!Z() ? "" : "前") + (-y);
     return String(y);
   }
   function fmtSpan(a, b) {
@@ -737,7 +869,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       const g = v => v < 0 ? `${dvNum(v)} ई.पू.` : `${dvNum(v)} ई.`;
       return `${g(a)} — ${g(b)}`;
     }
-    if (LANG !== "zh") {
+    if (!Z()) {
       const f = v => v < 0 ? `${-v} BCE` : `${v} CE`;
       return `${f(a)} — ${f(b)}`;
     }
@@ -1013,6 +1145,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         <button type="button" class="gd-ok">${L3("开始看", "Start", "शुरू करें")}</button>
       </div>`;
     document.body.appendChild(wrap);
+    if (LANG === "hant") hantSweep(wrap);
     requestAnimationFrame(() => wrap.classList.add("on"));
     const close = () => {
       try { localStorage.setItem(GUIDE_KEY, "1"); } catch (e) {}
@@ -1025,6 +1158,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
 
   async function boot() {
     PERF("start");
+    if (LANG === "hant") hantWatch(true);   // 繁体档从开机就盯着，别等第一帧扫完才接上
     // 必须在任何取景/变换之前定好栅格降采样，否则首帧用的是「全尺寸布局 + 未补偿的 scale」
     if (LITE >= 1) {
       // 1.45 是按 366×800 / dpr 3.5 调好的。别改成按屏幕算的公式：布局盒、取景锚点与
@@ -1316,7 +1450,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     });
     (PALEO.sites || []).forEach(s => {
       const x = proj.x(s.lon), y = proj.y(s.lat);
-      const name = LANG !== "zh" ? s.en : s.zh;
+      const name = !Z() ? s.en : s.zh;
       parts.push(`<g class="paleo-site" data-id="${s.en}" data-era="${s.year}">
         <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="none" stroke="rgba(120,138,132,.9)" stroke-width="1.2"/>
         <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1" fill="rgba(120,138,132,.9)"/>
@@ -1329,8 +1463,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       el.addEventListener("click", () => {
         const s = (PALEO.sites || []).find(x => x.en === el.dataset.id);
         if (!s) return;
-        const note = LANG !== "zh" ? s.en_note : s.zh_note;
-        toast(`${LANG !== "zh" ? s.en : s.zh} · ${fmtYear(s.year)} — ${note}`);
+        const note = !Z() ? s.en_note : s.zh_note;
+        toast(`${!Z() ? s.en : s.zh} · ${fmtYear(s.year)} — ${note}`);
       });
     });
   }
@@ -1405,12 +1539,12 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const list = wide ? pick : pick.slice(0, 6);
     const boxes = [];
     list.forEach(({ f }) => {
-      const nm = LANG !== "zh" ? (f.properties.en || f.properties.zh) : f.properties.zh;
+      const nm = !Z() ? (f.properties.en || f.properties.zh) : f.properties.zh;
       if (!nm) return;
       const c = regionCentroid(f);
       const x = proj.x(c[0]), y = proj.y(c[1]);
       const fs = (window.innerWidth < 900 ? 13.6 : 10.0);
-      const lw = nm.length * fs * (LANG !== "zh" ? 0.56 : 1.02);
+      const lw = nm.length * fs * (!Z() ? 0.56 : 1.02);
       const box = { x: x - lw / 2, y: y - fs * 0.6, w: lw, h: fs * 1.1 };
       const pad = 3;
       const hitBig = (labelBoxes || []).some(b => b.h > BIG_H && !(box.x - pad > b.x + b.w || box.x + box.w + pad < b.x || box.y - pad > b.y + b.h || box.y + box.h + pad < b.y));
@@ -1481,7 +1615,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       if (seenLbl.has(key)) return;
       seenLbl.add(key);
       const fs = 9.7 / Math.max(viewScale || 1, .18) * (window.innerWidth < 900 ? 1.36 : 1.0);
-      const lw = label.length * fs * (LANG !== "zh" ? 0.34 : 0.97);
+      const lw = label.length * fs * (!Z() ? 0.34 : 0.97);
       const box = { x: x + 5, y: yy - fs * 0.62, w: lw, h: fs * 1.1 };
       const pad = 2.4;
       // 只避让大号国名（小国名压得住，不至于把地名全挤跑）
@@ -1537,7 +1671,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         if (!nm || have.has(nm)) return;
         const x = proj.x(p.lon), yy = proj.y(p.lat);
         const fsz = 9.7 / Math.max(viewScale || 1, .18);
-        const lw = nm.length * fsz * (LANG !== "zh" ? 0.34 : 0.97);
+        const lw = nm.length * fsz * (!Z() ? 0.34 : 0.97);
         const box = { x: x + 5, y: yy - fsz * 0.62, w: lw, h: fsz * 1.1 };
         if (used.some(b => !(box.x - 3 > b.x + b.w || box.x + box.w + 3 < b.x || box.y - 2 > b.y + b.h || box.y + box.h + 2 < b.y))) return;
         used.push(box); have.add(nm);
@@ -1604,7 +1738,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       });
       if (!cands.length) return;
       let label = LANG === "hi" ? (RIVER_HI[nm] || nm.replace(/\s+/g, " ").trim()) : LANG === "en" ? nm.replace(/\s+/g, " ").trim() : RIVER_ZH[nm];
-      if (LANG !== "zh" && label.length > 16) label = label.split(" ")[0];
+      if (!Z() && label.length > 16) label = label.split(" ")[0];
       const fs = isMajor ? 9.2 : 8.8;
       const lw = label.length * fs * (LANG === "en" ? 0.56 : LANG === "hi" ? 0.64 : 1.0);
       const pad = isMajor ? 0 : 2;
@@ -1738,22 +1872,22 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
 
     // 左卡
     const li = st.frames.findIndex(f => f.id === fid);
-    $("#lg-stage").textContent = LANG === "zh" ? st.zh : LANG === "hi" ? (st.hi || st.en) : st.en;
+    $("#lg-stage").textContent = Z() ? st.zh : LANG === "hi" ? (st.hi || st.en) : st.en;
     const gi = (DATA.stages || []).findIndex(x => x.id === st.id);
-    $("#lg-idx").textContent = LANG !== "zh"
+    $("#lg-idx").textContent = !Z()
       ? `${li + 1}/${st.frames.length} · ${gi + 1}/${DATA.stages.length}`
       : `${li + 1}/${st.frames.length} · 第${gi + 1}期`;
     const tlc = $("#tl-cur");
     // 底部行只报「当前帧年份」：阶段名与区间已在上方 m-stage-row 显示，不重复占位
     if (tlc) tlc.textContent = (frame && typeof frame.year === "number")
       ? fmtYear(frame.year)
-      : `${fmtSpan(st.from, st.to)} · ${LANG === "zh" ? st.zh : LANG === "hi" ? (st.hi || st.en) : st.en}`;
+      : `${fmtSpan(st.from, st.to)} · ${Z() ? st.zh : LANG === "hi" ? (st.hi || st.en) : st.en}`;
     const dots = $("#lg-dots");
     if (dots) {
       dots.innerHTML = st.frames.map((f, i) => `<i class="${i === li ? "on" : ""}"></i>`).join("");
     }
-    const capTxt = LANG === "zh" ? frame.caption : LANG === "hi" ? (frame.caption_hi || frame.caption_en || frame.caption) : (frame.caption_en || frame.caption);
-    const stageTxt = LANG === "zh" ? st.zh : LANG === "hi" ? (st.hi || st.en) : st.en;
+    const capTxt = Z() ? frame.caption : LANG === "hi" ? (frame.caption_hi || frame.caption_en || frame.caption) : (frame.caption_en || frame.caption);
+    const stageTxt = Z() ? st.zh : LANG === "hi" ? (st.hi || st.en) : st.en;
     $("#lg-caption").textContent = (capTxt && capTxt !== stageTxt) ? capTxt : "";
     $("#lg-years").textContent = fmtSpan(st.from, st.to);
     const msSt = $("#ms-stage"), msYr = $("#ms-years"), msN = $("#ms-evt-n");
@@ -1802,6 +1936,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     renderLegendDots(st, frame);
     updateSeat(snap, st);
     renderStats(st, snap);
+    if (LANG === "hant") hantRefresh();
     if (!opt.silent) {
       const i = st.frames.findIndex(f => f.id === fid);
       // 上一帧快照要单独取（20 KB，github.io 上 0.3–1.2 s）。原先这里 await 它，
@@ -2048,7 +2183,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       t.setAttribute("font-size", fs);
       t.setAttribute("text-anchor", "middle");
       t.setAttribute("dominant-baseline", "middle");
-      t.setAttribute("letter-spacing", LANG !== "zh" ? "0.02em" : "0.07em");
+      t.setAttribute("letter-spacing", !Z() ? "0.02em" : "0.07em");
       // 白边描边：逐字形画一圈轮廓，天城文笔画多，这是整幅图最贵的矢量之一。
       // 轻量档收细到 0.075 倍字号（原来 0.12），可读性几乎不变，栅格量少一截。
       t.style.strokeWidth = (fs * (LITE >= 1 ? 0.075 : 0.12)).toFixed(2) + "px";
@@ -2259,7 +2394,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     applyLabelScale(true);
     updateScaleBar(true);
     renderLegend(snap);
-    $("#lg-note").textContent = LANG === "zh" ? (snap.note || "") : LANG === "hi" ? (snap.note_hi || snap.note_en || snap.note || "") : (snap.note_en || snap.note || "");
+    $("#lg-note").textContent = Z() ? (snap.note || "") : LANG === "hi" ? (snap.note_hi || snap.note_en || snap.note || "") : (snap.note_en || snap.note || "");
     renderLegendDelta(curFrame);
   }
 
@@ -2407,7 +2542,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (!g) return;
     g.innerHTML = "";
     if (!transform || !proj) return;
-    const en = LANG !== "zh";
+    const en = !Z();
     // 手机只留大盘要素（两海、印度洋、喜马拉雅、德干、青藏），小山脉小高原一律不画：
     // 390px 宽里二十七条地理名会糊成一片，也白白多出二十来个 SVG 节点
     const narrow = window.innerWidth < 760;
@@ -2453,11 +2588,11 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     snap.polities.forEach(p => {
       const li = document.createElement("li");
       li.dataset.id = p.id;
-      const name = LANG === "zh" ? p.zh : LANG === "hi" ? (polHi(p.zh, p.en) || "") : p.en;
-      const cap = LANG === "zh" ? p.cap : LANG === "hi" ? (polHi(p.cap, p.capEn) || "") : p.capEn;
+      const name = Z() ? p.zh : LANG === "hi" ? (polHi(p.zh, p.en) || "") : p.en;
+      const cap = Z() ? p.cap : LANG === "hi" ? (polHi(p.cap, p.capEn) || "") : p.capEn;
       const hasLore = !!POLNOTES[p.id];
       li.innerHTML = `<i style="background:${softenTint(p.tint)}"></i><b>${name}</b><em>${cap}</em>`
-        + (hasLore ? `<u class="lg-lore" role="button" tabindex="0">${LANG !== "zh" ? "note" : "志"}</u>` : "");
+        + (hasLore ? `<u class="lg-lore" role="button" tabindex="0">${!Z() ? "note" : "志"}</u>` : "");
       li.addEventListener("mouseenter", () => dimExcept(p.id));
       li.addEventListener("mouseleave", () => dimExcept(null));
       li.addEventListener("click", ev => {
@@ -2535,7 +2670,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   function showEventTip(ev, e) {
     const tip = $("#tooltip");
     const nm = siteLabel(e.site, e.site_en);
-    const txt = LANG === "zh" ? e.text : LANG === "hi" ? (e.text_hi || e.text_en || e.text) : (e.text_en || e.text);
+    const txt = Z() ? e.text : LANG === "hi" ? (e.text_hi || e.text_en || e.text) : (e.text_en || e.text);
     tip.innerHTML = `${fmtYear(e.year)} · ${nm}<small>${txt}</small>`;
     tip.classList.add("on");
     moveTip(ev);
@@ -2548,7 +2683,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     st.frames.forEach(f => {
       const i = document.createElement("i");
       if (f.id === frame.id) i.classList.add("is-cur");
-      i.title = `${fmtYear(f.year)} · ${LANG === "zh" ? f.caption : LANG === "hi" ? (f.caption_hi || f.caption_en || f.caption) : (f.caption_en || f.caption)}`;
+      i.title = `${fmtYear(f.year)} · ${Z() ? f.caption : LANG === "hi" ? (f.caption_hi || f.caption_en || f.caption) : (f.caption_en || f.caption)}`;
       i.addEventListener("click", () => gotoFrame(f.id));
       box.appendChild(i);
     });
@@ -2574,8 +2709,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const nameOf = p => LANG === "hi" ? (polHi(p.zh, p.en) || "") : LANG === "en" ? (p.en || p.zh) : (p.zh || p.en);
     const added = (cur.polities || []).filter(p => !prevIds.has(p.id));
     const gone = (prev.polities || []).filter(p => !curIds.has(p.id));
-    const SEP = LANG === "zh" ? "、" : ", ";
-    const DT = LANG === "zh" ? { head: "较上一帧", add: "新增", del: "退出", same: "势力构成未变" }
+    const SEP = Z() ? "、" : ", ";
+    const DT = Z() ? { head: "较上一帧", add: "新增", del: "退出", same: "势力构成未变" }
       : LANG === "en" ? { head: "Since previous", add: "New", del: "Gone", same: "Composition unchanged" }
       : { head: "पिछली झलक से", add: "नए", del: "हटे", same: "शक्ति-संरचना अपरिवर्तित" };
     const head = `<span class="ld-head"><b>${DT.head}</b>${fmtYear(prev.year)} → ${fmtYear(cur.year)}</span>`;
@@ -2680,13 +2815,13 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         <button type="button" class="mb-prev" aria-label="${L3("上一条","Previous event","पिछली घटना")}">‹</button>
         <span class="mb-idx">${LANG === "hi" ? dvNum(si + 1) + " / " + dvNum(seq.length) : (si + 1) + " / " + seq.length}</span>
         <button type="button" class="mb-next" aria-label="${L3("下一条","Next event","अगली घटना")}">›</button>` : ""}</div>` : "";
-    const text = LANG === "zh" ? e.text : LANG === "hi" ? (e.text_hi || e.text_en || e.text) : (e.text_en || e.text);
+    const text = Z() ? e.text : LANG === "hi" ? (e.text_hi || e.text_en || e.text) : (e.text_en || e.text);
     const site = siteLabel(e.site, e.site_en);
-    const region = LANG === "zh" ? e.region : LANG === "hi" ? dv(e.region_en || e.region) : (e.region_en || e.region);
+    const region = Z() ? e.region : LANG === "hi" ? dv(e.region_en || e.region) : (e.region_en || e.region);
     // 站点名一行只出现一次：head 报年份+地点，大区收进同一行右侧小字，不再另起 chip 行重复地点
     const regTag = (region && region !== site) ? `<em class="mb-region">${region}</em>` : "";
-    el.innerHTML = `<button class="mb-close" type="button" aria-label="${LANG === "zh" ? "关闭" : LANG === "hi" ? "बंद करें" : "Close"}">✕</button>
-      <div class="mb-head"><b>${fmtYear(e.year)}</b>${site ? `<button type="button" class="mb-site" title="${L3("定位到此地","Locate this place","इस स्थल पर जाएँ")}">${site}${LANG === "zh" ? " ›" : " ›"}</button>` : ""}${regTag}</div>
+    el.innerHTML = `<button class="mb-close" type="button" aria-label="${Z() ? "关闭" : LANG === "hi" ? "बंद करें" : "Close"}">✕</button>
+      <div class="mb-head"><b>${fmtYear(e.year)}</b>${site ? `<button type="button" class="mb-site" title="${L3("定位到此地","Locate this place","इस स्थल पर जाएँ")}">${site}${Z() ? " ›" : " ›"}</button>` : ""}${regTag}</div>
       <p class="mb-text">${text}</p>${mbNav}`;
     el.classList.remove("is-hidden");
     positionEventBalloon();
@@ -2727,7 +2862,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const el = $("#p-seat");
     if (!el) return;
     /* 与原版同构：都城不止一座，按本帧面积取四家，写成「城（政权）」 */
-    const ps = (snap && snap.polities ? snap.polities : []).filter(p => (LANG !== "zh" ? p.capEn : p.cap));
+    const ps = (snap && snap.polities ? snap.polities : []).filter(p => (!Z() ? p.capEn : p.cap));
     if (ps.length) {
       const tot = ps.reduce((n, p) => n + (p.area || 0), 0) || 1;
       const cap = 3;   // 三枚：参考站是「多都城」而非单城，再多会把标题压成三行
@@ -2753,20 +2888,20 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const stage = st || curStage;
     const rec = stage && SEAT[stage.id];
     el.onclick = null;
-    el.textContent = rec ? (LANG !== "zh" ? rec[1] : rec[0]) : "—";
+    el.textContent = rec ? (!Z() ? rec[1] : rec[0]) : "—";
   }
 
   function setBubble(y, st) {
     const b = $("#scrubber-Bubble");
     if (!b) return;
     const t = $("#bubble-text");
-    const stageName = st ? (LANG === "zh" ? st.zh : LANG === "hi" ? (st.hi || st.en) : st.en) : "";
-    const ys = LANG === "zh" ? fmtYear(y) : LANG === "hi" ? fmtYear(y) : (y < 0 ? `${-y} BCE` : `${y} CE`);
-    const sh = v => (LANG === "zh" ? (v < 0 ? `前${-v}` : `${v}`) : LANG === "hi" ? fmtYear(v) : (v < 0 ? `${-v} BCE` : `${v} CE`));
+    const stageName = st ? (Z() ? st.zh : LANG === "hi" ? (st.hi || st.en) : st.en) : "";
+    const ys = Z() ? fmtYear(y) : LANG === "hi" ? fmtYear(y) : (y < 0 ? `${-y} BCE` : `${y} CE`);
+    const sh = v => (Z() ? (v < 0 ? `前${-v}` : `${v}`) : LANG === "hi" ? fmtYear(v) : (v < 0 ? `${-v} BCE` : `${v} CE`));
     const span = st ? `${sh(st.from)}—${sh(st.to)}` : "";
     const ce = (typeof CHINAERA !== "undefined" && CHINAERA && st) ? CHINAERA[st.id] : null;
-    const cn = (ce && window.innerWidth > 900) ? (LANG === "zh" ? (ce.dyn || "") : LANG === "hi" ? (ce.dyn_hi || ce.dyn_en || "") : (ce.dyn_en || "")) : "";
-    if (t) t.textContent = stageName ? `${ys} · ${stageName}${cn ? ` · ${LANG === "zh" ? "同期 " : LANG === "hi" ? "चीन " : "China "}${cn}` : ""}` : ys;
+    const cn = (ce && window.innerWidth > 900) ? (Z() ? (ce.dyn || "") : LANG === "hi" ? (ce.dyn_hi || ce.dyn_en || "") : (ce.dyn_en || "")) : "";
+    if (t) t.textContent = stageName ? `${ys} · ${stageName}${cn ? ` · ${Z() ? "同期 " : LANG === "hi" ? "चीन " : "China "}${cn}` : ""}` : ys;
   }
 
   function curFrameObj() {
@@ -2784,9 +2919,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (!pol.length) { el.innerHTML = ""; return; }
     const tot = pol.reduce((a, p) => a + (p.area || 0), 0) || 1;
     const top = pol.slice().sort((a, b) => (b.area || 0) - (a.area || 0))[0];
-    const nm = LANG === "zh" ? top.zh : LANG === "hi" ? (polHi(top.zh, top.en) || "") : (top.en || top.zh);
+    const nm = Z() ? top.zh : LANG === "hi" ? (polHi(top.zh, top.en) || "") : (top.en || top.zh);
     const pc = Math.round((top.area || 0) / tot * 100);
-    const chips = LANG === "zh"
+    const chips = Z()
       ? [`政权 ${pol.length} 区`, `最广 · ${nm} ${pc}%`, `此帧 · ${frame.year < 0 ? "前" + (-frame.year) : frame.year} 年`]
       : LANG === "hi"
       ? [`${dvNum(pol.length)} राज्य`, `सर्वाधिक · ${nm} ${dvNum(pc)}%`, `दृश्य · ${fmtYear(frame.year)}`]
@@ -2799,12 +2934,12 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const el = $("#p-delta");
     if (!el) return;
     if ((!added || !added.length) && (!gone || !gone.length)) { el.innerHTML = ""; return; }
-    const nm = p => (LANG === "zh" ? p.zh : LANG === "hi" ? (polHi(p.zh, p.en) || "") : (p.en || p.zh));
-    const SEP = LANG === "zh" ? "、" : ", ";
+    const nm = p => (Z() ? p.zh : LANG === "hi" ? (polHi(p.zh, p.en) || "") : (p.en || p.zh));
+    const SEP = Z() ? "、" : ", ";
     const bits = [];
     if (added && added.length) bits.push(`<span class="dl-add">+ ${added.map(nm).join(SEP)}</span>`);
     if (gone && gone.length) bits.push(`<span class="dl-gone">− ${gone.map(nm).join(SEP)}</span>`);
-    el.innerHTML = `<em>${LANG === "zh" ? "较前帧" : LANG === "hi" ? "पिछले दृश्य से" : "vs. previous frame"}</em>${bits.join("")}`;
+    el.innerHTML = `<em>${Z() ? "较前帧" : LANG === "hi" ? "पिछले दृश्य से" : "vs. previous frame"}</em>${bits.join("")}`;
   }
 
   function renderPaneStages(curId) {
@@ -2813,7 +2948,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (box.dataset.lang !== LANG) {
       box.dataset.lang = LANG;
       box.innerHTML = DATA.stages.map(s => {
-        const nm = LANG === "zh" ? s.zh : LANG === "hi" ? (STAGE_SHORT_HI[s.id] || s.hi || "") : (STAGE_SHORT[s.id] || s.en);
+        const nm = Z() ? s.zh : LANG === "hi" ? (STAGE_SHORT_HI[s.id] || s.hi || "") : (STAGE_SHORT[s.id] || s.en);
         return `<button type="button" data-stage="${s.id}">${nm}</button>`;
       }).join("");
       box.querySelectorAll("button").forEach(b => {
@@ -2857,7 +2992,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     ul.innerHTML = "";
     pick.forEach(e => {
       const li = document.createElement("li");
-      const etext = LANG === "zh" ? e.text : LANG === "hi" ? (e.text_hi || e.text_en || e.text) : (e.text_en || e.text);
+      const etext = Z() ? e.text : LANG === "hi" ? (e.text_hi || e.text_en || e.text) : (e.text_en || e.text);
       const esite = siteLabel(e.site, e.site_en);
       if (e === nowKey) li.classList.add("is-now");
       li.innerHTML = `<b>${fmtYear(e.year)}</b><span>${etext}<em>${esite}</em></span>`;
@@ -2881,22 +3016,22 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (key === RP_KEY) { updatePanelFrame(st, frame); return; }
     RP_KEY = key;
     renderPaneStages(st.id);
-    $("#p-title").textContent = LANG === "zh" ? st.zh : LANG === "hi" ? (st.hi || dv(st.en)) : st.en;
+    $("#p-title").textContent = Z() ? st.zh : LANG === "hi" ? (st.hi || dv(st.en)) : st.en;
     $("#p-years").textContent = fmtSpan(st.from, st.to);
-    const desc = LANG === "zh" ? st.desc_zh : LANG === "hi" ? (st.desc_hi || st.desc_en) : st.desc_en;
-    const fnote = frame && (LANG === "zh" ? frame.note : LANG === "hi" ? (frame.note_hi || frame.note_en || frame.note) : (frame.note_en || frame.note));
+    const desc = Z() ? st.desc_zh : LANG === "hi" ? (st.desc_hi || st.desc_en) : st.desc_en;
+    const fnote = frame && (Z() ? frame.note : LANG === "hi" ? (frame.note_hi || frame.note_en || frame.note) : (frame.note_en || frame.note));
     if (st.events) {
       const mc = $("#act-mobile-chronicle"), wb = $("#workspace-body");
       if (mc && wb && !wb.classList.contains("pane-open")) {
         const n = st.events.length;
-        mc.textContent = LANG === "zh" ? `史志 · 事件 (${n}) ▼` : LANG === "hi" ? `इतिहास · घटनाएँ (${n}) ▼` : `Chronicle · Events (${n}) ▼`;
+        mc.textContent = Z() ? `史志 · 事件 (${n}) ▼` : LANG === "hi" ? `इतिहास · घटनाएँ (${n}) ▼` : `Chronicle · Events (${n}) ▼`;
       }
     }
     const es = ESSAY[st.id];
     let body;
     if (es && es.secs && es.secs.length) {
-      body = es.secs.map(sc => { const hh = LANG === "zh" ? sc.h : LANG === "hi" ? (sc.h_hi || sc.h_en) : sc.h_en; const pp = LANG === "zh" ? sc.zh : LANG === "hi" ? (sc.hi || sc.en) : sc.en; return `<section class="essay-sec"><h4>${hh}</h4><p>${pp}</p></section>`; }).join("");
-      const tail = LANG === "zh" ? es.tail_zh : LANG === "hi" ? (es.tail_hi || es.tail_en) : es.tail_en;
+      body = es.secs.map(sc => { const hh = Z() ? sc.h : LANG === "hi" ? (sc.h_hi || sc.h_en) : sc.h_en; const pp = Z() ? sc.zh : LANG === "hi" ? (sc.hi || sc.en) : sc.en; return `<section class="essay-sec"><h4>${hh}</h4><p>${pp}</p></section>`; }).join("");
+      const tail = Z() ? es.tail_zh : LANG === "hi" ? (es.tail_hi || es.tail_en) : es.tail_en;
       if (tail) body += `<p class="essay-tail">${tail}</p>`;
     } else {
       body = `<p>${desc}</p>`;
@@ -2909,7 +3044,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const evOrdered = st.events.slice().sort((a, b) => a.year - b.year);
     evOrdered.forEach((e, eidx) => {
       const li = document.createElement("li");
-      const etext = LANG === "zh" ? e.text : LANG === "hi" ? (e.text_hi || e.text_en || e.text) : (e.text_en || e.text);
+      const etext = Z() ? e.text : LANG === "hi" ? (e.text_hi || e.text_en || e.text) : (e.text_en || e.text);
       const esite = siteLabel(e.site, e.site_en);
       li.dataset.y = e.year;
       li.dataset.i = String(st.events.indexOf(e));
@@ -2944,11 +3079,12 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     renderQuotes(st);
     renderWorld(st);
     $("#p-src").textContent = T[LANG].src;
+    if (LANG === "hant") hantSweep($("#chronicle-pane"));
   }
 
   // 同断代翻帧：只动帧注、事件高亮和地图气泡，长文与列表原样留着
   function updatePanelFrame(st, frame) {
-    const fnote = frame && (LANG === "zh" ? frame.note : LANG === "hi" ? (frame.note_hi || frame.note_en || frame.note) : (frame.note_en || frame.note));
+    const fnote = frame && (Z() ? frame.note : LANG === "hi" ? (frame.note_hi || frame.note_en || frame.note) : (frame.note_en || frame.note));
     if (!RP_NOTE || !RP_NOTE.isConnected) {
       const d = $("#p-desc");
       if (d) { RP_NOTE = document.createElement("p"); RP_NOTE.className = "frame-note"; d.insertBefore(RP_NOTE, d.firstChild); }
@@ -2969,6 +3105,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       const nowEvt = nowLi ? st.events[Number(nowLi.dataset.i)] : null;
       if (nowEvt) showEventBalloon(nowEvt); else hideEventBalloon();
     }
+    if (LANG === "hant") hantSweep($("#chronicle-pane"));
   }
 
   const mbEl = $("#milestone-balloon");
@@ -3021,7 +3158,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   const quiz = { on: false, mode: "find", order: [], i: 0, score: 0, target: null, answered: false, picks: [], ranks: [], poem: null, poemOpts: [] };
 
   function regionName(f) {
-    return LANG !== "zh" ? (f.properties.en || f.properties.zh) : f.properties.zh;
+    return !Z() ? (f.properties.en || f.properties.zh) : f.properties.zh;
   }
   function regionCentroid(f) {
     const g = f.geometry;
@@ -3150,8 +3287,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         b.querySelector(".qo-rank").textContent = String(right.indexOf(i) + 1);
       });
     }
-    const yr = y => y < 0 ? (LANG !== "zh" ? `${-y} BCE` : `前 ${-y}`) : (LANG !== "zh" ? `${y}` : `${y}`);
-    const seq = right.map((idx, pos) => `${pos + 1}. ${quiz.picks[idx].zh}（${yr(quiz.picks[idx].y[0])}）`).join(LANG !== "zh" ? " · " : "、");
+    const yr = y => y < 0 ? (!Z() ? `${-y} BCE` : `前 ${-y}`) : (!Z() ? `${y}` : `${y}`);
+    const seq = right.map((idx, pos) => `${pos + 1}. ${quiz.picks[idx].zh}（${yr(quiz.picks[idx].y[0])}）`).join(!Z() ? " · " : "、");
     $("#quiz-verdict").innerHTML = L3(`正确次序：${seq}。对 ${hit} 位。`,
       `Right order: ${seq}. ${hit} of 4 in place.`,
       `सही क्रम: ${seq}। चार में ${hit} सही।`);
@@ -3199,7 +3336,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     quiz.answered = false;
     const q = quiz.order[quiz.i];
     quiz.poem = q;
-    const en = LANG !== "zh";
+    const en = !Z();
     const others = (poems => poems.filter(x => x.ans !== q.ans).map(x => x.ans))(poemPairs());
     const opts = [q.ans];
     while (opts.length < 4 && others.length) {
@@ -3223,7 +3360,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   function quizPoemPick(idx) {
     if (!quiz.on || quiz.answered) return;
     quiz.answered = true;
-    const q = quiz.poem, en = LANG !== "zh";
+    const q = quiz.poem, en = !Z();
     const right = quiz.poemOpts[idx] === q.ans;
     if (right) quiz.score += 1;
     const ol = $("#quiz-order");
@@ -3461,14 +3598,14 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   }
 
   function genePlaceholder() {
-    $("#gen-title").textContent = LANG !== "zh" ? "Click the map" : "点地图任一地";
-    $("#gen-sub").textContent = LANG !== "zh" ? "Click anywhere on the map" : "点地图上任一处，看它历代归谁";
+    $("#gen-title").textContent = !Z() ? "Click the map" : "点地图任一地";
+    $("#gen-sub").textContent = !Z() ? "Click anywhere on the map" : "点地图上任一处，看它历代归谁";
     $("#gen-list").innerHTML = "";
-    $("#gen-foot").textContent = LANG !== "zh" ? "The 51 regions are the units this atlas is built from" : "五十一大区为这张图的最小单元";
+    $("#gen-foot").textContent = !Z() ? "The 51 regions are the units this atlas is built from" : "五十一大区为这张图的最小单元";
   }
 
   function yearSpan(a, b) {
-    const f = v => LANG !== "zh" ? (v < 0 ? `${-v} BCE` : `${v} CE`) : (v < 0 ? `前${-v}` : `${v}`);
+    const f = v => !Z() ? (v < 0 ? `${-v} BCE` : `${v} CE`) : (v < 0 ? `前${-v}` : `${v}`);
     return `${f(a)}–${f(b)}`;
   }
 
@@ -3485,9 +3622,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     geneKey = key;
     const rec = GENE[key];
     const card = $("#genealogy-card");
-    $("#gen-title").textContent = LANG !== "zh" ? (rec.en || rec.zh) : (rec.zh || rec.en);
+    $("#gen-title").textContent = !Z() ? (rec.en || rec.zh) : (rec.zh || rec.en);
     const filled = rec.eras.filter(e => e.p && e.p.length).length;
-    $("#gen-sub").textContent = LANG !== "zh"
+    $("#gen-sub").textContent = !Z()
       ? `${filled} of ${rec.eras.length} eras on record`
       : `${rec.eras.length} 断代中 ${filled} 代有归属`;
     const ul = $("#gen-list");
@@ -3498,9 +3635,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       if (curStage && e.id === curStage.id) li.classList.add("is-current");
       const has = e.p && e.p.length;
       const val = has
-        ? e.p.map(x => (LANG !== "zh" ? (x.en || x.zh) : (x.zh || x.en))).join('<span class="chain">›</span>')
-        : (LANG !== "zh" ? "not on this map" : "未入图");
-      li.innerHTML = `<span class="t-era">${LANG !== "zh" ? e.en : e.zh}<span>${yearSpan(e.from, e.to)}</span></span>`
+        ? e.p.map(x => (!Z() ? (x.en || x.zh) : (x.zh || x.en))).join('<span class="chain">›</span>')
+        : (!Z() ? "not on this map" : "未入图");
+      li.innerHTML = `<span class="t-era">${!Z() ? e.en : e.zh}<span>${yearSpan(e.from, e.to)}</span></span>`
         + `<span class="t-val${has ? "" : " is-empty"}">${val}</span>`;
       li.addEventListener("click", () => {
         const st = DATA.stages.find(x => x.id === e.id);
@@ -3508,7 +3645,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       });
       ul.appendChild(li);
     });
-    $("#gen-foot").textContent = LANG !== "zh" ? "Click a row to jump to that era" : "点一行，跳到该断代的第一帧";
+    $("#gen-foot").textContent = !Z() ? "Click a row to jump to that era" : "点一行，跳到该断代的第一帧";
     card.classList.remove("is-hidden");
   }
 
@@ -3605,7 +3742,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (!sheet || !trigger) return;
     const fill = () => {
       const ttl = $("#src-title"), body = $("#src-body");
-      if (ttl) ttl.textContent = LANG === "zh" ? "资料来源" : LANG === "hi" ? "स्रोत" : "Sources";
+      if (ttl) ttl.textContent = Z() ? "资料来源" : LANG === "hi" ? "स्रोत" : "Sources";
       if (body) body.innerHTML = SRC_DOC[LANG] || SRC_DOC.zh;
     };
     trigger.style.cursor = "pointer";
@@ -3657,9 +3794,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         const nm = LANG === "hi" ? personHi(p.zh, p.en) : LANG === "en" ? (p.en || p.zh) : p.zh;
         const roleTxt = LANG === "hi" ? (ROLE_HI[p.role] || "") : LANG === "en" ? (p.role_en || p.role || "") : (p.role || "");
         const dupRole = roleTxt && nm.indexOf(roleTxt) >= 0 ? roleTxt : "";
-        const role = (dupRole ? "" : roleTxt) + (p.anon ? (LANG === "zh" ? " · 佚名" : LANG === "hi" ? " · अनाम" : " · unnamed") : "");
+        const role = (dupRole ? "" : roleTxt) + (p.anon ? (Z() ? " · 佚名" : LANG === "hi" ? " · अनाम" : " · unnamed") : "");
         const rn = ROLE_NOTES[p.role] || {};
-        const note = LANG === "zh" ? (p.note || rn.zh || "") : LANG === "hi" ? (p.note_hi || rn.hi || p.note_en || p.en_note || "") : (p.note_en || rn.en || p.en_note || "");
+        const note = Z() ? (p.note || rn.zh || "") : LANG === "hi" ? (p.note_hi || rn.hi || p.note_en || p.en_note || "") : (p.note_en || rn.en || p.en_note || "");
         const span = p.y && p.y[0] != null ? `${fmtYear(p.y[0])}` : "";
         const nB = (PBIO[p.zh] || []).length;
         li.innerHTML = `<b>${span}</b><span class="fig-txt"><span class="fig-name">${nm}<i class="fig-role">${role}</i></span><em class="fig-note">${note}</em></span>`
@@ -3684,6 +3821,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
             try { window.__peopleMore(st.id); } catch (e) {}
           }
           renderFigures(st);
+          if (LANG === "hant") hantSweep($("#chronicle-pane"));
         });
         ul.appendChild(more);
       }
@@ -3696,7 +3834,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     legacy.forEach(f => {
       const li = document.createElement("li");
       const nm = LANG === "hi" ? personHi(f.name, f.en) : LANG === "en" ? (f.en || f.name) : f.name;
-      const nt = LANG === "zh" ? f.note : LANG === "hi" ? (f.note_hi || f.note_en || f.en_note || f.note) : (f.note_en || f.en_note || f.note);
+      const nt = Z() ? f.note : LANG === "hi" ? (f.note_hi || f.note_en || f.en_note || f.note) : (f.note_en || f.en_note || f.note);
       li.innerHTML = `<b>${fmtYear(f.y)}</b><span class="fig-txt"><span class="fig-name">${nm}</span><em>${nt}</em></span>`;
       li.addEventListener("click", () => jumpToYear(f.y));
       ul.appendChild(li);
@@ -3739,7 +3877,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     pick.sort((a, b) => qsafeYear(a.y) - qsafeYear(b.y));
     pick.forEach(q => {
       const li = document.createElement("li");
-      const txt = LANG === "zh" ? q.zh : LANG === "hi" ? (q.hi || q.en) : q.en;
+      const txt = Z() ? q.zh : LANG === "hi" ? (q.hi || q.en) : q.en;
       const srcT = LANG === "hi" ? srcHi(q.src) : q.src;
       li.innerHTML = `<span class="q-txt">${txt}</span><em class="q-src">${srcT ? srcT + " · " : ""}${fmtYear(qsafeYear(q.y))}</em>`;
       li.addEventListener("click", () => openLore("quote", q));
@@ -3771,7 +3909,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const list = (WORLD[st.id] || []).slice().sort((a, b) => a.y - b.y);
     const sec = $("#world-section");
     if (sec) sec.style.display = list.length ? "" : "none";
-    const en = LANG !== "zh";
+    const en = !Z();
     const ch = CHINAERA[st.id];
     if (ch) {
       const head = document.createElement("li");
@@ -3798,8 +3936,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     }
     list.forEach(it => {
       const li = document.createElement("li");
-      const wtxt = LANG === "zh" ? it.text : LANG === "hi" ? (it.text_hi || it.text_en || it.text) : (it.text_en || it.text);
-      const ww = LANG === "zh" ? it.where : LANG === "hi" ? (it.where_hi || whereHi(it.where) || "") : it.where;
+      const wtxt = Z() ? it.text : LANG === "hi" ? (it.text_hi || it.text_en || it.text) : (it.text_en || it.text);
+      const ww = Z() ? it.where : LANG === "hi" ? (it.where_hi || whereHi(it.where) || "") : it.where;
       li.innerHTML = `<b>${fmtYear(it.y)}</b><i class="wd-where">${ww}</i><span>${wtxt}</span>`;
       ul.appendChild(li);
     });
@@ -4452,12 +4590,12 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   function quoteSrcLine(q) {
     if (!q) return "";
     if (LANG === "hi") { const w2 = srcHi(q.src); return w2 ? `《${w2}》` : ""; }
-    if (LANG === "zh") return q.src ? `《${q.src}》` : "";
+    if (Z()) return q.src ? `《${q.src}》` : "";
     return "";
   }
   function quoteBody(q) {
     if (!q) return "";
-    return LANG === "zh" ? (q.zh || "") : LANG === "hi" ? (q.hi || q.en || "") : (q.en || "");
+    return Z() ? (q.zh || "") : LANG === "hi" ? (q.hi || q.en || "") : (q.en || "");
   }
   const NAME_HI = {"阿育王": "अशोक", "旃陀罗笈多": "चंद्रगुप्त मौर्य", "宾头娑罗": "बिंदुसार", "玄奘": "ह्वेनसांग", "法显": "फ़ाहियान", "戒日王": "हर्षवर्धन", "甘地": "गांधी", "尼赫鲁": "नेहरू", "泰戈尔": "टैगोर", "阿姆倍伽尔": "अंबेडकर", "巴布尔": "बाबर", "阿克巴": "अकबर", "沙贾汉": "शाहजहाँ", "奥朗则布": "औरंगज़ेब", "湿婆吉": "शिवाजी", "戒日王二世": "हर्ष", "迦腻色伽": "कनिष्क", "米南德": "मिनांडर", "亚历山大": "सिकंदर", "塞琉古": "सेल्यूकस", "普鲁塔克": "प्लूटार्क", "商羯罗": "शंकराचार्य", "罗摩奴阇": "रामानुज", "马哈维拉": "महावीर", "佛陀": "बुद्ध", "筏驮摩那": "महावीर", "大雄": "महावीर", "阿底峡": "अतीश", "莲花生": "पद्मसंभव", "宗喀巴": "त्सोंगखापा", "伊本·白图泰": "इब्न बतूता", "马可·波罗": "मार्को पोलो", "亚美尼乌斯": "अमीर ख़ुसरो", "迦比尔": "कबीर", "苏尔达斯": "सूरदास", "米拉": "मीरा", "拉玛纳": "रमण महर्षि", "维韦卡南达": "विवेकानंद", "辩喜": "विवेकानंद", "罗摩·莫罕·罗易": "राजा राममोहन राय", "提拉克": "तिलक", "帕特尔": "पटेल", "博斯": "बोस", "钱德拉·鲍斯": "सुभाष चंद्र बोस", "甘地夫人": "इंदिरा गांधी", "阿育王之子": "महेंद्र", "摩哂陀": "महिंद", "僧伽蜜多": "संघमित्ता",
     "萨利姆·奇什蒂":"सलीम चिश्ती","舍尔沙":"शेरशाह सूरी","米拉巴伊":"मीराबाई","米拉拜":"मीराबाई",
@@ -4823,7 +4961,7 @@ const POL_HI = {
   }
   // 事件地点标签：hi 下先本表、再英名逐词合成、最后音译，杜绝回退中文
   function siteLabel(zh, en) {
-    if (LANG === "zh") return zh || en || "";
+    if (Z()) return zh || en || "";
     if (LANG === "en") return siteEn(zh) || en || zh || "";
     const hz = String(zh || "").trim(), he = String(en || "").trim();
     const h = (siteHi(hz) || siteHiLoose(hz, he) || nameHi(he) || "").trim();
@@ -4854,13 +4992,13 @@ const POL_HI = {
   "India is walled by mountains and opened by a handful of gaps. Armies, pilgrims, horses and salt all moved through the same few doors, and whoever held them held the road.": "भारत तीन ओर से पहाड़ों से घिरा है और कुछ ही दर्रों से खुलता है। सेनाएँ, तीर्थयात्री, घोड़े और नमक सब उन्हीं द्वारों से चले; जिसके पास द्वार, उसके पास मार्ग।"
 };
   function L(zh, en) {
-    if (LANG === "zh") return zh;
+    if (Z()) return zh;
     if (LANG === "en") return en;
     return HI_LAB[en] || en;
   }
   /* 三语直取：hi 不走词典硬转，用于界面短句 */
   function L3(zh, en, hi) {
-    return LANG === "zh" ? zh : LANG === "en" ? en : hi;
+    return Z() ? zh : LANG === "en" ? en : hi;
   }
   // 英文专名转天城文：先按词表合成（Great Stupa → महा स्तूप），其余逐词转写，比整句硬转干净
   const EN_WORD_HI = {"great": "महा", "stupa": "स्तूप", "stupas": "स्तूप", "temple": "मंदिर", "temples": "मंदिर", "fort": "दुर्ग", "forts": "दुर्ग", "port": "बंदरगाह", "ports": "बंदरगाह", "at": "", "of": "", "the": "", "and": "", "old": "पुराना", "new": "नया", "city": "नगर", "palace": "महल", "mosque": "मस्जिद", "tomb": "मक़बरा", "cave": "गुफा", "caves": "गुफाएँ", "rock": "शैल", "hill": "पहाड़ी", "river": "नदी", "gate": "द्वार", "tower": "मीनार", "lake": "झील", "island": "द्वीप", "garden": "उद्यान", "bridge": "सेतु", "market": "बाज़ार", "well": "कूप", "stepwell": "बावड़ी", "tank": "तालाब", "monastery": "विहार", "ruins": "खंडहर", "group": "समूह", "monuments": "स्मारक", "national": "राष्ट्रीय", "park": "उद्यान", "museum": "संग्रहालय", "empire": "साम्राज्य", "kingdom": "राज्य", "dynasty": "वंश", "sultanate": "सल्तनत", "republic": "गणराज्य", "confederacy": "संघ", "culture": "संस्कृति", "civilization": "सभ्यता", "period": "काल", "chiefs": "सरदार", "upper": "ऊपरी", "lower": "निचला", "north": "उत्तर", "south": "दक्षिण", "east": "पूर्व", "west": "पश्चिम", "bay": "खाड़ी", "sea": "सागर", "coast": "तट", "pass": "दर्रा", "passes": "दर्रे", "road": "मार्ग", "roads": "मार्ग", "harbour": "बंदरगाह", "harbor": "बंदरगाह", "ancient": "प्राचीन", "site": "स्थल", "mound": "टीला", "school": "विद्यालय", "painting": "चित्र", "sculpture": "मूर्ति", "iron": "लोह", "pillar": "स्तंभ", "edict": "अभिलेख"};
@@ -4881,12 +5019,12 @@ const POL_HI = {
   }
   // 搜索面板统一取词：中文、英文、天城文各走各的，缺天城文才退回英文
   function sName(zh, en, hiTxt) {
-    if (LANG === "zh") return zh || en || "";
+    if (Z()) return zh || en || "";
     if (LANG === "en") return en || zh || "";
     return hiTxt || siteHiLoose(zh, en) || nameHi(en) || polHi(zh, en) || dvName(en, zh) || en || zh || "";
   }
   function sKind(zh, en, hiTxt) {
-    if (LANG === "zh") return zh;
+    if (Z()) return zh;
     if (LANG === "en") return en;
     return hiTxt || en;
   }
@@ -5121,7 +5259,7 @@ const POL_HI = {
     if (tb) {
       const on = !!trailTimer;
       tb.classList.toggle("is-on", on);
-      tb.textContent = on ? (LANG === "zh" ? "■ 停" : "■ Stop") : (LANG === "zh" ? "▶ 行迹" : "▶ Trail");
+      tb.textContent = on ? (Z() ? "■ 停" : "■ Stop") : (Z() ? "▶ 行迹" : "▶ Trail");
     }
   }
   function toggleTrailPlay(btn) {
@@ -5210,7 +5348,7 @@ const POL_HI = {
       ensureBio(o.zh).then(() => openLore(kind, o));
       return;
     }
-    const en = LANG !== "zh";
+    const en = !Z();
     let h = "";
     if (kind === "chinalist") {
       const stages = (DATA.stages || []).filter(x => CHINAERA[x.id]);
@@ -5231,7 +5369,7 @@ const POL_HI = {
     } else if (kind === "person") {
       const span = o.y && o.y[0] != null ? fmtSpan(o.y[0], o.y[1]) : "";
       const al = (o.alias || []).filter(Boolean)
-        .filter(x => LANG === "zh" || !/[\u4e00-\u9fff]/.test(x))   // 天城文界面不吐中文别号
+        .filter(x => Z() || !/[\u4e00-\u9fff]/.test(x))   // 天城文界面不吐中文别号
         .map(x => (LANG === "hi" ? (CORR_HI[x] || dv(x)) : x))
         .filter(x => x && !/[A-Za-z]/.test(x))                       // 也不吐拉丁别号
         .join(" · ");
@@ -5523,7 +5661,7 @@ const POL_HI = {
       h = `<div class="lore-kicker">${L("寺塔","Temple")}${eraOfSite(q) ? " · " + eraOfSite(q) : ""}</div>
         <h2>${en ? (LANG === "hi" ? (sName(q.zh, q.en) || dvName(q.en, q.zh)) : q.en) : q.zh}</h2>
         <div class="lore-meta">${fmtSpan(q.from, q.to)}</div>
-        <p class="lore-lead">${(LANG === "zh" ? q.note : LANG === "hi" ? (q.note_hi || q.note_en || q.note) : (q.note_en || q.note))}</p>
+        <p class="lore-lead">${(Z() ? q.note : LANG === "hi" ? (q.note_hi || q.note_en || q.note) : (q.note_en || q.note))}</p>
         <button type="button" class="tr-site" data-lore-go="${q.lon},${q.lat}">${L("在地图上定位","Locate on map")}</button>`;
     } else if (kind === "templelist") {
       h = `<div class="lore-kicker">${L("寺塔志","Temples & stupas")}</div>
@@ -5532,7 +5670,7 @@ const POL_HI = {
         <p class="lore-lead">${L("塔是土丘，庙是山形，清真寺是院落。印度宗教存下来的，多半是重得让毁它的人也搬不动的那一部分。","A stupa is a mound, a temple is a mountain, a mosque is a courtyard. What survives of Indian religion is mostly what was heavy enough to outlast the men who sacked it.")}</p>
         <ul class="lore-list lore-passes">${TEMPLES.slice().sort((a, b) => a.from - b.from).map(q => `<li>
           <b>${sName(q.zh, q.en)}</b><em>${q.from != null ? fmtSpan(q.from, q.to) + " · " : ""}${eraOfSite(q)}</em>
-          <span class="ps-note">${(LANG === "zh" ? q.note : LANG === "hi" ? (q.note_hi || q.note_en || q.note) : (q.note_en || q.note))}</span>
+          <span class="ps-note">${(Z() ? q.note : LANG === "hi" ? (q.note_hi || q.note_en || q.note) : (q.note_en || q.note))}</span>
           <button type="button" class="tr-site" data-lore-go="${q.lon},${q.lat}">${L("定位","Locate")}</button>
         </li>`).join("")}</ul>`;
     } else if (kind === "fortx") {
@@ -5540,7 +5678,7 @@ const POL_HI = {
       h = `<div class="lore-kicker">${L("城堡","Fort")}${eraOfSite(q) ? " · " + eraOfSite(q) : ""}</div>
         <h2>${en ? (LANG === "hi" ? (sName(q.zh, q.en) || dvName(q.en, q.zh)) : q.en) : q.zh}</h2>
         <div class="lore-meta">${fmtSpan(q.from, q.to)}</div>
-        <p class="lore-lead">${(LANG === "zh" ? q.note : LANG === "hi" ? (q.note_hi || q.note_en || q.note) : (q.note_en || q.note))}</p>
+        <p class="lore-lead">${(Z() ? q.note : LANG === "hi" ? (q.note_hi || q.note_en || q.note) : (q.note_en || q.note))}</p>
         <button type="button" class="tr-site" data-lore-go="${q.lon},${q.lat}">${L("在地图上定位","Locate on map")}</button>`;
     } else if (kind === "fortlist") {
       h = `<div class="lore-kicker">${L("城堡志","Forts")}</div>
@@ -5549,7 +5687,7 @@ const POL_HI = {
         <p class="lore-lead">${L("这些堡几乎都压在高原断口或山口上。墙是后话，位置先定了仗怎么打。","Almost every fort on this list sits where a plateau breaks or a pass opens. The wall is secondary; the site chose the war.")}</p>
         <ul class="lore-list lore-passes">${FORTS.slice().sort((a, b) => a.from - b.from).map(q => `<li>
           <b>${sName(q.zh, q.en)}</b><em>${q.from != null ? fmtSpan(q.from, q.to) + " · " : ""}${eraOfSite(q)}</em>
-          <span class="ps-note">${(LANG === "zh" ? q.note : LANG === "hi" ? (q.note_hi || q.note_en || q.note) : (q.note_en || q.note))}</span>
+          <span class="ps-note">${(Z() ? q.note : LANG === "hi" ? (q.note_hi || q.note_en || q.note) : (q.note_en || q.note))}</span>
           <button type="button" class="tr-site" data-lore-go="${q.lon},${q.lat}">${L("定位","Locate")}</button>
         </li>`).join("")}</ul>`;
     } else if (kind === "portx") {
@@ -5557,7 +5695,7 @@ const POL_HI = {
       h = `<div class="lore-kicker">${L("海港","Port")}</div>
         <h2>${en ? (LANG === "hi" ? (sName(q.zh, q.en) || dvName(q.en, q.zh)) : q.en) : q.zh}</h2>
         <div class="lore-meta">${fmtSpan(q.from, q.to)}${eraOfSite(q) ? " · " + eraOfSite(q) : ""}</div>
-        <p class="lore-lead">${(LANG === "zh" ? q.note : LANG === "hi" ? (q.note_hi || q.note_en || q.note) : (q.note_en || q.note))}</p>
+        <p class="lore-lead">${(Z() ? q.note : LANG === "hi" ? (q.note_hi || q.note_en || q.note) : (q.note_en || q.note))}</p>
         <button type="button" class="tr-site" data-lore-go="${q.lon},${q.lat}">${L("在地图上定位","Locate on map")}</button>`;
     } else if (kind === "portlist") {
       h = `<div class="lore-kicker">${L("海港志","Ports")}</div>
@@ -5566,7 +5704,7 @@ const POL_HI = {
         <p class="lore-lead">${L("罗马在穆吉里斯付胡椒的钱，中国在卡利卡特来买，公司由胡格利取孟加拉。图上每一次易主，最先动的都是码头。","Rome paid for pepper at Muziris, China came for it at Calicut, and the Company took Bengal through Hughli. Every change of power on this map shows first at a quay.")}</p>
         <ul class="lore-list lore-passes">${PORTS.slice().sort((a, b) => a.from - b.from).map(q => `<li>
           <b>${sName(q.zh, q.en)}</b><em>${q.from != null ? fmtSpan(q.from, q.to) + " · " : ""}${eraOfSite(q)}</em>
-          <span class="ps-note">${(LANG === "zh" ? q.note : LANG === "hi" ? (q.note_hi || q.note_en || q.note) : (q.note_en || q.note))}</span>
+          <span class="ps-note">${(Z() ? q.note : LANG === "hi" ? (q.note_hi || q.note_en || q.note) : (q.note_en || q.note))}</span>
           <button type="button" class="tr-site" data-lore-go="${q.lon},${q.lat}">${L("定位","Locate")}</button>
         </li>`).join("")}</ul>`;
     } else if (kind === "battlex") {
@@ -5574,7 +5712,7 @@ const POL_HI = {
       h = `<div class="lore-kicker">${L("战役","Battle")} · ${fmtYear(q.y)}</div>
         <h2>${battleName(q)}</h2>
         <div class="lore-meta">${sidesOf(q)}${q.site ? " · " + siteLabel(q.site, "") : ""}</div>
-        <p class="lore-lead">${(LANG === "zh" ? q.note : LANG === "hi" ? (q.note_hi || q.note_en || q.note) : (q.note_en || q.note))}</p>
+        <p class="lore-lead">${(Z() ? q.note : LANG === "hi" ? (q.note_hi || q.note_en || q.note) : (q.note_en || q.note))}</p>
         <button type="button" class="tr-site" data-lore-go="${q.lon},${q.lat}">${L("在地图上定位","Locate on map")}</button>`;
     } else if (kind === "battlelist") {
       h = `<div class="lore-kicker">${L("战役志","Battles")}</div>
@@ -5583,7 +5721,7 @@ const POL_HI = {
         <p class="lore-lead">${L("这些仗少有靠人多取胜的。炮、马、河水、一座守住的桥、正午时的一次倒戈，才是分晓；本图的着色，就是跟着它们改的。","Few of these were decided by numbers. Guns, horses, river water, a bridge held or a defection at noon did the work; the colouring of this atlas changes where they did.")}</p>
         <ul class="lore-list lore-passes">${BATTLES.slice().sort((a, b) => a.y - b.y).map(q => `<li>
           <b>${fmtYear(q.y)} · ${battleName(q)}</b>${sidesOf(q) ? `<em>${sidesOf(q)}</em>` : ""}
-          <span class="ps-note">${(LANG === "zh" ? q.note : LANG === "hi" ? (q.note_hi || q.note_en || q.note) : (q.note_en || q.note))}</span>
+          <span class="ps-note">${(Z() ? q.note : LANG === "hi" ? (q.note_hi || q.note_en || q.note) : (q.note_en || q.note))}</span>
           <button type="button" class="tr-site" data-lore-go="${q.lon},${q.lat}">${L("定位","Locate")}</button>
         </li>`).join("")}</ul>`;
     } else if (kind === "passx") {
@@ -5592,7 +5730,7 @@ const POL_HI = {
         <h2>${sName(p2.zh, p2.en, p2.hi)}</h2>
         <div class="lore-meta">${passAlt(p2.alt)} ${sKind("米","m","मी")}${p2.era ? " · " + passEraText(p2.era) : ""}</div>
         ${passEnds(p2)}
-        <p class="lore-lead">${(LANG === "zh" ? p2.note : LANG === "hi" ? (p2.note_hi || p2.note_en || p2.note) : (p2.note_en || p2.note))}</p>
+        <p class="lore-lead">${(Z() ? p2.note : LANG === "hi" ? (p2.note_hi || p2.note_en || p2.note) : (p2.note_en || p2.note))}</p>
         <button type="button" class="tr-site" data-lore-go="${p2.lon},${p2.lat}">${L("在地图上定位","Locate on map")}</button>
         <button type="button" class="tr-site tr-more" data-open-lore="passlist">${L3("看全部 " + PASSES.length + " 处关隘","All " + PASSES.length + " passes","सभी " + numHi(PASSES.length) + " दर्रे देखें")}</button>`;
     } else if (kind === "poemx") {
@@ -5612,7 +5750,7 @@ const POL_HI = {
         <p class="lore-lead">${L("印度不是一条路，而是许多条：沿河两条干道，穿山几处隘口，沿海一条随季风走的航线。军队与香客走的是同一条道，一场雪可以把一条路封半年。","India is not one road but many: two trunk lines along the rivers, passes through the mountains, and a coasting route that took a month to a monsoon. Armies and pilgrims took the same road; a snowfall could close it for half a year.")}</p>
         <ul class="lore-list lore-passes">${ROUTES.map(r => `<li>
           <b>${LANG === "hi" ? (sName(r.zh, r.en) || dvName(r.en, r.zh) || r.zh) : (en ? r.en : r.zh)}</b><em>${siteLabel(r.a, "")} — ${siteLabel(r.b, "")} · ${r.km.toLocaleString()} ${L("公里","km")}</em>
-          <span class="ps-note">${(LANG === "zh" ? r.note : LANG === "hi" ? (r.note_hi || r.note_en || r.note) : (r.note_en || r.note))}</span>
+          <span class="ps-note">${(Z() ? r.note : LANG === "hi" ? (r.note_hi || r.note_en || r.note) : (r.note_en || r.note))}</span>
           <button type="button" class="tr-site" data-lore-go="${r.lon},${r.lat}">${L("定位","Locate")}</button>
         </li>`).join("")}</ul>`;
     } else if (kind === "routex") {
@@ -5620,7 +5758,7 @@ const POL_HI = {
       h = `<div class="lore-kicker">${L("驿路","Road")}</div>
         <h2>${en ? (LANG === "hi" ? (sName(r.zh, r.en) || dvName(r.en, r.zh)) : r.en) : r.zh}</h2>
         <div class="lore-meta">${siteLabel(r.a, "")} — ${siteLabel(r.b, "")} · ${r.km.toLocaleString()} ${L("公里","km")}</div>
-        <p class="lore-lead">${(LANG === "zh" ? r.note : LANG === "hi" ? (r.note_hi || r.note_en || r.note) : (r.note_en || r.note))}</p>
+        <p class="lore-lead">${(Z() ? r.note : LANG === "hi" ? (r.note_hi || r.note_en || r.note) : (r.note_en || r.note))}</p>
         <button type="button" class="tr-site" data-lore-go="${r.lon},${r.lat}">${L("在地图上定位","Locate on map")}</button>`;
     } else if (kind === "revoltlist") {
       h = `<div class="lore-kicker">${L("民变志","Uprisings")}</div>
@@ -5629,7 +5767,7 @@ const POL_HI = {
         <p class="lore-lead">${L("不是王朝的战争，而是佃农、林民与士兵的动作：为租、为林权、为债、为饷。多数被压下去，有几起改了一条法，两起动摇了政府。","Not the wars of kings but the movements of tenants, forest peoples and sepoys: rent, forest rights, debt and pay. Most were put down; several changed a law, and two shook a government.")}</p>
         <ul class="lore-list lore-passes">${REVOLTS.map(v => `<li>
           <b>${revName(v)}</b><em>${fmtSpan(v.y0, v.y1)}${v.place ? " · " + siteLabel(v.place, "") : ""}</em>
-          <span class="ps-note">${(LANG === "zh" ? v.note : LANG === "hi" ? (v.note_hi || v.note_en || v.note) : (v.note_en || v.note))}</span>
+          <span class="ps-note">${(Z() ? v.note : LANG === "hi" ? (v.note_hi || v.note_en || v.note) : (v.note_en || v.note))}</span>
           <span class="ps-note" style="color:#8a6a44">${LANG === "hi" ? "परिणाम: " + revOut(v) : (en ? "Outcome: " + revOut(v) : "结局：" + revOut(v))}</span>
           <button type="button" class="tr-site" data-lore-go="${v.lon},${v.lat}">${L("定位","Locate")}</button>
         </li>`).join("")}</ul>`;
@@ -5638,7 +5776,7 @@ const POL_HI = {
       h = `<div class="lore-kicker">${L("民变","Uprising")}</div>
         <h2>${revName(v)}</h2>
         <div class="lore-meta">${fmtSpan(v.y0, v.y1)}${v.place ? " · " + siteLabel(v.place, "") : ""}</div>
-        <p class="lore-lead">${(LANG === "zh" ? v.note : LANG === "hi" ? (v.note_hi || v.note_en || v.note) : (v.note_en || v.note))}</p>
+        <p class="lore-lead">${(Z() ? v.note : LANG === "hi" ? (v.note_hi || v.note_en || v.note) : (v.note_en || v.note))}</p>
         <p class="lore-lead lore-note">${LANG === "hi" ? "परिणाम: " + revOut(v) : (en ? "Outcome: " + revOut(v) : "结局：" + revOut(v))}</p>
         <button type="button" class="tr-site" data-lore-go="${v.lon},${v.lat}">${L("在地图上定位","Locate on map")}</button>`;
     } else if (kind === "passlist") {
@@ -5692,7 +5830,7 @@ const POL_HI = {
         <h2>${en && LANG === "hi" && siteHi(o.zh) ? siteHi(o.zh) : o.zh}</h2>
         <div class="lore-meta">${o.modern}${(() => {
           const al = (o.alias || []).filter(Boolean)
-            .filter(x => LANG === "zh" || !/[\u4e00-\u9fff]/.test(x));   // 非中文界面不吐中文别号
+            .filter(x => Z() || !/[\u4e00-\u9fff]/.test(x));   // 非中文界面不吐中文别号
           return al.length ? " · " + al.join(" · ") : "";
         })()}</div>
         <p class="lore-lead">${en ? (LANG === "hi" ? (o.note_hi || o.note_en) : o.note_en) : o.note}</p>
@@ -5739,6 +5877,7 @@ const POL_HI = {
         <div class="lore-acts"><button type="button" class="lore-go" data-quote-year="${qy}">${L3("跳到这一年","Go to this year","इस वर्ष पर जाएँ")} · ${fmtYear(qy)}</button></div>`;
     }
     body.innerHTML = h;
+    if (LANG === "hant") hantSweep(body);
     body.querySelectorAll("[data-quote-year]").forEach(el => {
       el.addEventListener("click", ev => {
         ev.stopPropagation();
@@ -5921,7 +6060,7 @@ const POL_HI = {
         list.sort((a, b) => (b.y && b.y[1] || -9e9) - (a.y && a.y[1] || -9e9));
         const box = document.createElement("div");
         box.className = "pol-people-more";
-        box.innerHTML = `<h3 class="lore-sub">${LANG !== "zh" ? "Named people" : "有名者"}<span class="lore-count">${list.length}</span></h3>` +
+        box.innerHTML = `<h3 class="lore-sub">${!Z() ? "Named people" : "有名者"}<span class="lore-count">${list.length}</span></h3>` +
           `<div class="lore-chips">${list.slice(0, 60).map(pp => `<button type="button" class="lore-chip" data-lore-peer="${pp.zh}">${LANG === "hi" ? personHi(pp.zh, pp.en) : (LANG === "en" ? (pp.en || pp.zh) : pp.zh)}</button>`).join("")}</div>`;
         const host = $("#lore-body") || btn.parentElement.parentElement;
         host.appendChild(box);
@@ -6053,7 +6192,7 @@ const POL_HI = {
     g.innerHTML = "";
     marker = document.createElementNS(NS, "g");
     const nm = siteLabel(e.site, e.site_en || "") || "";
-    const lw = nm ? Math.max(36, nm.length * (LANG === "zh" ? 11.6 : 7.6) + 16) : 0;
+    const lw = nm ? Math.max(36, nm.length * (Z() ? 11.6 : 7.6) + 16) : 0;
     marker.innerHTML = `<circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#fdf6e6" stroke-width="3.6" opacity=".0"><animate attributeName="r" values="6;24;6" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".55;0;.55" dur="2.4s" repeatCount="indefinite"/></circle>
       <circle cx="${cx}" cy="${cy}" r="7.6" fill="#fdf6e6" fill-opacity=".92" stroke="#a63f2e" stroke-width="1.1" stroke-opacity=".75"/>
       <circle cx="${cx}" cy="${cy}" r="4.2" fill="#a63f2e"/>` +
@@ -6255,8 +6394,8 @@ const POL_HI = {
     ctx.fillStyle = "#f4efe4"; ctx.fillRect(0, H, W, strip);
     ctx.fillStyle = "rgba(120,100,72,.42)"; ctx.fillRect(0, H, W, 1.6 * S);
     const serif = '"Noto Serif SC","Source Han Serif SC","Songti SC",serif';
-    const title = (LANG !== "zh" ? (fr.caption_en || fr.caption) : fr.caption) || "";
-    const stageName = st ? (LANG === "zh" ? st.zh : LANG === "hi" ? (st.hi || st.en) : st.en) : "";
+    const title = (!Z() ? (fr.caption_en || fr.caption) : fr.caption) || "";
+    const stageName = st ? (Z() ? st.zh : LANG === "hi" ? (st.hi || st.en) : st.en) : "";
     const years = fmtSpan(fr.from, fr.to);
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#2b2622";
@@ -6270,10 +6409,10 @@ const POL_HI = {
     ctx.textAlign = "right";
     ctx.fillStyle = "rgba(150,52,36,.78)";
     ctx.font = `600 ${13 * S}px ${serif}`;
-    ctx.fillText(LANG !== "zh" ? "FIVE INDIAS ATLAS" : "五天竺图谱", W - 26 * S, H + strip * 0.44);
+    ctx.fillText(!Z() ? "FIVE INDIAS ATLAS" : "五天竺图谱", W - 26 * S, H + strip * 0.44);
     ctx.fillStyle = "rgba(70,60,48,.5)";
     ctx.font = `${11.5 * S}px ${serif}`;
-    ctx.fillText(LANG !== "zh" ? "Schematic reconstruction, areas only" : "示意性复原 · 以大区归并着色", W - 26 * S, H + strip * 0.72);
+    ctx.fillText(!Z() ? "Schematic reconstruction, areas only" : "示意性复原 · 以大区归并着色", W - 26 * S, H + strip * 0.72);
 
     const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
     const a = document.createElement("a");
@@ -6281,7 +6420,7 @@ const POL_HI = {
     a.download = `${frameInfo().stageId}-${frameInfo().frameId}.png`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast(LANG !== "zh" ? "Saved · check your downloads" : "已存图 · 看下载目录");
+    toast(!Z() ? "Saved · check your downloads" : "已存图 · 看下载目录");
   }
 
   // 地图在画框内的自然布局盒（未变换状态），用于精确钳制
@@ -6363,7 +6502,7 @@ const POL_HI = {
       });
     }
     bar.style.width = Math.round(bestW) + "px";
-    lab.textContent = (LANG !== "zh" ? `${best} km` : `${best} 公里`);
+    lab.textContent = (!Z() ? `${best} km` : `${best} 公里`);
   }
 
   let cameraLightT = 0, labelT = 0;
@@ -6631,7 +6770,7 @@ const POL_HI = {
     if (saveBtn) saveBtn.addEventListener("click", async () => {
       const pop = $("#more-popover"); if (pop) pop.classList.add("is-hidden");
       try { await exportFrameImage(); }
-      catch (err) { console.warn("export failed", err); toast(LANG !== "zh" ? "Export failed, try again" : "存图失败，再试一次"); }
+      catch (err) { console.warn("export failed", err); toast(!Z() ? "Export failed, try again" : "存图失败，再试一次"); }
     });
 
     const shareBtn = $("#btn-share-link");
@@ -6639,7 +6778,7 @@ const POL_HI = {
       const q = new URLSearchParams(location.search);
       if (curFrame) q.set("f", curFrame);
       q.delete("year");
-      if (LANG !== "zh") q.set("lang", "en"); else q.delete("lang");
+      if (LANG === "zh") q.delete("lang"); else q.set("lang", LANG);
       const vp = viewIsMoved() ? currentViewParam() : "";
       if (vp) q.set("v", vp); else q.delete("v");
       const url = location.origin + location.pathname + "?" + q.toString();
@@ -6655,7 +6794,7 @@ const POL_HI = {
       }
       const pop = $("#more-popover"); if (pop) pop.classList.add("is-hidden");
       if (tip) {
-        tip.innerHTML = ok ? (LANG !== "zh" ? "Link copied" : "链接已复制") : url;
+        tip.innerHTML = ok ? (!Z() ? "Link copied" : "链接已复制") : url;
         tip.classList.add("is-toast", "on");
         setTimeout(() => tip.classList.remove("is-toast", "on"), 1600);
       }
@@ -6831,7 +6970,8 @@ const POL_HI = {
       if (!docSheet || !docBody) return;
       const page = DOC_PAGES[kind];
       if (!page) return;
-      docBody.innerHTML = (LANG === "hi" ? (DOC_HI[kind] || page.en) : page[LANG === "zh" ? "zh" : "en"]) || page.zh;
+      docBody.innerHTML = (LANG === "hi" ? (DOC_HI[kind] || page.en) : page[Z() ? "zh" : "en"]) || page.zh;
+      if (LANG === "hant") hantSweep(docBody);
       docSheet.classList.add("on");
       docSheet.scrollTop = 0;
       $("#more-popover").classList.add("is-hidden");
@@ -6978,8 +7118,8 @@ const POL_HI = {
       const on = $("#workspace-body").classList.contains("pane-open");
       const evN = (CUR_ST && CUR_ST.events ? CUR_ST.events.length : 0);
       mChron.textContent = on
-        ? (LANG === "zh" ? "收起史志 ▲" : LANG === "hi" ? "इतिहास समेटें ▲" : "Collapse ▲")
-        : (LANG === "zh" ? `史志 · 事件 (${evN}) ▼` : LANG === "hi" ? `इतिहास · घटनाएँ (${evN}) ▼` : `Chronicle · Events (${evN}) ▼`);
+        ? (Z() ? "收起史志 ▲" : LANG === "hi" ? "इतिहास समेटें ▲" : "Collapse ▲")
+        : (Z() ? `史志 · 事件 (${evN}) ▼` : LANG === "hi" ? `इतिहास · घटनाएँ (${evN}) ▼` : `Chronicle · Events (${evN}) ▼`);
       mChron.setAttribute("aria-expanded", String(on));
       // 抽屉一开就把本断代人物补上（关着时不预拉分片）
       if (on && CUR_ST && !document.querySelector("#p-figures li")) renderFigures(CUR_ST);
@@ -7097,7 +7237,7 @@ const POL_HI = {
       speedIdx = (speedIdx + 1) % SPEEDS.length;
       playSpeed = SPEEDS[speedIdx];
       speedBtn.querySelector("span").textContent = playSpeed + "×";
-      speedBtn.setAttribute("aria-label", LANG !== "zh" ? `Playback speed ${playSpeed}x` : `播放倍速 ${playSpeed} 倍`);
+      speedBtn.setAttribute("aria-label", !Z() ? `Playback speed ${playSpeed}x` : `播放倍速 ${playSpeed} 倍`);
       if (playing) startPlayTimer();   // 播放中即时换挡
     });
 
@@ -7130,10 +7270,10 @@ const POL_HI = {
       if (!menu || !DATA) return;
       menu.innerHTML = DATA.stages.map((st, i) => {
         const color = STAGE_COLORS[i % STAGE_COLORS.length];
-        const nm = LANG === "zh" ? st.zh : LANG === "hi" ? (STAGE_SHORT_HI[st.id] || st.hi || "") : (STAGE_SHORT[st.id] || st.en);
+        const nm = Z() ? st.zh : LANG === "hi" ? (STAGE_SHORT_HI[st.id] || st.hi || "") : (STAGE_SHORT[st.id] || st.en);
         const now = st.id === (curStage && curStage.id);
         const fns = st.frames.map(f => {
-          const cap = LANG !== "zh" ? (f.caption_en || "") : (f.caption || "");
+          const cap = !Z() ? (f.caption_en || "") : (f.caption || "");
           return `<button type="button" class="sm-fr${f.id === curFrame ? " is-cur" : ""}" data-frame="${f.id}" title="${cap}">${f.year}</button>`;
         }).join("");
         return `<div class="sm-item${now ? " is-now" : ""}">
@@ -7363,7 +7503,7 @@ const POL_HI = {
       const EN_SHORT = { sindhu: "Indus", vedic: "Vedic", mahajanapada: "16 States", maurya: "Maurya",
         shunga: "Shunga", kushan: "Kushan", gupta: "Gupta", harsha: "Harsha", tripartite: "Tripartite",
         chola: "Chola", sultanate: "Delhi", mughal: "Mughal", maratha: "Maratha", raj: "British Raj" };
-      const label = LANG === "zh" ? s.zh : LANG === "hi" ? (STAGE_SHORT_HI[s.id] || s.hi || "") : (EN_SHORT[s.id] || s.en);
+      const label = Z() ? s.zh : LANG === "hi" ? (STAGE_SHORT_HI[s.id] || s.hi || "") : (EN_SHORT[s.id] || s.en);
       b.dataset.label = label;
       b.innerHTML = `<span>${label}</span>${pc ? `<i class="tl-dens" style="height:${(4 + 16 * pc / STAGE_POP_MAX).toFixed(1)}px;opacity:${(0.16 + 0.40 * pc / STAGE_POP_MAX).toFixed(2)}"></i>` : ""}`;
       bands.appendChild(b);
@@ -7381,20 +7521,20 @@ const POL_HI = {
         if (w < 40) {
           // 末年几段太窄：只让当前段以小字溢出显示，其余留空
           if (!b.classList.contains("is-cur")) { sp.style.display = "none"; return; }
-          const fs = LANG !== "zh" ? 7.6 : 8.2;
+          const fs = !Z() ? 7.6 : 8.2;
           sp.style.fontSize = fs + "px";
           sp.style.letterSpacing = "0";
           sp.style.padding = "0 0 0 2px";
-          const max = Math.max(2, Math.floor((w - 4) / (LANG !== "zh" ? fs * 0.56 : fs)));
+          const max = Math.max(2, Math.floor((w - 4) / (!Z() ? fs * 0.56 : fs)));
           const txt = b.dataset.label || sp.textContent;
           if (txt.length > max) sp.textContent = txt.slice(0, max);
           return;
         }
         if (sp.scrollWidth > w - 10) {
-          sp.style.fontSize = LANG !== "zh" ? "8.5px" : "9.5px";
+          sp.style.fontSize = !Z() ? "8.5px" : "9.5px";
           sp.style.letterSpacing = "0";
           if (sp.scrollWidth > w - 8) {
-          if (b.classList.contains("is-cur")) sp.style.fontSize = LANG !== "zh" ? "8px" : "9px";
+          if (b.classList.contains("is-cur")) sp.style.fontSize = !Z() ? "8px" : "9px";
           else sp.style.display = "none";
         }
         }
@@ -7474,9 +7614,9 @@ const POL_HI = {
   /* ---------------- 提示 ---------------- */
   function showTip(e, p) {
     const tip = $("#tooltip");
-    const name = LANG !== "zh" ? p.en : p.zh;
-    const cap = LANG !== "zh" ? p.capEn : p.cap;
-    tip.innerHTML = `${name}<small>${LANG !== "zh" ? "capital" : "都"} · ${cap}</small>`;
+    const name = !Z() ? p.en : p.zh;
+    const cap = !Z() ? p.capEn : p.cap;
+    tip.innerHTML = `${name}<small>${!Z() ? "capital" : "都"} · ${cap}</small>`;
     tip.classList.add("on");
     moveTip(e);
   }
@@ -7634,7 +7774,7 @@ const POL_HI = {
       const mid = midPointOfLine(r.geometry);
       if (!mid) return;
       const rv = sName(zh, en);
-      hits.push({ label: rv, sub: `${sKind("河川", "river", "नदी")} · ${fmtYear(curYear())}`, kind: "river", name: LANG === "zh" ? (zh || en) : en, lon: mid[0], lat: mid[1] });
+      hits.push({ label: rv, sub: `${sKind("河川", "river", "नदी")} · ${fmtYear(curYear())}`, kind: "river", name: Z() ? (zh || en) : en, lon: mid[0], lat: mid[1] });
     });
     // 旧岸古港
     if (PALEO && PALEO.sites) PALEO.sites.forEach(pt => {
@@ -7758,10 +7898,12 @@ const POL_HI = {
     // 与查询字面完全相同的项排在前面，其次按类型权重
     const exact = x => ((x.label || "").toLowerCase() === q ? 0 : 1);
     hits.sort((a, b) => exact(a) - exact(b) || (PRI[a.kind] ?? 9) - (PRI[b.kind] ?? 9));
+    if (LANG === "hant") hantSweep(ul);
     if (!hits.length) { ul.innerHTML = `<li class="empty">${T[LANG].empty}</li>`; return; }
     hits.slice(0, 30).forEach(h => {
       const li = document.createElement("li");
       li.innerHTML = `<b>${h.label}</b><em>${h.sub}</em>`;
+      if (LANG === "hant") { const _hb = li.querySelector("b"), _he = li.querySelector("em"); if (_hb) _hb.textContent = toHant(_hb.textContent); if (_he) _he.textContent = toHant(_he.textContent); }
       li.addEventListener("click", () => {
         $("#search-results").classList.add("is-hidden");
         if (h.kind === "year") { setYear(h.y); $("#inp-year").value = fmtYear(h.y); }
@@ -7771,7 +7913,7 @@ const POL_HI = {
         else if (h.kind === "polity") highlightPolity(h.id);
         else if (h.kind === "site") {
           const go = h.fid ? gotoFrame(h.fid) : Promise.resolve();
-          go.then(() => focusSite({ lon: h.st.lon, lat: h.st.lat, site: LANG !== "zh" ? h.st.en : h.st.zh }));
+          go.then(() => focusSite({ lon: h.st.lon, lat: h.st.lat, site: !Z() ? h.st.en : h.st.zh }));
         }
         else if (h.kind === "regionx") openLore("regionx", h.k);
         else if (h.kind === "passx") openLore("passx", h.p);
@@ -7788,8 +7930,8 @@ const POL_HI = {
           const cb = $("#chk-paleo"); if (cb && !cb.checked) { cb.checked = true; $("#gl-paleo").style.display = ""; fadePaleo(0); }
           const st = stageOfFrame(curFrame), fr = st ? st.frames.find(x => x.id === curFrame) : null;
           fadePaleo(fr ? fr.year : 0);
-          focusSite({ lon: h.pt.lon, lat: h.pt.lat, site: LANG !== "zh" ? h.pt.en : h.pt.zh });
-          toast(`${LANG !== "zh" ? h.pt.en : h.pt.zh} — ${LANG !== "zh" ? h.pt.en_note : h.pt.zh_note}`);
+          focusSite({ lon: h.pt.lon, lat: h.pt.lat, site: !Z() ? h.pt.en : h.pt.zh });
+          toast(`${!Z() ? h.pt.en : h.pt.zh} — ${!Z() ? h.pt.en_note : h.pt.zh_note}`);
         }
         else if (h.kind === "polityjump") { gotoFrame(h.fid).then(() => highlightPolity(h.id)); }
         else if (h.kind === "rank") { openLore("rank", null); }
@@ -7815,7 +7957,7 @@ const POL_HI = {
         else if (h.kind === "polityx") { openLore("polity", { id: h.id }); }
         else if (h.kind === "quotex") { jumpToYear(qsafeYear(h.qt.y)); openLore("quote", h.qt); }
         else if (h.kind === "figure") {
-          const nm = LANG !== "zh" ? (h.f.en || h.f.name) : h.f.name;
+          const nm = !Z() ? (h.f.en || h.f.name) : h.f.name;
           const go = h.fid ? gotoFrame(h.fid) : Promise.resolve();
           go.then(() => {
             const li = [...document.querySelectorAll("#p-figures li")].find(x => x.querySelector(".fig-name")?.textContent === nm);
@@ -7848,14 +7990,15 @@ const POL_HI = {
 };
 
   function applyLang() {
-    document.documentElement.lang = LANG === "zh" ? "zh" : LANG === "en" ? "en" : "hi";
+    document.documentElement.lang = LANG === "hant" ? "zh-Hant" : Z() ? "zh" : LANG === "en" ? "en" : "hi";
+    document.documentElement.classList.toggle("is-hant", LANG === "hant");
     const crestEl = document.querySelector(".crest-mark");
     if (crestEl) crestEl.textContent = LANG === "hi" ? "भा" : LANG === "en" ? "IA" : "竺";
     if (typeof buildPhysLabels === "function" && document.querySelector("#gl-phys")) buildPhysLabels();
     /* 语言菜单一律用各语言自己的写法：谁进来都认得出自己那一行。
        以前这项跟着界面语言翻译（hi 界面把「中文」写成「चीनी」），
        不认识天城文的人根本找不到中文。 */
-    const LOPT = [["देव", "देवनागरी"], ["EN", "English"], ["中", "中文"]];
+    const LOPT = [["देव", "देवनागरी"], ["EN", "English"], ["中", "中文"], ["繁", "繁體中文"]];
     document.querySelectorAll(".lang-item").forEach((b, i) => {
       const pair = LOPT[i]; if (!pair) return;
       const c = b.querySelector(".li-code"), n = b.querySelector(".li-name");
@@ -7867,49 +8010,49 @@ const POL_HI = {
     $("#t-sub").textContent = t.sub;
     const elLayers = $("#t-layers"); if (elLayers) elLayers.textContent = t.layers;
     $("#t-stage").textContent = t.stage;
-    { const e1 = $("#t-events"); if (e1) e1.textContent = LANG === "zh" ? "本断代全部事件" : LANG === "hi" ? "इस युग की सभी घटनाएँ" : "All events of this age"; }
-    { const e2 = $("#t-major"); if (e2) e2.textContent = LANG === "zh" ? "重大事件" : LANG === "hi" ? "मुख्य घटनाएँ" : "Principal events"; }
+    { const e1 = $("#t-events"); if (e1) e1.textContent = Z() ? "本断代全部事件" : LANG === "hi" ? "इस युग की सभी घटनाएँ" : "All events of this age"; }
+    { const e2 = $("#t-major"); if (e2) e2.textContent = Z() ? "重大事件" : LANG === "hi" ? "मुख्य घटनाएँ" : "Principal events"; }
     { const q1 = $("#t-quotes"); if (q1) q1.textContent = L3("文献 · 引文", "Sources · quotations", "स्रोत · उद्धरण"); }
     { const q2 = $("#t-world"); if (q2) q2.textContent = L3("同期寰宇", "The world meanwhile", "समकालीन विश्व"); }
-    const elFig = $("#t-figures"); if (elFig) elFig.textContent = t.figures || (LANG !== "zh" ? "Figures" : "人物 · 略传");
+    const elFig = $("#t-figures"); if (elFig) elFig.textContent = t.figures || (!Z() ? "Figures" : "人物 · 略传");
     const elSeat = $("#t-seat-label"); if (elSeat) elSeat.textContent = t.seatLabel;
     const elTp = $("#t-toggle-pane"); if (elTp) elTp.textContent = t.togglePane;
     const elReset = $("#act-reset-camera span"); if (elReset) elReset.textContent = t.reset;
-    const elUnit = $("#inp-year"); if (elUnit) elUnit.setAttribute("aria-label", LANG !== "zh" ? "Year" : "年份");
+    const elUnit = $("#inp-year"); if (elUnit) elUnit.setAttribute("aria-label", !Z() ? "Year" : "年份");
     $("#t-year").textContent = t.year;
     $("#search-input").placeholder = t.ph;
     /* 通用三语属性：[data-en] / [data-hi]，首次运行时记下中文原值为 dataset.zh */
     document.querySelectorAll("[data-en],[data-hi]").forEach(el => {
       if (el.dataset.zh == null) el.dataset.zh = el.textContent;
-      el.textContent = LANG === "zh" ? el.dataset.zh
+      el.textContent = Z() ? el.dataset.zh
         : LANG === "en" ? (el.dataset.en || el.dataset.zh)
         : (el.dataset.hi || el.dataset.en || el.dataset.zh);
     });
     { const qc = $("#quiz-close"); if (qc) qc.title = L3("退出小测", "Close the quiz", "प्रश्नोत्तरी बंद कीजिए"); }
     const pr = $("#promo-text");
-    if (pr) pr.textContent = LANG === "zh" ? "初来？" : LANG === "hi" ? "नए हैं?" : "New here?";
-    const pb = LANG === "zh"
+    if (pr) pr.textContent = Z() ? "初来？" : LANG === "hi" ? "नए हैं?" : "New here?";
+    const pb = Z()
       ? { first: "从哈拉帕看起", find: "找一处地名", random: "换一帧", quiz: "寻址小测" }
       : LANG === "hi"
       ? { first: "हड़प्पा से शुरू करें", find: "स्थान खोजें", random: "दूसरा दृश्य", quiz: "क्षेत्र प्रश्नोत्तरी" }
       : { first: "Start at Harappa", find: "Find a place", random: "Another frame", quiz: "Region quiz" };
     document.querySelectorAll("[data-promo]").forEach(b => { const v = pb[b.dataset.promo]; if (v) b.textContent = v; });
     $("#about-body").innerHTML = t.about;
-    const lb = $("#t-lang-label"); if (lb) lb.textContent = LANG === "zh" ? "中文" : LANG === "en" ? "EN" : "देव";
+    const lb = $("#t-lang-label"); if (lb) lb.textContent = LANG === "hant" ? "繁" : Z() ? "中文" : LANG === "en" ? "EN" : "देव";
     syncLangMenu();
     document.querySelectorAll("[data-zh][data-en]").forEach(el => {
-      const v = el.dataset[LANG === "zh" ? "zh" : LANG === "hi" ? (el.dataset.hi || el.dataset.en) : "en"];
+      const v = el.dataset[Z() ? "zh" : LANG === "hi" ? (el.dataset.hi || el.dataset.en) : "en"];
       if (v) el.textContent = (LANG === "hi" && !el.dataset.hi) ? dv(v) : v;
     });
-    document.title = LANG === "zh" ? "五天竺图谱 · 天竺历史地图" : LANG === "hi" ? "भारतवर्ष · भारत का ऐतिहासिक नक्शा" : "Five Indias Atlas";
+    document.title = Z() ? "五天竺图谱 · 天竺历史地图" : LANG === "hi" ? "भारतवर्ष · भारत का ऐतिहासिक नक्शा" : "Five Indias Atlas";
     const sBody = $("#src-body");
-    if (sBody && sBody.innerHTML) { sBody.innerHTML = SRC_DOC[LANG] || SRC_DOC.zh; const st2 = $("#src-title"); if (st2) st2.textContent = LANG === "zh" ? "资料来源" : LANG === "hi" ? "स्रोत" : "Sources"; }
+    if (sBody && sBody.innerHTML) { sBody.innerHTML = SRC_DOC[LANG] || SRC_DOC.zh; const st2 = $("#src-title"); if (st2) st2.textContent = Z() ? "资料来源" : LANG === "hi" ? "स्रोत" : "Sources"; }
     document.querySelectorAll("[data-en]").forEach(el => {
       if (!el.dataset.zh) el.dataset.zh = el.textContent;
-      el.textContent = LANG === "zh" ? el.dataset.zh : (LANG === "hi" ? (el.dataset.hi || dv(el.dataset.en)) : el.dataset.en);
+      el.textContent = Z() ? el.dataset.zh : (LANG === "hi" ? (el.dataset.hi || dv(el.dataset.en)) : el.dataset.en);
       if (el.dataset.ariaEn) {
         if (!el.dataset.ariaZh) el.dataset.ariaZh = el.getAttribute("aria-label") || "";
-        el.setAttribute("aria-label", LANG !== "zh" ? el.dataset.ariaEn : el.dataset.ariaZh);
+        el.setAttribute("aria-label", !Z() ? el.dataset.ariaEn : el.dataset.ariaZh);
       }
     });
 
@@ -7917,12 +8060,15 @@ const POL_HI = {
     buildPaleo();
     if (RIVERS_GEO) buildRivers(RIVERS_GEO);
 
+    // 手机事件条上的小标题在 HTML 里写死成天城文，繁体与中文都得自己给
+    { const el = $("#ms-evt-lbl"); if (el) el.textContent = LANG === "hant" ? "史誌 · 事件" : Z() ? "史志 · 事件" : LANG === "en" ? "Chronicle · Events" : "इतिहास · घटनाएँ"; }
     if (DATA) {
       buildTimeline();
       const st = curStage || DATA.stages[0];
       const fid = curFrame || st.frames[0].id;
       gotoFrame(fid, { silent: true });
     }
+    if (LANG === "hant") { hantSweep(document.body); hantRefresh(); }
   }
 
   function syncLangInUrl() {
@@ -7934,7 +8080,7 @@ const POL_HI = {
   }
 
   function setLang(next) {
-    if (next !== "zh" && next !== "en" && next !== "hi") return;
+    if (!/^(zh|en|hi|hant)$/.test(next)) return;
     const svg = $("#atlas");
     const pane = $("#chronicle-pane");
     const keepPane = pane ? pane.scrollTop : 0;
@@ -7942,6 +8088,7 @@ const POL_HI = {
     LANG = next;
     localStorage.setItem("bharat-lang", LANG);
     applyLang();
+    hantWatch(LANG === "hant");
     if (pane && keepPane) {
       // 重排后把右栏滚回原处，别让读一半的段落跳回顶部
       pane.scrollTop = keepPane;
