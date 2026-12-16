@@ -16,10 +16,14 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
   let LANG = /^(hi|en|zh)$/.test(QL || "") ? QL : (localStorage.getItem("bharat-lang") || "hi");
   // 轻量档：上一轮在本机实测掉帧就会被写进 bh_lite，下次直接以轻量档启动（?full=1 临时解除）。
   // 只在安卓上自动升档——桌面端掉帧多半是同时开了别的东西，不该永久降配。
-  let LITE = false;
+  // 0 = 全效果，1 = 轻量（撤纸纹层/背景模糊/重阴影），2 = 素图（再撤地形底图）。
+  // ?full=1 一律回到 0；其余由看门狗按本机实测帧率自动升档。
+  let LITE = 0;
   try {
-    LITE = localStorage.getItem("bh_lite") === "1" && !/[?&]full=1/.test(location.search);
-    if (LITE) document.documentElement.classList.add("is-lite", "is-android");
+    const lv = parseInt(localStorage.getItem("bh_lite") || "0", 10) || 0;
+    LITE = /[?&]full=1/.test(location.search) ? 0 : Math.max(0, Math.min(2, lv));
+    if (LITE >= 1) document.documentElement.classList.add("is-lite", "is-android");
+    if (LITE >= 2) document.documentElement.classList.add("is-plain");
   } catch (e) {}
 
   let DATA = null;              // stages.json
@@ -1005,7 +1009,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
                      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
       if (lowEnd) { document.body.classList.add("rid-flat", "is-lowend"); }
     } catch (e) {}
-    ri.setAttribute("href", cdnU((narrowImg ? "assets/relief-m.jpg" : "assets/relief.jpg") + "?b=" + BUILD)); // 立刻开下，别等渐显
+    if (LITE >= 2) { ri.style.display = "none"; }   // 素图档：连图都不下
+    else ri.setAttribute("href", cdnU((narrowImg ? "assets/relief-m.jpg" : "assets/relief.jpg") + "?b=" + BUILD)); // 立刻开下，别等渐显
     setTimeout(() => ri.setAttribute("opacity", "1"), 260);
     const rx1 = proj.x(45.0), rx2 = proj.x(112.5);
     const ry1 = proj.y(45.06), ry2 = proj.y(-5.57);
@@ -5797,6 +5802,7 @@ const POL_HI = {
     const img = document.querySelector("#relief-img");
     if (!img) return null;
     const href = img.getAttribute("href") || img.getAttributeNS("http://www.w3.org/1999/xlink", "href") || "";
+    if (!href) return null;                    // 素图档没下底图，导出就只出矢量
     if (href.startsWith("data:")) return href;
     try {
       const res = await fetch(href, { cache: "force-cache" });
@@ -7518,16 +7524,22 @@ const POL_HI = {
   // 首次交互后 8 s 内数「>120 ms 的长帧」，超过 5 次就升轻量档：立刻撤掉纸纹层，
   // 并写 localStorage bh_lite=1，下次打开直接以轻量档起（?full=1 可临时解除）。
   (function frameWatchdog() {
-    if (LITE || !/Android/i.test(navigator.userAgent)) return;
+    if (LITE >= 2 || !/Android/i.test(navigator.userAgent)) return;
     let started = 0, long = 0, last = 0, armed = false, done = false;
     function finish() {
       if (done) return; done = true;
       ["pointerdown", "touchstart", "wheel"].forEach(ev => window.removeEventListener(ev, arm, true));
       clearTimeout(killT);
       if (long >= 5) {
-        try { localStorage.setItem("bh_lite", "1"); } catch (e) {}
-        document.documentElement.classList.add("is-lite");
+        // 只升一档：轻量仍卡，下次打开才进素图，避免一次就把画面砍到底
+        const next = Math.min(2, (LITE | 0) + 1);
+        try { localStorage.setItem("bh_lite", String(next)); } catch (e) {}
+        document.documentElement.classList.add("is-lite", "is-android");
         ["gl-sea-orn", "gl-coast-hatch"].forEach(id => { const n = document.getElementById(id); if (n) n.innerHTML = ""; });
+        if (next >= 2) {
+          document.documentElement.classList.add("is-plain");
+          ["relief-img", "veil", "land-veil"].forEach(id => { const n = document.getElementById(id); if (n) n.style.display = "none"; });
+        }
       }
     }
     function arm() {

@@ -1879,3 +1879,9 @@ html.is-lite #milestone-balloon,
 html.is-lite #map-search-box,
 html.is-lite #workspace-body,
 html.is-lite #nav-bar { box-shadow: 0 2px 8px rgba(43, 38, 34, .10); }
+
+/* 素图档（第二级）：撤掉地形底图与两片纸色罩，只留分区填色 + 海岸线。
+   地形那层是整幅照片级栅格，安卓上缩放时重栅格是最大的一笔开销。 */
+html.is-plain #relief-img,
+html.is-plain #veil,
+html.is-plain #land-veil { display: none; }
