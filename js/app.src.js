@@ -576,14 +576,15 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     const portrait0 = r.width < 700;
     // 纵向留一点天头地脚，横向略收紧；竖屏改为铺满高度，左右允许裁一点
     const padX = 0.02, padY = portrait0 ? 0.045 : 0.03;
-    // 竖屏主带：西起 66.6°E（信德、古吉拉特），东到 95.6°E（阿萨姆东端、安达曼北）；出带即被裁，故两端都留一点余量
-    const P_L = 64.8, P_R = 96.4;
+    // 竖屏主带：西起 61.2°E（俾路支全境，含伊朗边境与瓜达尔海岸），东到 95.6°E（阿萨姆东端）；
+    // 出带即被裁，故两端都留一点余量。原来西界 64.8°E，把巴基斯坦西半（奎达、俾路支）整块切在屏外。
+    const P_L = 60.6, P_R = 96.6;
     let H = ch * (1 + padY * 2);
     let W = H * aspect;
     if (portrait0 && r.height >= r.width) {
       // 竖屏按「整幅宽度」取景：西起信德、东到阿萨姆与孟加拉都在屏内，纵向不足处可上下拖
       // 只放大 8%：屏内直接容纳东侧孟加拉湾、恒河三角洲与阿萨姆，不靠拖动找陆地
-      W = (proj.x(P_R) - proj.x(P_L)) * 1.02 / 1.06;
+      W = (proj.x(P_R) - proj.x(P_L));
       H = W / aspect;
     } else if (aspect > 2.2) {
       // 宽扁窗（横屏手机 640×320 这类，地图区只剩 640×193）：按宽度取景会把南北压成一条窄带，
@@ -599,23 +600,27 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     const portrait = r.width < 700 && r.height >= r.width;
     let x0 = ccx - W * (0.5 - bias);
     // 竖屏取景中心落在 80.4°E：印度本体居中，东侧孟加拉湾不再占掉半屏
-    if (portrait) x0 = proj.x(80.6) - W / 2;   // 取景中心 80.6°E：西到信德、俾路支海岸，东到阿萨姆与孟加拉湾，两端都不裁
+    // 竖屏取景中心取主带中点，否则西侧（俾路支、信德）会被挤到屏外
+    if (portrait) x0 = proj.x((P_L + P_R) / 2) - W / 2;
     let y0 = Math.max(-proj.H * .1, ccy - H / 2);
     // 竖屏：顶部要让出搜索框与断代卡（约 96 px），图稍向下压
-    if (portrait) y0 = Math.max(-proj.H * .1, ccy - H * 0.5 - (H * 0.06));
+    // 竖屏：主带放宽后图幅比内容高，纵向按内容居中，天头多留一点给搜索框与断代卡
+    if (portrait) y0 = ccy - H * 0.5 + H * 0.005;
     svg.setAttribute("viewBox", `${x0.toFixed(1)} ${y0.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
     if (typeof invalidateGeom === "function") invalidateGeom();
     viewScale = (r.width || W) / W;
     nbox = null;
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      // 竖屏 393 px 下整幅压进来只剩 0.38 倍，河名再兜底也费眼：默认先推近一点（底图裁掉的
-      // 只是孟加拉湾的空海和信德外的海面），拖一下就回来，双击/复位键仍回这里。
+      // 竖屏原来开局再推近 1.2 倍（锚在左边线），西界一带本来就是巴基斯坦切边，
+      // 再推一次等于把俾路支彻底推出去。主带已含俾路支，这里只做一次「落位 + 应用变换」，
+      // 推近倍数取 1（不再额外放大），但必须走一遍 zoomAt/applyTransform，否则 RASTER 缩过的
+      // 布局盒不会被 scale(RASTER) 补回，整幅图停在 69% 大小、贴着左上角。
       if (portrait && !viewFromUrl && !window.__camZoomed) {
         window.__camZoomed = 1;
         const rc = ($("#svg-stage-wrap") || $("#atlas")).getBoundingClientRect();
         if (rc.width > 1) {
           // 锚在左边线上：只把东侧孟加拉湾的空海裁掉，信德/古吉拉特这些核心区一点不动
-          zoomAt(rc.left + 1, rc.top + rc.height * 0.18, 1.20, rc);
+          zoomAt(rc.left + 1, rc.top + rc.height * 0.18, 1.0, rc);
           if (typeof clampTransform === "function") clampTransform();
           applyTransform();
         }
