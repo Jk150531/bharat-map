@@ -168,3 +168,9 @@ curl -s "https://jk150531.github.io/bharat-map/index.html?x=$RANDOM" | grep -o '
 - 区界包（`regions-lite`）约 2 s 才回来，原先一到就 `buildRegions()`，正好砸在用户刚看到图、准备拖动的时候，强制整幅重栅格一次。轻量档改成先排进 `requestIdleCallback`（timeout 4 s），或等第一次 `pointerdown / wheel / touchstart` 再挂；桌面与 `?full=1` 仍是立即挂。
 - 顺手记一笔死路：把 `RASTER` 从固定 1.45 改成「按屏幕像素预算算」会让整幅画面平移约 21 px / 39 px（`zoomAt` 锚点与 `clampTransform` 都吃这个系数）。布局盒缩小量会变，但取景补偿没跟着变，所以**不要动 RASTER 的取值方式**，只能改档位本身（`is-plain` 之类）。
 - 回归点：首屏 1.2 s 内 `#gl-regions path` 应为空；首次触摸后 0.6 s 内出现，`d` 长 99 792；`#gl-polities` 的屏幕矩形应与 v333 一致（366×800 下约 left −63 / top 186 / 322×247）。
+
+## 15 · v335：河网/古岸/周边陆地/地文注记/首段事件并入 boot
+- 这五样都是第一屏要看的东西，却各自从 github.io 取（0.3–0.45 s 往返）：河网 32 KB、周边陆地 10 KB、古岸 1.1 KB、地文注记 0.9 KB、首段事件卡 13 KB gz。
+- 现在进 `payload`，跟 `boot.json` 一次到；shim 的 `MAP` 补了 `rivers / paleo / land-far / physgeo`，并加了 `evx-` 前缀规则（`data/evx-<断代>.json` 先在 `D["evx-<断代>"]` 里找）。首段事件取自 `data/events-extra.json` 的 `sindhu` 键（源文件里没有拆好的 `evx-*.json`，别照文件名去找）。
+- boot.json 403 → 549 KB（gz 131 → 188 KB）。首屏后只剩 `regions-lite`、下一帧快照预取、`assets/relief-m.jpg` 三条请求，线上 dcl 1.12 s、首屏 3.0 s、画面一次到位（河名不再后补）。
+- 顺手记住：`lsPut` 只缓存 boot 与 rivers，boot 变大后二次访问仍然靠 localStorage，不受影响。
