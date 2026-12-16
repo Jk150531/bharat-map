@@ -1726,15 +1726,19 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     renderStats(st, snap);
     if (!opt.silent) {
       const i = st.frames.findIndex(f => f.id === fid);
+      // 上一帧快照要单独取（20 KB，github.io 上 0.3–1.2 s）。原先这里 await 它，
+      // 等于每点一次「下一帧」都要多等一趟网络才收尾——画面早就画好了，卡的是这一步。
+      // 现在改成就绪后再补「易主」提示，帧切换本身不等网络。
       if (i > 0) {
-        const prev = await getSnap(st.frames[i - 1].id);
-        if (prev && curFrame === fid) {
+        const pid = st.frames[i - 1].id;
+        getSnap(pid).then(prev => {
+          if (!prev || curFrame !== fid) return;
           const byId = new Map((snap.polities || []).map(p => [p.id, p]));
           const prevById = new Map((prev.polities || []).map(p => [p.id, p]));
           const added = [...byId.keys()].filter(k => !prevById.has(k)).map(k => byId.get(k));
           const gone = [...prevById.keys()].filter(k => !byId.has(k)).map(k => prevById.get(k));
           renderDelta(added, gone);
-        }
+        }).catch(() => {});
       } else renderDelta([], []);
     }
     if (!opt.silent) {
