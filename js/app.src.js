@@ -222,7 +222,6 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     }).catch(() => false);
     return BIO_REQ[k];
   }
-  let WORLD = {};               // 同期寰宇
   let PASSES = [];              // 关隘志
   let POEMS = [];               // 诗文选读
   let REGTRACK = {};            // 大区归属沿革
@@ -305,7 +304,7 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     search: "खोज", stage: "कालखंड", about: "परिचय", aboutBtn: "परिचय", layers: "परतें",
     seatLabel: "राजधानी", togglePane: "पूरा नक्शा", speed: "1×", reset: "रीसेट",
     events: "मुख्य घटनाएँ", year: "वर्ष", bce: " ई.पू.",
-    figures: "व्यक्ति · परिचय", quotes: "ग्रंथ · उद्धरण", world: "समकालीन विश्व",
+    figures: "व्यक्ति · परिचय", quotes: "ग्रंथ · उद्धरण",
     src: "आधार: गाडम 4.1 की प्रशासनिक सीमाएँ, ५१ ऐतिहासिक क्षेत्रों में समाहित; रंग शक्ति-क्षेत्र दर्शाते हैं, सर्वेक्षित सीमा नहीं।",
     ph: "नाम / स्थान / राज्य / घटना",
     empty: "कोई परिणाम नहीं",
@@ -1086,10 +1085,10 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       gg("genealogy"), gg("gazetteer"), gg("polity-notes"), gg("poems"), gg("region-tracks"), gg("china-era"),
       gg("ports"), gg("battles"), gg("temples"), gg("forts"), gg("region-poems"), gg("routes"), gg("revolts"),
       gg("polity-track"), gg("stage-essay"), gg("role-notes"), gg("journey-via"), gg("passes"),
-      gg("quotations"), gg("world")
+      gg("quotations")
     ]).then(v => {
-      const [gen, gaz, pn, pm, rt, ch, po, bp, tm, ft, rp, rs, rv, pt, es, rn, jv, ps, qt, wd] = v;
-      QUOTES = qt || []; WORLD = wd || {};
+      const [gen, gaz, pn, pm, rt, ch, po, bp, tm, ft, rp, rs, rv, pt, es, rn, jv, ps, qt] = v;
+      QUOTES = qt || [];
       GENE = gen || null; GAZ = gaz || []; POLNOTES = pn || {}; POEMS = pm || []; REGTRACK = rt || {}; CHINAERA = ch || {};
       PORTS = po || []; BATTLES = bp || []; TEMPLES = tm || []; FORTS = ft || []; REGPOEMS = rp || {};
       ROUTES = rs || []; REVOLTS = rv || [];
@@ -1097,11 +1096,19 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       POLTRACK = pt || {}; ESSAY = es || {}; ROLE_NOTES = rn || {}; VIA = jv || {}; PASSES = ps || [];
       PANEL_READY = true;
       try { syncLegendExtras(); } catch (e) {}
+      // 首帧比数据先到：那一次「同期唐土」被误判为空，这里补画
+      try { if (CHINA_PENDING && curStage && curAddsChina(curStage)) { CHINA_PENDING = 0; renderChina(curStage); } } catch (e) {}
       // 数据到齐后把右栏重画一次：否则首帧渲染时还没拿到阶段述评，会露出英文回退稿
       try {
-        const st = curStage, fr = st && (st.frames || []).find(f => f.id === curFrame);
-        if (st && fr) { renderPanel(st, fr); localizeSections(); }
-      } catch (e) {}
+        const st = curStage;
+        const fr = st && ((st.frames || []).find(f => f.id === curFrame) || (typeof curFrameObj === "function" ? curFrameObj() : null));
+        if (st) {
+          try { renderQuotes(st); } catch (e) {}
+          try { renderChina(st); CHINA_PENDING = 0; } catch (e) {}
+          if (fr) { try { renderPanel(st, fr); } catch (e) { try { console.warn("PANEL_RERENDER_FAIL", e && e.stack || e); } catch (e2) {} } }
+          localizeSections();
+        }
+      } catch (e) { try { console.warn("PANEL_RERENDER_FAIL", e && e.stack || e); } catch (e2) {} }
       return true;
     }).catch(() => { PANEL_READY = true; return true; });
     return PANEL_DATA;
@@ -1248,7 +1255,6 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       for (const k in pBio) o[k] = bioRows(pBio[k]);
       return o;
     })();
-    WORLD = world || {};
     PASSES = passes || [];
     POEMS = poems || [];
     REGTRACK = rtrack || {};
@@ -3165,7 +3171,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     renderMajor(st, frame, nowEvt);
     renderFigures(st);
     renderQuotes(st);
-    renderWorld(st);
+    renderChina(st);
     $("#p-src").textContent = T[LANG].src;
     if (LANG === "hant") hantSweep($("#chronicle-pane"));
   }
@@ -3990,45 +3996,63 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     window.open(jiangshanUrl(y), "_blank", "noopener");
   }
 
-  function renderWorld(st) {
-    const ul = $("#p-world");
-    if (!ul) return;
-    ul.innerHTML = "";
-    const list = (WORLD[st.id] || []).slice().sort((a, b) => a.y - b.y);
-    const sec = $("#world-section");
-    if (sec) sec.style.display = list.length ? "" : "none";
-    const en = !Z();
+  let CHINA_RETRY = 0, CHINA_PENDING = 0;
+  function curAddsChina(st) {
+    const ch = st && CHINAERA[st.id];
+    return !!(ch && (ch.items || []).length);
+  }
+
+  /* 同期唐土：只留中国对照这一段（「同期寰宇」整节已删） */
+  function renderChina(st) {
+    const ul = $("#p-china");
+    const sec = $("#china-section");
+    if (!ul || !sec) return;
     const ch = CHINAERA[st.id];
-    if (ch) {
-      const head = document.createElement("li");
-      head.className = "wd-china";
-      const yy = (st && st.from != null) ? st.from : 0;
-      head.title = L("在江山时序上看这一年","Open the China map at this year");
-      head.addEventListener("click", ev => {
-        if (ev.target.closest(".wd-more")) { openLore("chinalist", { st }); return; }
-        openJiangshan(yy);
-      });
-      const hi = LANG === "hi";
-      const items = (ch.items || []).slice().sort((a, b) => a.y - b.y);
-      const baseY = (st && st.from != null) ? st.from : 0;
-      let nowIt = items[0];
-      items.forEach(it => { if (Math.abs(it.y - baseY) < Math.abs(nowIt.y - baseY)) nowIt = it; });
-      const liTxt = x => (hi ? (x.text_hi || dv(x.text_en || x.text)) : en ? x.text_en : x.text);
-      head.innerHTML = `<b>${en ? "China, same centuries" : hi ? "चीन · समान शताब्दियाँ" : "同期唐土"}<span class="wd-ext">↗</span></b><i class="wd-where">${hi ? (ch.dyn_hi || ch.dyn_en) : en ? (ch.dyn_en || ch.dyn) : ch.dyn} · ${hi ? spanHi(ch.span_en || ch.span) : en ? (ch.span_en || ch.span) : ch.span}</i>`
-        + `<ul class="wd-items">${items.map(it => `<li class="wd-item${it === nowIt ? " is-now" : ""}" data-y="${it.y}"><b>${fmtYear(it.y)}</b><span>${liTxt(it)}</span></li>`).join("")}</ul>`
-        + `<button type="button" class="wd-more">${en ? "all fourteen ages" : hi ? "चौदह युग सारे" : "十四代全表"}</button>`;
-      head.querySelectorAll(".wd-item").forEach(li => {
-        li.addEventListener("click", ev => { ev.stopPropagation(); openJiangshan(Number(li.dataset.y)); });
-      });
-      ul.appendChild(head);
+    if (!ch || !(ch.items || []).length) {
+      ul.innerHTML = ""; sec.style.display = "none";
+      // 首帧常常比面板数据先到（本地/秒开尤甚），那时这一段会被判成「无内容」而收起；
+      // 数据到齐后等 curStage 落地再补画一次，不必等用户去拨一帧。
+      CHINA_PENDING = 1;
+      if (PANEL_DATA && !CHINA_RETRY) {
+        CHINA_RETRY = 1;
+        PANEL_DATA.then(() => {
+          let n = 0;
+          const go = () => {
+            const cur = curStage;
+            if (!cur) { if (++n < 40) setTimeout(go, 250); return; }
+            if (!curAddsChina(cur)) return;
+            try { renderChina(cur); localizeSections(); } catch (e) {}
+          };
+          go();
+        }).catch(() => { CHINA_RETRY = 0; });
+      }
+      return;
     }
-    list.forEach(it => {
-      const li = document.createElement("li");
-      const wtxt = Z() ? it.text : LANG === "hi" ? (it.text_hi || it.text_en || it.text) : (it.text_en || it.text);
-      const ww = Z() ? it.where : LANG === "hi" ? (it.where_hi || whereHi(it.where) || "") : it.where;
-      li.innerHTML = `<b>${fmtYear(it.y)}</b><i class="wd-where">${ww}</i><span>${wtxt}</span>`;
-      ul.appendChild(li);
+    sec.style.display = "";
+    ul.innerHTML = "";
+    const en = !Z();
+    const hi = LANG === "hi";
+    const head = document.createElement("li");
+    head.className = "wd-china";
+    const yy = (st && st.from != null) ? st.from : 0;
+    head.title = L("在江山时序上看这一年","Open the China map at this year");
+    head.addEventListener("click", ev => {
+      if (ev.target.closest(".wd-more")) { openLore("chinalist", { st }); return; }
+      openJiangshan(yy);
     });
+    const items = (ch.items || []).slice().sort((a, b) => a.y - b.y);
+    let nowIt = items[0];
+    items.forEach(it => { if (Math.abs(it.y - yy) < Math.abs(nowIt.y - yy)) nowIt = it; });
+    const liTxt = x => (hi ? (x.text_hi || dv(x.text_en || x.text)) : en ? x.text_en : x.text);
+    const dyn = hi ? (ch.dyn_hi || ch.dyn_en) : en ? (ch.dyn_en || ch.dyn) : ch.dyn;
+    const span = hi ? spanHi(ch.span_en || ch.span) : en ? (ch.span_en || ch.span) : ch.span;
+    head.innerHTML = `<b>${dyn}<span class="wd-ext">↗</span></b><i class="wd-where">${span}</i>`
+      + `<ul class="wd-items">${items.map(it => `<li class="wd-item${it === nowIt ? " is-now" : ""}" data-y="${it.y}"><b>${fmtYear(it.y)}</b><span>${liTxt(it)}</span></li>`).join("")}</ul>`
+      + `<button type="button" class="wd-more">${hi ? "चौदह युग सारे" : en ? "all fourteen ages" : "十四代全表"}</button>`;
+    head.querySelectorAll(".wd-item").forEach(li => {
+      li.addEventListener("click", ev => { ev.stopPropagation(); openJiangshan(Number(li.dataset.y)); });
+    });
+    ul.appendChild(head);
   }
 
   /* ---------------- 志书浮层 ---------------- */
@@ -4277,10 +4301,10 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   const WHERE_HI = {"中国": "चीन", "英国": "ब्रिटेन", "法国": "फ़्रांस", "法兰西": "फ़्रांस", "美国": "अमेरिका", "德国": "जर्मनी", "荷兰": "नीदरलैंड", "意大利": "इटली", "葡萄牙": "पुर्तगाल", "西班牙": "स्पेन", "俄国": "रूस", "苏联": "सोवियत संघ", "西藏": "तिब्बत", "吐蕃": "तिब्बत", "日本": "जापान", "土耳其": "तुर्की", "埃及": "मिस्र", "伊朗": "ईरान", "波斯": "फ़ारस", "阿拉伯": "अरब", "印度": "भारत", "斯里兰卡": "श्रीलंका", "锡兰": "सीलोन", "缅甸": "बर्मा", "暹罗": "स्याम", "柬埔寨": "कंबोडिया", "高棉": "ख्मेर", "越南": "वियतनाम", "印尼": "इंडोनेशिया", "马来": "मलय", "新加坡": "सिंगापुर", "南非": "दक्षिण अफ़्रीका", "埃塞俄比亚": "इथियोपिया", "摩洛哥": "मोरक्को", "阿曼": "ओमान", "巴勒斯坦": "फ़िलिस्तीन", "比利时": "बेल्जियम", "瑞士": "स्विट्ज़रलैंड", "瑞典": "स्वीडन", "挪威": "नॉर्वे", "丹麦": "डेनमार्क", "波兰": "पोलैंड", "希腊": "यूनान", "罗马": "रोम", "拜占庭": "बीज़ान्टियम", "东罗马": "पूर्वी रोम", "奥斯曼": "उस्मानी", "蒙古": "मंगोल", "安息": "पार्थिया", "帕提亚": "पार्थिया", "萨珊": "सासानी", "贵霜": "कुषाण", "扶南": "फ़ूनान", "室利佛逝": "श्रीविजय", "三佛齐": "श्रीविजय", "吴哥": "अंगकोर", "蒲甘": "पगान", "苏门答腊": "सुमात्रा", "爪哇": "जावा", "马六甲": "मलक्का", "吉打": "किदा", "印度洋": "हिंद महासागर", "地中海": "भूमध्य सागर", "爱琴海": "एजियन सागर", "波斯湾": "फ़ारस की खाड़ी", "红海": "लाल सागर", "非洲": "अफ़्रीका", "欧洲": "यूरोप", "亚洲": "एशिया", "北美": "उत्तरी अमेरिका", "东亚": "पूर्वी एशिया", "东南亚": "दक्षिण-पूर्व एशिया", "中亚": "मध्य एशिया", "北欧": "स्कैंडिनेविया", "西印度": "पश्चिम भारत", "全球": "विश्व", "世界": "विश्व", "联合国": "संयुक्त राष्ट्र", "玛雅": "माया", "安第斯": "एंडीज़", "澳洲": "ऑस्ट्रेलिया", "澳大利亚": "ऑस्ट्रेलिया", "美索不达米亚": "मेसोपोटामिया", "两河": "मेसोपोटामिया", "苏美尔": "सुमेर", "埃兰": "ईलाम", "赫梯": "हित्ती", "亚述": "असीरिया", "巴比伦": "बैबिलोन", "乌拉尔图": "उरारतु", "巴克特里亚": "बैक्ट्रिया", "腓尼基": "फ़ोनीशिया", "黎凡特": "लेवंत", "安纳托利亚": "अनातोलिया", "阿富汗": "अफ़ग़ानिस्तान", "兴都库什": "हिंदूकुश", "犍陀罗": "गांधार", "粟特": "सोग़द", "匈奴": "हूण", "诸邦": "रियासतें", "帖木儿王朝": "तैमूरी", "阿提拉": "अत्तिला", "宋": "सोंग", "唐": "तांग", "俱卢之野": "कुरुक्षेत्र", "摩亨佐达罗": "मोहनजो-दारो", "斯堪的纳维亚": "स्कैंडिनेविया", "伦敦": "लंदन", "巴黎": "पेरिस", "柏林": "बर्लिन", "维也纳": "वियना", "雅典": "एथेंस", "斯巴达": "स्पार्टा", "开罗": "काहिरा", "亚历山大港": "अलेक्ज़ेंड्रिया", "亚历山大城": "अलेक्ज़ेंड्रिया", "亚历山大": "अलेक्ज़ेंड्रिया", "伊斯法罕": "इस्फ़हान", "设拉子": "शिराज़", "大不里士": "तबरेज़", "阿巴斯港": "बंदर-ए-अब्बास", "巴格达": "बग़दाद", "巴士拉": "बसरा", "大马士革": "दमिश्क़", "麦加": "मक्का", "麦地那": "मदीना", "亚丁": "अदन", "马斯喀特": "मस्कट", "苏哈尔": "सोहार", "摩卡": "मोखा", "君士坦丁堡": "कॉन्स्टैंटिनोपल", "泰西封": "तेसिफ़ोन", "乌尔": "ऊर", "波斯波利斯": "पर्सेपोलिस", "撒马尔罕": "समरक़ंद", "喀布尔": "काबुल", "华氏城": "पाटलिपुत्र", "曲女城": "कन्नौज", "阿逾陀": "अयोध्या", "迦尸": "काशी", "呾叉始罗": "तक्षशिला", "乌贾因": "उज्जैन", "那烂陀": "नालंदा", "坦贾武尔": "तंजावुर", "科钦": "कोच्चि", "加尔各答": "कोलकाता", "孟买": "मुंबई", "浦那": "पुणे", "德里": "दिल्ली", "阿格拉": "आगरा", "斋沙默尔": "जैसलमेर", "曼德勒": "मांडले", "仰光": "रंगून", "缅甸直通": "बर्मा · थाटन", "阿努拉达普拉": "अनुराधापुर", "波隆纳鲁沃": "पोलोन्नरुवा", "科伦坡": "कोलंबो", "巴邻旁": "पालेमबांग", "旧港": "पालेमबांग", "婆罗浮屠": "बोरोबुदुर", "广州": "ग्वांगझोउ", "泉州": "च्वानझोउ", "扬州": "यांगझोउ", "南京": "नानकिंग", "上海": "शंघाई", "北京": "बीजिंग", "长安": "चांगआन", "洛阳": "लुओयांग", "昆明": "कुनमिंग", "拉萨": "ल्हासा", "东京": "टोक्यो", "大阪": "ओसाका", "神户": "कोबे", "纽约": "न्यूयॉर्क", "芝加哥": "शिकागो", "华盛顿": "वॉशिंगटन", "好莱坞": "हॉलीवुड", "曼彻斯特": "मैनचेस्टर", "利物浦": "लिवरपूल", "牛津": "ऑक्सफ़ोर्ड", "阿姆斯特丹": "एम्स्टर्डम", "里斯本": "लिस्बन", "佛罗伦萨": "फ़्लोरेंस", "威尼斯": "वेनिस", "日内瓦": "जिनेवा", "莱比锡": "लाइपज़िग", "彼得堡": "पीटर्सबर्ग", "阿斯旺": "असवान", "苏伊士": "सुएज़", "德班": "डरबन", "约翰内斯堡": "जोहान्सबर्ग", "墨尔本": "मेलबर्न", "堪培拉": "कैनबरा", "阿卡普尔科": "अकापुल्को", "科尔多瓦": "कोर्दोबा", "格拉纳达": "ग्रेनाडा", "非斯": "फ़ेज़", "摩加迪沙": "मोगादिशु", "阿克苏姆": "अक्सुम", "马萨瓦": "मसावा", "奇克马加卢尔": "चिकमगलूर", "马迪凯里": "मडिकेरी", "维沙卡帕特南": "विशाखापत्तनम", "迪布鲁格尔": "डिब्रूगढ़", "布雷顿森林": "ब्रेटन वुड्स", "田纳西": "टेनेसी", "索姆": "सोम", "巴拿马": "पनामा", "克里米亚": "क्रीमिया", "毛里求斯": "मॉरिशस", "东非": "पूर्वी अफ़्रीका", "西南亚": "दक्षिण-पश्चिम एशिया"};
   const WORKS_HI = {"阿闼婆吠陀": "अथर्ववेद", "梨俱吠陀": "ऋग्वेद", "梨俱": "ऋग्वेद", "摩诃婆罗多": "महाभारत", "梵书": "ब्राह्मण-ग्रंथ", "广林奥义书": "बृहदारण्यक उपनिषद्", "大林间奥义书": "बृहदारण्यक उपनिषद्", "歌者奥义书": "छान्दोग्य उपनिषद्", "伊莎奥义书": "ईशोपनिषद्", "泰迪黎耶奥义书": "तैत्तिरीय उपनिषद्", "爱达罗氏奥义书": "ऐतरेय उपनिषद्", "奥义书": "उपनिषद्", "法句经": "धम्मपद", "经集": "सुत्तनिपात", "沙门果经": "सामञ्ञफलसुत्त", "八章书": "अष्टाध्यायी", "长老尼偈": "थेरीगाथा", "摩奴法论": "मनुस्मृति", "罗摩衍那": "रामायण", "政事论": "अर्थशास्त्र", "利论": "अर्थशास्त्र", "弥兰陀王问经": "मिलिन्दपञ्ह", "正理经": "न्यायसूत्र", "瑜伽经": "योगसूत्र", "伽摩经": "कामसूत्र", "佛所行赞": "बुद्धचरित", "美难陀传": "सौन्दरानन्द", "薄伽梵歌": "भगवद्गीता", "俱舍论": "अभिधर्मकोश", "中论": "मध्यमककारिका", "回诤论": "विग्रहव्यावर्तनी", "华严经·入法界品": "गण्डव्यूहसूत्र", "大乘起信论": "महायानश्रद्धोत्पादशास्त्र", "云使": "मेघदूत", "阿耶波多历数书": "आर्यभटीय", "阿利耶毗陀论": "आर्यभटीय", "婆罗摩笈多历数书": "ब्रह्मस्फुटसिद्धांत", "山民与阿周那": "किरातार्जुनीय", "法华经": "सद्धर्मपुण्डरीकसूत्र", "沙恭达罗": "अभिज्ञानशाकुन्तलम्", "五卷书": "पञ्चतन्त्र", "维摩诘经": "विमलकीर्तिनिर्देश", "毗湿奴往世书": "विष्णुपुराण", "般若心经": "प्रज्ञापारमिताहृदय", "戒日王传": "हर्षचरित", "大唐西域记": "सी-यू-ची", "大慈恩寺三藏法师传": "दा-त्ज़-एन-स्ज़ चुआन", "慈恩传": "दा-त्ज़-एन-स्ज़ चुआन", "南海寄归内法传": "नान-हाई जी-गुई नेई-फ़ा चुआन", "童护伏诛记": "शिशुपालवध", "瑜伽师地论": "योगाचारभूमि", "梵经注": "ब्रह्मसूत्रभाष्य", "十地经": "दशभूमिकसूत्र", "千联": "ऋतुसंहार", "普拉纳努鲁": "प्राणनूरु", "韵光": "ध्वन्यालोक", "韵光注": "ध्वन्यालोकलोचन", "牧童歌": "गीतगोविन्द", "王河": "राजतरंगिणी", "提鲁库拉尔": "तिरुक्कुरल", "故事海": "कथासरित्सागर", "舞论": "नाट्यशास्त्र", "五诗": "पंचकाव्य", "菲鲁兹沙史": "फ़िरोज़शाही", "游记": "यात्रावृत्त", "印度的故事": "भारत की कहानी", "菲鲁兹王史记": "फ़िरोज़शाहनामा", "回忆录": "संस्मरण", "阿克巴政书": "आइन-ए-अकबरी", "阿克巴本纪": "अकबरनामा", "阿帕昂": "अपंग", "阿克巴纳玛": "अकबरनामा", "阿因·阿克巴里": "आइन-ए-अकबरी", "五辨": "पंचनिर्णय", "两海合流": "मज्म-उल-बहरैन", "达萨菩提": "दासबोध", "达萨博达": "दासबोध", "佩什瓦相府日札": "पेशवा दफ़्तर", "巴吉拉奥传": "बाजीराव चरित", "财富流失": "धन-हानि", "吉檀迦利": "गीतांजलि", "种姓的消灭": "जाति-भेद का अंत", "印度自治": "हिंद स्वराज", "民族主义": "राष्ट्रवाद", "我体验真理的故事": "सत्य के प्रयोग", "知识的奥秘": "ज्ञान-रहस्य", "古鲁·格兰特·萨希卜": "गुरु ग्रंथ साहिब", "青年印度": "यंग इंडिया", "印度的发现": "भारत की खोज", "与命运之约": "भाग्य से साक्षात्कार", "法论": "धर्मशास्त्र", "数论颂": "सांख्यकारिका", "夜柔吠陀": "यजुर्वेद", "提鲁曼蒂拉姆": "तिरुमन्तिरम्", "罗摩功行之湖": "रामचरितमानस", "百道梵书": "शतपथ ब्राह्मण", "广博": "व्यास", "农书": "कृषिपराशर", "财政书": "अर्थशास्त्र", "诗镜": "काव्यादर्श", "马拉塔战记": "मराठा युद्धवृत्त", "贾汉吉尔本纪": "जहाँगीरनामा", "法显传": "फ़ाहियान की यात्रा", "本生鬘": "जातकमाला", "摩崖敕令": "शिलालेख", "爱陀罗氏梵书": "ऐतरेय ब्राह्मण", "正理经注": "न्यायभाष्य"};
   const SRC_HI = {"阿卡德王萨尔贡铭文": "सारगोन का अभिलेख", "弥伽斯提尼残篇": "मेगस्थनीज़ के अंश", "阿育王摩崖敕令第十三": "अशोक का तेरहवाँ शिलालेख", "阿育王第十三摩崖诏书": "अशोक का तेरहवाँ शिलालेख", "阿育王第二摩崖诏书": "अशोक का दूसरा शिलालेख", "阿育王石柱诏书": "अशोक का स्तंभलेख", "阿育王第六石柱诏书": "अशोक का छठा स्तंभलेख", "阿育王石柱敕令": "अशोक का स्तंभलेख", "阿育王小石敕": "अशोक का लघु शिलालेख", "阿育王石柱": "अशोक-स्तंभ", "巴尔胡特栏楯铭": "भरहुत का वेदिकालेख", "迦腻色伽金币铭": "कनिष्क का स्वर्ण-सिक्का अभिलेख", "迦腻色伽铭": "कनिष्क अभिलेख", "朱罗莱顿铜版铭": "चोल लीडेन ताम्रपत्र", "莱顿铜版铭": "लीडेन ताम्रपत्र", "坦贾武尔大塔铭第廿二条": "तंजावुर मंदिर का २२वाँ अभिलेख", "坦贾武尔大庙铭文": "तंजावुर मंदिर अभिलेख", "坦贾武尔庙东壁铭": "तंजावुर की पूर्वी दीवार का अभिलेख", "坦贾武尔壁画题记": "तंजावुर भित्तिचित्र-लेख", "朱罗庙铭·村会议条": "चोल मंदिर-लेख · ग्रामसभा नियम", "朱罗铭文": "चोल अभिलेख", "朱罗海港碑": "चोल बंदरगाह-शिला", "阿米尔·胡斯劳": "अमीर ख़ुसरो", "尼扎穆丁·奥利亚语录": "निज़ामुद्दीन औलिया के वचन", "菲鲁兹沙诏书": "फ़िरोज़शाह का फ़रमान", "菲鲁兹沙·图格鲁克诏书": "फ़िरोज़शाह तुग़लक़ का फ़रमान", "菲鲁兹沙诏": "फ़िरोज़शाह का फ़रमान", "菲鲁兹沙铭": "फ़िरोज़शाह का अभिलेख", "菲鲁兹沙柱铭": "फ़िरोज़शाह का स्तंभलेख", "卡比尔诗": "कबीर के पद", "沙贾汗陵铭": "शाहजहाँ के मक़बरे का अभिलेख", "沙贾汗诏令": "शाहजहाँ का फ़रमान", "希瓦吉加冕铭": "शिवाजी का राज्याभिषेक अभिलेख", "杜卡拉姆偈": "तुकाराम के अभंग", "奥朗则布书信": "औरंगज़ेब के ख़त", "沙胡王赐地铭": "शाहू का दान-लेख", "巴吉·拉奥一世的德里策": "बाजीराव प्रथम की दिल्ली योजना", "佩什瓦军令残件": "पेशवा सैन्यादेश के अंश", "佩什瓦档案": "पेशवा अभिलेखागार", "马拉塔军令残件": "मराठा सैन्यादेश के अंश", "马拉塔军令": "मराठा सैन्यादेश", "马拉塔税册": "मराठा कर-बही", "马拉塔条约": "मराठा संधि", "维韦卡南达芝加哥演说": "विवेकानंद का शिकागो भाषण", "提拉克": "तिलक", "真纳十四点": "जिन्ना के चौदह बिंदु", "甘地食盐进军演说": "गांधी का नमक-यात्रा भाषण", "印度宪法序言": "भारतीय संविधान की प्रस्तावना", "达拉·希科": "दारा शिकोह", "达拉·希科书": "दारा शिकोह का ग्रंथ", "泰戈尔": "टैगोर", "泰戈尔书简": "टैगोर के पत्र", "尼赫鲁": "नेहरू", "尼赫鲁自传": "नेहरू की आत्मकथा", "哈拉帕印章": "हड़प्पा की मुहर", "哈拉帕陶符": "हड़प्पा के मिट्टी-चिह्न", "哈拉帕权衡": "हड़प्पा के बाट", "摩亨佐达罗印文": "मोहनजो-दारो की मुहर-लिपि", "洛塔尔坞池铭": "लोथल का गोदी-अभिलेख", "罗塔尔货签": "लोथल के माल-टिकट", "罗塔尔坞池铭": "लोथल का गोदी-अभिलेख", "伊本·巴图塔": "इब्न बतूता", "伊本·白图泰行纪": "इब्न बतूता की रेहला", "赞那卜": "ज़नब", "义净": "यी-जिंग", "安贝德卡尔演说": "अंबेडकर का भाषण", "退出印度演说": "भारत छोड़ो भाषण", "甘地文集": "गांधी-रचनावली", "甘地": "गांधी", "阿布勒法兹尔书札": "अबुल फ़ज़्ल के पत्र", "阿克巴敕令": "अकबर का फ़रमान", "贾汉吉尔诏": "जहाँगीर का फ़रमान", "寇松书札": "कर्ज़न के पत्र", "拉合尔敕令": "लाहौर का फ़रमान", "频毗沙罗铭": "बिंबिसार का अभिलेख", "波罗铭文": "पाल अभिलेख", "曷萨拉铭文": "होयसल अभिलेख", "铁柱铭": "लौह-स्तंभ अभिलेख", "德干铭文": "दक्खन अभिलेख", "德干行纪": "दक्खन यात्रा-वृत्त", "德干税则": "दक्खन कर-नियम", "印度契约劳工报告": "भारतीय गिरमिटिया रिपोर्ट", "工厂巡查记": "कारख़ाना निरीक्षण-टिप्पणी", "哈拉帕印章文字": "हड़प्पा मुहर-लिपि", "马尔瓦赋册": "मालवा कर-बही"};
-  const SECT_HI = {"形势": "स्थिति", "制度与宗教": "संस्थाएँ और धर्म", "终结": "अंत", "主要事件": "मुख्य घटनाएँ", "人物 · 略传": "व्यक्ति · संक्षेप", "文献 · 引文": "स्रोत · उद्धरण", "同期寰宇": "समकालीन विश्व", "同期唐土": "चीन · समान शताब्दियाँ", "史料": "स्रोत"};
+  const SECT_HI = {"形势": "स्थिति", "制度与宗教": "संस्थाएँ और धर्म", "终结": "अंत", "主要事件": "मुख्य घटनाएँ", "人物 · 略传": "व्यक्ति · संक्षेप", "文献 · 引文": "स्रोत · उद्धरण", "同期唐土": "चीन · समान शताब्दियाँ", "史料": "स्रोत"};
   const WHERE_KEYS = Object.keys(WHERE_HI).sort((a, b) => b.length - a.length);
   const SECT_EN = {"形势":"Situation","制度与宗教":"Institutions & religion","终结":"End","主要事件":"Principal events",
-    "人物 · 略传":"Figures","文献 · 引文":"Sources · quotations","同期寰宇":"The world meanwhile",
+    "人物 · 略传":"Figures","文献 · 引文":"Sources · quotations",
     "同期唐土":"China, same centuries","史料":"Sources"};
   function localizeSections() {
     const map = LANG === "hi" ? SECT_HI : LANG === "en" ? SECT_EN : null;
@@ -8236,8 +8260,8 @@ const POL_HI = {
   };
   const DOC_PAGES = {
  "guide": {
-  "zh": "<div class=\"doc-body\">\n  <div class=\"doc-kicker\" style=\"margin-top:22px\">五天竺图谱 · FIVE INDIAS ATLAS</div>\n  <h1>使用说明与凡例</h1>\n  <p class=\"doc-lead\">一张可拖动、可按年推进的印度次大陆历史地图。五十一历史大区为最小着色单元，二十八帧覆盖前 3300 年至 1947 年。</p>\n  <h2>一 · 怎么操作</h2>\n  <ul>\n    <li>拖动地图平移，滚轮或双指缩放，双击放大，松手带一点惯性；右下角「复位视图」回到全图，比例尺随缩放换算。</li>\n    <li>拖动底部色带、点击某一段断代，或在右侧输入年份，都可切换帧。</li>\n    <li>播放钮从当前年份连续推进，点击倍速可在 0.5× / 1× / 2× / 4× 间切换。</li>\n    <li>「寻址小测」有三种玩法：<b>寻址</b>给大区名，在地图上点出来，答错会标出方位；<b>排年代</b>给四个人名，按生年由早到晚依次点选，交卷后标出正确次序；<b>接句</b>给一段诗文的上句，从四项中挑出下一句，答后补出全篇与出处。三式各八题。</li>\n    <li>键盘：<code>←</code> <code>→</code> 逐节点跳转，<code>空格</code> 播放或暂停，<code>+</code> <code>-</code> 缩放，<code>0</code> 复位，<code>/</code> 聚焦搜索；搜索结果用 <code>↑</code> <code>↓</code> 选、<code>回车</code> 跳、<code>Esc</code> 收起。</li>\n    <li>点击地图上的势力色块或图例条目可高亮；点击右栏事件会定位到该地点。</li>\n    <li>右上「图层」八类开关：势力疆域、国名、大区界线、河川、圣迹地名、史迹、地形晕渲、旧岸古港；海纹为底图装饰，不单列开关。</li>\n    <li>地图右缘「全图」标签收起右栏；手机上点地图空白处可收起史志抽屉。</li>\n    <li>右上 <code>⋯</code>：「复制此刻的链接」把当前帧做成可分享的地址，「存下这一帧 · 图片」把眼前这幅图连同题签导出为 PNG。</li>\n    <li>右栏首段为「帧记」，随每一帧更换：同一断代的两帧，所记的事也不同；其下才是这一断代的总述。</li>\n    <li>右栏「人物 · 略传」每人可点开：生卒、身份、小传、关联史事、同代人物；点同代人物换人，点「跳到这一年」把年表拨到该年。</li>\n    <li>图例每个政权名后的小「志」，可读该政权的本末；侧栏「文献 · 引文」点开可见出处与按语。</li>\n    <li>放大后地图上会出现历史大区名（如摩揭陀、哲罗），点它可读该区两千余年的归属沿革。</li>\n  </ul>\n  <h2>二 · 什么是「大区」</h2>\n  <p>以摩揭陀、憍萨罗、羯陵伽、哲罗、朱罗、潘地亚等五十一个大区为最小单元，把每个断代的势力归属折算为整块色块。同一帧内一个大区只归一个势力，因此不会出现叠色、飞地或界线穿插。大区边界取现代行政单元的归并，不是历史疆界。</p>\n  <h2>三 · 断代与帧</h2>\n  <p>十四断代、二十八帧。首段自前 3300 年始，1947 年终。年表为线性刻度，近世断代在幅度上被压缩，这是刻度的代价，不是史实的比例。</p>\n  <h2>四 · 边界性质</h2>\n  <p>古代王朝没有现代国界。色块表示「势力所及」，河间、丛林、边地往往只是羁縻或朝贡；着色深浅与面积都不表示控制强度。近现代帧的土邦与英属省亦按大区归并，仅作示意。</p>\n  <h2>五 · 数据与许可</h2>\n  <ul>\n    <li>行政底图：गाडम 4.1（印度到县，邻国到一级），经合并、简化后归并为五十一大区。</li>\n    <li>地形：AWS Open Data Terrain Tiles（SRTM / GMTED2010 / ETOPO 合成），hillshade 315°/45°。</li>\n    <li>年代与事件：《政事论》《大唐西域记》、各家印度史及维基百科年表校订。</li>\n    <li>本项目为独立的历史地图习作，版式与引擎参考「大和物语」日本令制国图。</li>\n  </ul>\n  <h2>六 · 志书</h2>\n  <p>地图之外另立十四部志书，或随断代更换，或通览全图：</p>\n  <ul>\n    <li><b>人物志</b>五百七十七人，分属十四代，各记生卒、身份、小传；五百七十七人皆有行迹，共一千三百二十三条，逐年系事、可点地定位。</li>\n    <li><b>地名志</b>二百一十九条，古称与今地对校：梵名、巴利名、汉译名并列，附今属与词源。</li>\n    <li><b>政权志</b>九十二条，记都城、起讫与制度大略；其中五十二家另分「立国、极盛、亡」三段细述，同一帧并存诸政权可互跳。</li>\n    <li><b>文献</b>一百三十条，自《梨俱吠陀》至宪法序言与真纳十四点，均附原文对照与按语。</li>\n    <li><b>区域沿革</b>五十一大区各一条：点地图上的大区名，或搜区名，可读此区二十八帧换了几个主人、各在哪一年、最长一段属谁，「看这一帧」直接跳到那一帧。</li>\n    <li><b>关隘志</b>二十三处山口，自开伯尔、波伦至帕尔加特，记海拔、所属与扼守之要；点「定位」可落到图上。</li>\n    <li><b>寺塔志</b>二十六处，自桑奇、摩诃菩提、阿旃陀、埃洛拉至坦贾武尔、科纳拉克、卡朱拉霍、贾玛清真寺、果阿仁慈耶稣堂，记起讫、宗派与存毁。</li>\n    <li><b>城堡志</b>二十座，自奇托尔、贡布尔加尔、瓜利尔至赖格尔、戈尔孔达、拉合尔堡，记筑者、扼守之要与几次易手。</li>\n    <li><b>海港志</b>二十二处码头，自罗塔尔、穆吉里斯至卡利卡特、苏拉特、孟买，记开港年代、所属与兴废；点「定位」可落到图上。</li>\n    <li><b>战役志</b>二十役，自跋阇之役至德里之围，记年份、双方与何以改图；点「定位」落到战场。</li>\n    <li><b>诗文</b>三十八段，自《梨俱吠陀》创造之歌至一九四七年的午夜演说，梵、巴利、泰米尔、印地、乌尔都、孟加拉诸语并列拉丁转写、中译与按语。关隘、海港、战役、寺塔、城堡、诗文与「同年中国」对照在右上 <code>⋯</code> 中打开，亦可搜索直达。</li><li><b>驿路</b>十四条，自北方大道、南方大道至大干道、中国海路与茶马道，各记起讫、里程与道上所见；每条可在地图上定位。</li><li><b>民变</b>十二起，自一七六〇年桑亚西起义至一九四六年特伦甘纳与皇家海军起义，各记缘由、经过与结局；每起可在地图上定位。</li>\n  </ul>\n  <p>史事三百五十六条，较初版增一倍余，多补社会、工艺、海贸与地方之变，不专记征伐。</p>\n  <p>右栏末尾另有「同期寰宇」与「同期唐土」两段：「同期唐土」每代四至六条，列中国同时之大事，自良渚、殷墟甲骨至洋务、辛亥，点这一段可展开十四断代的中国对照表，看清印度每一代时华夏在做什么；「同期寰宇」每代四至五条，自亚历山大东征至联合国成立，以便与印度之变对照。</p>\n  <p class=\"doc-note\">所有边界均为据史籍的示意性复原，不可用作权威或测绘依据。若发现年代或归属有误，请以史料为据指出，图上可改。</p>\n</div>",
-  "en": "<div class=\"doc-body\">\n<p class=\"doc-kicker\">FIVE INDIAS ATLAS</p>\n<h1>How to read this map</h1>\n<p class=\"doc-lead\">A draggable, year-by-year historical atlas of the Indian subcontinent. Fifty-one historical regions are the smallest unit of colour; twenty-eight frames run from 3300 BCE to 1947.</p>\n<h2>1 · Moving about</h2>\n<ul>\n<li>Drag to pan, scroll or pinch to zoom, double-click to zoom in. <em>Reset view</em> returns to the whole map; the scale bar follows the zoom.</li>\n<li>Drag the bottom band, click a period, or type a year to change frame.</li>\n<li>Play advances year by year; the speed button cycles 0.5× / 1× / 2× / 4×.</li>\n<li>Keys: <code>←</code> <code>→</code> step frames, <code>space</code> plays, <code>+</code> <code>-</code> zoom, <code>0</code> resets, <code>/</code> focuses search.</li>\n<li>The quiz has three modes: <em>locate</em> (name a region, click it), <em>order</em> (put four lives in date order) and <em>finish the verse</em> (choose the closing line of a passage, then read the whole text). Eight questions each.</li>\n<li>Click a coloured region, a legend entry or an event to highlight or locate it.</li>\n<li><em>Layers</em> holds eight switches: polity fills, names, region outlines, rivers, sites and shrines, milestones, hillshade, and old shores. The sea ornament belongs to the base plate and is always on.</li>\n<li>In <em>⋯</em>: copy the link to this frame, or save the frame as a PNG plate.</li>\n<li>Every name under <em>Persons</em> opens a note: dates, office, life, related events, contemporaries. Contemporaries switch the panel; <em>Go to this year</em> moves the timeline.</li>\n<li>The small “note” after a polity in the legend opens its account; quotations in the side column open with source and comment.</li>\n<li>Zoom in and the historical region names appear; click one to read how that region changed hands over two thousand years.</li>\n</ul>\n<h2>2 · What a “region” is</h2>\n<p>Magadha, Koshala, Kalinga, Chera, Chola, Pandya and their neighbours: fifty-one blocks with stable geographic meaning. Every frame assigns each block to one power, so one colour means one ruler. The lines follow modern administrative unions, not historical frontiers.</p>\n<h2>3 · Periods and frames</h2>\n<p>Fourteen periods, twenty-eight frames, on a linear scale. Later centuries are compressed by the scale itself — a cost of the ruler, not a claim about history.</p>\n<h2>4 · What the borders mean</h2>\n<p>Ancient states had no borders in the modern sense. A colour means “influence reached here”; riverine, forested and frontier tracts were often tributary at most. Depth of colour and size of area say nothing about how tightly a place was held.</p>\n<h2>5 · Data</h2>\n<ul>\n<li>Base: गाडम 4.1, merged and simplified into fifty-one regions.</li>\n<li>Terrain: AWS Open Data Terrain Tiles, hillshade 315°/45°.</li>\n<li>Dates and events: Arthashastra, the Great Tang Records, standard histories and Wikipedia chronologies, cross-checked.</li>\n<li>An independent exercise in historical cartography; layout and engine follow the Nihon map of “Yamato Monogatari”.</li>\n</ul>\n<h2>6 · The registers</h2>\n<p>Fourteen registers: a few change with the period, the rest span the whole map.</p>\n<ul>\n<li><b>Persons</b>, 577 across fourteen periods, each with dates, office and a short life, plus two stops apiece on the map.</li>\n<li><b>Places</b>, 219 entries pairing the old name with the modern site, with etymology.</li>\n<li><b>Persons in motion</b>: all 577 carry dated itineraries, 1303 stops in all, each locatable on the map.</li>\n<li><b>Polities</b>, 92 accounts of seat and span, of which 52 add separate sections on foundation, height and fall; powers of the same frame link to one another.</li>\n<li><b>Sources</b>, 130 passages from the Rigveda to the Constitution and the Fourteen Points, each with text and comment.</li>\n<li><b>Region through time</b>, one account for each of the 51 regions: click a region name on the map, or search it, to see how many powers held it across the 28 frames, in which years, and which held it longest.</li>\n<li><b>Temples</b>, 26 shrines from Sanchi and Bodh Gaya through Ajanta and Ellora to Thanjavur, Konark, Khajuraho, the Jama Masjid and Bom Jesus, with dates, faith and what survives.</li>\n<li><b>Forts</b>, 20 strongholds from Chittor and Kumbhalgarh to Raigad, Golconda and Lahore, with builder, site and the hands they passed through.</li>\n<li><b>Ports</b>, 22 harbours from Lothal and Muziris to Calicut, Surat and Bombay, with their opening years and fortunes; each can be located.</li>\n<li><b>Battles</b>, 20 fields from the Vajji war to the siege of Delhi, with the year, the sides and how the map changed after; each can be located.</li>\n<li><b>Passes</b>, 23 mountain gates from the Khyber and the Bolan to the Palghat, with altitude and what they commanded; each can be located on the map.</li>\n<li><b>Poetry</b>, 38 passages from the Hymn of Creation to the midnight speech of 1947, in Sanskrit, Pali, Tamil, Hindi, Urdu and Bengali, each with transliteration, translation and a note. Passes, ports, battles, temples, forts, poetry and the China table open from <code>⋯</code> and are searchable.</li>\n</ul>\n<p>Events now number 356, more than twice the first edition, weighted towards craft, trade and local change rather than battles alone.</p>\n<p>Each period also carries a short <b>world chronicle</b>, four or five dated entries from Alexander's march to the founding of the United Nations, so that Indian change can be read against events abroad. A <b>China</b> strip gives four to six dated entries for the same centuries; clicking it opens the full table across all fourteen periods.</p>\n<p class=\"doc-note\">All boundaries are schematic reconstructions, not survey data. Point out a wrong date or owner and it can be fixed: one frame lives in one line of the data pipeline.</p>\n</div>"
+  "zh": "<div class=\"doc-body\">\n  <div class=\"doc-kicker\" style=\"margin-top:22px\">五天竺图谱 · FIVE INDIAS ATLAS</div>\n  <h1>使用说明与凡例</h1>\n  <p class=\"doc-lead\">一张可拖动、可按年推进的印度次大陆历史地图。五十一历史大区为最小着色单元，二十八帧覆盖前 3300 年至 1947 年。</p>\n  <h2>一 · 怎么操作</h2>\n  <ul>\n    <li>拖动地图平移，滚轮或双指缩放，双击放大，松手带一点惯性；右下角「复位视图」回到全图，比例尺随缩放换算。</li>\n    <li>拖动底部色带、点击某一段断代，或在右侧输入年份，都可切换帧。</li>\n    <li>播放钮从当前年份连续推进，点击倍速可在 0.5× / 1× / 2× / 4× 间切换。</li>\n    <li>「寻址小测」有三种玩法：<b>寻址</b>给大区名，在地图上点出来，答错会标出方位；<b>排年代</b>给四个人名，按生年由早到晚依次点选，交卷后标出正确次序；<b>接句</b>给一段诗文的上句，从四项中挑出下一句，答后补出全篇与出处。三式各八题。</li>\n    <li>键盘：<code>←</code> <code>→</code> 逐节点跳转，<code>空格</code> 播放或暂停，<code>+</code> <code>-</code> 缩放，<code>0</code> 复位，<code>/</code> 聚焦搜索；搜索结果用 <code>↑</code> <code>↓</code> 选、<code>回车</code> 跳、<code>Esc</code> 收起。</li>\n    <li>点击地图上的势力色块或图例条目可高亮；点击右栏事件会定位到该地点。</li>\n    <li>右上「图层」八类开关：势力疆域、国名、大区界线、河川、圣迹地名、史迹、地形晕渲、旧岸古港；海纹为底图装饰，不单列开关。</li>\n    <li>地图右缘「全图」标签收起右栏；手机上点地图空白处可收起史志抽屉。</li>\n    <li>右上 <code>⋯</code>：「复制此刻的链接」把当前帧做成可分享的地址，「存下这一帧 · 图片」把眼前这幅图连同题签导出为 PNG。</li>\n    <li>右栏首段为「帧记」，随每一帧更换：同一断代的两帧，所记的事也不同；其下才是这一断代的总述。</li>\n    <li>右栏「人物 · 略传」每人可点开：生卒、身份、小传、关联史事、同代人物；点同代人物换人，点「跳到这一年」把年表拨到该年。</li>\n    <li>图例每个政权名后的小「志」，可读该政权的本末；侧栏「文献 · 引文」点开可见出处与按语。</li>\n    <li>放大后地图上会出现历史大区名（如摩揭陀、哲罗），点它可读该区两千余年的归属沿革。</li>\n  </ul>\n  <h2>二 · 什么是「大区」</h2>\n  <p>以摩揭陀、憍萨罗、羯陵伽、哲罗、朱罗、潘地亚等五十一个大区为最小单元，把每个断代的势力归属折算为整块色块。同一帧内一个大区只归一个势力，因此不会出现叠色、飞地或界线穿插。大区边界取现代行政单元的归并，不是历史疆界。</p>\n  <h2>三 · 断代与帧</h2>\n  <p>十四断代、二十八帧。首段自前 3300 年始，1947 年终。年表为线性刻度，近世断代在幅度上被压缩，这是刻度的代价，不是史实的比例。</p>\n  <h2>四 · 边界性质</h2>\n  <p>古代王朝没有现代国界。色块表示「势力所及」，河间、丛林、边地往往只是羁縻或朝贡；着色深浅与面积都不表示控制强度。近现代帧的土邦与英属省亦按大区归并，仅作示意。</p>\n  <h2>五 · 数据与许可</h2>\n  <ul>\n    <li>行政底图：गाडम 4.1（印度到县，邻国到一级），经合并、简化后归并为五十一大区。</li>\n    <li>地形：AWS Open Data Terrain Tiles（SRTM / GMTED2010 / ETOPO 合成），hillshade 315°/45°。</li>\n    <li>年代与事件：《政事论》《大唐西域记》、各家印度史及维基百科年表校订。</li>\n    <li>本项目为独立的历史地图习作，版式与引擎参考「大和物语」日本令制国图。</li>\n  </ul>\n  <h2>六 · 志书</h2>\n  <p>地图之外另立十四部志书，或随断代更换，或通览全图：</p>\n  <ul>\n    <li><b>人物志</b>五百七十七人，分属十四代，各记生卒、身份、小传；五百七十七人皆有行迹，共一千三百二十三条，逐年系事、可点地定位。</li>\n    <li><b>地名志</b>二百一十九条，古称与今地对校：梵名、巴利名、汉译名并列，附今属与词源。</li>\n    <li><b>政权志</b>九十二条，记都城、起讫与制度大略；其中五十二家另分「立国、极盛、亡」三段细述，同一帧并存诸政权可互跳。</li>\n    <li><b>文献</b>一百三十条，自《梨俱吠陀》至宪法序言与真纳十四点，均附原文对照与按语。</li>\n    <li><b>区域沿革</b>五十一大区各一条：点地图上的大区名，或搜区名，可读此区二十八帧换了几个主人、各在哪一年、最长一段属谁，「看这一帧」直接跳到那一帧。</li>\n    <li><b>关隘志</b>二十三处山口，自开伯尔、波伦至帕尔加特，记海拔、所属与扼守之要；点「定位」可落到图上。</li>\n    <li><b>寺塔志</b>二十六处，自桑奇、摩诃菩提、阿旃陀、埃洛拉至坦贾武尔、科纳拉克、卡朱拉霍、贾玛清真寺、果阿仁慈耶稣堂，记起讫、宗派与存毁。</li>\n    <li><b>城堡志</b>二十座，自奇托尔、贡布尔加尔、瓜利尔至赖格尔、戈尔孔达、拉合尔堡，记筑者、扼守之要与几次易手。</li>\n    <li><b>海港志</b>二十二处码头，自罗塔尔、穆吉里斯至卡利卡特、苏拉特、孟买，记开港年代、所属与兴废；点「定位」可落到图上。</li>\n    <li><b>战役志</b>二十役，自跋阇之役至德里之围，记年份、双方与何以改图；点「定位」落到战场。</li>\n    <li><b>诗文</b>三十八段，自《梨俱吠陀》创造之歌至一九四七年的午夜演说，梵、巴利、泰米尔、印地、乌尔都、孟加拉诸语并列拉丁转写、中译与按语。关隘、海港、战役、寺塔、城堡、诗文与「同年中国」对照在右上 <code>⋯</code> 中打开，亦可搜索直达。</li><li><b>驿路</b>十四条，自北方大道、南方大道至大干道、中国海路与茶马道，各记起讫、里程与道上所见；每条可在地图上定位。</li><li><b>民变</b>十二起，自一七六〇年桑亚西起义至一九四六年特伦甘纳与皇家海军起义，各记缘由、经过与结局；每起可在地图上定位。</li>\n  </ul>\n  <p>史事三百五十六条，较初版增一倍余，多补社会、工艺、海贸与地方之变，不专记征伐。</p>\n  <p>右栏另有「同期唐土」一段：每代四至六条，列中国同时之大事，自良渚、殷墟甲骨至洋务、辛亥；点这一段可展开十四断代的中国对照表，看清印度每一代时华夏在做什么。</p>\n  <p class=\"doc-note\">所有边界均为据史籍的示意性复原，不可用作权威或测绘依据。若发现年代或归属有误，请以史料为据指出，图上可改。</p>\n</div>",
+  "en": "<div class=\"doc-body\">\n<p class=\"doc-kicker\">FIVE INDIAS ATLAS</p>\n<h1>How to read this map</h1>\n<p class=\"doc-lead\">A draggable, year-by-year historical atlas of the Indian subcontinent. Fifty-one historical regions are the smallest unit of colour; twenty-eight frames run from 3300 BCE to 1947.</p>\n<h2>1 · Moving about</h2>\n<ul>\n<li>Drag to pan, scroll or pinch to zoom, double-click to zoom in. <em>Reset view</em> returns to the whole map; the scale bar follows the zoom.</li>\n<li>Drag the bottom band, click a period, or type a year to change frame.</li>\n<li>Play advances year by year; the speed button cycles 0.5× / 1× / 2× / 4×.</li>\n<li>Keys: <code>←</code> <code>→</code> step frames, <code>space</code> plays, <code>+</code> <code>-</code> zoom, <code>0</code> resets, <code>/</code> focuses search.</li>\n<li>The quiz has three modes: <em>locate</em> (name a region, click it), <em>order</em> (put four lives in date order) and <em>finish the verse</em> (choose the closing line of a passage, then read the whole text). Eight questions each.</li>\n<li>Click a coloured region, a legend entry or an event to highlight or locate it.</li>\n<li><em>Layers</em> holds eight switches: polity fills, names, region outlines, rivers, sites and shrines, milestones, hillshade, and old shores. The sea ornament belongs to the base plate and is always on.</li>\n<li>In <em>⋯</em>: copy the link to this frame, or save the frame as a PNG plate.</li>\n<li>Every name under <em>Persons</em> opens a note: dates, office, life, related events, contemporaries. Contemporaries switch the panel; <em>Go to this year</em> moves the timeline.</li>\n<li>The small “note” after a polity in the legend opens its account; quotations in the side column open with source and comment.</li>\n<li>Zoom in and the historical region names appear; click one to read how that region changed hands over two thousand years.</li>\n</ul>\n<h2>2 · What a “region” is</h2>\n<p>Magadha, Koshala, Kalinga, Chera, Chola, Pandya and their neighbours: fifty-one blocks with stable geographic meaning. Every frame assigns each block to one power, so one colour means one ruler. The lines follow modern administrative unions, not historical frontiers.</p>\n<h2>3 · Periods and frames</h2>\n<p>Fourteen periods, twenty-eight frames, on a linear scale. Later centuries are compressed by the scale itself — a cost of the ruler, not a claim about history.</p>\n<h2>4 · What the borders mean</h2>\n<p>Ancient states had no borders in the modern sense. A colour means “influence reached here”; riverine, forested and frontier tracts were often tributary at most. Depth of colour and size of area say nothing about how tightly a place was held.</p>\n<h2>5 · Data</h2>\n<ul>\n<li>Base: गाडम 4.1, merged and simplified into fifty-one regions.</li>\n<li>Terrain: AWS Open Data Terrain Tiles, hillshade 315°/45°.</li>\n<li>Dates and events: Arthashastra, the Great Tang Records, standard histories and Wikipedia chronologies, cross-checked.</li>\n<li>An independent exercise in historical cartography; layout and engine follow the Nihon map of “Yamato Monogatari”.</li>\n</ul>\n<h2>6 · The registers</h2>\n<p>Fourteen registers: a few change with the period, the rest span the whole map.</p>\n<ul>\n<li><b>Persons</b>, 577 across fourteen periods, each with dates, office and a short life, plus two stops apiece on the map.</li>\n<li><b>Places</b>, 219 entries pairing the old name with the modern site, with etymology.</li>\n<li><b>Persons in motion</b>: all 577 carry dated itineraries, 1303 stops in all, each locatable on the map.</li>\n<li><b>Polities</b>, 92 accounts of seat and span, of which 52 add separate sections on foundation, height and fall; powers of the same frame link to one another.</li>\n<li><b>Sources</b>, 130 passages from the Rigveda to the Constitution and the Fourteen Points, each with text and comment.</li>\n<li><b>Region through time</b>, one account for each of the 51 regions: click a region name on the map, or search it, to see how many powers held it across the 28 frames, in which years, and which held it longest.</li>\n<li><b>Temples</b>, 26 shrines from Sanchi and Bodh Gaya through Ajanta and Ellora to Thanjavur, Konark, Khajuraho, the Jama Masjid and Bom Jesus, with dates, faith and what survives.</li>\n<li><b>Forts</b>, 20 strongholds from Chittor and Kumbhalgarh to Raigad, Golconda and Lahore, with builder, site and the hands they passed through.</li>\n<li><b>Ports</b>, 22 harbours from Lothal and Muziris to Calicut, Surat and Bombay, with their opening years and fortunes; each can be located.</li>\n<li><b>Battles</b>, 20 fields from the Vajji war to the siege of Delhi, with the year, the sides and how the map changed after; each can be located.</li>\n<li><b>Passes</b>, 23 mountain gates from the Khyber and the Bolan to the Palghat, with altitude and what they commanded; each can be located on the map.</li>\n<li><b>Poetry</b>, 38 passages from the Hymn of Creation to the midnight speech of 1947, in Sanskrit, Pali, Tamil, Hindi, Urdu and Bengali, each with transliteration, translation and a note. Passes, ports, battles, temples, forts, poetry and the China table open from <code>⋯</code> and are searchable.</li>\n</ul>\n<p>Events now number 356, more than twice the first edition, weighted towards craft, trade and local change rather than battles alone.</p>\n<p>Each period carries a <b>China</b> strip: four to six dated entries for the same centuries, which opens the full table across all fourteen periods.</p>\n<p class=\"doc-note\">All boundaries are schematic reconstructions, not survey data. Point out a wrong date or owner and it can be fixed: one frame lives in one line of the data pipeline.</p>\n</div>"
  },
  "story": {
   "zh": "<div class=\"doc-body\">\n  <div class=\"doc-kicker\" style=\"margin-top:22px\">制作笔记 · MAKING OF</div>\n  <h1>为什么按「大区」着色</h1>\n  <p class=\"doc-lead\">做印度历史地图，绕不开一个麻烦：孔雀、笈多、莫卧儿这类帝国，从来没有现代意义上的边界。史书给的是「某王征服某地」，考古给的是文化分布，行政档案只有近两百年。三条线对不上。</p>\n  <h2>一 · 放弃画边界线</h2>\n  <p>最早试过按史料逐段手绘，结果同一位王在不同书里疆域差出一倍，图上一层一层的套色也读不出信息。于是改成：先把次大陆切成五十一片有稳定地理含义的大区，再判断每一帧里这块地归谁。色块只有归属，没有强弱，读者不会把推定的边界误当成测绘结果。</p>\n  <h2>二 · 一区一主</h2>\n  <p>同一帧内一个大区只能归一个势力。这条硬约束在生成脚本里校验，冲突直接报错。好处是图上永远不会出现叠色、飞地、界线互相穿插；代价是藩属、羁縻、双主之地只能择一。取舍写在每一帧的旁注里。</p>\n  <h2>三 · 地形不是装饰</h2>\n  <p>底图用 AWS 公开高程瓦片拼成，重投影到墨卡托后做 315°/45° 晕渲，再按高程分层配色。开伯尔山口、波伦山口、德干高原的雨影带、恒河与印度河的冲积平原，这些决定了军队和商队怎么走，比任何一条国界线都稳定。</p>\n  <h2>四 · 与「大和物语」的关系</h2>\n  <p>版式取自日本令制国那张图：米纸底、朱砂、细字标、右栏编年、底部比例色带。同一套视觉语言换一片大陆，读者不必重新学怎么读图。引擎与数据结构重写，只保留设计约定。</p>\n  <h2>五 · 还没做完的</h2>\n  <ul>\n    <li>海岸线在 GADM 县级单元并集处留有五到十公里的缝隙，现以地形本色呈现。</li>\n    <li>小国在默认缩放下只显示都城点，需放大才见国名。</li>\n    <li>二十八帧的势力归属仍在逐帧复核，尤其德干与东北部。</li>\n  </ul>\n  <p class=\"doc-note\">发现错误请直接指出具体帧与区块，改起来很快：一帧的归属写在数据管线里，重跑一次即可重建全站。</p>\n</div>",
@@ -8269,7 +8293,7 @@ const POL_HI = {
     { const e1 = $("#t-events"); if (e1) e1.textContent = Z() ? "本断代全部事件" : LANG === "hi" ? "इस युग की सभी घटनाएँ" : "All events of this age"; }
     { const e2 = $("#t-major"); if (e2) e2.textContent = Z() ? "重大事件" : LANG === "hi" ? "मुख्य घटनाएँ" : "Principal events"; }
     { const q1 = $("#t-quotes"); if (q1) q1.textContent = L3("文献 · 引文", "Sources · quotations", "स्रोत · उद्धरण"); }
-    { const q2 = $("#t-world"); if (q2) q2.textContent = L3("同期寰宇", "The world meanwhile", "समकालीन विश्व"); }
+    { const q2 = $("#t-china"); if (q2) q2.textContent = L3("同期唐土", "China, same centuries", "चीन · समान शताब्दियाँ"); }
     const elFig = $("#t-figures"); if (elFig) elFig.textContent = t.figures || (!Z() ? "Figures" : "人物 · 略传");
     const elSeat = $("#t-seat-label"); if (elSeat) elSeat.textContent = t.seatLabel;
     const elTp = $("#t-toggle-pane"); if (elTp) elTp.textContent = t.togglePane;

@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v353"
+BUILDNO = "v354"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -50,7 +50,7 @@ js = read("js/app.js")
 
 
 payload = {"stages": json.loads(read("data/stages.json")), "land": json.loads(read("data/land.json")), "snaps": {}}
-DEFER = ("regions", "figures", "genealogy", "gazetteer", "polity-notes", "quotations", "world", "passes", "people-index",
+DEFER = ("regions", "figures", "genealogy", "gazetteer", "polity-notes", "quotations", "passes", "people-index",
          "poems", "region-tracks", "china-era", "ports", "battles", "temples", "forts", "region-poems", "routes",
          "revolts", "polity-track", "stage-essay", "role-notes", "journey-via", "polity-colors", "site-coords")
 # 只有首屏必需的 sites 内联；河网/周边陆地/古岸/地文注记由 app 在首帧后单独 fetch 真实文件
@@ -313,7 +313,7 @@ shim = """
     .catch(function () { D = D || {}; return D; });
   var D = null;
   var MAP = { "stages":1,"land":1,"regions":1,"rivers":1,"figures":1,"genealogy":1,"land-far":1,"paleo":1,
-    "sites":1,"gazetteer":1,"polity-notes":1,"quotations":1,"world":1,"passes":1,"poems":1,"region-tracks":1,
+    "sites":1,"gazetteer":1,"polity-notes":1,"quotations":1,"passes":1,"poems":1,"region-tracks":1,
     "region-poems":1,"routes":1,"revolts":1,"polity-track":1,"stage-essay":1,"physgeo":1,"journey-via":1,
     "china-era":1,"ports":1,"battles":1,"temples":1,"forts":1,
     "polity-colors":1,"site-coords":1,"figures":1,
