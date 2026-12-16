@@ -899,10 +899,22 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     // 现在只在区界真的补上了才重画——区块细线是首帧里唯一缺的那层。
     if (rg) {
       REGIONS = rg;
-      try { buildRegions(rg); } catch (e) {}
-      // 区块细线 / 大区名都不影响政权填色，补上后只刷这两层，
-      // 不再整帧重算（百来毫秒的栅格化省掉，安卓上感知明显）
-      try { renderRegionNames(); } catch (e) {}
+      // 区界包排队到 2 s 才回来，正好落在用户开始看图的时候；挂上去会强制整幅重栅格一次。
+      // 轻量档改成「空闲或第一次操作后再挂」：拖动时 CAM_BUSY 只做位移，不会因为多一层就掉帧。
+      const paint = () => {
+        try { buildRegions(rg); } catch (e) {}
+        try { renderRegionNames(); } catch (e) {}
+      };
+      if (LITE >= 1) {
+        let done = false;
+        const once = () => { if (done) return; done = true; paint(); };
+        try {
+          if (window.requestIdleCallback) window.requestIdleCallback(once, { timeout: 4000 });
+          else setTimeout(once, 1500);
+        } catch (e) { setTimeout(once, 1500); }
+        ["pointerdown", "wheel", "touchstart"].forEach(ev =>
+          window.addEventListener(ev, once, { once: true, passive: true }));
+      } else paint();
     }
     // 面板专用的 1.4MB + 引文/寰宇 640KB 都不跟首屏：等用户真去开面板，或者空闲后补
     schedulePanelData();
@@ -963,7 +975,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     PERF("start");
     // 必须在任何取景/变换之前定好栅格降采样，否则首帧用的是「全尺寸布局 + 未补偿的 scale」
     if (LITE >= 1) {
-      RASTER = 1.45;   // 只有已经判定过卡的机器才降栅格：等效 dpr 3.5 → 2.4，像素数少 52%
+      // 1.45 是按 366×800 / dpr 3.5 调好的。别改成按屏幕算的公式：布局盒、取景锚点与
+      // clampTransform 是同一套数推出来的，动这个系数会让整幅画面平移几十像素（试过，回退）。
+      RASTER = 1.45;
       const at = $("#atlas");
       at.style.width = (100 / RASTER).toFixed(4) + "%";
       at.style.height = (100 / RASTER).toFixed(4) + "%";
