@@ -1241,6 +1241,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       setTimeout(() => { try { applyLabelScale(true); } catch (e) {} }, 420);
       const bs = $("#boot-screen");
       if (bs) { bs.classList.add("is-done"); setTimeout(() => bs.remove(), 700); }
+      // 首屏海报：真图已画好，淡出后删掉，别留在合成层里
+      const po = $("#map-poster");
+      if (po) { po.classList.add("is-gone"); setTimeout(() => { if (po.parentNode) po.remove(); }, 620); }
     });
   }
 
