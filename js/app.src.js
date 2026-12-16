@@ -1726,18 +1726,34 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     if (msN) msN.textContent = "(" + ((st.events || []).length) + ")";
 
     // 右面板（换帧时轻轻淡入，避免硬切）
-    if (!opt.silent) {
+    const stageChanged = !CUR_ST || CUR_ST.id !== st.id;
+    // 状态先落地：后续任何回调读 CUR_ST/CUR_FRAME 都不会读到上一帧
+    CUR_ST = st; CUR_FRAME = frame || null;
+    if (!opt.silent && stageChanged) {
       const paneEl = $("#chronicle-pane");
-      // 淡入只在断代切换时重放：同断代翻帧重放一次动画就是一次全页强制重排
-      if (paneEl && paneEl.dataset.stage !== st.id) {
+      if (paneEl) {
         paneEl.dataset.stage = st.id;
         paneEl.classList.remove("pane-fade");
-        void paneEl.offsetWidth;
-        paneEl.classList.add("pane-fade");
+        requestAnimationFrame(() => { if (paneEl.dataset.stage === st.id) paneEl.classList.add("pane-fade"); });
       }
     }
-    renderPanel(st, frame);
-    localizeSections();
+    // 切断代时右栏要整块重写（长文 + 事件条目 + 人物/引文），那是十几毫秒的排版；
+    // 先让地图这一帧画出来，右栏放到下一拍填，用户的感受是「地图立刻换了」。
+    if (stageChanged) {
+      // 用空闲回调而不是 setTimeout(0)：定时器会抢在下一帧的 rAF 之前跑完，
+      // 等于没让开合成；空闲回调排在本次绘制之后。
+      const run = () => {
+        const cur = stageOfFrame(curFrame);
+        if (!cur || cur.id !== st.id) return;
+        renderPanel(st, curFrameObj() || frame);
+        localizeSections();
+      };
+      // 空转回调会在同一帧绘制之前就跑，等于没让开；延后两拍再填右栏最稳
+      setTimeout(run, 64);
+    } else {
+      renderPanel(st, frame);
+      localizeSections();
+    }
 
     // 地图
     const snap = await getSnap(fid);
