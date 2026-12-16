@@ -25,6 +25,12 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     LITE = Math.max(0, Math.min(2, lv));                 // 本机实测过的档位
     if (/[?&]full=1/.test(location.search)) LITE = 0;    // ?full=1 临时回全效果
     if (q.has("lite")) LITE = Math.max(0, Math.min(2, parseInt(q.get("lite"), 10) || 0)); // ?lite=0/1/2 手动指定
+    // 安卓第一次打开就是轻量档：原先要等看门狗测到掉帧才升档，可第一屏最贵的那次栅格化
+    // 早就把机器卡死了，压根等不到看门狗（表现就是「一打开就动不了」）。现在安卓默认 1 档起，
+    // 有效果的全效果仍可用 ?full=1 打开；桌面端不受影响。
+    if (/Android/i.test(navigator.userAgent) && !/[?&]full=1/.test(location.search) && !q.has("lite")) {
+      LITE = Math.max(LITE, 1);
+    }
     if (LITE >= 1) document.documentElement.classList.add("is-lite", "is-android");
     if (LITE >= 2) document.documentElement.classList.add("is-plain");
   } catch (e) {}
