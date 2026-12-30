@@ -2622,7 +2622,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   // 手机上缩到全图时，k 只有 0.38：字号乘上去河名只剩 3.5 px、地貌名 5 px，
   // 「看不清」就是这么来的。这里给屏幕上的「实际字号」兜个底——不够大就让该标签
   // 单独多放大一点，宁可少画几个字，也不要一堆灰点。桌面不受影响。
-  const LBL_FLOOR = { labels: 10.6, phys: 9.2, river: 8.2, site: 9.2, marker: 10.2 };
+  const LBL_FLOOR = { labels: 10.6, phys: 9.2, river: 9.2, site: 9.2, marker: 10.2 };
   // 手机竖屏 393 px 下 8 px 的河名照样费眼，窄屏整体再抬一档（重叠交给 declashLabelsNow 收拾）
   const LBL_FLOOR_N = { labels: 11.2, phys: 10.4, river: 10.2, site: 11.0, marker: 11.4 };
   // 视口系数：优先用「屏幕框宽 / viewBox 宽」，它不依赖 CTM 是否已经算好样式；
