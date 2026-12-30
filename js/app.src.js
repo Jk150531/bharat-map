@@ -1350,7 +1350,17 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     // clip-path。那张 clip 会在每次缩放/重绘时被 CPU 逐瓦片重新求一遍，安卓上实测占
     // 缩放总开销的 1/3；烘进 alpha 之后同一段手势从 2.68 s 降到 1.82 s（4 倍降速模拟）。
     const phoneRelief = phoneRelief0;
-    if (phoneRelief) ri.removeAttribute("clip-path");   // 标记里写死的 clip 要摘掉，alpha 已在图里
+    if (phoneRelief) {
+      ri.removeAttribute("clip-path");   // 标记里写死的 clip 要摘掉，alpha 已在图里
+      // v378：上面这笔「不填 #land-clip 的 d」省下 2909 点路径，但 #gl-rivers / #gl-sites /
+      // #gl-events / #gl-region-labels / #gl-passes / #gl-quiz 六层还挂着 url(#landClip)。
+      // 空的 clipPath 等于「一块都不留」：手机上河网线、河名、站点、山口、区域注记一直是全隐的
+      // —— 节点还在、getBoundingClientRect 有宽高，量测脚本报「河名 12 px 可见」，肉眼是空白的。
+      // 手机档把这些层的 clip 一并摘掉（海岸描边本来就靠图里的 alpha，不依赖这条 clip）。
+      ["gl-rivers", "gl-quiz", "gl-sites", "gl-events", "gl-region-labels", "gl-passes"].forEach(id => {
+        const n = document.getElementById(id); if (n) n.removeAttribute("clip-path");
+      });
+    }
     else ri.setAttribute("clip-path", "url(#landClip)");
     // 手机用调色烘焙好的小图（264KB / 1240px），并卸掉整幅底图的 CSS 滤镜——
     // 那一层 saturate+hue-rotate 会在大位图上反复重算，是手机切帧与滚动的主要开销之一
@@ -1396,7 +1406,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       jget("data/rivers.json").then(v => { if (v && v.features) { buildRivers(v);
         // 河名要靠 applyLabelScale 写 scale，冷启动这一次可能跑在 transform 就绪之前（被 try 吞掉），
         // 之后再调又因 k 没变被 2% 门挡掉 —— 393 宽河名就一直停在 4 px 高。补两拍重试。
-        [0, 150, 700].forEach(d => { setTimeout(() => { try { applyLabelScale(true); } catch (e) {} }, d); });
+        // v378：1440 首屏入场缩放（约 1.8 s 才停）跑完再补两拍，否则最后一遍避让停在动画中途，
+        // 字号下限把河名放大后没人再避让，同一 URL 两次打开能差出 1 条河名和 2 组交叠。
+        [0, 150, 700, 1400, 2400].forEach(d => { setTimeout(() => { try { applyLabelScale(true); } catch (e) {} }, d); });
       } }).catch(() => {});
       fetch("data/paleo.json?b=" + BUILD).then(r => r.json()).then(v => { PALEO = v; buildPaleo(); }).catch(() => {});
       fetch("data/land-far.json?b=" + BUILD).then(r => r.json()).then(v => {
@@ -2720,6 +2732,15 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
      且挪动的框不许压到「第一趟里已经可见的任何一个框」——否则被压的那条会在同趟里转成隐藏，
      800 宽实测就这样丢过「孟加拉湾」。 */
   const MIN_GAP = 8;
+  // v378：节点自己的 transform 是 translate(...) scale(s)，translate 写在「父坐标系」里，
+  // 所以把屏幕位移换算成用户单位要除以「父级缩放」（= getScreenCTM 的 a/d 再除以自身 s），
+  // 不是除以 a/d 本身。v377 里漏了这一步：s≈3.48 时实际只挪了意图的 29%，
+  // 12 px 上限等于 3–4 px，1440 那条 5 px 交叠就一直挪不开。
+  function ownScale(el) {
+    const m = /scale\(([-\d.]+)\)/.exec(el.getAttribute("transform") || "");
+    const v = m ? parseFloat(m[1]) : 1;
+    return (isFinite(v) && Math.abs(v) > 1e-6) ? v : 1;
+  }
   function lblNudge(el, dxU, dyU) {
     const tf = el.getAttribute("transform") || "";
     const m = /translate\(([-\d.]+)[ ,]([-\d.]+)\)\s*scale\(([-\d.]+)\)/.exec(tf);
@@ -2731,6 +2752,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   // 复原上一轮的挪位：dataset.lx/ly 永远是基准位置，applyLabelScale 的 put() 也按它写
   function lblBaseReset(el) {
     el.__nd = 0;
+    el.__oy = 0;          // v378：河名竖偏移也回零，每趟都从基准位置重算，避免逐趟累积漂移
     const lx = el.dataset.lx, ly = el.dataset.ly;
     if (lx == null) return;
     const tf = el.getAttribute("transform") || "";
@@ -2766,18 +2788,56 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     c.sort((p, r2) => Math.abs(p[1]) - Math.abs(r2[1]));
     for (let i = 0; i < c.length; i++) {
       const ax = c[i][0], d = c[i][1];
-      if (!isFinite(d) || Math.abs(d) > 12) continue;
+      // v378：位移上限改成按标签自身高度给（1.4 倍）。写死 12 时，1440 上「纳尔默达河 / 曼杜」
+      // 交叠 5 px 要挪 14 才挪得开，被上限直接判死；393/844 那几条缝 0–3 px 的近贴对同理。
+      const dcap = Math.max(12, (box.b - box.t) * 1.4);
+      if (!isFinite(d) || Math.abs(d) > dcap) continue;
       const b2 = {
         l: box.l + (ax === "x" ? d : 0), r: box.r + (ax === "x" ? d : 0),
         t: box.t + (ax === "y" ? d : 0), b: box.b + (ax === "y" ? d : 0)
       };
       if (srect && (b2.l < srect.left - 1 || b2.r > srect.right + 1 || b2.t < srect.top - 1 || b2.b > srect.bottom + 1)) continue;
       if (hitOthers(b2, kept, selfIdx, tol)) continue;
-      const du = d / (ax === "x" ? m.a : m.d);
+      const psc = (ax === "x" ? m.a : m.d) / ownScale(el);
+      const du = d / psc;
       if (!lblNudge(el, ax === "x" ? du : 0, ax === "y" ? du : 0)) continue;
       box.l = b2.l; box.r = b2.r; box.t = b2.t; box.b = b2.b;
       el.__nd = 1;
       return true;
+    }
+    return false;
+  }
+  // v378：河名压到国名/地名时先试「垂直错开」，错不开才隐。
+  // 河名本来就允许少量偏移（制图惯例：名字可以离开河道线），这里是纯竖挪、上限 min(16px, 1.4 倍字高)；
+  // 国名/地名一律不动——它们的锚点是政权/城市中心，挪走就指错地方了。
+  function nudgeRiver(el, box, kept, tol, srect) {
+    let m = null;
+    try { m = el.getScreenCTM(); } catch (e) { m = null; }
+    if (!m || !isFinite(m.d) || Math.abs(m.d) < 1e-6) return false;
+    const lim = Math.min(16, Math.max(10, (box.b - box.t) * 1.4));
+    for (let d = 2; d <= lim; d += 1) {
+      for (let k = 0; k < 2; k++) {
+        const dy = k ? -d : d;
+        const b2 = { l: box.l, r: box.r, t: box.t + dy, b: box.b + dy };
+        if (srect && (b2.t < srect.top - 1 || b2.b > srect.bottom + 1 || b2.l < srect.left - 1 || b2.r > srect.right + 1)) continue;
+        // 河名这一档用更严的门（2 px，不是 6）：按「横缝 6、竖压 3」放行，1440 上会留下
+        // 「莫卧儿帝国 / 亚穆纳河」竖压 3.4 px 的贴边——肉眼就是两行压在一起。
+        // 要么竖着错开、要么横着错开，不许再贴。
+        if (hitOthers(b2, kept, -1, 2)) continue;
+        // 竖偏移写进 __oy、并由 put() 带出来：只改 transform 的话，下一次 applyLabelScale
+        // 的 put() 会按 dataset.lx/ly 重写回基准位置，字又压回去（实测 393 上「亚穆纳河」压在
+        // 「莫卧儿帝国」上 43 px 就是这么来的——挪成功过、随后被 put() 抹掉，可见性却已放过）。
+        const lx = el.dataset.lx, ly = el.dataset.ly;
+        if (lx == null) return false;
+        const pscR = m.d / ownScale(el);
+        const oy = (el.__oy || 0) + dy / pscR;
+        const tf0 = el.getAttribute("transform") || "";
+        const ms = /scale\(([-\d.]+)\)/.exec(tf0);
+        el.setAttribute("transform", "translate(" + lx + " " + (parseFloat(ly) + oy).toFixed(2) + ") scale(" + (ms ? ms[1] : "1") + ")");
+        el.__oy = oy;
+        box.t = b2.t; box.b = b2.b;
+        return true;
+      }
     }
     return false;
   }
@@ -2796,7 +2856,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     // 上一轮搬过的先回位（dataset.lx/ly 是基准），否则每跑一次都在挪过的位置上再加一次
     for (let gi = 0; gi < groups.length; gi++) {
       const g = groups[gi];
-      for (let n = 0; n < g.length; n++) if (g[n].__nd) lblBaseReset(g[n]);
+      for (let n = 0; n < g.length; n++) if (g[n].__nd || g[n].__oy) lblBaseReset(g[n]);
     }
     const wrap = document.querySelector("#svg-stage-wrap");
     const srect = wrap ? wrap.getBoundingClientRect() : null;
@@ -2815,7 +2875,11 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
           const q = kept[i];
           if (Math.min(box.r, q.r) - Math.max(box.l, q.l) > tol && Math.min(box.b, q.b) - Math.max(box.t, q.t) > tol * 0.5) { bad = true; break; }
         }
-        if (bad) { if (!el.__cl) { el.__cl = 1; hide.push(el); } }
+        if (bad) {
+          // v378：河名（第 4 组）先试垂直错开，错不开才隐；别的组不动这条
+          if (!el.__cl && gi === 3 && nudgeRiver(el, box, kept, tol, srect)) { kept.push(box); continue; }
+          if (!el.__cl) { el.__cl = 1; el.__oy = 0; hide.push(el); }
+        }
         else { if (el.__cl) { el.__cl = 0; el.style.visibility = ""; } kept.push(box); }
       }
     }
@@ -2827,6 +2891,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     }
   }
   let LB_SCALED_OK = false;
+  let LBL_DIRTY = 0;   // v378：避让被「手势/动画进行中」挡下过，欠一次
   function applyLabelScale(force) {
     const k = transform.k;
     const ts = trailScale();
@@ -2835,7 +2900,12 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       n.setAttribute("transform", `translate(${n.dataset.x} ${n.dataset.y}) scale(${ts})`);
     });
     syncPassMarks(k);
-    if (!force && LB_SCALED_OK && Math.abs(k - lastLabelK) / Math.max(0.001, lastLabelK) < 0.02) return;
+    if (!force && LB_SCALED_OK && Math.abs(k - lastLabelK) / Math.max(0.001, lastLabelK) < 0.02) {
+      // v378：上一轮因为「手势/动画进行中」跳过过避让，这一轮 k 没变也会被早退掉，避让就一直欠着。
+      // 1440 首次进站就是这笔欠账：字号下限把河名放大后没再避让，7 组交叠留在屏上。
+      if (LBL_DIRTY) { LBL_DIRTY = 0; try { declashLabelsNow(); } catch (e) {} }
+      return;
+    }
     lastLabelK = k;
     LB_SCALED_OK = false;   // 从这里往后跑，跑到底再置 true；中途抛错就留 false
     const s = Math.pow(k, -0.58);
@@ -2846,7 +2916,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       const lx = t.dataset.lx, ly = t.dataset.ly;
       if (lx == null) return;
       const sc = lblScale(t, kind, s);
-      const v = `translate(${lx} ${ly}) scale(${sc.toFixed(4)})`;
+      // v378：河名可能带竖偏移（__oy，用户单位），put() 要带出来，否则一缩放就按基准位置抹掉
+      const ly2 = t.__oy ? (parseFloat(ly) + t.__oy).toFixed(2) : ly;
+      const v = `translate(${lx} ${ly2}) scale(${sc.toFixed(4)})`;
       if (t.getAttribute("transform") !== v) t.setAttribute("transform", v);
       if (sc > s * 1.02) t.__big = 1; else if (t.__big) t.__big = 0;
     });
@@ -2857,8 +2929,10 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     put("#gl-markers text", "marker");
     LB_SCALED_OK = true;   // 五个 put 都跑完才算这一轮缩放真的落地
     const _cam = document.getElementById("atlas");
-    if (CAM_BUSY) return;   // 常驻合成层模式：手势进行中不量框、不避让，停手后由 applyTransform 补一次
+    if (CAM_BUSY) { LBL_DIRTY = 1; return; }   // 常驻合成层模式：手势进行中不量框、不避让，停手后由 applyTransform 补一次
+
     if (!_cam || !_cam.classList.contains("is-camera-moving")) declashLabelsNow();
+    else LBL_DIRTY = 1;   // v378：正在拖动，这一轮避让欠着，停手后的那次调用要补
     if (lastRegionWide !== null && (k >= 1.8) !== lastRegionWide) {
       clearTimeout(renderRegionNames._t);
       renderRegionNames._t = setTimeout(() => renderRegionNames(), 170);
