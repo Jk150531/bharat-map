@@ -795,6 +795,55 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     return out.join("");
   }
 
+  /* v379：岸外河段的裁剪用「抽稀版海岸线」
+     手机档为了省一条 2870 点的路径不写 #land-clip 的 d（缩放时那条 clip 会被 CPU 逐瓦片重算，
+     安卓上占缩放开销的 1/3），v378 顺手把挂 clip 的六层全摘了 → 河网线画到岸外、三角洲外的
+     河段浮在海上。这里按「离岸误差 ≤ 3 用户单位」把陆地轮廓抽稀到约 600 点（d 从 36 KB 降到
+     约 8 KB），只给 #gl-rivers 挂回去：名字/站点/山口/区域注记照旧不裁，不会有半条字被切。
+     3 用户单位 ≈ 0.09°：393 宽首屏 10 px/度时是 0.9 px，放到最大倍率也只在岸边差 3–4 px。 */
+  function dpRings(pts, tolU) {
+    const n = pts.length;
+    if (n < 4) return pts;
+    const keep = new Uint8Array(n);
+    keep[0] = keep[n - 1] = 1;
+    const stack = [[0, n - 1]];
+    const tol2 = tolU * tolU;
+    while (stack.length) {
+      const seg = stack.pop(), a = seg[0], b = seg[1];
+      const ax = pts[a][0], ay = pts[a][1], bx = pts[b][0], by = pts[b][1];
+      const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+      let best = -1, bi = -1;
+      for (let i = a + 1; i < b; i++) {
+        const px = pts[i][0], py = pts[i][1];
+        let d2;
+        if (len2 < 1e-12) { const ex = px - ax, ey = py - ay; d2 = ex * ex + ey * ey; }
+        else {
+          let t = ((px - ax) * dx + (py - ay) * dy) / len2;
+          t = t < 0 ? 0 : (t > 1 ? 1 : t);
+          const ex = px - (ax + t * dx), ey = py - (ay + t * dy);
+          d2 = ex * ex + ey * ey;
+        }
+        if (d2 > best) { best = d2; bi = i; }
+      }
+      if (best > tol2 && bi > 0) { keep[bi] = 1; stack.push([a, bi], [bi, b]); }
+    }
+    const out = [];
+    for (let i = 0; i < n; i++) if (keep[i]) out.push(pts[i]);
+    return out;
+  }
+  function pathOfCoarse(geom, tolU) {
+    const out = [];
+    const ring = r => {
+      const pts = dpRings(r.map(p => [proj.x(p[0]), proj.y(p[1])]), tolU);
+      let d = "";
+      for (let i = 0; i < pts.length; i++) d += (i ? "L" : "M") + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1);
+      return d + "Z";
+    };
+    if (geom.type === "Polygon") geom.coordinates.forEach(r => out.push(ring(r)));
+    else if (geom.type === "MultiPolygon") geom.coordinates.forEach(poly => poly.forEach(r => out.push(ring(r))));
+    return out.join("");
+  }
+
   function pointInGeom(lon, lat, geom) {
     let inside = false;
     const test = ring => {
@@ -1360,6 +1409,12 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       ["gl-rivers", "gl-quiz", "gl-sites", "gl-events", "gl-region-labels", "gl-passes"].forEach(id => {
         const n = document.getElementById(id); if (n) n.removeAttribute("clip-path");
       });
+      // v379：摘干净之后河网线会画到岸外（三角洲外的河段浮在海上）。岸线抽稀到约 600 点
+      // （离岸误差 ≤ 3 用户单位 ≈ 0.9 px @393），只给河网这一层挂回去；名字/站点/山口/区域
+      // 注记仍然不裁，不会有半条字被切。d 从 36 KB 降到约 8 KB，clip 求值成本跟着降。
+      const cc = pathOfCoarse(land.geometry, 3);
+      $("#land-clip").setAttribute("d", cc);
+      const grv = document.getElementById("gl-rivers"); if (grv) grv.setAttribute("clip-path", "url(#landClip)");
     }
     else ri.setAttribute("clip-path", "url(#landClip)");
     // 手机用调色烘焙好的小图（264KB / 1240px），并卸掉整幅底图的 CSS 滤镜——
