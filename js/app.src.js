@@ -1414,9 +1414,11 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       // 注记仍然不裁，不会有半条字被切。d 从 36 KB 降到约 8 KB，clip 求值成本跟着降。
       const cc = pathOfCoarse(land.geometry, 3);
       $("#land-clip").setAttribute("d", cc);
-      const grv = document.getElementById("gl-rivers"); if (grv) grv.setAttribute("clip-path", "url(#landClip)");
+      // v380：clip 只挂「河线子组」，不挂整层 #gl-rivers —— 河名 text 也在这层里，
+      // 挂整层会把贴海岸的河名按陆地多边形切掉半个字（线上 393 实测「布拉马普特拉河」只剩「特拉河」）。
+      RIVER_CLIP_ON = true; applyRiverClip();
     }
-    else ri.setAttribute("clip-path", "url(#landClip)");
+    else { ri.setAttribute("clip-path", "url(#landClip)"); RIVER_CLIP_ON = true; applyRiverClip(); }
     // 手机用调色烘焙好的小图（264KB / 1240px），并卸掉整幅底图的 CSS 滤镜——
     // 那一层 saturate+hue-rotate 会在大位图上反复重算，是手机切帧与滚动的主要开销之一
     const narrowImg = window.innerWidth < 760;
@@ -1938,6 +1940,18 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     try { applyLabelScale(true); } catch (e) {}
   }
 
+  // 河线裁剪开关：只在「河线子组」上裁，河名/站点/山口照旧不裁（半个字比出岸的线更难看）。
+  let RIVER_CLIP_ON = false;
+  function applyRiverClip() {
+    const g = $("#gl-rivers");
+    if (!g) return;
+    g.removeAttribute("clip-path");
+    const sub = g.querySelector(".river-paths");
+    if (!sub) return;
+    if (RIVER_CLIP_ON) sub.setAttribute("clip-path", "url(#landClip)");
+    else sub.removeAttribute("clip-path");
+  }
+
   function buildRivers(geo) {
     const g = $("#gl-rivers");
     if (!g) return;
@@ -1949,8 +1963,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       if (!d) return;
       out += `<path d="${d}" fill="none" stroke="#6e93a4" stroke-width="${w}" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
     });
-    g.innerHTML = out;
+    g.innerHTML = '<g class="river-paths">' + out + '</g>';
     RIVERS_GEO = geo;
+    try { applyRiverClip(); } catch (e) {}
     renderRiverLabels();
   }
 
