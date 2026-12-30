@@ -2808,6 +2808,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   function lblBaseReset(el) {
     el.__nd = 0;
     el.__oy = 0;          // v378：河名竖偏移也回零，每趟都从基准位置重算，避免逐趟累积漂移
+    el.__ox = 0;          // v380：横偏移同理
     const lx = el.dataset.lx, ly = el.dataset.ly;
     if (lx == null) return;
     const tf = el.getAttribute("transform") || "";
@@ -2852,7 +2853,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         t: box.t + (ax === "y" ? d : 0), b: box.b + (ax === "y" ? d : 0)
       };
       if (srect && (b2.l < srect.left - 1 || b2.r > srect.right + 1 || b2.t < srect.top - 1 || b2.b > srect.bottom + 1)) continue;
-      if (hitOthers(b2, kept, selfIdx, tol)) continue;
+      // v380：落点校验比「近贴阈值」再紧 2 px —— 原来用 tol=6，搬完仍允许横向压 5 px，
+      // 800 宽上「奇塔库特高原」就是被搬进「米佐山」5 px 才出现的新贴边对。
+      if (hitOthers(b2, kept, selfIdx, Math.max(0, tol - 2))) continue;
       const psc = (ax === "x" ? m.a : m.d) / ownScale(el);
       const du = d / psc;
       if (!lblNudge(el, ax === "x" ? du : 0, ax === "y" ? du : 0)) continue;
@@ -2869,30 +2872,43 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     let m = null;
     try { m = el.getScreenCTM(); } catch (e) { m = null; }
     if (!m || !isFinite(m.d) || Math.abs(m.d) < 1e-6) return false;
-    const lim = Math.min(16, Math.max(10, (box.b - box.t) * 1.4));
-    for (let d = 2; d <= lim; d += 1) {
-      for (let k = 0; k < 2; k++) {
-        const dy = k ? -d : d;
-        const b2 = { l: box.l, r: box.r, t: box.t + dy, b: box.b + dy };
-        if (srect && (b2.t < srect.top - 1 || b2.b > srect.bottom + 1 || b2.l < srect.left - 1 || b2.r > srect.right + 1)) continue;
-        // 河名这一档用更严的门（2 px，不是 6）：按「横缝 6、竖压 3」放行，1440 上会留下
-        // 「莫卧儿帝国 / 亚穆纳河」竖压 3.4 px 的贴边——肉眼就是两行压在一起。
-        // 要么竖着错开、要么横着错开，不许再贴。
-        if (hitOthers(b2, kept, -1, 2)) continue;
-        // 竖偏移写进 __oy、并由 put() 带出来：只改 transform 的话，下一次 applyLabelScale
-        // 的 put() 会按 dataset.lx/ly 重写回基准位置，字又压回去（实测 393 上「亚穆纳河」压在
-        // 「莫卧儿帝国」上 43 px 就是这么来的——挪成功过、随后被 put() 抹掉，可见性却已放过）。
-        const lx = el.dataset.lx, ly = el.dataset.ly;
-        if (lx == null) return false;
-        const pscR = m.d / ownScale(el);
-        const oy = (el.__oy || 0) + dy / pscR;
-        const tf0 = el.getAttribute("transform") || "";
-        const ms = /scale\(([-\d.]+)\)/.exec(tf0);
-        el.setAttribute("transform", "translate(" + lx + " " + (parseFloat(ly) + oy).toFixed(2) + ") scale(" + (ms ? ms[1] : "1") + ")");
-        el.__oy = oy;
-        box.t = b2.t; box.b = b2.b;
-        return true;
+    // v380：393 竖屏上两条河名被城市名上下夹住——「纳尔默达河」夹在「艾哈迈达巴德」与「苏拉特」之间，
+    // 「克里希纳河」夹在「戈尔孔达」与「比贾普尔」之间，纯竖挪/纯横挪都挪不开（实测 d=2..26 全被压）。
+    // 改成按「离锚点最近」搜二维空位：先纯竖（制图惯例：河名离开河道线最自然的方向），
+    // 再纯横，再斜向；总位移上限 30 px，超过就宁可保持隐藏——不能让名字跑到别的河上。
+    const limV = Math.min(26, Math.max(12, (box.b - box.t) * 2.0));
+    const limH = Math.min(28, Math.max(12, (box.r - box.l) * 0.55));
+    const slots = [];
+    for (let d = 2; d <= limV; d += 1) { slots.push([0, d]); slots.push([0, -d]); }
+    for (let d = 4; d <= limH; d += 2) { slots.push([d, 0]); slots.push([-d, 0]); }
+    for (let dx = 4; dx <= limH; dx += 2) {
+      for (let dy = 2; dy <= limV; dy += 2) {
+        if (Math.hypot(dx, dy) > 30) continue;
+        slots.push([dx, dy]); slots.push([dx, -dy]); slots.push([-dx, dy]); slots.push([-dx, -dy]);
       }
+    }
+    slots.sort((a, b) => (Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1])) || (Math.abs(a[0]) - Math.abs(b[0])));
+    const lx = el.dataset.lx, ly = el.dataset.ly;
+    if (lx == null) return false;
+    const pscX = m.a / ownScale(el), pscY = m.d / ownScale(el);
+    if (!isFinite(pscX) || !isFinite(pscY) || Math.abs(pscX) < 1e-6 || Math.abs(pscY) < 1e-6) return false;
+    const tf0 = el.getAttribute("transform") || "";
+    const ms = /scale\(([-\d.]+)\)/.exec(tf0);
+    for (let i = 0; i < slots.length; i++) {
+      const dx = slots[i][0], dy = slots[i][1];
+      const b2 = { l: box.l + dx, r: box.r + dx, t: box.t + dy, b: box.b + dy };
+      if (srect && (b2.l < srect.left - 1 || b2.r > srect.right + 1 || b2.t < srect.top - 1 || b2.b > srect.bottom + 1)) continue;
+      // 河名这一档用更严的门（2 px，不是 6）：按「横缝 6、竖压 3」放行会留下 3.4 px 贴边，
+      // 肉眼就是两行压在一起。要么错开、要么不许。
+      if (hitOthers(b2, kept, -1, 4)) continue;
+      // 偏移写进 __ox/__oy、由 put() 带出来：只改 transform 的话下一次 applyLabelScale 的 put()
+      // 会按 dataset.lx/ly 把字抹回基准位置，可见性却已放过 —— 屏上就是两条字压在一起。
+      const ox = dx / pscX, oy = dy / pscY;
+      el.setAttribute("transform", "translate(" + (parseFloat(lx) + ox).toFixed(2) + " " +
+        (parseFloat(ly) + oy).toFixed(2) + ") scale(" + (ms ? ms[1] : "1") + ")");
+      el.__ox = ox; el.__oy = oy;
+      box.l = b2.l; box.r = b2.r; box.t = b2.t; box.b = b2.b;
+      return true;
     }
     return false;
   }
@@ -2911,7 +2927,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     // 上一轮搬过的先回位（dataset.lx/ly 是基准），否则每跑一次都在挪过的位置上再加一次
     for (let gi = 0; gi < groups.length; gi++) {
       const g = groups[gi];
-      for (let n = 0; n < g.length; n++) if (g[n].__nd || g[n].__oy) lblBaseReset(g[n]);
+      for (let n = 0; n < g.length; n++) if (g[n].__nd || g[n].__oy || g[n].__ox) lblBaseReset(g[n]);
     }
     const wrap = document.querySelector("#svg-stage-wrap");
     const srect = wrap ? wrap.getBoundingClientRect() : null;
@@ -2931,9 +2947,15 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
           if (Math.min(box.r, q.r) - Math.max(box.l, q.l) > tol && Math.min(box.b, q.b) - Math.max(box.t, q.t) > tol * 0.5) { bad = true; break; }
         }
         if (bad) {
-          // v378：河名（第 4 组）先试垂直错开，错不开才隐；别的组不动这条
-          if (!el.__cl && gi === 3 && nudgeRiver(el, box, kept, tol, srect)) { kept.push(box); continue; }
-          if (!el.__cl) { el.__cl = 1; el.__oy = 0; hide.push(el); }
+          // v378：河名（第 4 组）先试垂直错开，错不开才隐；别的组不动这条。
+          // v380：不再要求「本轮还没隐过」——首屏入场缩放的某一拍一旦把河名判隐，__cl 就一直挂着，
+          // 后面 k 稳定了也永不复核（393 上「纳尔默达河」「克里希纳河」就是这么一直缺的）。
+          // 河名每趟都重试；挪成功就把 __cl 放开、恢复可见。
+          if (gi === 3 && nudgeRiver(el, box, kept, tol, srect)) {
+            if (el.__cl) { el.__cl = 0; el.style.visibility = ""; }
+            kept.push(box); continue;
+          }
+          if (!el.__cl) { el.__cl = 1; el.__oy = 0; el.__ox = 0; hide.push(el); }
         }
         else { if (el.__cl) { el.__cl = 0; el.style.visibility = ""; } kept.push(box); }
       }
@@ -2973,7 +2995,8 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       const sc = lblScale(t, kind, s);
       // v378：河名可能带竖偏移（__oy，用户单位），put() 要带出来，否则一缩放就按基准位置抹掉
       const ly2 = t.__oy ? (parseFloat(ly) + t.__oy).toFixed(2) : ly;
-      const v = `translate(${lx} ${ly2}) scale(${sc.toFixed(4)})`;
+      const lx2 = t.__ox ? (parseFloat(lx) + t.__ox).toFixed(2) : lx;
+      const v = `translate(${lx2} ${ly2}) scale(${sc.toFixed(4)})`;
       if (t.getAttribute("transform") !== v) t.setAttribute("transform", v);
       if (sc > s * 1.02) t.__big = 1; else if (t.__big) t.__big = 0;
     });
