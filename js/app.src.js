@@ -2295,10 +2295,29 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       // 每档试上下挪 1.15 / 2.3 / 3.45 行。原来只到「0.8 倍 + 挪一行」就放弃，
       // 1600 帧的锡金夹在不丹与阿豪姆中间、潘地亚挤在哲罗/僧伽罗之间，两条都被判无位直接丢掉。
       const fTiers = [fs0, Math.max(10.5, fs0 * 0.8), Math.max(9.6, fs0 * 0.63)];
+      // 锚点本身在画布外（横屏 aspect>2.2 纵向裁掉约 45%，南端哲罗/潘地亚就落在裁切线以下）：
+      // 这一类不能只上下挪——全被夹回同一条边线、互相撞死。改成沿边线横向错开落位。
+      const vb0 = $("#atlas") && $("#atlas").viewBox && $("#atlas").viewBox.baseVal;
+      const offBoard = !!(vb0 && vb0.width > 0) && (anchor[1] < vb0.y || anchor[1] > vb0.y + vb0.height);
       let chosen = null;
       for (const f of fTiers) {
         const m = measure(f);
         const [ax, ay] = clampA(anchor[0], anchor[1], m.w, m.h);
+        if (offBoard) {
+          // 边线只有一条，横排挤满后往上叠一到两行（1600 帧南端底边已被哲罗/毗奢耶那伽罗/僧伽罗占住）
+          let hit = null;
+          for (const dyK of [-1.15, -2.3, -3.45]) {
+            for (const j of [0, 0.62, -0.62, 1.24, -1.24, 1.86, -1.86, 2.48, -2.48]) {
+              const [px2, py2] = clampA(ax + m.w * j, ay + m.h * dyK, m.w, m.h);
+              if (clashAt(px2, py2, m.w, m.h)) continue;
+              hit = { x: px2, y: py2 };
+              break;
+            }
+            if (hit) break;
+          }
+          if (hit) { chosen = { x: hit.x, y: hit.y, fs: f, w: m.w, h: m.h }; break; }
+          continue;
+        }
         for (const k of [0, -1.15, 1.15, -2.3, 2.3, -3.45, 3.45]) {
           const [px2, py2] = clampA(ax, ay + m.h * k, m.w, m.h);
           if (clashAt(px2, py2, m.w, m.h)) continue;
@@ -2307,7 +2326,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         }
         if (chosen) break;
       }
-      if (!chosen) return;   // 这一条没地方放；hideUnused 会把节点收掉
+      if (!chosen) return;   // 这一条没地方放；hideUnused 会把节点收掉   // 这一条没地方放；hideUnused 会把节点收掉
       const anchor2 = [chosen.x, chosen.y];
       boxes.push({ x: chosen.x - chosen.w / 2, y: chosen.y - chosen.h / 2, w: chosen.w, h: chosen.h, __fs: chosen.fs });
       t.dataset.lx = anchor2[0].toFixed(1);
