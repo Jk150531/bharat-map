@@ -2218,6 +2218,24 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     map.forEach((el, k) => { if (!used.has(k) && el.style.display !== "none") el.style.display = "none"; });
   }
 
+  // 实测字宽：同一词在不同设备/字体档下宽度差能到 20%，估宽会把政权判成撞车直接丢掉
+  function measureAt(node, name, f, lang) {
+    node.setAttribute("font-size", f);
+    let W2 = 0;
+    try { W2 = node.getComputedTextLength(); } catch (e) { W2 = 0; }
+    if (!W2 || !isFinite(W2)) W2 = name.length * f * (lang === "hi" ? 0.60 : lang === "en" ? 0.56 : 1.02);
+    return { w: W2, h: f * 1.2 };
+  }
+
+  // 标签位置夹进当前 viewBox，避免名字被裁出画布
+  function clampAtlas(x, y, w, h) {
+    const a = $("#atlas"), vb = a && a.viewBox && a.viewBox.baseVal;
+    if (!(vb && vb.width)) return [x, y];
+    const minX = vb.x + w / 2 + 2, maxX = vb.x + vb.width - w / 2 - 2;
+    const minY = vb.y + h / 2 + 2, maxY = vb.y + vb.height - h / 2 - 2;
+    return [Math.min(Math.max(x, minX), maxX), Math.min(Math.max(y, minY), maxY)];
+  }
+
   function renderLabels(snap, totalArea) {
     const lg = $("#gl-labels"), gm = $("#gl-markers");
     const usedLab = new Set(), usedMark = new Set();
@@ -2267,25 +2285,22 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         if (!W2 || !isFinite(W2)) W2 = name.length * f * (LANG === "hi" ? 0.60 : LANG === "en" ? 0.56 : 1.02);
         return { w: W2, h: f * 1.2 };
       };
-      const vb = ($("#atlas") && $("#atlas").viewBox && $("#atlas").viewBox.baseVal) || null;
-      const clampA = (x, y, w, h) => {
-        if (!(vb && vb.width)) return [x, y];
-        const minX = vb.x + w / 2 + 2, maxX = vb.x + vb.width - w / 2 - 2;
-        const minY = vb.y + h / 2 + 2, maxY = vb.y + vb.height - h / 2 - 2;
-        return [Math.min(Math.max(x, minX), maxX), Math.min(Math.max(y, minY), maxY)];
-      };
+      const clampA = clampAtlas;
       const pad = 4;
       const clashAt = (x, y, w, h) => {
         const bx = x - w / 2, by = y - h / 2;
         return boxes.some(b => !(bx - pad > b.x + b.w || bx + w + pad < b.x || by - pad > b.y + b.h || by + h + pad < b.y));
       };
-      // 三级重试：原字号 → 缩到 0.8 倍（下限 10.5 px）→ 每档再试上下挪 1.15 行
+      // 四级重试：原字号 → 缩到 0.8 倍（下限 10.5 px）→ 再缩到 0.63 倍（下限 9.6 px，只给窄屏兜底）
+      // 每档试上下挪 1.15 / 2.3 / 3.45 行。原来只到「0.8 倍 + 挪一行」就放弃，
+      // 1600 帧的锡金夹在不丹与阿豪姆中间、潘地亚挤在哲罗/僧伽罗之间，两条都被判无位直接丢掉。
+      const fTiers = [fs0, Math.max(10.5, fs0 * 0.8), Math.max(9.6, fs0 * 0.63)];
       let chosen = null;
-      for (const f of [fs0, Math.max(10.5, fs0 * 0.8)]) {
+      for (const f of fTiers) {
         const m = measure(f);
         const [ax, ay] = clampA(anchor[0], anchor[1], m.w, m.h);
-        for (const dy of [0, -m.h * 1.15, m.h * 1.15]) {
-          const [px2, py2] = clampA(ax, ay + dy, m.w, m.h);
+        for (const k of [0, -1.15, 1.15, -2.3, 2.3, -3.45, 3.45]) {
+          const [px2, py2] = clampA(ax, ay + m.h * k, m.w, m.h);
           if (clashAt(px2, py2, m.w, m.h)) continue;
           chosen = { x: px2, y: py2, fs: f, w: m.w, h: m.h };
           break;
@@ -2301,6 +2316,47 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       // 白边描边：逐字形画一圈轮廓，天城文笔画多，这是整幅图最贵的矢量之一。
       // 轻量档收细到 0.075 倍字号（原来 0.12），可读性几乎不变，栅格量少一截。
       t.style.strokeWidth = (chosen.fs * (LITE >= 1 ? 0.075 : 0.12)).toFixed(2) + "px";
+      usedLab.add(p.id);
+    });
+
+    // 补位：面积占比没过 minShare 的小政权（1600 帧锡金只占 0.002，整幅取景时被阈值直接跳掉，
+    // 图上就少了这一块名字）。这里对「占比 ≥ 阈值 0.3 倍」的漏掉项用最小档字号再试一次：
+    // 放得下就补上，放不下照旧放弃，不挤占大政权的名字。
+    ordered.forEach(p => {
+      const share = p.area / totalArea;
+      if (share >= minShare || share < minShare * 0.3 || usedLab.has(p.id)) return;
+      const name = LANG === "hi" ? (polHi(p.zh, p.en) || "") : LANG === "en" ? p.en : p.zh;
+      if (!name) return;
+      const __ak = (curFrame || "x") + "|" + p.id;
+      let anchor = ANCH_CACHE.get(__ak);
+      if (!anchor) {
+        anchor = labelAnchor(p);
+        if (ANCH_CACHE.size > 800) ANCH_CACHE.clear();
+        ANCH_CACHE.set(__ak, anchor);
+      }
+      if (!anchor || !isFinite(anchor[0]) || !isFinite(anchor[1])) return;
+      const vs2 = Math.max(viewScale || 1, .18);
+      const fsS = Math.max(9.6, 13 * (LANG === "hi" ? 1.02 : LANG === "en" ? 1.16 : 1) / vs2 * 0.68 * (narrowLbl ? 1.14 : 1) * 0.78);
+      const t = keepNode(TPOOL.lab, p.id, lg, () => document.createElementNS(NS, "text"));
+      if (t.textContent !== name) t.textContent = name;
+      t.setAttribute("x", "0"); t.setAttribute("y", "0");
+      t.setAttribute("text-anchor", "middle"); t.setAttribute("dominant-baseline", "middle");
+      t.setAttribute("letter-spacing", !Z() ? "0.02em" : "0.07em");
+      const m2 = measureAt(t, name, fsS, LANG);
+      const [ax2, ay2] = clampAtlas(anchor[0], anchor[1], m2.w, m2.h);
+      let hit = null;
+      for (const k of [0, -1.15, 1.15, -2.3, 2.3]) {
+        const [px2, py2] = clampAtlas(ax2, ay2 + m2.h * k, m2.w, m2.h);
+        const bx = px2 - m2.w / 2, by = py2 - m2.h / 2;
+        if (boxes.some(b => !(bx - 4 > b.x + b.w || bx + m2.w + 4 < b.x || by - 4 > b.y + b.h || by + m2.h + 4 < b.y))) continue;
+        hit = { x: px2, y: py2 };
+        break;
+      }
+      if (!hit) return;
+      boxes.push({ x: hit.x - m2.w / 2, y: hit.y - m2.h / 2, w: m2.w, h: m2.h, __fs: fsS });
+      t.dataset.lx = hit.x.toFixed(1); t.dataset.ly = hit.y.toFixed(1);
+      t.setAttribute("font-size", fsS);
+      t.style.strokeWidth = (fsS * (LITE >= 1 ? 0.075 : 0.12)).toFixed(2) + "px";
       usedLab.add(p.id);
     });
 
