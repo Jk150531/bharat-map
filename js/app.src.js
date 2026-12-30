@@ -581,6 +581,7 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     const P_L = 60.6, P_R = 96.6;
     let H = ch * (1 + padY * 2);
     let W = H * aspect;
+    let wideTop = null;
     if (portrait0 && r.height >= r.width) {
       // 竖屏按「整幅宽度」取景：西起信德、东到阿萨姆与孟加拉都在屏内，纵向不足处可上下拖
       // 只放大 8%：屏内直接容纳东侧孟加拉湾、恒河三角洲与阿萨姆，不靠拖动找陆地
@@ -589,11 +590,23 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     } else if (aspect > 2.2) {
       // 宽扁窗（横屏手机 800×360 这类，地图区只剩 800×260）：按整幅高度取景虽然看得全，
       // 但左右全是海，印度本体只占屏宽 39%，政权名小到看不清。
-      // 改成「主带（60.6–96.6°E）×1.85 为图幅宽」：印度本体占到屏宽 76%，纵向裁到内容高度 55% 左右，
-      // 上下靠拖动补。CONTENT_BOX 不能用——它把青藏、波斯方向的远陆也算进去，越算越宽。
+      // 改成「主带（60.6–96.6°E）×1.85 为图幅宽」：印度本体占到屏宽 76%，纵向只留内容一段，上下靠拖动补。
+      // CONTENT_BOX 不能用——它把青藏、波斯方向的远陆也算进去，越算越宽。
       W = (proj.x(P_R) - proj.x(P_L)) * 1.85;
       H = W / aspect;
       if (H > ch * 1.06) { H = ch * 1.06; W = H * aspect; }
+      // 底边呼吸：宽扁窗里南端（哲罗 / 潘地亚 / 僧伽罗 / 毗奢耶那伽罗）的锚点就压在取景底线上，
+      // 实测离底只有 9–12 px，四个名字挤成一行。这里按「屏幕 22 px」折成世界单位，
+      // 图幅只往下长（顶边不动、宽度同步以免变形），南端名字整体上浮。
+      if (r.height > 60) {
+        const pxU = r.height / H;                        // 1 世界单位 = 多少屏幕像素
+        // 底边留白按舞台高的 12% 取（233 px 舞台 ≈ 28，263 ≈ 32）：固定像素在两种横屏下
+        // 一边够一边不够，实测 26 px 在 800 好、32 px 在 844 好，比例值两边都是 1 处重叠、0 越界。
+        const padBotU = (r.height * 0.12) / Math.max(pxU, 1e-6);
+        const H0 = H;
+        H = H0 + padBotU; W = H * aspect;
+        wideTop = ccy - H0 / 2;                          // 顶边留在原位
+      }
     } else if (W < cw * (1 + padX * 2)) { W = cw * (1 + padX * 2); H = W / aspect; }
 
     // 竖屏保持完整图幅，只把图往上提，给底部控件留白
@@ -607,6 +620,10 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
     // 竖屏取景中心取主带中点，否则西侧（俾路支、信德）会被挤到屏外
     if (portrait) x0 = proj.x((P_L + P_R) / 2) - W / 2;
     let y0 = Math.max(-proj.H * .1, ccy - H / 2);
+    // 宽扁窗：顶边钉在原位（宽扁分支把图幅只往下扩了 22 px 的呼吸位），
+    // 横向按主带中点居中。原来用 ccx（CONTENT_BOX 中心）居中，东侧远陆把中心往东拉，
+    // 印度本体整块贴在屏左、右边留一大片空海（800×360 实测陆地只到屏宽 34%，右侧全空）。
+    if (wideTop != null) { y0 = wideTop; x0 = proj.x((P_L + P_R) / 2) - W / 2; }
     // 竖屏：顶部要让出搜索框与断代卡（约 96 px），图稍向下压
     // 竖屏：主带放宽后图幅比内容高，纵向按内容居中，天头多留一点给搜索框与断代卡
     if (portrait) y0 = ccy - H * 0.5 + H * 0.005;
@@ -631,13 +648,24 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
       }
       // 横屏/宽扁屏：布局盒本身已大于视口（RASTER 放大那层），k=1 仍看不全整幅。
       // 开局直接落到「刚好装下」的 k，别让用户一横屏就只看到中间一条。
-      if (!portrait && !viewFromUrl) {
-        const mk = minK();
-        if (mk < 0.999) {
-          transform.k = mk; transform.x = 0; transform.y = 0;
-          if (typeof clampTransform === "function") clampTransform();
-          applyTransform();
+      // 这里必须无条件跑一次：LITE 下元素被 RASTER=1.45 缩成 69%（atlas 552 px / 舞台 800 px），
+      // 补偿的 scale(k*RASTER) 只在 applyTransform 里加。原来用 mk<0.999 当门，而 minK() 正好返回 1
+      // （800/552 > 1 → 被 min(1, …) 夹成 1），于是整幅图停在 69%、贴左上角，
+      // 右侧与底部各空出 31% 的纸底——800×360、1440 桌面都是这个症状。
+      if (!portrait && !viewFromUrl && !window.__camZoomed) {
+        window.__camZoomed = 1;
+        transform.k = minK(); transform.x = 0; transform.y = 0;
+        // 首帧不走 clampTransform：它用 naturalBox() 量「当前未补偿的矩形 ÷ k」，
+        // 此时 RASTER 还没补上（元素 552 px），算出来的 cw=552 < 舞台 800，
+        // 于是把图往右下推 (800-552)/2 = 124 px、竖向 36 px，南端整块被裁在舞台外。
+        // 首帧直接按 scale(k*RASTER) 铺在原点，之后任何手势再进正常 clamp。
+        const at = $("#atlas");
+        if (at) {
+          at.style.transformOrigin = "0 0";
+          at.style.transform = `translate(0px, 0px) scale(${(transform.k * RASTER).toFixed(3)})`;
         }
+        if (typeof applyTransform === "function") { /* 占位：不调，避免被 clamp 推走 */ }
+        try { applyLabelScale(true); } catch (e) {}
       }
       fitHome = { x: transform.x, y: transform.y };
     }));
