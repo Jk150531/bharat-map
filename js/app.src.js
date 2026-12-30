@@ -606,6 +606,13 @@ const BUILD = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? String(Date
         const H0 = H;
         H = H0 + padBotU; W = H * aspect;
         wideTop = ccy - H0 / 2;                          // 顶边留在原位
+        // v377：留白救的是「名字」，救不了「地物」。FIT_BOX 的南界只到大陆腰部，
+        // 哲罗/潘地亚与锡兰的南沿还在它下面：800×360 实测潘地亚框底 317 px、锡兰 340 px，
+        // 舞台底才 277 px —— 次大陆南端和锡兰被 SVG 底边平切掉 40/63 px。
+        // 这里按真实地物收口：锡兰南端 Dondra Head 5.87°N，再留 1% 舞台高。
+        // 只往下长（顶边仍钉在 wideTop），宽高同步伸缩，所以是整体缩小而不是拉伸。
+        const botNeed = proj.y(5.9) + (r.height * 0.01) / Math.max(pxU, 1e-6) - (wideTop + H);
+        if (botNeed > 0) { H = H + botNeed; W = H * aspect; }
       }
     } else if (W < cw * (1 + padX * 2)) { W = cw * (1 + padX * 2); H = W / aspect; }
 
@@ -2704,6 +2711,76 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   // 标签位置（dataset.lx/ly）、字号、缩放都在属性里，宽度按字符数 × 字号估，
   // 误差只有几个像素，避让结果和逐像素量框肉眼无差。
   const EM_W = { zh: 1.0, hi: 0.6, en: 0.56 };
+  /* v377：不相交但贴死（横缝 < 8 px 且纵向叠着）的两条字，读起来是一串
+     —— 800×360 上「哲罗」右沿离「毗奢耶那伽罗」只有 1 px，看起来像「哲罗毗奢耶那伽罗」。
+     抬 tol 会把整条 visibility:hidden（14 条变 13 条，真机就是「好多都没字」），
+     所以 tol 不动，改成「把后一条搬开」：右/左/下/上四个方向按位移从小到大试，
+     不越舞台、不撞已就位的框、位移 ≤ 34 px 才算成立。
+     分两趟跑：第一趟照旧只决定谁隐（可见集合一个字都不变），第二趟只挪位置，
+     且挪动的框不许压到「第一趟里已经可见的任何一个框」——否则被压的那条会在同趟里转成隐藏，
+     800 宽实测就这样丢过「孟加拉湾」。 */
+  const MIN_GAP = 8;
+  function lblNudge(el, dxU, dyU) {
+    const tf = el.getAttribute("transform") || "";
+    const m = /translate\(([-\d.]+)[ ,]([-\d.]+)\)\s*scale\(([-\d.]+)\)/.exec(tf);
+    if (!m) return false;
+    el.setAttribute("transform", "translate(" + (parseFloat(m[1]) + dxU).toFixed(2) + " " +
+      (parseFloat(m[2]) + dyU).toFixed(2) + ") scale(" + m[3] + ")");
+    return true;
+  }
+  // 复原上一轮的挪位：dataset.lx/ly 永远是基准位置，applyLabelScale 的 put() 也按它写
+  function lblBaseReset(el) {
+    el.__nd = 0;
+    const lx = el.dataset.lx, ly = el.dataset.ly;
+    if (lx == null) return;
+    const tf = el.getAttribute("transform") || "";
+    const m = /scale\(([-\d.]+)\)/.exec(tf);
+    el.setAttribute("transform", "translate(" + lx + " " + ly + ") scale(" + (m ? m[1] : "1") + ")");
+  }
+  function hitOthers(b, arr, skip, tol) {
+    for (let i = 0; i < arr.length; i++) {
+      if (i === skip) continue;
+      const q = arr[i];
+      if (Math.min(b.r, q.r) - Math.max(b.l, q.l) > tol && Math.min(b.b, q.b) - Math.max(b.t, q.t) > tol * 0.5) return true;
+    }
+    return false;
+  }
+  // 把一个贴着别人的框搬开；成功就地改 box 并写回 transform，返回 true
+  function nudgeBox(el, box, kept, tol, srect, selfIdx) {
+    let m = null;
+    try { m = el.getScreenCTM(); } catch (e) { m = null; }
+    if (!m || !isFinite(m.a) || !isFinite(m.d) || Math.abs(m.a) < 1e-6 || Math.abs(m.d) < 1e-6) return false;
+    let hgap = 1e9, vov = 0, q0 = null;
+    for (let i = 0; i < kept.length; i++) {
+      if (i === selfIdx) continue;
+      const q = kept[i];
+      const hg = Math.max(box.l, q.l) - Math.min(box.r, q.r);
+      const vo = Math.min(box.b, q.b) - Math.max(box.t, q.t);
+      if (vo > tol * 0.5 && hg < hgap) { hgap = hg; vov = vo; q0 = q; }
+    }
+    if (!q0 || hgap >= MIN_GAP) return true;          // 没有近贴对：当作已就位
+    // 只许左右挪：竖着挪会排成一列斜阶梯（800 宽上「潘地亚 / 毗奢耶那伽罗 / 哲罗 / 僧伽罗」
+    // 被推成一条对角线，名字离开自己的领地，比贴着读还糟）。
+    const dxp = (MIN_GAP - hgap) + 1;
+    const c = [["x", dxp], ["x", -dxp]];
+    c.sort((p, r2) => Math.abs(p[1]) - Math.abs(r2[1]));
+    for (let i = 0; i < c.length; i++) {
+      const ax = c[i][0], d = c[i][1];
+      if (!isFinite(d) || Math.abs(d) > 12) continue;
+      const b2 = {
+        l: box.l + (ax === "x" ? d : 0), r: box.r + (ax === "x" ? d : 0),
+        t: box.t + (ax === "y" ? d : 0), b: box.b + (ax === "y" ? d : 0)
+      };
+      if (srect && (b2.l < srect.left - 1 || b2.r > srect.right + 1 || b2.t < srect.top - 1 || b2.b > srect.bottom + 1)) continue;
+      if (hitOthers(b2, kept, selfIdx, tol)) continue;
+      const du = d / (ax === "x" ? m.a : m.d);
+      if (!lblNudge(el, ax === "x" ? du : 0, ax === "y" ? du : 0)) continue;
+      box.l = b2.l; box.r = b2.r; box.t = b2.t; box.b = b2.b;
+      el.__nd = 1;
+      return true;
+    }
+    return false;
+  }
   function declashLabelsNow() {
     const groups = [
       document.querySelectorAll("#gl-labels text"),
@@ -2716,6 +2793,13 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     // 现在直接拿每个节点自己的 getBoundingClientRect（屏幕像素，含倾斜/缩放），容差 6 px。
     const tol = 6;
     const kept = [], hide = [];
+    // 上一轮搬过的先回位（dataset.lx/ly 是基准），否则每跑一次都在挪过的位置上再加一次
+    for (let gi = 0; gi < groups.length; gi++) {
+      const g = groups[gi];
+      for (let n = 0; n < g.length; n++) if (g[n].__nd) lblBaseReset(g[n]);
+    }
+    const wrap = document.querySelector("#svg-stage-wrap");
+    const srect = wrap ? wrap.getBoundingClientRect() : null;
     for (let gi = 0; gi < groups.length; gi++) {
       const g = groups[gi];
       for (let n = 0; n < g.length; n++) {
@@ -2725,7 +2809,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         if (el.style.display === "none") continue;
         const r = el.getBoundingClientRect();
         if (!r || r.width < 1 || r.height < 1) continue;
-        const box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+        const box = { l: r.left, t: r.top, r: r.right, b: r.bottom, el: el };
         let bad = false;
         for (let i = 0; i < kept.length; i++) {
           const q = kept[i];
@@ -2736,6 +2820,11 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       }
     }
     for (let i = 0; i < hide.length; i++) hide[i].style.visibility = "hidden";
+    // 第二趟：可见集合已经定死，这一趟只把贴死的框挪开（挪不动就保持原位，不再动可见性）
+    for (let i = 0; i < kept.length; i++) {
+      const b = kept[i];
+      if (b.el && !b.el.__cl) nudgeBox(b.el, b, kept, tol, srect, i);
+    }
   }
   let LB_SCALED_OK = false;
   function applyLabelScale(force) {
