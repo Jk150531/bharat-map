@@ -2623,15 +2623,20 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   function rootScaleA() {
     // 视口系数只随缩放 k 与窗口尺寸变：同一次 transform 里被连调几十次，
     // 每次都 getBoundingClientRect 会反复强制整页布局，缓存住 k 对应值即可。
-    if (ROOT_A_K === transform.k) return ROOT_A_V;
+    // 缓存键带上窗口宽：换方向/改窗口后同一个 k 也要重算
+    const key = transform.k + ":" + window.innerWidth;
+    if (ROOT_A_K === key && ROOT_A_V > 0.03) return ROOT_A_V;
     try {
       const el = $("#atlas");
       const vb = el.viewBox && el.viewBox.baseVal;
       const w = el.getBoundingClientRect().width;
-      let v;
+      let v = 0;
       if (vb && vb.width > 1 && w > 1) v = w / vb.width;
-      else { const m = el.getScreenCTM(); v = Math.hypot(m.a, m.b) || 1; }
-      ROOT_A_V = v; ROOT_A_K = transform.k;
+      else { const m = el.getScreenCTM(); v = (m && Math.hypot(m.a, m.b)) || 0; }
+      // 冷启动布局未就绪（宽 0 / CTM 还是 1）算出来的值不可信：不写缓存，下次重新算。
+      // 老写法把它按 k 缓存住，河名/地名字号下限就一直按 1.0 算，393 宽只剩 4 px 高。
+      if (!(v > 0.03)) return 1;
+      ROOT_A_V = v; ROOT_A_K = key;
       return v;
     } catch (e) { return 1; }
   }
