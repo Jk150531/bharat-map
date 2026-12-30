@@ -1830,6 +1830,10 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       parts.push(`<text class="river-lbl" data-lx="${x.toFixed(1)}" data-ly="${y.toFixed(1)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" font-size="${fs}" font-style="italic" fill="#3d6274" fill-opacity=".95" stroke="rgba(250,246,236,.95)" stroke-width="2.8" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">${label}</text>`);
     });
     g.insertAdjacentHTML("beforeend", parts.join(""));
+    // 新插入的河名只有 translate，没有缩放：谁重建的都得在出口补一次，
+    // 否则等下一次 k 变化（2% 门）才轮到它，手机首屏会一直停在原始字号。
+    LB_SCALED_OK = false;
+    try { applyLabelScale(true); } catch (e) {}
   }
 
   function buildRivers(geo) {
