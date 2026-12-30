@@ -1358,7 +1358,11 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     PERF("layers");
     // 首帧之外的数据（河网/古岸/周边陆地/地文注记）在首帧渲染完再拉，关键路径只留 stages/land/sites
     const lazyGeo = () => {
-      jget("data/rivers.json").then(v => { if (v && v.features) { buildRivers(v); try { applyLabelScale(true); } catch (e) {} } }).catch(() => {});
+      jget("data/rivers.json").then(v => { if (v && v.features) { buildRivers(v);
+        // 河名要靠 applyLabelScale 写 scale，冷启动这一次可能跑在 transform 就绪之前（被 try 吞掉），
+        // 之后再调又因 k 没变被 2% 门挡掉 —— 393 宽河名就一直停在 4 px 高。补两拍重试。
+        [0, 150, 700].forEach(d => { setTimeout(() => { try { applyLabelScale(true); } catch (e) {} }, d); });
+      } }).catch(() => {});
       fetch("data/paleo.json?b=" + BUILD).then(r => r.json()).then(v => { PALEO = v; buildPaleo(); }).catch(() => {});
       fetch("data/land-far.json?b=" + BUILD).then(r => r.json()).then(v => {
         const lv = $("#land-veil"); if (lv && v && v.geometry) lv.setAttribute("d", pathOf(v.geometry));
@@ -2701,6 +2705,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     }
     for (let i = 0; i < hide.length; i++) hide[i].style.visibility = "hidden";
   }
+  let LB_SCALED_OK = false;
   function applyLabelScale(force) {
     const k = transform.k;
     const ts = trailScale();
@@ -2709,8 +2714,9 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       n.setAttribute("transform", `translate(${n.dataset.x} ${n.dataset.y}) scale(${ts})`);
     });
     syncPassMarks(k);
-    if (!force && Math.abs(k - lastLabelK) / Math.max(0.001, lastLabelK) < 0.02) return;
+    if (!force && LB_SCALED_OK && Math.abs(k - lastLabelK) / Math.max(0.001, lastLabelK) < 0.02) return;
     lastLabelK = k;
+    LB_SCALED_OK = false;   // 从这里往后跑，跑到底再置 true；中途抛错就留 false
     const s = Math.pow(k, -0.58);
     ROOT_A = rootScaleA();
     // 只在「值真的变了」时才写属性：换帧时缩放没变，这些 transform 原样重写一遍
@@ -2728,6 +2734,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     put("#gl-rivers .river-lbl", "river");
     put("#gl-sites g.site-tag", "site");
     put("#gl-markers text", "marker");
+    LB_SCALED_OK = true;   // 五个 put 都跑完才算这一轮缩放真的落地
     const _cam = document.getElementById("atlas");
     if (CAM_BUSY) return;   // 常驻合成层模式：手势进行中不量框、不避让，停手后由 applyTransform 补一次
     if (!_cam || !_cam.classList.contains("is-camera-moving")) declashLabelsNow();
