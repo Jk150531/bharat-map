@@ -2959,6 +2959,10 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     // 一换估算就偏，宽估会把整片政权名判成撞车集体 visibility:hidden —— 真机上「好多都没有字」。
     // 现在直接拿每个节点自己的 getBoundingClientRect（屏幕像素，含倾斜/缩放），容差 6 px。
     const tol = 6;
+    // v383：第三趟「残留压字复核」用。数字小的留：政权 > 地理 > 河名 > 站点。
+    // 844×390 横屏上（舞台只有 263 px 高、约 45 个标签）第二趟挪不动的 0.7–3.6 px 近贴，
+    // 全靠挪无解（tol 6→3 与 ±(2~4) px 微位移都实测否决），改成用「少一条标签」换「不留压叠」。
+    const PRI = [1, 4, 2, 3];
     const kept = [], hide = [];
     // 上一轮搬过的先回位（dataset.lx/ly 是基准），否则每跑一次都在挪过的位置上再加一次
     for (let gi = 0; gi < groups.length; gi++) {
@@ -2976,7 +2980,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         if (el.style.display === "none") continue;
         const r = el.getBoundingClientRect();
         if (!r || r.width < 1 || r.height < 1) continue;
-        const box = { l: r.left, t: r.top, r: r.right, b: r.bottom, el: el };
+        const box = { l: r.left, t: r.top, r: r.right, b: r.bottom, el: el, pri: PRI[gi] };
         let bad = false;
         for (let i = 0; i < kept.length; i++) {
           const q = kept[i];
@@ -3001,6 +3005,22 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     for (let i = 0; i < kept.length; i++) {
       const b = kept[i];
       if (b.el && !b.el.__cl) nudgeBox(b.el, b, kept, tol, srect, i);
+    }
+    // 第三趟（v383）：第二趟挪完还压着的，按优先级隐掉靠后的那一条。
+    // 判据跟回归脚本对齐：横压 > 3 px 且竖叠 > 3 px 才算「看得到地压着」（不是 tol 的 6/3）。
+    for (let i = 0; i < kept.length; i++) {
+      const a = kept[i];
+      if (!a.el || a.hid) continue;
+      for (let j = i + 1; j < kept.length; j++) {
+        const b = kept[j];
+        if (!b.el || b.hid) continue;
+        const ov = Math.min(a.r, b.r) - Math.max(a.l, b.l);
+        const vt = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+        if (ov <= 3 || vt <= 3) continue;
+        const v = (a.pri > b.pri) ? a : b;   // 优先级数字大的那条让位
+        v.hid = 1; v.el.__cl = 1; v.el.__ox = 0; v.el.__oy = 0;
+        v.el.style.visibility = "hidden";
+      }
     }
   }
   let LB_SCALED_OK = false;
