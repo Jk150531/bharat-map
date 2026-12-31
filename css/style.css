@@ -496,7 +496,8 @@ body.rid-flat #relief-img { filter: none; }
 #scale-bar-box { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .scale-label { font-size: 10px; color: rgba(43, 38, 34, .66); letter-spacing: .04em; }
 .scale-ruler { width: 64px; height: 4px; border: 1px solid rgba(43, 38, 34, .55); border-top: 0; }
-.fs-btn { position: absolute; right: 14px; top: 12px; z-index: 12; width: 26px; height: 26px; border-radius: 999px; border: 1px solid var(--hairline); background: rgba(247, 242, 232, .9); color: var(--text-secondary); font-size: 12px; line-height: 1; }
+.fs-btn { position: absolute; right: 14px; top: 12px; z-index: 12; width: 26px; height: 26px; border-radius: 999px; border: 1px solid var(--hairline); background: rgba(247, 242, 232, .9); color: var(--text-secondary); font-size: 12px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+.fs-btn svg { width: 12px; height: 12px; display: block; }
 .fs-btn:hover { background: #fffdf6; color: var(--text-main); }
 
 #act-toggle-pane {
