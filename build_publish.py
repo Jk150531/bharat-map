@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v384"
+BUILDNO = "v386"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -308,9 +308,14 @@ shim = """
       return j;
     }).catch(function () { return net(); }) : net();
     return p.then(function (t) {
-      if (typeof t === "string") { lsPut(BK, t); return JSON.parse(t); }
+      if (typeof t === "string") {
+        // v386：aka 偶发 503 时 body 是 "upstream connect error ..." 文本，原来直接 JSON.parse 抛出
+        // （未捕获 → 整页 boot 空、政权名/站点全缺）。这里先验首字符，不像 JSON 就重竞速一次。
+        if (!/^\s*[{[]/.test(t)) throw new Error("boot not json");
+        lsPut(BK, t); return JSON.parse(t);
+      }
       return t;
-    });
+    }).catch(function () { return raceBoot(); });
   })()
     .then(function (j) { D = j || {}; window.__BOOT = j; return D; })
     .catch(function () { D = D || {}; return D; });

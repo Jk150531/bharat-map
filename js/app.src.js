@@ -1999,12 +1999,35 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
 
   // 同一帧可能被播放、预取、点击同时要：合并成一次请求，否则播放时会重复拉同样的 210 KB
   const SNAP_REQ = new Map();
+  // v386：aka 短链会偶发 503（body 是 "upstream connect error ..." 文本），原来一次失败就把整帧丢掉，
+  // 屏上表现就是「政权名、站点整片不见」（窄屏冷启动实测 6 次里 2 次，pol=0 持续 30 s）。
+  // 现在：最多 3 次退避重试（每次带不同的 r= 参数绕开可能的坏缓存），全失败再取同源一份兜底。
   async function getSnap(fid) {
     if (snapCache.has(fid)) return snapCache.get(fid);
     if (SNAP_REQ.has(fid)) return SNAP_REQ.get(fid);
-    const pr = fetch(`data/snap/${fid}.json?b=${BUILD}`).then(r => r.json()).then(s => {
-      snapCache.set(fid, s); SNAP_REQ.delete(fid); return s;
-    }).catch(e => { SNAP_REQ.delete(fid); throw e; });
+    const pr = (async () => {
+      let last = null;
+      for (let k = 0; k < 3; k++) {
+        try {
+          const r = await fetch(`data/snap/${fid}.json?b=${BUILD}&r=${k}`, { cache: k ? "reload" : "default" });
+          if (!r || !r.ok) throw new Error("http " + (r && r.status));
+          const s = JSON.parse(await r.text());   // 503 的纯文本会被 parse 挡住，不会当数据用
+          snapCache.set(fid, s); SNAP_REQ.delete(fid); return s;
+        } catch (e) {
+          last = e;
+          await new Promise(res => setTimeout(res, 200 + k * 400));
+        }
+      }
+      // 兜底：同源一份（Pages 的 publish 里带 data/snap；aka 整体挂了也能出图）
+      try {
+        const r2 = await fetch(`./data/snap/${fid}.json?b=${BUILD}&fb=1`, { cache: "reload" });
+        if (r2 && r2.ok) {
+          const s2 = JSON.parse(await r2.text());
+          snapCache.set(fid, s2); SNAP_REQ.delete(fid); return s2;
+        }
+      } catch (e) { /* 兜底也失败就按原样抛 */ }
+      SNAP_REQ.delete(fid); throw last || new Error("snap " + fid);
+    })();
     SNAP_REQ.set(fid, pr);
     return pr;
   }
