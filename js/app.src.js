@@ -2843,51 +2843,61 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     let m = null;
     try { m = el.getScreenCTM(); } catch (e) { m = null; }
     if (!m || !isFinite(m.a) || !isFinite(m.d) || Math.abs(m.a) < 1e-6 || Math.abs(m.d) < 1e-6) return false;
-    let hgap = 1e9, vov = 0, q0 = null;
+    // v382：以前只盯「横缝最小」的那一个邻居，搬它搬不动就整对放弃，第二个邻居继续压着。
+    // 现在把「所有近贴邻居」按横缝升序排开，逐个试，直到有一个搬得开。
+    const near = [];
     for (let i = 0; i < kept.length; i++) {
       if (i === selfIdx) continue;
       const q = kept[i];
       const hg = Math.max(box.l, q.l) - Math.min(box.r, q.r);
       const vo = Math.min(box.b, q.b) - Math.max(box.t, q.t);
-      if (vo > tol * 0.5 && hg < hgap) { hgap = hg; vov = vo; q0 = q; }
+      if (vo > tol * 0.5 && hg < MIN_GAP) near.push({ hg: hg, vo: vo });
     }
-    if (!q0 || hgap >= MIN_GAP) return true;          // 没有近贴对：当作已就位
-    // 只许左右挪：竖着挪会排成一列斜阶梯（800 宽上「潘地亚 / 毗奢耶那伽罗 / 哲罗 / 僧伽罗」
-    // 被推成一条对角线，名字离开自己的领地，比贴着读还糟）。
-    const dxp = (MIN_GAP - hgap) + 1;
-    // v381：只试一档位移时，刚好多出一两个别的标签就整对放弃（393 DPR3 上「不丹 / 加德满都」
-    // 差 12.6 px 挪不动，压 3.6 px 一直留着）。改成同向给三档，按位移绝对值升序试。
-    const c = [["x", dxp], ["x", -dxp], ["x", dxp + 2], ["x", -(dxp + 2)], ["x", dxp + 4], ["x", -(dxp + 4)]];
-    // v381：横着三档都挪不开、而且两框是上下几乎全叠（竖叠 ≥ 自身高度 60%）时，允许一次竖向错开。
-    // 393 DPR3 上「不丹 / 加德满都」就卡在这：横向左右都有别的标签，竖向挪 10 px 就干净了。
-    // 竖向只在「横档全败」后才排进候选，且位移上限按高度 1.5 倍，避免 v378 那条斜阶梯老路。
+    if (!near.length) return true;                    // 没有近贴对：当作已就位
+    near.sort((a, b) => a.hg - b.hg);
     const bh = box.b - box.t;
     const narrow = srect ? (srect.right - srect.left) < 600 : false;
-    if (narrow && vov >= bh * 0.6) {
-      c.push(["y", vov + 2]); c.push(["y", -(vov + 2)]);
-      c.push(["y", vov + 4]); c.push(["y", -(vov + 4)]);
-    }
-    c.sort((p, r2) => Math.abs(p[1]) - Math.abs(r2[1]));
-    for (let i = 0; i < c.length; i++) {
-      const ax = c[i][0], d = c[i][1];
-      // v378：位移上限改成按标签自身高度给（1.4 倍）。写死 12 时，1440 上「纳尔默达河 / 曼杜」
-      // 交叠 5 px 要挪 14 才挪得开，被上限直接判死；393/844 那几条缝 0–3 px 的近贴对同理。
-      const dcap = ax === "y" ? Math.max(12, (box.b - box.t) * 1.5) : Math.max(12, (box.b - box.t) * 1.4);
-      if (!isFinite(d) || Math.abs(d) > dcap) continue;
-      const b2 = {
-        l: box.l + (ax === "x" ? d : 0), r: box.r + (ax === "x" ? d : 0),
-        t: box.t + (ax === "y" ? d : 0), b: box.b + (ax === "y" ? d : 0)
+    for (let k = 0; k < near.length; k++) {
+      const vov = near[k].vo;
+      const dxp = (MIN_GAP - near[k].hg) + 1;
+      const c = [["x", dxp], ["x", -dxp], ["x", dxp + 2], ["x", -(dxp + 2)], ["x", dxp + 4], ["x", -(dxp + 4)]];
+      if (narrow && vov >= bh * 0.6) {
+        c.push(["y", vov + 2]); c.push(["y", -(vov + 2)]);
+        c.push(["y", vov + 4]); c.push(["y", -(vov + 4)]);
+      }
+      c.sort((p, r2) => Math.abs(p[1]) - Math.abs(r2[1]));
+      let edgePinned = false;
+      const put = (ax, d) => {
+        const dcap = ax === "y" ? Math.max(12, bh * 1.5) : Math.max(12, bh * 1.4);
+        if (!isFinite(d) || Math.abs(d) > dcap) return false;
+        const b2 = {
+          l: box.l + (ax === "x" ? d : 0), r: box.r + (ax === "x" ? d : 0),
+          t: box.t + (ax === "y" ? d : 0), b: box.b + (ax === "y" ? d : 0)
+        };
+        // v382：原来「碰一点舞台边就否决」，可有些标签本来就在舞台外（800×360 上「呾叉始罗」
+        // 顶边 t=-3、舞台 t=44，任何候选都算越界，于是横向 6 档全废、它和「盐岭」那 4.2 px 一直留着）。
+        // 改成只否决「让越界更严重」的位移：本身越界的不算新增伤害。
+        if (srect) {
+          const outOf = (bb) => Math.max(0, (srect.left - 1) - bb.l) + Math.max(0, bb.r - (srect.right + 1)) +
+            Math.max(0, (srect.top - 1) - bb.t) + Math.max(0, bb.b - (srect.bottom + 1));
+          if (outOf(b2) > outOf(box) + 0.5) { if (ax === "x") edgePinned = true; return false; }
+        }
+        if (hitOthers(b2, kept, selfIdx, Math.max(0, tol - 2))) return false;
+        const psc = (ax === "x" ? m.a : m.d) / ownScale(el);
+        const du = d / psc;
+        if (!lblNudge(el, ax === "x" ? du : 0, ax === "y" ? du : 0)) return false;
+        box.l = b2.l; box.r = b2.r; box.t = b2.t; box.b = b2.b;
+        el.__nd = 1;
+        return true;
       };
-      if (srect && (b2.l < srect.left - 1 || b2.r > srect.right + 1 || b2.t < srect.top - 1 || b2.b > srect.bottom + 1)) continue;
-      // v380：落点校验比「近贴阈值」再紧 2 px —— 原来用 tol=6，搬完仍允许横向压 5 px，
-      // 800 宽上「奇塔库特高原」就是被搬进「米佐山」5 px 才出现的新贴边对。
-      if (hitOthers(b2, kept, selfIdx, Math.max(0, tol - 2))) continue;
-      const psc = (ax === "x" ? m.a : m.d) / ownScale(el);
-      const du = d / psc;
-      if (!lblNudge(el, ax === "x" ? du : 0, ax === "y" ? du : 0)) continue;
-      box.l = b2.l; box.r = b2.r; box.t = b2.t; box.b = b2.b;
-      el.__nd = 1;
-      return true;
+      for (let i = 0; i < c.length; i++) if (put(c[i][0], c[i][1])) return true;
+      // v382：横向候选「全部被舞台边界挡回」的贴边标签，才轮到竖向小位移（≤ vov+4 px）。
+      // 不能按「浅竖叠」一刀放开：试过 393 dsf1 当场 0→3 处、800 dsf1/320 帧 1→3 处，已否决。
+      if (edgePinned) {
+        const vs = [["y", vov + 2], ["y", -(vov + 2)], ["y", vov + 4], ["y", -(vov + 4)]];
+        vs.sort((p, r2) => Math.abs(p[1]) - Math.abs(r2[1]));
+        for (let i = 0; i < vs.length; i++) if (put(vs[i][0], vs[i][1])) return true;
+      }
     }
     return false;
   }
