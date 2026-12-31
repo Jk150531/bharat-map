@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v386"
+BUILDNO = "v387"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -311,8 +311,16 @@ shim = """
       if (typeof t === "string") {
         // v386：aka 偶发 503 时 body 是 "upstream connect error ..." 文本，原来直接 JSON.parse 抛出
         // （未捕获 → 整页 boot 空、政权名/站点全缺）。这里先验首字符，不像 JSON 就重竞速一次。
-        if (!/^\s*[{[]/.test(t)) throw new Error("boot not json");
-        lsPut(BK, t); return JSON.parse(t);
+        // v387：parse 明确包 try，且落档挪到 parse 成功之后——坏文本既不当数据用，也不写进 localStorage。
+        var j;
+        try {
+          if (!/^\s*[{[]/.test(t)) throw new Error("boot not json");
+          j = JSON.parse(t);
+        } catch (e) {
+          try { localStorage.removeItem(BK); } catch (e2) {}
+          throw e;
+        }
+        lsPut(BK, t); return j;
       }
       return t;
     }).catch(function () { return raceBoot(); });

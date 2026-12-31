@@ -1999,9 +1999,60 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
 
   // 同一帧可能被播放、预取、点击同时要：合并成一次请求，否则播放时会重复拉同样的 210 KB
   const SNAP_REQ = new Map();
+  const SNAP_LAST = new Map();     // fid → 最近一次成功解析的快照（失败时顶上，屏上不留白）
+  const SNAP_REC = new Map();      // fid → 恢复任务（同帧只挂一个）
+  // 最近一次真正拿到数据的快照：降级时拿它顶上，屏上宁可旧也不空白。
+  // 冷启动（整页重载）时从 sessionStorage 接回来，这样「503 也要有上一帧」跨重载也成立。
+  let LAST_OK_SNAP = null;
+  const LOK_KEY = "bharat:lastok";
+  function lokSave(fid, snap) {
+    try {
+      if (!snap || snap.__degraded) return;
+      const t = JSON.stringify({ fid: fid, snap: snap });
+      if (t.length < 300000) sessionStorage.setItem(LOK_KEY, t);
+    } catch (e) {}
+  }
+  function lokLoad() {
+    try {
+      const t = sessionStorage.getItem(LOK_KEY);
+      if (!t) return null;
+      const o = JSON.parse(t);
+      return (o && o.snap) ? o.snap : null;
+    } catch (e) { return null; }
+  }
+  LAST_OK_SNAP = lokLoad();
+  let SNAP_FAIL = 0, SNAP_RECOVER = 0;
   // v386：aka 短链会偶发 503（body 是 "upstream connect error ..." 文本），原来一次失败就把整帧丢掉，
   // 屏上表现就是「政权名、站点整片不见」（窄屏冷启动实测 6 次里 2 次，pol=0 持续 30 s）。
-  // 现在：最多 3 次退避重试（每次带不同的 r= 参数绕开可能的坏缓存），全失败再取同源一份兜底。
+  // v387：三次重试 + 同源兜底之后仍然拿不到时，**不再抛**——有旧的就用旧的顶，没有就给一个空壳占位，
+  // 让这一帧的右栏、图例、统计、底图照常渲染；同时挂一个 30 s 内的恢复任务，取到了就地重绘。
+  function snapStub(fid) { return { id: fid, polities: [], sites: [], __degraded: true }; }
+  function snapRecover(fid) {
+    if (SNAP_REC.has(fid)) return;
+    // 1s→2s→4s→8s→15s，总窗口 30 s；中途取到就重绘当前帧
+    const gaps = [1000, 2000, 4000, 8000, 15000];
+    const t0 = Date.now();
+    let i = 0;
+    const once = () => {
+      if (snapCache.has(fid)) { SNAP_REC.delete(fid); return; }
+      setTimeout(() => {
+        fetch(`data/snap/${fid}.json?b=${BUILD}&r=rec${i}`, { cache: "reload" })
+          .then(r => { if (!r || !r.ok) throw new Error("http " + (r && r.status)); return r.text(); })
+          .then(t => JSON.parse(t))
+          .then(s => {
+            snapCache.set(fid, s); SNAP_LAST.set(fid, s); SNAP_REC.delete(fid); SNAP_RECOVER++;
+            if (curFrame === fid) { try { gotoFrame(fid, { silent: true, keepPanel: true }); } catch (e) {} }
+          })
+          .catch(() => {
+            i++;
+            if (i < gaps.length && Date.now() - t0 < 30000) once();
+            else SNAP_REC.delete(fid);
+          });
+      }, gaps[Math.min(i, gaps.length - 1)]);
+    };
+    SNAP_REC.set(fid, true);
+    once();
+  }
   async function getSnap(fid) {
     if (snapCache.has(fid)) return snapCache.get(fid);
     if (SNAP_REQ.has(fid)) return SNAP_REQ.get(fid);
@@ -2012,7 +2063,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
           const r = await fetch(`data/snap/${fid}.json?b=${BUILD}&r=${k}`, { cache: k ? "reload" : "default" });
           if (!r || !r.ok) throw new Error("http " + (r && r.status));
           const s = JSON.parse(await r.text());   // 503 的纯文本会被 parse 挡住，不会当数据用
-          snapCache.set(fid, s); SNAP_REQ.delete(fid); return s;
+          snapCache.set(fid, s); SNAP_LAST.set(fid, s); SNAP_REQ.delete(fid); return s;
         } catch (e) {
           last = e;
           await new Promise(res => setTimeout(res, 200 + k * 400));
@@ -2023,14 +2074,20 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         const r2 = await fetch(`./data/snap/${fid}.json?b=${BUILD}&fb=1`, { cache: "reload" });
         if (r2 && r2.ok) {
           const s2 = JSON.parse(await r2.text());
-          snapCache.set(fid, s2); SNAP_REQ.delete(fid); return s2;
+          snapCache.set(fid, s2); SNAP_LAST.set(fid, s2); SNAP_REQ.delete(fid); return s2;
         }
-      } catch (e) { /* 兜底也失败就按原样抛 */ }
-      SNAP_REQ.delete(fid); throw last || new Error("snap " + fid);
+      } catch (e) { /* 兜底也失败，走下面的降级 */ }
+      // v387 降级：不抛，帧继续渲染；旧快照优先，其次空壳
+      SNAP_REQ.delete(fid); SNAP_FAIL++;
+      snapRecover(fid);
+      const old = SNAP_LAST.get(fid);
+      if (old) return old;
+      return snapStub(fid);
     })();
     SNAP_REQ.set(fid, pr);
     return pr;
   }
+  try { window.__SNAPSTAT = () => ({ fail: SNAP_FAIL, recover: SNAP_RECOVER, recPending: SNAP_REC.size }); } catch (e) {}
   // 切帧后空闲预取相邻帧，拖动时间轴时直接命中缓存
   let SNAP_PF = 0;
   function prefetchSnap() {
@@ -2165,8 +2222,13 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     }
 
     // 地图
-    const snap = await getSnap(fid);
+    const snapRes = await getSnap(fid);
     if (curFrame !== fid) return;
+    // v387：这一帧要不到数据（__degraded）时，别把政治层清空——拿上一帧那份先顶着，
+    // 等 snapRecover 取到再重绘。冷启动首帧没有「上一帧」时退回空壳，其余层照常画。
+    const snap = (snapRes && snapRes.__degraded && LAST_OK_SNAP) ? LAST_OK_SNAP : snapRes;
+    if (snapRes && !snapRes.__degraded) { LAST_OK_SNAP = snapRes; lokSave(fid, snapRes); }
+    if (window.__SNAPSTAT) window.__LASTOK = !!LAST_OK_SNAP;
     renderPolities(snap, frame);
     flashChanges(st.id, fid, snap, !!opt.silent);
     fadePaleo(frame.year || 0);
