@@ -1502,6 +1502,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
           const l = document.createElement("link");
           l.id = "webfonts"; l.rel = "stylesheet";
           l.href = window.__FONT_CSS__;
+          l.addEventListener("load", () => { try { LB_SCALED_OK = false; scheduleDeclashGuard(); } catch (e) {} });
           document.head.appendChild(l);
         };
         if (window.requestIdleCallback) requestIdleCallback(add, { timeout: 1500 }); else setTimeout(add, 300);
@@ -2180,6 +2181,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
       const qs = q.toString();
     history.replaceState(null, "", qs ? "?" + qs : location.pathname);
     }
+    scheduleDeclashGuard();
   }
 
   function totalFrames() { return DATA.stages.reduce((n, s) => n + s.frames.length, 0); }
@@ -3022,6 +3024,50 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
         v.el.style.visibility = "hidden";
       }
     }
+  }
+  // v384：换帧/字体到位这类异步重建之后，避让有可能只在「几何还没定稿」时跑过一次。
+  // 1440 上实测 1/5 概率整帧没避让（n=79 那一次直接把 盐岭×杰赫勒姆河 −21 px 这类压字留在屏上）。
+  // 这里只做事后体检：真量一遍，确有压字才补跑一次 declashLabelsNow()；
+  // 已经干净就什么都不动，所以不会比原来多隐任何一条标签。
+  function declashResidualGuard() {
+    try {
+      const cam = document.getElementById("atlas");
+      if (CAM_BUSY || (cam && cam.classList.contains("is-camera-moving"))) { LBL_DIRTY = 1; return; }
+      // 换帧入场动画（frameIn .30s）带位移，动画中途量框会把正常标签判成压字，然后错隐。
+      // 有层还在跑动画就等下一拍，别在这里下判断。
+      const layers = ["#gl-polities", "#gl-labels", "#gl-region-labels", "#gl-sites"];
+      for (let li = 0; li < layers.length; li++) {
+        const el = document.querySelector(layers[li]);
+        if (!el || !el.getAnimations) continue;
+        if (el.getAnimations().some(a => a.playState === "running")) {
+          clearTimeout(declashResidualGuard._t);
+          declashResidualGuard._t = setTimeout(declashResidualGuard, 260);
+          return;
+        }
+      }
+      const boxes = [];
+      const sels = ["#gl-labels text", "#gl-sites g.site-tag", "#gl-phys text", "#gl-rivers .river-lbl"];
+      for (let si = 0; si < sels.length; si++) document.querySelectorAll(sels[si]).forEach(e => {
+        const cs = getComputedStyle(e);
+        if (cs.visibility === "hidden" || cs.display === "none") return;
+        const r = e.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) return;
+        boxes.push(r);
+      });
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i], b = boxes[j];
+          if (Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) <= 3) continue;
+          if (Math.max(a.left, b.left) - Math.min(a.right, b.right) < -3) { declashLabelsNow(); return; }
+        }
+      }
+    } catch (e) {}
+  }
+  function scheduleDeclashGuard() {
+    clearTimeout(scheduleDeclashGuard._t1);
+    clearTimeout(scheduleDeclashGuard._t2);
+    scheduleDeclashGuard._t1 = setTimeout(declashResidualGuard, 420);
+    scheduleDeclashGuard._t2 = setTimeout(declashResidualGuard, 1200);
   }
   let LB_SCALED_OK = false;
   let LBL_DIRTY = 0;   // v378：避让被「手势/动画进行中」挡下过，欠一次
