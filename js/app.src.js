@@ -2855,13 +2855,24 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     // 只许左右挪：竖着挪会排成一列斜阶梯（800 宽上「潘地亚 / 毗奢耶那伽罗 / 哲罗 / 僧伽罗」
     // 被推成一条对角线，名字离开自己的领地，比贴着读还糟）。
     const dxp = (MIN_GAP - hgap) + 1;
-    const c = [["x", dxp], ["x", -dxp]];
+    // v381：只试一档位移时，刚好多出一两个别的标签就整对放弃（393 DPR3 上「不丹 / 加德满都」
+    // 差 12.6 px 挪不动，压 3.6 px 一直留着）。改成同向给三档，按位移绝对值升序试。
+    const c = [["x", dxp], ["x", -dxp], ["x", dxp + 2], ["x", -(dxp + 2)], ["x", dxp + 4], ["x", -(dxp + 4)]];
+    // v381：横着三档都挪不开、而且两框是上下几乎全叠（竖叠 ≥ 自身高度 60%）时，允许一次竖向错开。
+    // 393 DPR3 上「不丹 / 加德满都」就卡在这：横向左右都有别的标签，竖向挪 10 px 就干净了。
+    // 竖向只在「横档全败」后才排进候选，且位移上限按高度 1.5 倍，避免 v378 那条斜阶梯老路。
+    const bh = box.b - box.t;
+    const narrow = srect ? (srect.right - srect.left) < 600 : false;
+    if (narrow && vov >= bh * 0.6) {
+      c.push(["y", vov + 2]); c.push(["y", -(vov + 2)]);
+      c.push(["y", vov + 4]); c.push(["y", -(vov + 4)]);
+    }
     c.sort((p, r2) => Math.abs(p[1]) - Math.abs(r2[1]));
     for (let i = 0; i < c.length; i++) {
       const ax = c[i][0], d = c[i][1];
       // v378：位移上限改成按标签自身高度给（1.4 倍）。写死 12 时，1440 上「纳尔默达河 / 曼杜」
       // 交叠 5 px 要挪 14 才挪得开，被上限直接判死；393/844 那几条缝 0–3 px 的近贴对同理。
-      const dcap = Math.max(12, (box.b - box.t) * 1.4);
+      const dcap = ax === "y" ? Math.max(12, (box.b - box.t) * 1.5) : Math.max(12, (box.b - box.t) * 1.4);
       if (!isFinite(d) || Math.abs(d) > dcap) continue;
       const b2 = {
         l: box.l + (ax === "x" ? d : 0), r: box.r + (ax === "x" ? d : 0),
