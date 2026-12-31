@@ -3493,7 +3493,7 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     const region = Z() ? e.region : LANG === "hi" ? dv(e.region_en || e.region) : (e.region_en || e.region);
     // 站点名一行只出现一次：head 报年份+地点，大区收进同一行右侧小字，不再另起 chip 行重复地点
     const regTag = (region && region !== site) ? `<em class="mb-region">${region}</em>` : "";
-    el.innerHTML = `<button class="mb-close" type="button" aria-label="${Z() ? "关闭" : LANG === "hi" ? "बंद करें" : "Close"}">✕</button>
+    el.innerHTML = `<button class="mb-close" type="button" aria-label="${Z() ? "关闭" : LANG === "hi" ? "बंद करें" : "Close"}"><svg class="ico-x" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2 2l6 6M8 2l-6 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
       <div class="mb-head"><b>${fmtYear(e.year)}</b>${site ? `<button type="button" class="mb-site" title="${L3("定位到此地","Locate this place","इस स्थल पर जाएँ")}">${site}${Z() ? " ›" : " ›"}</button>` : ""}${regTag}</div>
       <p class="mb-text">${text}</p>${mbNav}`;
     el.classList.remove("is-hidden");
@@ -8028,7 +8028,7 @@ const POL_HI = {
       if (!pane.querySelector(".pane-close-x")) {
         const x = document.createElement("button");
         x.type = "button"; x.className = "pane-close-x"; x.setAttribute("aria-label", "बंद / 关闭 / Close");
-        x.textContent = "✕";
+        x.innerHTML = '<svg class="ico-x" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2 2l6 6M8 2l-6 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
         pane.appendChild(x);
         x.addEventListener("click", close);
       }

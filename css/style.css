@@ -128,7 +128,8 @@ ul { list-style: none; }
 }
 .action-btn:hover, .action-btn[aria-expanded="true"] { background: #fffdf6; color: var(--indigo); border-color: rgba(47, 74, 104, .34); }
 .action-btn .btn-svg { width: 13px; height: 13px; }
-.caret-mark { font-size: 9px; opacity: .55; margin-left: -1px; }
+.caret-mark { opacity: .55; margin-left: 1px; display: inline-flex; align-items: center; }
+.caret-mark svg { display: block; }
 .more-menu-btn { width: 32px; padding: 0; }
 .more-dots-mark { font-size: 15px; line-height: 1; letter-spacing: .04em; }
 .locale-pill-group { display: inline-flex; }
@@ -441,6 +442,8 @@ body.rid-flat #relief-img { filter: none; }
   transform: rotate(45deg);
 }
 #milestone-balloon .mb-close { position: absolute; right: 5px; top: 3px; font-size: 13px; color: var(--text-muted); padding: 2px 5px; line-height: 1; }
+.mb-close .ico-x { width: 10px; height: 10px; display: block; }
+.pane-close-x .ico-x { width: 11px; height: 11px; display: block; }
 #milestone-balloon .mb-head { display: flex; align-items: baseline; gap: 8px; margin: 0 16px 3px 0; }
 #milestone-balloon .mb-head b { font-family: var(--serif-stack); font-size: 12.6px; color: var(--vermilion); letter-spacing: .05em; }
 #milestone-balloon .mb-head span { font-size: 10px; color: var(--text-muted); }
@@ -903,7 +906,7 @@ html:has(body:not(.doc-page)) { overflow: hidden; }
   html[lang="en"] #legend.is-collapsed .legend-head::after { content: "Legend"; letter-spacing: .02em; }
   .legend-collapse { width: 30px; height: 30px; right: 4px; top: 4px; opacity: .6; }
   #legend.is-collapsed .legend-collapse span { display: none; }
-  #legend.is-collapsed .legend-collapse::after { content: "\25BE"; font-size: 11px; line-height: 1; color: var(--text-main); }
+  #legend.is-collapsed .legend-collapse::after { content: ""; display: block; width: 0; height: 0; border-left: 4.5px solid transparent; border-right: 4.5px solid transparent; border-top: 5.5px solid currentColor; margin-top: 1px; }
   #canvas-br-dock { right: 8px; bottom: 10px; }
   .canvas-reset-btn span { display: none; }
   .canvas-reset-btn { width: 38px; height: 38px; padding: 0; justify-content: center; }
