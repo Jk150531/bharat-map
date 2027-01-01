@@ -8459,7 +8459,7 @@ const POL_HI = {
     if (playing) { stopPlay(); return; }
     playing = true;
     $("#atlas").classList.add("is-play");
-    $("#btn-play").textContent = "❚❚";
+    $("#btn-play").textContent = "‖";
     startPlayTimer();
   }
   function stopPlay() {
