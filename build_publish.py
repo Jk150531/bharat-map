@@ -2,7 +2,7 @@
 # 把 bharat-site 打成单文件可发布版本：CSS/JS 内联，帧数据内联，地形图走 assets/（发布时会爬取）
 import json, shutil, os, re, sys, gzip, base64
 
-BUILDNO = "v392"
+BUILDNO = "v393"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "publish")
 
@@ -174,10 +174,16 @@ BOOTJS = """<script>%s</script><script>
   var SLOW = CONN.saveData || /(^|-)2g$|(^|-)3g$/.test(CONN.effectiveType || "");
   // CDN 在国内通常几百毫秒就回，同源兜底没必要 1.2 s 就起（那等于把 150 KB 走两遍）；
   // 统一 6 s 再补，快网根本走不到，慢网也是 CDN 先到。
-  var D2 = 6000, D3 = 12000;
-  urls.forEach(function (u, i) {
-    var wait = i === 0 ? 0 : (i === 1 ? D2 : D3);
-    if (wait) setTimeout(function () { go(u, i); }, wait);
+  // 错峰按「通道角色」而不是数组下标：aka 立刻起，同源 2.5 s 补，jsDelivr 6 s 再补。
+  // 按下标会把同源推到 12 s——aka 秒 404 时页面白 12 秒（v392 全 404 实测）。
+  function waitOf(u) {
+    if (/aka\.doubaocdn\.com/.test(u)) return 0;
+    if (/cdn\.jsdelivr\.net/.test(u)) return 6000;
+    return 2500;
+  }
+  urls.forEach(function (u) {
+    var w = waitOf(u), i = w ? 1 : 0;
+    if (w) setTimeout(function () { go(u, i); }, w);
     else go(u, i);
   });
   function go(u, i) {
@@ -557,12 +563,17 @@ html = html.replace("</head>", _PRE + "</head>", 1)
 # ── head 里就把首帧 JSON 甩出去（对照 jiangshan-map-epe：它靠 Cloudflare 的 103 Early Hints 让
 #    所有脚本在首字节就并行起飞；github.io 没有 Early Hints，就在 <meta charset> 后面自己起跑）
 _BOOTURL = CDN.get("data/boot.json") or ("data/boot.json?b=" + BUILDNO)
-_KICK = ('<script>(function(){try{var U=%s;'
+# 短链 404/503 时整条启动链就断在这里（__BOOTKB 的 reject 还会变成未捕获异常 PAGEERR 0），
+# 所以必须自带同源兜底：CDN 挂了就退到本站 data/boot.json，宁可慢也不白屏。
+_KICK = ('<script>(function(){try{var U=%s,S=(location.origin+location.pathname.replace(/[^\\/]*$/,"")+"data/boot.json?b=%s");'
          'if(localStorage.getItem("bs3:%s:data/boot.json"))return;'
-         'window.__BOOTKGZ=/[?&]gz=1|\\.gz($|\\?)/.test(U);'
+         'function gz(u,ab){window.__BOOTKGZ=/[?&]gz=1|\\.gz($|\\?)/.test(u);return ab;}'
          'window.__BOOTKB=fetch(U,{cache:"force-cache"}).then(function(r){'
-         'if(!r.ok)throw 0;return r.arrayBuffer()});}catch(e){}})();</script>'
-         % (__import__("json").dumps(_BOOTURL), BUILDNO))
+         'if(!r.ok)throw 0;return r.arrayBuffer().then(function(b){return gz(U,b);});})'
+         '.catch(function(){return fetch(S,{cache:"reload"}).then(function(r){'
+         'if(!r.ok)throw 0;return r.arrayBuffer().then(function(b){return gz(S,b);});});});'
+         '}catch(e){}})();</script>'
+         % (__import__("json").dumps(_BOOTURL), BUILDNO, BUILDNO))
 html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + _KICK, 1)
 SHARD_TAGS = LOADER
 html = html.replace("__SHARD_TAGS__", SHARD_TAGS)
