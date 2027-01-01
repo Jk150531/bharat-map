@@ -22,6 +22,8 @@ git reset -q --hard origin/main
 cp "$ROOT/publish/index.html" "$WORK/index.html"
 # 秒开入口也放一份到 Pages：aka 短链 7 天就过期，分享出去的 /fast.html 要能永久打开
 if [ -f "$ROOT/publish/fast.html" ]; then cp "$ROOT/publish/fast.html" "$WORK/fast.html"; fi
+# 免 adb 缺字验收页也常驻：aka 短链小时级就过期，平板要能随时打开 /selfcheck.html
+if [ -f "$ROOT/publish/selfcheck.html" ]; then cp "$ROOT/publish/selfcheck.html" "$WORK/selfcheck.html"; fi
 for f in sw.js version.json manifest.webmanifest; do
   [ -f "$ROOT/publish/$f" ] && cp "$ROOT/publish/$f" "$WORK/$f"
 done
