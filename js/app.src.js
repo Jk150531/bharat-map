@@ -1226,8 +1226,24 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
   }
   function jget(rel) {
     const rel2 = rel + "?b=" + BUILD;
-    return fetch(cdnU(rel2)).then(r => { if (!r.ok) throw 0; return r.json(); })
+    return fetch(cdnU(rel2)).then(r => { if (!r.ok) throw new Error("cdn" + r.status); return r.json(); })
       .catch(() => fetch(rel2).then(r => r.json()));
+  }
+  // v392：底图是 <image href> 直挂 aka 短链，而 SVG <image> 在 Chrome 里**不发 error 事件**，
+  // 短链到期(404)时底图会静默消失（只剩纸底+填色+海岸线，实测见 docs/v391_短链全过期首屏后果自证.md）。
+  // 改法：先用 Image 探一次，探到才挂 aka；探失败或 1.5 s 没回来就挂同源 Pages（慢但一定有）。
+  function setRelief(ri, rel, revealMs) {
+    const same = rel + "?b=" + BUILD;
+    const cdn = cdnU(same);
+    const put = u => { ri.setAttribute("href", u);
+      if (revealMs) setTimeout(() => ri.setAttribute("opacity", "1"), revealMs); };
+    if (cdn === same) { put(same); return; }
+    let done = false;
+    const im = new Image();
+    im.onload = () => { if (done) return; done = true; put(cdn); };
+    im.onerror = () => { if (done) return; done = true; put(same); };
+    im.src = cdn;
+    setTimeout(() => { if (done) return; done = true; put(same); }, 1500);
   }
   const PERF = n => { try { performance.mark("b:" + n); } catch (e) {} };
 
@@ -1433,14 +1449,10 @@ const PASS_GEO = {"白沙瓦":["Peshawar","पेशावर"], "喀布尔":["K
     else if (LITE >= 1) {
       // 轻量档：地形是 264 KB 的 JPEG，铺满全图后在 2.4 倍像素下重采样相当贵。
       // 推迟到首帧渲染完成之后（两个 rAF）再挂 href，先让纸底+政权填色+海岸线出来，地形随后淡入。
-      const url = cdnU((phoneRelief ? "assets/relief-m.webp" : "assets/relief.jpg") + "?b=" + BUILD);
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        ri.setAttribute("href", url);
-        setTimeout(() => ri.setAttribute("opacity", "1"), 60);
-      }));
+      requestAnimationFrame(() => requestAnimationFrame(() =>
+        setRelief(ri, phoneRelief ? "assets/relief-m.webp" : "assets/relief.jpg", 60)));
     }
-    else { ri.setAttribute("href", cdnU((phoneRelief ? "assets/relief-m.webp" : "assets/relief.jpg") + "?b=" + BUILD)); // 立刻开下，别等渐显
-      setTimeout(() => ri.setAttribute("opacity", "1"), 260); }
+    else { setRelief(ri, phoneRelief ? "assets/relief-m.webp" : "assets/relief.jpg", 260); }  // 立刻开下，别等渐显
     const rx1 = proj.x(45.0), rx2 = proj.x(112.5);
     const ry1 = proj.y(45.06), ry2 = proj.y(-5.57);
     ri.setAttribute("x", rx1.toFixed(1)); ri.setAttribute("y", ry1.toFixed(1));
