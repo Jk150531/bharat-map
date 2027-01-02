@@ -1,0 +1,14 @@
+{
+ "schema": "bharat-cdn-expiry/1",
+ "generated_at": "2027-01-02T16:24:13+0800",
+ "as_of": "2027-01-02",
+ "links": 36,
+ "warn": 0,
+ "expired": 0,
+ "min_left_days": 7,
+ "expiry_rc": 0,
+ "alert": "OK",
+ "ledger": "docs/cdn_ledger.tsv",
+ "cmd": "python3 tools/cdn_expiry.py --quiet",
+ "rule": "ttl=7 天；min_left<=2 记 WARN(rc=3)；已过期记 EXPIRED(rc=4)"
+}
