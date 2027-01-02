@@ -1,0 +1,5 @@
+POS | RESULT PASS tofu=0 blank=0 total=3569 notdefJudge=1 notdefRefs=3/6 vp=1280x800 dsf=1
+POS | 视口 1280x800 · dpr 1 · 字体 system-ui, -apple-system, "Noto Sans CJK SC", sans-serif · refSigs E123:7a53b47c/318 E124:7a53b47c/318 FDD0:7a53b47c/318 378:bdd8f74/25
+NEG | RESULT FAIL tofu=3519 blank=0 total=3569 notdefJudge=1 notdefRefs=6/6 vp=1280x800 dsf=1
+NEG | 视口 1280x800 · dpr 1 · 字体 system-ui, -apple-system, "Noto Sans CJK SC", sans-serif · refSigs E123:36903c4c/696 E124:36903c4c/696 FDD0:36903c4c/696 378:36903c4c/6
+VERDICT pos_pass=True neg_fail=True

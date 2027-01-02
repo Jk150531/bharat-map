@@ -1,0 +1,9 @@
+== 2027-01-01T01:16:55 device_find ==
+ADB D:\Tools\bharat\fakeadb.cmd
+DIRECT [{"serial": "FAKE5555", "state": "device", "line": "FAKE5555            device product:nabu model:21051182C device:nabu"}]
+MDNS []
+AUTO nets=['100.112.218.0/24', '192.168.1.0/24']
+SCAN 100.112.218.0/24 hosts=254 open5555=0 0.9s -> []
+SCAN 192.168.1.0/24 hosts=254 open5555=0 0.9s -> []
+PROPS {"serial": "FAKE5555", "model": "21051182C", "device": "nabu", "android": "12", "sdk": "31", "size": "Physical size: 1600x2560", "density": "Physical density: 320"}
+RESULT PASS serial=FAKE5555 model=21051182C device=nabu android=12

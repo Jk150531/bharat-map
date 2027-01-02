@@ -1,0 +1,37 @@
+assets/relief-m.jpg                OK   http=200  bytes=87165     
+assets/relief-m.webp               OK   http=200  bytes=53280     
+assets/relief.jpg                  OK   http=200  bytes=591921    
+data/boot.json                     OK   http=200  bytes=188551    gz->549466B md5=local
+data/snap/f_chola_1050.json        OK   http=200  bytes=164746    
+data/snap/f_chola_1150.json        OK   http=200  bytes=185970    
+data/snap/f_delhi_1300.json        OK   http=200  bytes=145873    
+data/snap/f_delhi_1400.json        OK   http=200  bytes=182757    
+data/snap/f_gupta_400.json         OK   http=200  bytes=125170    
+data/snap/f_gupta_500.json         OK   http=200  bytes=145518    
+data/snap/f_harappa_1900.json      OK   http=200  bytes=54427     
+data/snap/f_harappa_2600.json      OK   http=200  bytes=54415     
+data/snap/f_harsha_640.json        OK   http=200  bytes=149425    
+data/snap/f_harsha_730.json        OK   http=200  bytes=129552    
+data/snap/f_kushan_150.json        OK   http=200  bytes=128411    
+data/snap/f_kushan_300.json        OK   http=200  bytes=155116    
+data/snap/f_maha_400.json          OK   http=200  bytes=112783    
+data/snap/f_maha_600.json          OK   http=200  bytes=131389    
+data/snap/f_maratha_1760.json      OK   http=200  bytes=163430    
+data/snap/f_maratha_1800.json      OK   http=200  bytes=142990    
+data/snap/f_maurya_250.json        OK   http=200  bytes=80451     
+data/snap/f_maurya_320.json        OK   http=200  bytes=89605     
+data/snap/f_mughal_1600.json       OK   http=200  bytes=159444    
+data/snap/f_mughal_1700.json       OK   http=200  bytes=120505    
+data/snap/f_raj_1880.json          OK   http=200  bytes=146665    
+data/snap/f_raj_1947.json          OK   http=200  bytes=118743    
+data/snap/f_shunga_-150.json       OK   http=200  bytes=106191    
+data/snap/f_shunga_100.json        OK   http=200  bytes=121311    
+data/snap/f_tri_800.json           OK   http=200  bytes=124801    
+data/snap/f_tri_950.json           OK   http=200  bytes=163326    
+data/snap/f_vedic_1200.json        OK   http=200  bytes=68807     
+data/snap/f_vedic_900.json         OK   http=200  bytes=67379     
+fast-bundle(tar)                   OK   http=200  bytes=379986    gz->1300480B
+fast.html                          OK   http=200  bytes=210490    
+js/app.js                          OK   http=200  bytes=173248    gz->510901B md5=local
+SUM total=35 ok=35 bad=0 codes_bad=[]
+RESULT PASS

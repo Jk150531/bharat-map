@@ -1,0 +1,5 @@
+POS | RESULT PASS tofu=0 blank=0 total=3569 notdefJudge=1 vp=1280x800 dsf=1
+POS | 视口 1280x800 · dpr 1 · 字体 system-ui, -apple-system, "Noto Sans CJK SC", sans-serif · UA Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) He
+NEG | RESULT FAIL tofu=3519 blank=0 total=3569 notdefJudge=1 vp=1280x800 dsf=1
+NEG | 视口 1280x800 · dpr 1 · 字体 system-ui, -apple-system, "Noto Sans CJK SC", sans-serif · UA Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) He
+VERDICT pos_pass=True neg_fail=True

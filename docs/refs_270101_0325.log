@@ -1,0 +1,17 @@
+# bharat-site 提交链全 40 位自证 2027-01-01 03:25 (vm)
+date=2027-01-01 03:17:19 +08
+master_head=79aa32e621a5353129f260cc8fcde7f06be48ce6
+master_head_short=79aa32e
+src_mirror_head=b1dfddfbd6ee29641a4f1bfe65e69cb14459b6a5
+src_mirror_head_short=b1dfddf
+src_mirror_files=258
+src_mirror_bytes=30965601
+master_tree_files=1240
+--- git ls-remote --heads origin ---
+ebc3824035dc5681ae9209e0bd5b7c95ce7fb506	refs/heads/main
+b1dfddfbd6ee29641a4f1bfe65e69cb14459b6a5	refs/heads/src-mirror
+--- last 4 commits ---
+79aa32e 现役 v389 复检（02:55）：health_check 三入口 PASS（index 196246B __BUILD=v389；app gz 541aa9425e66ac67aa19ab63440b010f 解压 33c3cee4dd5671dd031cbdd7bbd2f9af；fast 210490B 5870d48564b317d316042e1f59d7997f app_links=42）；link_check 35/35 PASS（不带 --fast-url 只数 34，口径要带秒开链）
+9a5ff4c v396 真机发现补 UNAUTHORIZED 分支：adb 报 unauthorized/offline 不再误报 NO-DEVICE，改 RESULT UNAUTHORIZED + exit 5；watcher 收 5 直接写 BLOCKED 回执退出。device_find 6824B/7f1f8d49803e、fakeadb 973B/3c275b0db7cb（FAKE_STATE 可伪造）、device_watch 4048B/713f0ccb3b3f（-DoneFile 幂等+rc5 分支）
+c4790e9 v394 35条短链存活体检 tools/link_check.py：cdn5+核心tar1+帧28+秒开1 全量 200 且 app/boot 解压 md5==publish；不存在 id 走 404 exit 1
+c1fef89 v393 真机验收一条命令 device_accept.py：型号闸->adb forward->CDP 可达->页内探针；五分支出证（NO-DEVICE 3 / REJECT 2 / CDP-FAIL 4 / 全链 PASS 0 / 含探针 PASS 0，线上 v389 tofu=[]）

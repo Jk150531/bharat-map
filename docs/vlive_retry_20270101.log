@@ -1,0 +1,18 @@
+== verify_live 5xx 重试 自证 2027-01-01 12:55:21 ==
+--- 负例两档（本地起服务，不碰外网；A 稳定 503 必须仍 FAIL 且 tries=3，B 一次 503 后恢复必须 PASS 且 tries=2）---
+A 稳定503 rc=3 VLIVE sw_cache FAIL live=/ local=bharat-v391-1/bharat-v391-mir live=503 tries=3 -> PASS
+B 一次503后恢复 rc=3 VLIVE sw_cache PASS live=bharat-v391-1/bharat-v391-mir local=bharat-v391-1/bharat-v391-mir ok tries=2 -> PASS
+SUM retry_test cases=2 pass=2 fail=0
+rc=0
+--- 正例：真站全链 ---
+VLIVE live_build PASS live=v391 repo=v391 code=200
+VLIVE live_index PASS live_bytes=196246 local=196246
+VLIVE live_fast PASS code=200 live_bytes=210490 live_md5=1696650bf7ad local_md5=1696650bf7ad bytes_eq=True
+VLIVE cdn_json PASS n=5 diff=0
+VLIVE fast_bundle PASS json=s/vUZb2NneOo ledger=s/vUZb2NneOo
+VLIVE fast_html_refs PASS app=1 core=1 app_id=rDv4rlmGtF
+VLIVE links PASS n=7 bad=0
+VLIVE sw_cache PASS live=bharat-v391-1/bharat-v391-mir local=bharat-v391-1/bharat-v391-mir ok tries=1
+VLIVE version_json PASS version=bharat391 buildno=v391
+SUM vlive checks=9 pass=9 fail=0 build=v391
+rc=0

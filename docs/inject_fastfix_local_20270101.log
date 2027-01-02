@@ -1,0 +1,4 @@
+# 本地 8987 + aka 全 404 注入（fast.html，393x851 dsf1 帧1500）
+RUN normal   t_ready=1.45s pol=16 sites=22 geo=6 riv=7 panel=1 svg=13x13 build=v392 aka_blocked=0 pageerror=0 | PASS
+RUN 404      t_ready=None  pol=0  sites=0  geo=0  riv=0 panel=1 svg=13x13 build=v392 aka_blocked=7 pageerror=0 | FAIL
+RESULT FAIL（PAGEERR 已从 1 降到 0；几何仍未出，下一层断点：boot 兜到同源后不继续取数）

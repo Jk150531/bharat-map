@@ -1,0 +1,15 @@
+RUN 2026-12-31T17:06:49Z
+--- positive ---
+EXPECT build=v389  app_short=https://aka.doubaocdn.com/s/7jOUiw2twW?gz=1  fast_short=https://aka.doubaocdn.com/s/WUgKO8l8Qo
+LOCAL  app=33c3cee4dd5671dd031cbdd7bbd2f9af  fast=5870d48564b317d316042e1f59d7997f
+PASS index 200 196246B 2.079818s __BUILD=v389
+PASS app   200 gz_md5=541aa9425e66ac67aa19ab63440b010f raw_md5=33c3cee4dd5671dd031cbdd7bbd2f9af
+PASS fast  200 210490B md5=5870d48564b317d316042e1f59d7997f app_links=42
+RESULT PASS
+--- negative（故意坏 fast 短链）---
+EXPECT build=v389  app_short=https://aka.doubaocdn.com/s/7jOUiw2twW?gz=1  fast_short=https://aka.doubaocdn.com/s/ZZZZnotexist
+LOCAL  app=33c3cee4dd5671dd031cbdd7bbd2f9af  fast=5870d48564b317d316042e1f59d7997f
+PASS index 200 196246B 2.262617s __BUILD=v389
+PASS app   200 gz_md5=541aa9425e66ac67aa19ab63440b010f raw_md5=33c3cee4dd5671dd031cbdd7bbd2f9af
+FAIL fast  http=404 13B md5=7c13bc8c96e0a683177fd86383ab2e27 local=5870d48564b317d316042e1f59d7997f app_links=0
+RESULT FAIL

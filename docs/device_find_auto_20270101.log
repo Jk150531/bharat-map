@@ -1,0 +1,8 @@
+== 2027-01-01T01:16:38 device_find ==
+ADB D:\Tools\platform-tools\adb.exe
+DIRECT []
+MDNS []
+AUTO nets=['100.112.218.0/24', '192.168.1.0/24']
+SCAN 100.112.218.0/24 hosts=254 open5555=0 0.9s -> []
+SCAN 192.168.1.0/24 hosts=254 open5555=0 0.9s -> []
+RESULT NO-DEVICE nets=['100.112.218.0/24', '192.168.1.0/24'] per_net={"100.112.218.0/24": 0, "192.168.1.0/24": 0} open5555=0 mdns=0 direct=0

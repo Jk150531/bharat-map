@@ -1,0 +1,25 @@
+800x1280 1 3300 http=200 tries=2 {"n": 65, "ov": 0, "near": 0, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 1 2600 http=200 tries=1 {"n": 65, "ov": 0, "near": 0, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 1 1500 http=200 tries=1 {"n": 76, "ov": 0, "near": 0, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 1 900 http=200 tries=1 {"n": 72, "ov": 0, "near": 0, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 1 600 http=200 tries=1 {"n": 70, "ov": 0, "near": 0, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 1 320 http=200 tries=1 {"n": 66, "ov": 0, "near": 1, "riv": 18, "rmh": 15, "build": "v393"}
+800x1280 1 1206 http=200 tries=1 {"n": 80, "ov": 0, "near": 0, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 1 1526 http=200 tries=1 {"n": 76, "ov": 0, "near": 0, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 1 1600 http=200 tries=1 {"n": 75, "ov": 0, "near": 1, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 1 1707 http=200 tries=1 {"n": 69, "ov": 0, "near": 1, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 1 1947 http=200 tries=1 {"n": 65, "ov": 0, "near": 0, "riv": 18, "rmh": 10, "build": "v393"}
+BAD 800x1280 dsf 1 [] rivs [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18]
+800x1280 2 3300 http=200 tries=1 {"n": 65, "ov": 0, "near": 0, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 2 2600 http=200 tries=1 {"n": 65, "ov": 0, "near": 0, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 2 1500 http=200 tries=1 {"n": 78, "ov": 0, "near": 1, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 2 900 http=200 tries=1 {"n": 72, "ov": 0, "near": 0, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 2 600 http=200 tries=1 {"n": 70, "ov": 0, "near": 0, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 2 320 http=200 tries=1 {"n": 71, "ov": 0, "near": 0, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 2 1206 http=200 tries=1 {"n": 69, "ov": 0, "near": 1, "riv": 18, "rmh": 15, "build": "v393"}
+800x1280 2 1526 http=200 tries=1 {"n": 78, "ov": 0, "near": 1, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 2 1600 http=200 tries=1 {"n": 75, "ov": 0, "near": 1, "riv": 18, "rmh": 10, "build": "v393"}
+800x1280 2 1707 http=200 tries=1 {"n": 63, "ov": 0, "near": 0, "riv": 18, "rmh": 15, "build": "v393"}
+800x1280 2 1947 http=200 tries=1 {"n": 65, "ov": 0, "near": 0, "riv": 18, "rmh": 10, "build": "v393"}
+BAD 800x1280 dsf 2 [] rivs [18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18]
+RESULT PASS tiers 2

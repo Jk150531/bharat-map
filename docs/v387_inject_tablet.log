@@ -1,0 +1,29 @@
+### 平板口径 503 降级注入自证 · v387 · 1280x800 dsf2（小米平板5 CSS 尺寸 / DPR2）
+# 采集时间 2026-12-31 22:03:56 +08
+
+== A · 本地 8987 cold（连续 2 次）==
+# inject503 base=http://127.0.0.1:8987 runs=2 viewport=1280x800 dsf2
+# 注入: GET **/data/snap/*.json* → 503 text/plain 「upstream connect error or disconnect/reset befor…」
+RUN 1 | cold(冷启动全程503) | 1280x800 dsf2 帧1500 503(含fb=1,56次拦截) | 降级: pol=0 sites=16 geo=27 riv=18 panel=1 lastok=0 stat={"fail": 10, "recover": 0, "recPending": 9} | pageerror=0 | 放通后 3s → pol=16 sites=27 recPending=0 | PASS
+JSON {"run": 1, "degraded": {"pol": 0, "sites": 16, "geo": 27, "riv": 18, "panel": true, "lastok": false, "build": "v387", "stat": {"fail": 10, "recover": 0, "recPending": 9}}, "recovered_in_s": 3, "after": {"pol": 16, "sites": 27, "geo": 27, "riv": 18, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 10, "recover": 9, "recPending": 0}}, "reqs_blocked": 56, "pageerrors": []}
+RUN 2 | cold(冷启动全程503) | 1280x800 dsf2 帧1500 503(含fb=1,54次拦截) | 降级: pol=0 sites=16 geo=27 riv=18 panel=1 lastok=0 stat={"fail": 9, "recover": 0, "recPending": 8} | pageerror=0 | 放通后 4s → pol=16 sites=27 recPending=0 | PASS
+JSON {"run": 2, "degraded": {"pol": 0, "sites": 16, "geo": 27, "riv": 18, "panel": true, "lastok": false, "build": "v387", "stat": {"fail": 9, "recover": 0, "recPending": 8}}, "recovered_in_s": 4, "after": {"pol": 16, "sites": 27, "geo": 27, "riv": 18, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 9, "recover": 8, "recPending": 0}}, "reqs_blocked": 54, "pageerrors": []}
+RESULT PASS
+
+== B · 本地 8987 warm（先正常载一帧，再整页重载 503，连续 2 次）==
+# inject503 base=http://127.0.0.1:8987 runs=2 viewport=1280x800 dsf2
+# 注入: GET **/data/snap/*.json* → 503 text/plain 「upstream connect error or disconnect/reset befor…」
+RUN 1 | warm(先正常载一帧再重载503) | 1280x800 dsf2 帧1500 503(含fb=1,54次拦截) | 降级: pol=16 sites=16 geo=27 riv=18 panel=1 lastok=1 stat={"fail": 9, "recover": 0, "recPending": 8} | pageerror=0 | 放通后 4s → pol=16 sites=27 recPending=0 | PASS
+JSON {"run": 1, "degraded": {"pol": 16, "sites": 16, "geo": 27, "riv": 18, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 9, "recover": 0, "recPending": 8}}, "recovered_in_s": 4, "after": {"pol": 16, "sites": 27, "geo": 27, "riv": 18, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 9, "recover": 8, "recPending": 0}}, "reqs_blocked": 54, "pageerrors": []}
+RUN 2 | warm(先正常载一帧再重载503) | 1280x800 dsf2 帧1500 503(含fb=1,57次拦截) | 降级: pol=16 sites=16 geo=27 riv=18 panel=1 lastok=1 stat={"fail": 10, "recover": 0, "recPending": 9} | pageerror=0 | 放通后 3s → pol=16 sites=27 recPending=0 | PASS
+JSON {"run": 2, "degraded": {"pol": 16, "sites": 16, "geo": 27, "riv": 18, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 10, "recover": 0, "recPending": 9}}, "recovered_in_s": 3, "after": {"pol": 16, "sites": 27, "geo": 27, "riv": 18, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 10, "recover": 9, "recPending": 0}}, "reqs_blocked": 57, "pageerrors": []}
+RESULT PASS
+
+== C · 线上 Pages cold（连续 2 次）==
+# inject503 base=https://jk150531.github.io/bharat-map runs=2 viewport=1280x800 dsf2
+# 注入: GET **/data/snap/*.json* → 503 text/plain 「upstream connect error or disconnect/reset befor…」
+RUN 1 | cold(冷启动全程503) | 1280x800 dsf2 帧1500 503(含fb=1,63次拦截) | 降级: pol=0 sites=16 geo=27 riv=18 panel=1 lastok=0 stat={"fail": 11, "recover": 0, "recPending": 9} | pageerror=0 | 放通后 6s → pol=16 sites=27 recPending=0 | PASS
+JSON {"run": 1, "degraded": {"pol": 0, "sites": 16, "geo": 27, "riv": 18, "panel": true, "lastok": false, "build": "v387", "stat": {"fail": 11, "recover": 0, "recPending": 9}}, "recovered_in_s": 6, "after": {"pol": 16, "sites": 27, "geo": 27, "riv": 18, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 11, "recover": 9, "recPending": 0}}, "reqs_blocked": 63, "pageerrors": []}
+RUN 2 | cold(冷启动全程503) | 1280x800 dsf2 帧1500 503(含fb=1,64次拦截) | 降级: pol=0 sites=16 geo=27 riv=18 panel=1 lastok=0 stat={"fail": 12, "recover": 0, "recPending": 9} | pageerror=0 | 放通后 4s → pol=16 sites=27 recPending=0 | PASS
+JSON {"run": 2, "degraded": {"pol": 0, "sites": 16, "geo": 27, "riv": 18, "panel": true, "lastok": false, "build": "v387", "stat": {"fail": 12, "recover": 0, "recPending": 9}}, "recovered_in_s": 4, "after": {"pol": 16, "sites": 27, "geo": 27, "riv": 18, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 12, "recover": 9, "recPending": 0}}, "reqs_blocked": 64, "pageerrors": []}
+RESULT PASS

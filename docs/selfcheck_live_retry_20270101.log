@@ -1,0 +1,10 @@
+CHROME /opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome
+HTTP 200 tries=1 url=https://jk150531.github.io/bharat-map/selfcheck.html?cb=1798814002543
+VP 1280x800 dsf=2.0
+ENV 视口 1280x800 · dpr 2 · 字体 system-ui, -apple-system, "Noto Sans CJK SC", sans-serif · refSigs E123:7a53b47c/318 E124:7a53b47c/318 FDD0:7a53b47c/318 378:bdd8f74/2512 379:4358375c/2512 2FE0:3fdba108/2384 · UA Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/136.0.0.0 Safari/537.36
+RESULT PASS tofu=0 blank=0 total=3569 notdefJudge=1 notdefRefs=3/6 vp=1280x800 dsf=2
+JUDGE ACCEPT expect_total=3569
+LINE  RESULT PASS tofu=0 blank=0 total=3569 notdefJudge=1 notdefRefs=3/6 vp=1280x800 dsf=2
+CHROME /opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome
+HTTP 404 tries=3 url=https://jk150531.github.io/bharat-map/nope.html?cb=17988140107413
+RESULT FAIL http=404 tries=3（边缘非 200，重试 3 次仍拿不到；不是自检页结论）

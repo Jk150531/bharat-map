@@ -1,0 +1,19 @@
+# 自助缺字验收页 docs/selfcheck.html 三跑（2027-01-01 12:2x，vm chromium-1169 headless）
+## 正例 393x851 dsf3
+CHROME /opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome
+VP 393x851 dsf=3.0
+ENV 视口 393x851 · dpr 3 · 字体 system-ui, -apple-system, "Noto Sans CJK SC", sans-serif · UA Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/136.0.0.0 Safari/537.36
+RESULT PASS tofu=0 blank=0 total=3568 notdefJudge=1 vp=393x851 dsf=3
+rc=0
+## 正例 800x1280 dsf2
+CHROME /opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome
+VP 800x1280 dsf=2.0
+ENV 视口 800x1280 · dpr 2 · 字体 system-ui, -apple-system, "Noto Sans CJK SC", sans-serif · UA Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/136.0.0.0 Safari/537.36
+RESULT PASS tofu=0 blank=0 total=3568 notdefJudge=1 vp=800x1280 dsf=2
+rc=0
+## 负例（CPS 里故意塞 U+E023 私用区码位）
+CHROME /opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome
+VP 393x851 dsf=3.0
+ENV 视口 393x851 · dpr 3 · 字体 system-ui, -apple-system, "Noto Sans CJK SC", sans-serif · UA Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/136.0.0.0 Safari/537.36
+RESULT FAIL tofu=1 blank=0 total=3569 notdefJudge=1 vp=393x851 dsf=3 | tofu: U+E023
+rc=1

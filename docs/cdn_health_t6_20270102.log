@@ -1,0 +1,7 @@
+=== cdn_expiry 2027-01-02
+SUM links=36 warn=0 expired=0 min_left=6
+
+=== link_check 2027-01-02
+js/app.js                          OK   http=200  bytes=173365    gz->511025B md5=local
+SUM total=35 ok=35 bad=0 codes_bad=[]
+RESULT PASS

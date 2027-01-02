@@ -1,0 +1,7 @@
+== alive_guard.sh 实测 2027-01-01 12:47（容器 12:41:38 重启后 program 已死为起点）==
+T1 正例 重启后第一条 login shell：elapsed=7s，GUARD revived rc=0 before=[bharat-alive: ERROR (no such process)]，ROUND 1 health=PASS(0) link=PASS(0) exp=PASS(0) SUM total=35 ok=35 bad=0 SUM links=7 warn=0 expired=0 min_left=7
+T1 结果 supervisorctl: bharat-alive RUNNING pid 812 uptime 0:00:08；alive_status: AGE_SEC 8 / GAP_SEC 8 / FLAGS conf=0 proc=0 stale=0 / STATUS rc=0 ALL-OK
+T2 负例 冷却期立即再来一条 login shell：elapsed=0s，guard.log 行数 1→1（不重复补种）
+T3 负例 看护活着（把限流戳做旧 300s 后敲一条）：elapsed=0s，guard.log 仍 1 行（RUNNING 就静默跳过，不写噪声）
+T4 负例 杀 program + 移走 conf 模拟平台重置 + 删限流戳 + 三个 login shell 同时进来：guard.log 1→2 只新增 1 行（flock 只有一份在跑），pid 1100 RUNNING
+结论：重启后不需要人记得，任何一条命令都会把看护补回来；活着时不打扰、并发时只跑一份。

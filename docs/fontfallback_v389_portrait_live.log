@@ -1,0 +1,24 @@
+CORPUS non-ascii codepoints 3567 {"latin-ext": 15, "deva": 78, "other": 35, "punct": 7, "cjk": 3424, "fullwidth": 8}
+FONTSET android-eq files 8 conf /tmp/fonts_android_eq/fonts.conf
+=== VIEWPORT 800x1280 dsf2
+800x1280 1600/hi fam='"Noto Sans Devanagari", "Noto Sans Devan' notdefJudge=True live=294 ok=294 tofu=0 {} blank=0
+800x1280 1600/hi layout {"n": 77, "ov": 0, "near": 0, "riv": 18, "rmh": 12, "build": "v389"}
+800x1280 CSS-CONTENT chars=15 list=L d e g n · ं ज ड ल े ✓ 例 图 圖 tofu=0 
+800x1280 SRC-CORPUS 3567 tofu=2 src-only=2 U+275A U+9FFF
+800x1280 1600/zh fam='"Noto Sans SC", "Source Han Sans SC", "P' notdefJudge=True live=604 ok=604 tofu=0 {} blank=0
+800x1280 1600/zh layout {"n": 76, "ov": 0, "near": 1, "riv": 18, "rmh": 13, "build": "v389"}
+=== VIEWPORT 600x1000 dsf2
+600x1000 1600/hi fam='"Noto Sans Devanagari", "Noto Sans Devan' notdefJudge=True live=294 ok=294 tofu=0 {} blank=0
+600x1000 1600/hi layout {"n": 44, "ov": 0, "near": 0, "riv": 7, "rmh": 13, "build": "v389"}
+600x1000 CSS-CONTENT chars=15 list=L d e g n · ं ज ड ल े ✓ 例 图 圖 tofu=0 
+600x1000 SRC-CORPUS 3567 tofu=2 src-only=2 U+275A U+9FFF
+600x1000 1600/zh fam='"Noto Sans SC", "Source Han Sans SC", "P' notdefJudge=True live=579 ok=579 tofu=0 {} blank=0
+600x1000 1600/zh layout {"n": 44, "ov": 0, "near": 0, "riv": 7, "rmh": 14, "build": "v389"}
+=== VIEWPORT 1000x600 dsf2
+1000x600 1600/hi fam='"Noto Sans Devanagari", "Noto Sans Devan' notdefJudge=True live=310 ok=310 tofu=0 {} blank=0
+1000x600 1600/hi layout {"n": 64, "ov": 0, "near": 2, "riv": 18, "rmh": 12, "build": "v389"}
+1000x600 CSS-CONTENT chars=15 list=L d e g n · ं ज ड ल े ✓ 例 图 圖 tofu=0 
+1000x600 SRC-CORPUS 3567 tofu=2 src-only=2 U+275A U+9FFF
+1000x600 1600/zh fam='"Noto Sans SC", "Source Han Sans SC", "P' notdefJudge=True live=1233 ok=1233 tofu=0 {} blank=0
+1000x600 1600/zh layout {"n": 57, "ov": 0, "near": 3, "riv": 17, "rmh": 14, "build": "v389"}
+RESULT PASS years 1 viewports 3

@@ -1,0 +1,36 @@
+ts=2027-01-01 03:44:18 round=2 health_rc=1 link_rc=1 retry=2
+health_log=docs/watch/health_20270101_034527.log
+link_log=docs/watch/link_20270101_034527.log
+--- health ---
+EXPECT build=v389  app_short=https://aka.doubaocdn.com/s/7jOUiw2twW?gz=1  fast_short=https://aka.doubaocdn.com/s/WUgKO8l8Qo
+LOCAL  app=33c3cee4dd5671dd031cbdd7bbd2f9af  fast=5870d48564b317d316042e1f59d7997f
+grep: /tmp/tmp.DVhTuNjW2z/index.html: No such file or directory
+FAIL index 000 0B 0.016983s __BUILD=none expect=v389
+md5sum: /tmp/tmp.DVhTuNjW2z/app.js.gz: No such file or directory
+FAIL app   http=000 raw_md5=not-gzip local=33c3cee4dd5671dd031cbdd7bbd2f9af
+md5sum: /tmp/tmp.DVhTuNjW2z/fast.html: No such file or directory
+tools/health_check.sh: line 63: /tmp/tmp.DVhTuNjW2z/fast.html: No such file or directory
+grep: /tmp/tmp.DVhTuNjW2z/fast.html: No such file or directory
+FAIL fast  http=000 B md5= local=5870d48564b317d316042e1f59d7997f app_links=0
+RESULT FAIL
+--- link 失败行 ---
+assets/relief-m.jpg                FAIL http=0    bytes=0         
+assets/relief-m.webp               FAIL http=0    bytes=0         
+assets/relief.jpg                  FAIL http=0    bytes=0         
+data/boot.json                     FAIL http=0    bytes=0         GUNZIP-FAIL
+data/snap/f_chola_1050.json        FAIL http=0    bytes=0         
+data/snap/f_chola_1150.json        FAIL http=0    bytes=0         
+data/snap/f_delhi_1300.json        FAIL http=0    bytes=0         
+data/snap/f_delhi_1400.json        FAIL http=0    bytes=0         
+data/snap/f_gupta_400.json         FAIL http=0    bytes=0         
+data/snap/f_gupta_500.json         FAIL http=0    bytes=0         
+data/snap/f_harappa_1900.json      FAIL http=0    bytes=0         
+data/snap/f_harappa_2600.json      FAIL http=0    bytes=0         
+data/snap/f_harsha_640.json        FAIL http=0    bytes=0         
+data/snap/f_harsha_730.json        FAIL http=0    bytes=0         
+data/snap/f_kushan_150.json        FAIL http=0    bytes=0         
+data/snap/f_kushan_300.json        FAIL http=0    bytes=0         
+data/snap/f_maha_400.json          FAIL http=0    bytes=0         
+data/snap/f_maha_600.json          FAIL http=0    bytes=0         
+data/snap/f_maratha_1760.json      FAIL http=0    bytes=0         
+data/snap/f_maratha_1800.json      FAIL http=0    bytes=0         

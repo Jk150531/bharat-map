@@ -1,0 +1,16 @@
+# v388 健康复检 2026-12-31 22:50 (CST)
+version.json            : bharat388
+build_publish.py BUILDNO: v388
+sw.js                   : CACHE=bharat-v388-1 MIRC=bharat-v388-mir
+cdn.json                : 5 条（app/boot 带 ?gz=1）
+== 短链（aka 必须 -L） ==
+app  jguk4YkjY9?gz=1 : HTTP 200 173122 B  gunzip md5 50bfb8fe679a52f3cf2142ef1a109b2f == publish/js/app.js
+boot LduCPGqgEy?gz=1 : HTTP 200 188551 B  gunzip md5 405b4a5031f59dc22491dd609f727115 == publish/data/boot.json
+fast IPHJySnFIo      : HTTP 200 210058 B  md5 ed5fcbb9b1d75232e51f68cad1e4463d == publish/fast.html
+== Pages ==
+index.html           : HTTP 200 195814 B 0.84 s  window.__BUILD="v388"  svg 全屏按钮在（fs-btn 2 处命中 + <svg viewBox="0 0 16 16">）
+fast.html            : HTTP 200 210058 B（永久地址，deploy_pages.sh 已搬）
+Pages commit         : d15f65d
+== 回归 ==
+12 档 sweep（线上）: 12 条 BAD 行 ov 列表全空；4 档首帧 3300 因 Pages 冷启动超时（no-polities），本地 8987 全档补齐
+字体回退探针         : 3 帧 × 2 语言 × 本地/线上 = 12 跑 tofu 0、ov 0、riv 18

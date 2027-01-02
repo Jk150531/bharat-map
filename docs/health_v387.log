@@ -1,0 +1,19 @@
+# v387 发布后健康复检 2026-12-31 17:39:47 +08
+-- 版本三处一致
+version.json: {"build":"bharat387","date":"2026-12-31"}
+BUILDNO: BUILDNO = "v387"
+sw.js: const CACHE = "bharat-v387-1"; const MIRC = "bharat-v387-mir";   // jsDelivr 镜像单独一桶：跨域响应也吃本地缓存，二次打开不再竞速 
+-- app 短链
+nol -L: 302 2
+L: 200 173122 application/gzip
+gz md5: 5cc1662bf2030c43e71ef7d2902fb300  解压 md5: 50bfb8fe679a52f3cf2142ef1a109b2f  publish/js/app.js md5: 50bfb8fe679a52f3cf2142ef1a109b2f
+-- 秒开入口
+L: 200 209771
+md5: a53d78632c66f612fad0c02377f4fc9f  __BUILD: __BUILD = "v387"  内嵌 jguk4YkjY9: 4 处
+-- Pages
+index: 200 195527 1.204986s
+Pages index 内 cdn app: aka.doubaocdn.com/s/5IeTKnDWvc aka.doubaocdn.com/s/jguk4YkjY9 aka.doubaocdn.com/s/LduCPGqgEy aka.doubaocdn.com/s/rC5VJOeHIG aka.doubaocdn.com/s/xiDChYEcYf 
+-- 回归
+12档: 12 个 BAD 行，全空: 12 个；ov 非零: 0
+-- 提交
+a30748b v387: 短链连续503保留上一帧 + 30s自恢复（getSnap不抛整帧、sessionStorage接回上一帧、boot try/catch）；Pages 379dca4、app短链 jguk4YkjY9、秒开 Y7aK2wedUu

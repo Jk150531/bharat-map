@@ -1,0 +1,19 @@
+# v389 健康复检 2026-12-31 23:25 (CST)
+version.json            : bharat389
+build_publish.py BUILDNO: v389
+sw.js                   : CACHE=bharat-v389-1 MIRC=bharat-v389-mir
+cdn.json                : 5 条；js/app.js -> https://aka.doubaocdn.com/s/7jOUiw2twW?gz=1
+== 短链（aka 必须 -L） ==
+app  7jOUiw2twW?gz=1 : HTTP 200 173248 B gunzip md5 33c3cee4dd5671dd031cbdd7bbd2f9af == publish/js/app.js
+boot LduCPGqgEy?gz=1 : HTTP 200 188551 B gunzip md5 405b4a5031f59dc22491dd609f727115 == publish/data/boot.json（未变，沿用）
+fast WUgKO8l8Qo      : HTTP 200 210490 B md5 5870d48564b317d316042e1f59d7997f == publish/fast.html，__BUILD="v389"
+== Pages ==
+index.html : HTTP 200 196246 B 2.74 s  window.__BUILD="v389"  符号字符 U+2715/U+26F6/U+25BE 计数 0  app 新链命中 3 处
+fast.html  : 永久地址（deploy_pages.sh 已搬）
+Pages commit: ebc3824
+== 验收 ==
+字体探针本地 4 视口 × 2 帧 × 2 语言 = 16 跑：tofu 0 / ov 0 / riv 7 或 18 → RESULT PASS
+字体探针线上 3 视口 × 1 帧 × 2 语言 = 6 跑：tofu 0 / ov 0 → RESULT PASS
+CSS-CONTENT 伪元素字符 15 个全有字形（含 Devanagari 与 ✓）
+12 档回归（本地 8987）：132 帧 ov 全 0、12 条 BAD 行 ov 列表全空、0 超时
+线上 12 档：gh 冷启动期多档首帧 no-polities（5 处），本地复跑补齐，不作回归判据

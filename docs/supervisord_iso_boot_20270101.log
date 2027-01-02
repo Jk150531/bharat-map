@@ -1,0 +1,12 @@
+# supervisord 隔离实例冷启动测试 2027-01-01 13:51:51  host=vefaas-2fs5z6xr-iv0i4h070t-dcrjofg1btlgu3iqce90-sandbox  uptime=975.44s
+== 前提
+stable_conf=/home/user/bharat_alive/supervisord-extra/bharat-alive.conf
+gem_conf=MISSING
+== A 档：include 只指稳定目录（期望读到并拉起）
+PASS A read_and_started
+== B 档：include 只指一个空目录（等价平台清空后，期望 0 program 且实例本身起得来）
+PASS B empty_as_expected
+== 收尾：确认生产实例没被碰
+bharat-alive                     RUNNING   pid 20263, uptime 0:01:24
+SUM fail=0
+RESULT PASS

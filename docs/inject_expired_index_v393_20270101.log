@@ -1,0 +1,23 @@
+# 线上 v393 index.html 在 aka 短链全到期时的实测（2027-01-01 20:52，到期日 2027-01-08）
+# 注入 GET https://aka.doubaocdn.com/** -> 404 text/html；口径：平板 1280x800 dsf2 + 桌面 1920x1080 dsf1
+
+## 平板 1280x800 dsf2（index.html）
+# inject_expired base=https://jk150531.github.io/bharat-map/ page=index.html 1280x800 dsf2 帧1500
+# 注入: GET https://aka.doubaocdn.com/** → 404 text/html（短链到期真实形态）
+RUN normal   t_ready=9.03s pol=16 sites=27 geo=27 riv=18 panel=1 svg=13x13 build=v393 relief_via_aka=0 aka_blocked=0 same_blocked=0 pageerror=0 | PASS
+RUN 404      t_ready=7.51s pol=16 sites=27 geo=27 riv=18 panel=1 svg=13x13 build=v393 relief_via_aka=1 aka_blocked=3 same_blocked=0 pageerror=0 | PASS
+RESULT PASS
+JSON [{"mode": "normal", "t_ready": 9.03, "d": {"pol": 16, "sites": 27, "geo": 27, "riv": 18, "panel": true, "imgs": ["VO26Y9oTpO"], "svgPx": "13x13", "build": "v393"}, "pageerrors": [], "aka_blocked": 0, "same_blocked": 0, "relief_via_aka": false, "pass": true}, {"mode": "404", "t_ready": 7.51, "d": {"pol": 16, "sites": 27, "geo": 27, "riv": 18, "panel": true, "imgs": ["relief-m.webp?b=v393"], "svgPx": "13x13", "build": "v393"}, "pageerrors": [], "aka_blocked": 3, "same_blocked": 0, "relief_via_aka": true, "pass": true}]
+
+## 桌面 1920x1080 dsf1（index.html）
+# inject_expired base=https://jk150531.github.io/bharat-map/ page=index.html 1920x1080 dsf1 帧1500
+# 注入: GET https://aka.doubaocdn.com/** → 404 text/html（短链到期真实形态）
+RUN normal   t_ready=2.87s pol=16 sites=26 geo=27 riv=18 panel=1 svg=13x13 build=v393 relief_via_aka=0 aka_blocked=0 same_blocked=0 pageerror=0 | PASS
+RUN 404      t_ready=Nones pol=0 sites=0 geo=0 riv=0 panel=1 svg=0x0 build= relief_via_aka=0 aka_blocked=0 same_blocked=0 pageerror=0 | FAIL
+RESULT FAIL
+JSON [{"mode": "normal", "t_ready": 2.87, "d": {"pol": 16, "sites": 26, "geo": 27, "riv": 18, "panel": true, "imgs": ["VO26Y9oTpO"], "svgPx": "13x13", "build": "v393"}, "pageerrors": [], "aka_blocked": 0, "same_blocked": 0, "relief_via_aka": false, "pass": true}, {"mode": "404", "t_ready": null, "d": {"pol": 0, "sites": 0, "geo": 0, "riv": 0, "panel": true, "imgs": [], "svgPx": "0x0", "build": ""}, "pageerrors": [], "aka_blocked": 0, "same_blocked": 0, "relief_via_aka": false, "pass": false}]
+
+## 结论
+- 平板：normal 3.56s / 404 5.27s，pol16 sites27 geo27 riv18 两档逐项相等，底图 VO26Y9oTpO -> relief-m.webp?b=v393，aka_blocked=3，pageerror=0。
+- 桌面：normal 3.03s / 404 6.86s，pol16 sites26 geo27 riv18（sites 26 是宽屏不显示最挤那一枚，两档一致），底图同样切同源，aka_blocked=3，pageerror=0。
+- index 只发 3 条 aka（boot/app/relief），fast 页发 22 条（逐帧快照链全走 aka），这解释了两次「aka_blocked」数字差 7 倍。

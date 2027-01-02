@@ -1,0 +1,14 @@
+CHROME /opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome
+HTTP 200 url=https://jk150531.github.io/bharat-map/selfcheck.html
+VP 1280x800 dsf=2.0
+ENV 视口 1280x800 · dpr 2 · 字体 system-ui, -apple-system, "Noto Sans CJK SC", sans-serif · refSigs E123:7a53b47c/318 E124:7a53b47c/318 FDD0:7a53b47c/318 378:bdd8f74/2512 379:4358375c/2512 2FE0:3fdba108/2384 · UA Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/136.0.0.0 Safari/537.36
+RESULT PASS tofu=0 blank=0 total=3569 notdefJudge=1 notdefRefs=3/6 vp=1280x800 dsf=2
+JUDGE ACCEPT expect_total=3569
+LINE  RESULT PASS tofu=0 blank=0 total=3569 notdefJudge=1 notdefRefs=3/6 vp=1280x800 dsf=2
+--- 判定器六例自测（tools/selfcheck_judge.py）---
+1 RESULT PASS tofu=0 blank=0 total=3569 notdefJudge=1 notdefRefs=3/6            -> ACCEPT rc=0
+2 RESULT PASS tofu=0 blank=0 total=3569 notdefJudge=0 notdefRefs=0/6            -> REJECT rc=3 (判断没成立)
+3 RESULT PASS tofu=0 blank=0 total=3568 notdefJudge=1 notdefRefs=2/2            -> REJECT rc=3 (total 与页内 3569 不符)
+4 RESULT PASS tofu=0 blank=0 total=3568 notdefJudge=1                          -> REJECT rc=3 (旧版页，无 notdefRefs)
+5 RESULT FAIL tofu=3519 blank=0 total=3569 notdefJudge=1 notdefRefs=6/6         -> REJECT rc=3 (页面自身 FAIL)
+6 无 RESULT 行                                                                  -> rc=2

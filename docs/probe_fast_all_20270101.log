@@ -1,0 +1,21 @@
+PAGE ok att=1 status=200
+{"b": "v392", "fr": true, "pol": 0, "sites": 0, "geo": 0, "steps": ""}
+REQ jk150531.github.io/bharat-map/fast.html?year=1500&lang=zh&cb=1
+REQ aka.doubaocdn.com/s/iXNhUTCanq?gz=1
+REQ aka.doubaocdn.com/s/rfckyFtdVf?gz=1
+REQ aka.doubaocdn.com/s/fBsVgXlJlt
+REQ aka.doubaocdn.com/s/kxWKHeV3Y3?b=v392
+CONSOLE error Failed to load resource: the server responded with a status of 404 (Not Found)
+CONSOLE error Failed to load resource: the server responded with a status of 404 (Not Found)
+CONSOLE error Failed to load resource: the server responded with a status of 404 (Not Found)
+CONSOLE error Failed to load resource: the server responded with a status of 404 (Not Found)
+PAGEERR 0
+REQ aka.doubaocdn.com/s/inYKOH3uRE
+CONSOLE error Failed to load resource: the server responded with a status of 404 (Not Found)
+REQ aka.doubaocdn.com/s/iXNhUTCanq?gz=1
+CONSOLE error Failed to load resource: the server responded with a status of 404 (Not Found)
+CONSOLE warning The resource https://aka.doubaocdn.com/s/kxWKHeV3Y3?b=v392 was preloaded using link preload but not used within a few se
+CONSOLE warning The resource https://aka.doubaocdn.com/s/fBsVgXlJlt was preloaded using link preload but not used within a few seconds f
+REQ jk150531.github.io/bharat-map/data/boot.json
+REQ aka.doubaocdn.com/s/rfckyFtdVf?gz=1
+CONSOLE error Failed to load resource: the server responded with a status of 404 (Not Found)

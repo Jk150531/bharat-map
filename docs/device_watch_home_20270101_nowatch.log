@@ -1,0 +1,4 @@
+2027-01-01T18:43:20 == watch start rounds=2 interval=1s adb=D:\Tools\platform-tools\adb.exe
+2027-01-01T18:43:44 ROUND 1 rc=3 RESULT NO-DEVICE cidr=192.168.1.0/24 direct=0 mdns=0 open5555=0 transparent=0
+2027-01-01T18:44:09 ROUND 2 rc=3 RESULT NO-DEVICE cidr=192.168.1.0/24 direct=0 mdns=0 open5555=0 transparent=0
+2027-01-01T18:44:09 END 2 轮仍 NO-DEVICE

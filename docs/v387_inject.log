@@ -1,0 +1,40 @@
+# v387 503 注入自证日志  2026-12-31 17:49:00 +08
+# 脚本: tools/inject503.py（Playwright 拦 **/data/snap/*.json* 返 503 纯文本，含 fb=1；每次全新 context）
+
+== 本地副本 http://127.0.0.1:8987（publish v387 + cdn 相对键）
+# inject503 base=http://127.0.0.1:8987 runs=2 viewport=393x851 dsf1
+# 注入: GET **/data/snap/*.json* → 503 text/plain 「upstream connect error or disconnect/reset befor…」
+RUN 1 | 393x851 dsf1 帧1500 全程503(含fb=1,30次拦截) | 降级: pol=0 sites=12 geo=6 riv=7 panel=1 lastok=0 stat={"fail": 5, "recover": 0, "recPending": 4} | pageerror=0 | 放通后 3s → pol=16 sites=22 recPending=0 | PASS
+JSON {"run": 1, "degraded": {"pol": 0, "sites": 12, "geo": 6, "riv": 7, "panel": true, "lastok": false, "build": "v387", "stat": {"fail": 5, "recover": 0, "recPending": 4}}, "recovered_in_s": 3, "after": {"pol": 16, "sites": 22, "geo": 6, "riv": 7, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 5, "recover": 4, "recPending": 0}}, "reqs_blocked": 30, "pageerrors": []}
+RUN 2 | 393x851 dsf1 帧1500 全程503(含fb=1,31次拦截) | 降级: pol=0 sites=12 geo=6 riv=7 panel=1 lastok=0 stat={"fail": 5, "recover": 0, "recPending": 4} | pageerror=0 | 放通后 8s → pol=16 sites=12 recPending=0 | PASS
+JSON {"run": 2, "degraded": {"pol": 0, "sites": 12, "geo": 6, "riv": 7, "panel": true, "lastok": false, "build": "v387", "stat": {"fail": 5, "recover": 0, "recPending": 4}}, "recovered_in_s": 8, "after": {"pol": 16, "sites": 12, "geo": 6, "riv": 7, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 5, "recover": 4, "recPending": 0}}, "reqs_blocked": 31, "pageerrors": []}
+RESULT PASS
+EXIT_LOCAL=0
+
+== 线上 Pages https://jk150531.github.io/bharat-map（v387 已部署 379dca4）
+# inject503 base=https://jk150531.github.io/bharat-map runs=2 viewport=393x851 dsf1
+# 注入: GET **/data/snap/*.json* → 503 text/plain 「upstream connect error or disconnect/reset befor…」
+RUN 1 | 393x851 dsf1 帧1500 全程503(含fb=1,27次拦截) | 降级: pol=0 sites=12 geo=6 riv=7 panel=1 lastok=0 stat={"fail": 5, "recover": 0, "recPending": 4} | pageerror=0 | 放通后 3s → pol=16 sites=22 recPending=0 | PASS
+JSON {"run": 1, "degraded": {"pol": 0, "sites": 12, "geo": 6, "riv": 7, "panel": true, "lastok": false, "build": "v387", "stat": {"fail": 5, "recover": 0, "recPending": 4}}, "recovered_in_s": 3, "after": {"pol": 16, "sites": 22, "geo": 6, "riv": 7, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 5, "recover": 4, "recPending": 0}}, "reqs_blocked": 27, "pageerrors": []}
+RUN 2 | 393x851 dsf1 帧1500 全程503(含fb=1,27次拦截) | 降级: pol=0 sites=12 geo=6 riv=7 panel=1 lastok=0 stat={"fail": 5, "recover": 0, "recPending": 4} | pageerror=0 | 放通后 4s → pol=16 sites=22 recPending=0 | PASS
+JSON {"run": 2, "degraded": {"pol": 0, "sites": 12, "geo": 6, "riv": 7, "panel": true, "lastok": false, "build": "v387", "stat": {"fail": 5, "recover": 0, "recPending": 4}}, "recovered_in_s": 4, "after": {"pol": 16, "sites": 22, "geo": 6, "riv": 7, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 5, "recover": 4, "recPending": 0}}, "reqs_blocked": 27, "pageerrors": []}
+RESULT PASS
+EXIT_LIVE=0
+
+== warm 模式：先正常载一帧攒出「上一帧」，再拦 503 整页重载（本地 8987）
+# inject503 base=http://127.0.0.1:8987 runs=2 viewport=393x851 dsf1
+# 注入: GET **/data/snap/*.json* → 503 text/plain 「upstream connect error or disconnect/reset befor…」
+RUN 1 | warm(先正常载一帧再重载503) | 393x851 dsf1 帧1500 503(含fb=1,32次拦截) | 降级: pol=16 sites=12 geo=6 riv=7 panel=1 lastok=1 stat={"fail": 5, "recover": 0, "recPending": 4} | pageerror=0 | 放通后 8s → pol=16 sites=23 recPending=0 | PASS
+JSON {"run": 1, "degraded": {"pol": 16, "sites": 12, "geo": 6, "riv": 7, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 5, "recover": 0, "recPending": 4}}, "recovered_in_s": 8, "after": {"pol": 16, "sites": 23, "geo": 6, "riv": 7, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 5, "recover": 4, "recPending": 0}}, "reqs_blocked": 32, "pageerrors": []}
+RUN 2 | warm(先正常载一帧再重载503) | 393x851 dsf1 帧1500 503(含fb=1,32次拦截) | 降级: pol=16 sites=12 geo=6 riv=7 panel=1 lastok=1 stat={"fail": 5, "recover": 0, "recPending": 4} | pageerror=0 | 放通后 8s → pol=16 sites=23 recPending=0 | PASS
+JSON {"run": 2, "degraded": {"pol": 16, "sites": 12, "geo": 6, "riv": 7, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 5, "recover": 0, "recPending": 4}}, "recovered_in_s": 8, "after": {"pol": 16, "sites": 23, "geo": 6, "riv": 7, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 5, "recover": 4, "recPending": 0}}, "reqs_blocked": 32, "pageerrors": []}
+RESULT PASS
+EXIT_WARM_LOCAL=0
+
+== warm 模式：线上 Pages 1 次（v387, 379dca4）
+# inject503 base=https://jk150531.github.io/bharat-map runs=1 viewport=393x851 dsf1
+# 注入: GET **/data/snap/*.json* → 503 text/plain 「upstream connect error or disconnect/reset befor…」
+RUN 1 | warm(先正常载一帧再重载503) | 393x851 dsf1 帧1500 503(含fb=1,29次拦截) | 降级: pol=16 sites=12 geo=6 riv=7 panel=1 lastok=1 stat={"fail": 5, "recover": 0, "recPending": 4} | pageerror=0 | 放通后 9s → pol=16 sites=23 recPending=0 | PASS
+JSON {"run": 1, "degraded": {"pol": 16, "sites": 12, "geo": 6, "riv": 7, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 5, "recover": 0, "recPending": 4}}, "recovered_in_s": 9, "after": {"pol": 16, "sites": 23, "geo": 6, "riv": 7, "panel": true, "lastok": true, "build": "v387", "stat": {"fail": 5, "recover": 4, "recPending": 0}}, "reqs_blocked": 29, "pageerrors": []}
+RESULT PASS
+EXIT_WARM_LIVE=0

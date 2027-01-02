@@ -1,0 +1,6 @@
+adb=C:\Users\Administrator\.doubao\sandbox_trash\3a027f09c4daa3df63ec2bd5c508b42e\adb.exe
+192.168.0.110:5555	state=device	model=Hi3798MV100	device=Hi3798MV100	android=4.4.2	MISMATCH
+RESULT REJECT 期望 21051182C/nabu，在位设备里没有；真机验收不得据此判通过
+adb=C:\Users\Administrator\.doubao\sandbox_trash\3a027f09c4daa3df63ec2bd5c508b42e\adb.exe
+192.168.0.110:5555	state=device	model=Hi3798MV100	device=Hi3798MV100	android=4.4.2	MISMATCH
+RESULT REJECT 期望 RMX5062/RMX5062，在位设备里没有；真机验收不得据此判通过

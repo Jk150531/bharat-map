@@ -1,0 +1,26 @@
+# alive_guard 触发面扩展实测 2027-01-01 13:11:23  容器 uptime=443.99s
+== install
+INSTALLED /etc/profile.d/zz-bharat-alive-guard.sh
+INSTALLED /etc/bash.bashrc
+MARKERS profile.d=1 bashrc=1
+== S0 baseline
+status=[bharat-alive                     RUNNING   pid 747, uptime 0:01:00] FLAGS conf=0 proc=0 stale=0 STATUS rc=0 ALL-OK 
+== A setup: 模拟平台重置
+A0 before=[bharat-alive                     STOPPED   Jan 01 01:11 PM] FLAGS conf=1 proc=1 stale=0 STATUS rc=4 NEED-TICK 
+A1 触发：sudo bash -lc（root login shell，仅 /etc/profile.d 一层）
+root_login_shell_ok
+A2 after=[bharat-alive                     RUNNING   pid 1074, uptime 0:00:12] FLAGS conf=0 proc=0 stale=0 STATUS rc=0 ALL-OK 
+A3 guard.log 末行: 2027-01-01 13:11:36 GUARD revived rc=0 before=[bharat-alive                     STOPPED   Jan 01 01:11 PM] 2027-01-01 13
+== B setup: 再模拟一次重置
+B0 before=[bharat-alive                     STOPPED   Jan 01 01:11 PM] FLAGS conf=1 proc=1 stale=0 STATUS rc=4 NEED-TICK 
+B1 触发：bash -c（非 login、非交互）
+plain_bash_c_ok
+B2 after=[bharat-alive                     STOPPED   Jan 01 01:11 PM] FLAGS conf=1 proc=1 stale=0 STATUS rc=4 NEED-TICK 
+== C setup: 第三次模拟重置
+C0 before=[bharat-alive                     STOPPED   Jan 01 01:11 PM] FLAGS conf=1 proc=1 stale=0 STATUS rc=4 NEED-TICK 
+C1 触发：bash -lc（user login shell，~/.profile + /etc/profile.d 两层）
+user_login_shell_ok
+C2 after=[bharat-alive                     RUNNING   pid 1384, uptime 0:00:13] FLAGS conf=0 proc=0 stale=0 STATUS rc=0 ALL-OK 
+== recover
+final=[bharat-alive                     RUNNING   pid 1384, uptime 0:00:25] FLAGS conf=0 proc=0 stale=0 STATUS rc=0 ALL-OK 
+guard.log owner=user:user bytes=1027

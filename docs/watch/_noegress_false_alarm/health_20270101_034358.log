@@ -1,0 +1,11 @@
+EXPECT build=v389  app_short=https://aka.doubaocdn.com/s/7jOUiw2twW?gz=1  fast_short=https://aka.doubaocdn.com/s/WUgKO8l8Qo
+LOCAL  app=33c3cee4dd5671dd031cbdd7bbd2f9af  fast=5870d48564b317d316042e1f59d7997f
+grep: /tmp/tmp.JFeSulHgiV/index.html: No such file or directory
+FAIL index 000 0B 0.023662s __BUILD=none expect=v389
+md5sum: /tmp/tmp.JFeSulHgiV/app.js.gz: No such file or directory
+FAIL app   http=000 raw_md5=not-gzip local=33c3cee4dd5671dd031cbdd7bbd2f9af
+md5sum: /tmp/tmp.JFeSulHgiV/fast.html: No such file or directory
+tools/health_check.sh: line 63: /tmp/tmp.JFeSulHgiV/fast.html: No such file or directory
+grep: /tmp/tmp.JFeSulHgiV/fast.html: No such file or directory
+FAIL fast  http=000 B md5= local=5870d48564b317d316042e1f59d7997f app_links=0
+RESULT FAIL

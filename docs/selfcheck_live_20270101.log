@@ -1,0 +1,19 @@
+== selfcheck_live.py 线上常驻页自证 2027-01-01 12:30:08 ==
+CHROME /opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome
+HTTP 200 url=https://jk150531.github.io/bharat-map/selfcheck.html
+VP 393x851 dsf=3.0
+ENV 视口 393x851 · dpr 3 · 字体 system-ui, -apple-system, "Noto Sans CJK SC", sans-serif · UA Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/136.0.0.0 Safari/537.36
+RESULT PASS tofu=0 blank=0 total=3568 notdefJudge=1 vp=393x851 dsf=3
+rc=0
+CHROME /opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome
+HTTP 200 url=https://jk150531.github.io/bharat-map/selfcheck.html
+VP 800x1280 dsf=2.0
+ENV 视口 800x1280 · dpr 2 · 字体 system-ui, -apple-system, "Noto Sans CJK SC", sans-serif · UA Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/136.0.0.0 Safari/537.36
+RESULT PASS tofu=0 blank=0 total=3568 notdefJudge=1 vp=800x1280 dsf=2
+rc=0
+CHROME /opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome
+HTTP 200 url=https://jk150531.github.io/bharat-map/selfcheck.html
+VP 1280x800 dsf=1.0
+ENV 视口 1280x800 · dpr 1 · 字体 system-ui, -apple-system, "Noto Sans CJK SC", sans-serif · UA Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/136.0.0.0 Safari/537.36
+RESULT PASS tofu=0 blank=0 total=3568 notdefJudge=1 vp=1280x800 dsf=1
+rc=0

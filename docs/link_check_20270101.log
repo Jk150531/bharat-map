@@ -1,0 +1,9 @@
+== 2027-01-01T01:53:34+08:00 35 条 aka 短链存活体检 ==
+-- 负向：不存在的 id --
+FAIL single http=404 bytes=13 EXPIRED
+RESULT FAIL total=1 ok=0 bad=1
+exit=1
+-- 正向：cdn 5 + 核心 tar 1 + 帧 28 + 秒开 1 = 35 条 --
+SUM total=35 ok=35 bad=0 codes_bad=[]
+RESULT PASS
+exit=0

@@ -1,0 +1,17 @@
+# 家机自动读回 RESULT 与云主机 judge 的判定对照（2027-01-01）
+# 左=云主机 /opt/python3.12/bin/python3 tools/selfcheck_judge.py --text ... --expect-total 3569
+# 右=家机 device_watch_home.ps1 FOUND 分支镜像判定（桩 adb + ui_fixture.xml）
+# 判定面：行首 PASS/FAIL、tofu/blank/total/notdefJudge/notdefRefs 五字段齐、tofu=blank=0、total==3569、notdefJudge=1、notdefRefs 分子>=2
+
+CASE	JUDGE(vm)	MIRROR(home)	MATCH	LINE
+C1	rc=0 ACCEPT	ACCEPT	OK	RESULT PASS tofu=0 blank=0 total=3569 notdefJudge=1 notdefRefs=3/6 vp=1280x800 dsf=2
+C2	rc=3 REJECT	REJECT why=tofu!=0,blank!=0	OK	RESULT PASS tofu=3 blank=2 total=3569 notdefJudge=1 notdefRefs=3/6 vp=1280x800 dsf=2
+C3	rc=3 REJECT(缺字段 blank)	REJECT why=缺字段 blank	OK	RESULT PASS tofu=0 total=3569 notdefJudge=1 notdefRefs=3/6 vp=1280x800 dsf=2
+C4	rc=3 REJECT(total!=3569)	REJECT why=total!=3569	OK	RESULT PASS tofu=0 blank=0 total=3568 notdefJudge=1 notdefRefs=3/6 vp=1280x800 dsf=2
+C5	rc=3 REJECT(notdefRefs<2)	REJECT why=notdefRefs<2	OK	RESULT PASS tofu=0 blank=0 total=3569 notdefJudge=1 notdefRefs=1/6 vp=1280x800 dsf=2
+C6	rc=3 REJECT(缺 notdefRefs)	REJECT why=缺字段 notdefRefs	OK	RESULT PASS tofu=0 blank=0 total=3569 notdefJudge=1 vp=1280x800 dsf=2
+C7	rc=3 REJECT(页给 FAIL)	REJECT why=页面自身给出 FAIL,tofu!=0	OK	RESULT FAIL tofu=1 blank=0 total=3569 notdefJudge=1 notdefRefs=3/6 vp=1280x800 dsf=2
+C8	—（judge 不吃 XML）	ACCEPT	OK	（拆节点）node1=RESULT PASS / node2=tofu=0 blank=0 total=3569 …
+C9	rc=2 无 RESULT	AUTOREAD none	OK	正文『正在渲染…』无 RESULT
+
+结论：9 例逐条同判，0 处不一致；C8 说明页面 RESULT 行在 dump 里被切成多节点时，先按文档顺序拼所有 text= 再截取的做法有效（judge 不处理 XML，此项只在家机侧有对应测试）。

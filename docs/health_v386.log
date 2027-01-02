@@ -1,0 +1,33 @@
+== 2026-12-31T16:07:18+08:00 v386 健康复检 ==
+-- 仓库版本一致性
+{"build":"bharat386","date":"2026-12-31"}BUILDNO = "v386"
+HEAD ae33af5 工作区改动 1 个文件
+f2a35369965a4c755df94551a5a46706  publish/js/app.js
+c68d49fa0af765f7f695906248583bd9  publish/fast.html
+-- cdn.json
+{
+  "js/app.js": "https://aka.doubaocdn.com/s/8jt18S8kRV?gz=1",
+  "data/boot.json": "https://aka.doubaocdn.com/s/LduCPGqgEy?gz=1",
+  "assets/relief-m.jpg": "https://aka.doubaocdn.com/s/rC5VJOeHIG",
+  "assets/relief.jpg": "https://aka.doubaocdn.com/s/xiDChYEcYf",
+  "assets/relief-m.webp": "https://aka.doubaocdn.com/s/5IeTKnDWvc"
+}-- 线上站点
+index HTTP 200 195228B 1.095928s
+__BUILD = "v386"
+-- app 短链
+app 无-L HTTP 302
+app -L HTTP 200 172889B
+gz  md5 dd14b4485ae830edabdb0398b2ebfb2d
+解压 md5 f2a35369965a4c755df94551a5a46706  509384 B
+-- 秒开短链
+fast HTTP 200 209472B
+md5 c68d49fa0af765f7f695906248583bd9  __BUILD __BUILD = "v386"  内嵌8jt18S8kRV 4 处
+-- 已废旧链抽查
+kLEnLro28I   302
+YBEzU8zkVZ   302
+6JKnrPGI0X   302
+1QqvrXU68L   302
+LduCPGqgEy   302
+rC5VJOeHIG   302
+xiDChYEcYf   302
+5IeTKnDWvc   302

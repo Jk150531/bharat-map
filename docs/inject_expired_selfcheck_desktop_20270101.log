@@ -1,0 +1,18 @@
+CHROME /opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome
+URL https://jk150531.github.io/bharat-map/selfcheck.html
+VP 1920x1080 dsf=1.0 HOST=jk150531.github.io
+[normal] http=200 t=2.34s blocked=0 aka_req=0 host_req=1 judge_rc=0
+  RES RESULT PASS tofu=0 blank=0 total=3569 notdefJudge=1 notdefRefs=3/6 vp=1920x1080 dsf=1
+  JDG JUDGE ACCEPT expect_total=3569 LINE  RESULT PASS tofu=0 blank=0 total=3569 notdefJudge=1 notdefRefs=3/6 vp=1920x1080 dsf=1
+[aka404] http=200 t=2.81s blocked=1 aka_req=1 host_req=1 judge_rc=0
+  RES RESULT PASS tofu=0 blank=0 total=3569 notdefJudge=1 notdefRefs=3/6 vp=1920x1080 dsf=1
+  JDG JUDGE ACCEPT expect_total=3569 LINE  RESULT PASS tofu=0 blank=0 total=3569 notdefJudge=1 notdefRefs=3/6 vp=1920x1080 dsf=1
+[origin404] http=404 t=12.55s blocked=3 aka_req=0 host_req=3 judge_rc=2
+  RES (none)
+  JDG JUDGE skipped (no RESULT)
+  ERR NO-RES Page.wait_for_function: Timeout 8000ms exceeded.
+
+PROBE aka-in-aka404 fired=1 blocked=1 status=404
+
+SUMMARY {"vp": "1920x1080", "dsf": 1.0, "aka_req_normal": 0, "aka_req_blocked": 1, "blocked_in_aka": 1, "t_normal": 2.34, "t_aka404": 2.81, "control_origin404_res": "none", "checks": {"base_accept": true, "aka_accept": true, "aka_res_same": true, "aka_intercept_alive": true, "page_selfcontained_no_aka": true, "control_blocking_effective": true, "no_pageerror": true}, "pass": true}
+RESULT PASS

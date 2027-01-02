@@ -1,0 +1,39 @@
+# alive_status.sh 重启判据三档实测（2027-01-01 12:16，vm）
+# A 现状：BOOT 12:10:42 / LAST_ROUND 12:15:48 / AGE=GAP=32s / rc=0
+# B 重启分支：ALIVE_UPTIME_SEC=300 + 日志最后一轮 190 分钟前 -> AGE 11400 但 GAP 300、无 STALE、rc=0
+# C 真超期：ALIVE_UPTIME_SEC=20000 + 同一份日志 -> GAP 11400 触发 STALE、rc=5
+== A ==
+CONF ok 865B 65d90439d205
+CONF_MTIME 2027-01-01 12:15:48
+PROC bharat-alive RUNNING pid 787, uptime 0:00:36
+BOOT 2027-01-01 12:10:41 (uptime 343s)
+LAST_ROUND 2027-01-01 12:15:48 ROUND 1 health=PASS(0) link=PASS(0) exp=PASS(0) retry=1 SUM total=35 ok=35 bad=0 codes_bad=[] SUM links=7 warn=0 expired=0 min_left=7
+AGE_SEC 36
+GAP_SEC 36
+FLAGS conf=0 proc=0 stale=0
+STATUS rc=0 ALL-OK
+rcA=0
+== B ==
+CONF ok 865B 65d90439d205
+CONF_MTIME 2027-01-01 12:15:48
+PROC bharat-alive RUNNING pid 787, uptime 0:00:36
+BOOT 2027-01-01 12:11:24 (uptime 300s)
+LAST_ROUND 2027-01-01 09:06:24 ROUND 1 health=PASS(0) link=PASS(0) exp=PASS(0) retry=0 SUM total=35 ok=35 bad=0 codes_bad=[] SUM links=7 warn=0 expired=0 min_left=7
+AGE_SEC 11400
+REBOOT_DETECTED last_round_before_boot=1 blind_after_boot=300s
+GAP_SEC 300
+FLAGS conf=0 proc=0 stale=0
+STATUS rc=0 ALL-OK
+rcB=0
+== C ==
+CONF ok 865B 65d90439d205
+CONF_MTIME 2027-01-01 12:15:48
+PROC bharat-alive RUNNING pid 787, uptime 0:00:36
+BOOT 2027-01-01 06:43:04 (uptime 20000s)
+LAST_ROUND 2027-01-01 09:06:24 ROUND 1 health=PASS(0) link=PASS(0) exp=PASS(0) retry=0 SUM total=35 ok=35 bad=0 codes_bad=[] SUM links=7 warn=0 expired=0 min_left=7
+AGE_SEC 11400
+GAP_SEC 11400
+STALE 超过 2h 没有 ROUND（看护大概率已被平台连带停掉，跑 alive_tick.sh 补种）
+FLAGS conf=0 proc=0 stale=1
+STATUS rc=5 NEED-TICK
+rcC=5

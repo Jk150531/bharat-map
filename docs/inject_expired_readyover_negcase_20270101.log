@@ -1,0 +1,6 @@
+# inject_expired base=https://jk150531.github.io/bharat-map/ page=fast.html 1920x1080 dsf1 ua=desktop 帧1500
+# 注入: GET https://aka.doubaocdn.com/** → 404 text/html（短链到期真实形态）
+RUN normal   t_ready=T-OVERs pol=16 sites=26 geo=27 riv=18 panel=1 svg=13x13 build=v393 relief_via_aka=0 aka_blocked=0 same_blocked=0 pageerror=0 | FAIL
+RUN 404      t_ready=T-OVERs pol=0 sites=0 geo=0 riv=0 panel=1 svg=1920x1080 build=v393 relief_via_aka=0 aka_blocked=5 same_blocked=0 pageerror=0 | FAIL
+RESULT FAIL
+JSON [{"mode": "normal", "t_ready": null, "d": {"pol": 16, "sites": 26, "geo": 27, "riv": 18, "panel": true, "imgs": ["F6YNUX2NmU"], "svgPx": "13x13", "build": "v393"}, "pageerrors": [], "aka_blocked": 0, "same_blocked": 0, "relief_via_aka": false, "pass": false}, {"mode": "404", "t_ready": null, "d": {"pol": 0, "sites": 0, "geo": 0, "riv": 0, "panel": true, "imgs": [], "svgPx": "1920x1080", "build": "v393"}, "pageerrors": [], "aka_blocked": 5, "same_blocked": 0, "relief_via_aka": false, "pass": false}]

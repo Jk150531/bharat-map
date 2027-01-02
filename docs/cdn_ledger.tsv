@@ -1,0 +1,37 @@
+# key	file	url	created	ttl_days	note
+app	js/app.js	https://aka.doubaocdn.com/s/qXVunu4kMY?gz=1	2027-01-02	7	v389 首包(app gz)
+boot	data/boot.json	https://aka.doubaocdn.com/s/PqxX25wf94?gz=1	2027-01-02	7	v389 boot
+relief_m	assets/relief-m.jpg	https://aka.doubaocdn.com/s/aRxwnTWDaV	2027-01-02	7	底图中
+relief	assets/relief.jpg	https://aka.doubaocdn.com/s/XDba5NDVw8	2027-01-02	7	底图大
+relief_webp	assets/relief-m.webp	https://aka.doubaocdn.com/s/BcWGMhG6SX	2027-01-02	7	webp
+fast	publish/fast.html	https://aka.doubaocdn.com/s/JLAlyUZxLn	2027-01-02	7	秒开入口
+core	(dist tar)	https://aka.doubaocdn.com/s/aOlvXvYOxs	2027-01-02	7	核心包
+unknown_1QqvrXU68L	(bios容器 256片)	https://aka.doubaocdn.com/s/1QqvrXU68L	2027-01-02	7	BI 人物小传容器 114257920B=256片合计114053858B；客户端按 IX 用 Range 单片取（均445KB/最大483578B），实测 206+accept-ranges，不整包下载
+data/snap/f_maurya_320.json	data/snap/f_maurya_320.json	https://aka.doubaocdn.com/s/4gczrPaPbt	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_maratha_1800.json	data/snap/f_maratha_1800.json	https://aka.doubaocdn.com/s/4tXBPzjPHF	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_harappa_1900.json	data/snap/f_harappa_1900.json	https://aka.doubaocdn.com/s/70qy7iDWmj	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_shunga_100.json	data/snap/f_shunga_100.json	https://aka.doubaocdn.com/s/AbQNrYpq9q	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_shunga_-150.json	data/snap/f_shunga_-150.json	https://aka.doubaocdn.com/s/AnIotsUaq9	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_harsha_730.json	data/snap/f_harsha_730.json	https://aka.doubaocdn.com/s/C2BfMACTkF	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_raj_1947.json	data/snap/f_raj_1947.json	https://aka.doubaocdn.com/s/CZUX27lGwJ	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_vedic_1200.json	data/snap/f_vedic_1200.json	https://aka.doubaocdn.com/s/FFWu7Uozew	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_gupta_500.json	data/snap/f_gupta_500.json	https://aka.doubaocdn.com/s/Jv8XnpQcRj	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_mughal_1600.json	data/snap/f_mughal_1600.json	https://aka.doubaocdn.com/s/U0BVoCcTIV	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_delhi_1300.json	data/snap/f_delhi_1300.json	https://aka.doubaocdn.com/s/USL2bdOz0b	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_chola_1150.json	data/snap/f_chola_1150.json	https://aka.doubaocdn.com/s/UZHHLtszVI	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_vedic_900.json	data/snap/f_vedic_900.json	https://aka.doubaocdn.com/s/V40nNm8XzV	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_delhi_1400.json	data/snap/f_delhi_1400.json	https://aka.doubaocdn.com/s/VOwP2lVosU	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_tri_950.json	data/snap/f_tri_950.json	https://aka.doubaocdn.com/s/VsJurWm2Ur	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_kushan_150.json	data/snap/f_kushan_150.json	https://aka.doubaocdn.com/s/XwSrY8ZK09	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_maha_600.json	data/snap/f_maha_600.json	https://aka.doubaocdn.com/s/a9VgZyhMWm	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_chola_1050.json	data/snap/f_chola_1050.json	https://aka.doubaocdn.com/s/bdsqgYo8aj	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_tri_800.json	data/snap/f_tri_800.json	https://aka.doubaocdn.com/s/dUnHxnFcEV	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_maurya_250.json	data/snap/f_maurya_250.json	https://aka.doubaocdn.com/s/eeeNnVeFw9	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_maha_400.json	data/snap/f_maha_400.json	https://aka.doubaocdn.com/s/eknmjmf1F7	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_harappa_2600.json	data/snap/f_harappa_2600.json	https://aka.doubaocdn.com/s/fBsVgXlJlt	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_mughal_1700.json	data/snap/f_mughal_1700.json	https://aka.doubaocdn.com/s/mNGOnP6zz9	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_kushan_300.json	data/snap/f_kushan_300.json	https://aka.doubaocdn.com/s/o9mhsV6UgL	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_raj_1880.json	data/snap/f_raj_1880.json	https://aka.doubaocdn.com/s/qCsv3JtSUF	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_maratha_1760.json	data/snap/f_maratha_1760.json	https://aka.doubaocdn.com/s/w3CL8X6eOp	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_harsha_640.json	data/snap/f_harsha_640.json	https://aka.doubaocdn.com/s/z37MVeCO4L	2027-01-02	7	fast.html 内嵌链（补登）
+data/snap/f_gupta_400.json	data/snap/f_gupta_400.json	https://aka.doubaocdn.com/s/zgKlnoPJ2q	2027-01-02	7	fast.html 内嵌链（补登）

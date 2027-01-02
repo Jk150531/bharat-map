@@ -1,0 +1,16 @@
+# glyph_audit live v393 2027-01-01
+2027-01-01T17:15:38+08:00
+src=/tmp/live/{app.js,index.html,fast.html}  (index 196854B md5 05e354d46a91 / fast 211040B md5 50d4d153346a / app.js 511025B md5 ab587da61de7)
+GLYPH Devanagari distinct=78 occ=52919 missing=0
+GLYPH CJK distinct=3317 occ=24952 missing=0
+GLYPH Fullwidth distinct=8 occ=984 missing=0
+GLYPH LatinSup distinct=12 occ=655 missing=0
+GLYPH CJKPunct distinct=7 occ=545 missing=0
+GLYPH GenPunct distinct=8 occ=160 missing=0
+GLYPH Arrows distinct=6 occ=45 missing=0
+GLYPH GeomShape distinct=4 occ=40 missing=0
+GLYPH LatinExtAdd distinct=11 occ=17 missing=0
+GLYPH Math distinct=2 occ=14 missing=0
+GLYPH other distinct=1 occ=2 missing=0
+SUM glyph distinct=3454 missing=0 out=docs/glyph_coverage_live_v393.tsv fonts=3 noto_all=0
+rc=0

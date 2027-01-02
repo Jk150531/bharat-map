@@ -1,0 +1,6 @@
+adb=C:\Users\Administrator\Doubao\bharat_evidence\fakeadb.cmd
+192.168.0.110:5555	state=device	model=21051182C	device=nabu	android=12	MATCH
+RESULT PASS target=21051182C/nabu serial=192.168.0.110:5555
+adb=C:\Users\Administrator\Doubao\bharat_evidence\fakeadb.cmd
+192.168.0.110:5555	state=device	model=21051182C	device=nabu	android=12	MISMATCH
+RESULT REJECT 期望 RMX5062/RMX5062，在位设备里没有；真机验收不得据此判通过

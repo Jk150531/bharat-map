@@ -1,0 +1,15 @@
+DRILL files PASS need=12 missing=0
+DRILL ledger PASS rows=36 bad_lines=0 keys=app,boot,relief_m,relief,relief_webp,fast,core,unknown_1QqvrXU68L,data/snap/f_maurya_320.json,data/snap/f_maratha_1800.json,data/snap/f_harappa_1900.json,data/snap/f_shunga_100.json,data/snap/f_shunga_-150.json,data/snap/f_harsha_730.json,data/snap/f_raj_1947.json,data/snap/f_vedic_1200.json,data/snap/f_gupta_500.json,data/snap/f_mughal_1600.json,data/snap/f_delhi_1300.json,data/snap/f_chola_1150.json,data/snap/f_vedic_900.json,data/snap/f_delhi_1400.json,data/snap/f_tri_950.json,data/snap/f_kushan_150.json,data/snap/f_maha_600.json,data/snap/f_chola_1050.json,data/snap/f_tri_800.json,data/snap/f_maurya_250.json,data/snap/f_maha_400.json,data/snap/f_harappa_2600.json,data/snap/f_mughal_1700.json,data/snap/f_kushan_300.json,data/snap/f_raj_1880.json,data/snap/f_maratha_1760.json,data/snap/f_harsha_640.json,data/snap/f_gupta_400.json
+DRILL expiry PASS min_left=7d ok
+DRILL cdnjson PASS entries=5 diff=none
+DRILL version PASS BUILDNO=v395 version.json=bharat395 sw.CACHE=bharat-v395-1
+DRILL selfcheck_copy PASS docs=25556B/dad67386dc94 publish=25556B/dad67386dc94
+DRILL apps_gz PASS app.js=511025B gz=173365B 逐字节同
+DRILL src_fresh PASS src=728416B/01-01 14:51 pub=511025B/01-02 08:57
+DRILL probe_table PASS ledger=36 json_diff=none ps1_uses_json=True
+DRILL git_clean PASS dirty=0
+DRILL revs INFO HEAD=578d652 src-mirror=adf2509
+DRILL alive_dir PASS /home/user/bharat_alive exists=True writable=True
+DRILL links PASS n=36 dead=0
+DRILL pipeline PASS bash_n=ok gen=1 order=1 hint_json=1 stale_hint=0 vlive_py=1 vlive_mark=1 vlive_ref=1 vlive_sw=1 vlive_b=10780 fpguard=1 fp_ref=1 rb_py=1 rb_ref=1
+SUM checks=13 pass=13 fail=0 min_left=7

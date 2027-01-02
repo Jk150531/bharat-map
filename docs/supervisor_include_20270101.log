@@ -1,0 +1,23 @@
+# supervisor_include_verify 2027-01-01 13:29:43  host=vefaas-2fs5z6xr-iv0i4h070t-dcrjhbg1j8i974iq1l0g-sandbox  uptime=530.93s
+== ① 主 conf include 行
+PASS include_extra_line =1
+-- 实际 include 段：
+[include]
+files=/opt/gem/supervisord/*.conf
+        /home/user/bharat_alive/supervisord-extra/*.conf
+== ② 稳定目录 definition == 仓库源
+PASS definition_identical /home/user/bharat_alive/supervisord-extra/bharat-alive.conf
+stable mtime=2027-01-01 13:28:13.317857000 +0800 size=865
+== ③ program 状态 + reread
+status=[bharat-alive                     RUNNING   pid 865, uptime 0:01:30]
+PASS program_running
+reread=[No config updates to processes]
+PASS reread_stable
+== ④ 平台那条路径上没有我们的 conf
+PASS gem_dir_has_none =0
+== ⑤ 看护判据
+GAP_SEC 17
+FLAGS conf=0 proc=0 stale=0
+STATUS rc=0 ALL-OK
+SUM bad=0
+RESULT PASS

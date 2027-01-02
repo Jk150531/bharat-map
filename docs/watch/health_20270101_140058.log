@@ -1,0 +1,6 @@
+EXPECT build=v391  app_short=https://aka.doubaocdn.com/s/rDv4rlmGtF?gz=1  fast_short=https://aka.doubaocdn.com/s/y35rFdBZGt
+LOCAL  app=29de9c426b27b16807cb08a5b5a23c9b  fast=1696650bf7adcf921eea506195240bf3
+PASS index 200 196246B 1.230323s __BUILD=v391
+PASS app   200 gz_md5=fccb3576f633f4020fac4b7c258aa712 raw_md5=29de9c426b27b16807cb08a5b5a23c9b
+PASS fast  200 210490B md5=1696650bf7adcf921eea506195240bf3 app_links=42
+RESULT PASS

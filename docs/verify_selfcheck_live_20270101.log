@@ -1,0 +1,16 @@
+== 正例：线上 Pages（--tries 8 --wait 15）==
+REPO selfcheck.html 25556B md5=dad67386dc94944a6cb193754782fc0a | tsv_rows=3569
+LIVE https://jk150531.github.io/bharat-map/selfcheck.html 25556B md5=dad67386dc94944a6cb193754782fc0a
+LIVE CPS=3569 want=3569
+LIVE REFS=6 notdefRefs=yes
+VERDICT OK
+rc=0
+== 负例A：本地起 http.server 18771 供旧版页（notdefRefs 被改坏）==
+REPO selfcheck.html 25556B md5=dad67386dc94944a6cb193754782fc0a | tsv_rows=3569
+LIVE http://127.0.0.1:18771/selfcheck.html 25556B md5=26acb1dd54e11b18559b159ec7bcdb9f
+LIVE CPS=3569 want=3569
+LIVE REFS=6 notdefRefs=no
+WHY  线上与仓库正本不一致（md5 26acb1dd54e11b18559b159ec7bcdb9f vs dad67386dc94944a6cb193754782fc0a）
+WHY  页内没有 notdefRefs 输出（旧版页）
+VERDICT FAIL
+== 负例B：页内 CPS 少一个码位（单元级）== 3569 -> 3568 vs tsv 3569（走 WHY 页内码位集!=覆盖表 分支）

@@ -1,0 +1,37 @@
+assets/relief-m.jpg                FAIL http=0    bytes=0         
+assets/relief-m.webp               FAIL http=0    bytes=0         
+assets/relief.jpg                  FAIL http=0    bytes=0         
+data/boot.json                     FAIL http=0    bytes=0         GUNZIP-FAIL
+data/snap/f_chola_1050.json        FAIL http=0    bytes=0         
+data/snap/f_chola_1150.json        FAIL http=0    bytes=0         
+data/snap/f_delhi_1300.json        FAIL http=0    bytes=0         
+data/snap/f_delhi_1400.json        FAIL http=0    bytes=0         
+data/snap/f_gupta_400.json         FAIL http=0    bytes=0         
+data/snap/f_gupta_500.json         FAIL http=0    bytes=0         
+data/snap/f_harappa_1900.json      FAIL http=0    bytes=0         
+data/snap/f_harappa_2600.json      FAIL http=0    bytes=0         
+data/snap/f_harsha_640.json        FAIL http=0    bytes=0         
+data/snap/f_harsha_730.json        FAIL http=0    bytes=0         
+data/snap/f_kushan_150.json        FAIL http=0    bytes=0         
+data/snap/f_kushan_300.json        FAIL http=0    bytes=0         
+data/snap/f_maha_400.json          FAIL http=0    bytes=0         
+data/snap/f_maha_600.json          FAIL http=0    bytes=0         
+data/snap/f_maratha_1760.json      FAIL http=0    bytes=0         
+data/snap/f_maratha_1800.json      FAIL http=0    bytes=0         
+data/snap/f_maurya_250.json        FAIL http=0    bytes=0         
+data/snap/f_maurya_320.json        FAIL http=0    bytes=0         
+data/snap/f_mughal_1600.json       FAIL http=0    bytes=0         
+data/snap/f_mughal_1700.json       FAIL http=0    bytes=0         
+data/snap/f_raj_1880.json          FAIL http=0    bytes=0         
+data/snap/f_raj_1947.json          FAIL http=0    bytes=0         
+data/snap/f_shunga_-150.json       FAIL http=0    bytes=0         
+data/snap/f_shunga_100.json        FAIL http=0    bytes=0         
+data/snap/f_tri_800.json           FAIL http=0    bytes=0         
+data/snap/f_tri_950.json           FAIL http=0    bytes=0         
+data/snap/f_vedic_1200.json        FAIL http=0    bytes=0         
+data/snap/f_vedic_900.json         FAIL http=0    bytes=0         
+fast-bundle(tar)                   FAIL http=0    bytes=0         
+fast.html                          FAIL http=0    bytes=0         
+js/app.js                          FAIL http=0    bytes=0         GUNZIP-FAIL
+SUM total=35 ok=0 bad=35 codes_bad=[0]
+RESULT FAIL

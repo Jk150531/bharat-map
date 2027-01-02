@@ -1,0 +1,20 @@
+== 2027-01-01T00:55:40+08:00 v390 健康复检 ==
+{"build":"bharat389","date":"2026-12-31"}BUILDNO = "v389"
+4:const CACHE = "bharat-v389-1";
+5:const MIRC = "bharat-v389-mir";   // jsDelivr 镜像单独一桶：跨域响应也吃本地缓存，二次打开不再竞速
+fe7e33f
+33c3cee4dd5671dd031cbdd7bbd2f9af  publish/js/app.js
+5870d48564b317d316042e1f59d7997f  publish/fast.html
+{
+ "js/app.js": "https://aka.doubaocdn.com/s/7jOUiw2twW?gz=1",
+ "data/boot.json": "https://aka.doubaocdn.com/s/LduCPGqgEy?gz=1",
+ "assets/relief-m.jpg": "https://aka.doubaocdn.com/s/rC5VJOeHIG",
+ "assets/relief.jpg": "https://aka.doubaocdn.com/s/xiDChYEcYf",
+ "assets/relief-m.webp": "https://aka.doubaocdn.com/s/5IeTKnDWvc"
+}index 200 196246B 1.061200s
+__BUILD = "v389"
+app 200 173248B
+gz 541aa9425e66ac67aa19ab63440b010f
+33c3cee4dd5671dd031cbdd7bbd2f9af  -
+fast 200 210490B
+5870d48564b317d316042e1f59d7997f __BUILD = "v389" 内嵌 4 处

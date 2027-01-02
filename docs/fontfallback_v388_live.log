@@ -1,0 +1,16 @@
+CORPUS non-ascii codepoints 3569 {"latin-ext": 15, "deva": 78, "other": 37, "punct": 7, "cjk": 3424, "fullwidth": 8}
+FONTSET android-eq files 8 conf /tmp/fonts_android_eq/fonts.conf
+1500/hi fam='"Noto Sans Devanagari", "Noto Sans Devan' notdefJudge=True live=317 ok=317 tofu=0 {} blank=0
+1500/hi layout {"n": 76, "ov": 0, "near": 1, "riv": 18, "rmh": 12, "build": "v388"}
+SRC-CORPUS 3569 tofu=2 src-only=2 U+275A U+9FFF
+1500/zh fam='"Noto Sans SC", "Source Han Sans SC", "P' notdefJudge=True live=1154 ok=1154 tofu=0 {} blank=0
+1500/zh layout {"n": 74, "ov": 0, "near": 0, "riv": 18, "rmh": 14, "build": "v388"}
+1600/hi fam='"Noto Sans Devanagari", "Noto Sans Devan' notdefJudge=True live=311 ok=311 tofu=0 {} blank=0
+1600/hi layout {"n": 79, "ov": 0, "near": 1, "riv": 18, "rmh": 12, "build": "v388"}
+1600/zh fam='"Noto Sans SC", "Source Han Sans SC", "P' notdefJudge=True live=1241 ok=1241 tofu=0 {} blank=0
+1600/zh layout {"n": 74, "ov": 0, "near": 0, "riv": 18, "rmh": 14, "build": "v388"}
+1947/hi fam='"Noto Sans Devanagari", "Noto Sans Devan' notdefJudge=True live=312 ok=312 tofu=0 {} blank=0
+1947/hi layout {"n": 60, "ov": 0, "near": 1, "riv": 18, "rmh": 17, "build": "v388"}
+1947/zh fam='"Noto Sans SC", "Source Han Sans SC", "P' notdefJudge=True live=726 ok=726 tofu=0 {} blank=0
+1947/zh layout {"n": 66, "ov": 0, "near": 0, "riv": 18, "rmh": 14, "build": "v388"}
+RESULT PASS years 3

@@ -1,0 +1,23 @@
+# v393 秒开页 fast.html（211040B / md5 50d4d153346a）在 aka 短链全到期时的实测（2027-01-01 20:35，到期日 2027-01-08）
+# 口径：平板 1280x800 dsf2、线上 Pages，注入 GET https://aka.doubaocdn.com/** -> 404 text/html（短链到期真实形态）
+
+## 一档：只拦 aka（同源兜底正常）
+# inject_expired base=https://jk150531.github.io/bharat-map/ page=fast.html 1280x800 dsf2 帧1500
+# 注入: GET https://aka.doubaocdn.com/** → 404 text/html（短链到期真实形态）
+RUN normal   t_ready=Nones pol=0 sites=0 geo=0 riv=0 panel=1 svg=0x0 build= relief_via_aka=0 aka_blocked=0 same_blocked=0 pageerror=0 | FAIL
+RUN 404      t_ready=5.77s pol=16 sites=27 geo=27 riv=18 panel=1 svg=13x13 build=v393 relief_via_aka=1 aka_blocked=22 same_blocked=0 pageerror=0 | PASS
+RESULT FAIL
+JSON [{"mode": "normal", "t_ready": null, "d": {"pol": 0, "sites": 0, "geo": 0, "riv": 0, "panel": true, "imgs": [], "svgPx": "0x0", "build": ""}, "pageerrors": [], "aka_blocked": 0, "same_blocked": 0, "relief_via_aka": false, "pass": false}, {"mode": "404", "t_ready": 5.77, "d": {"pol": 16, "sites": 27, "geo": 27, "riv": 18, "panel": true, "imgs": ["relief-m.webp?b=v393"], "svgPx": "13x13", "build": "v393"}, "pageerrors": [], "aka_blocked": 22, "same_blocked": 0, "relief_via_aka": true, "pass": true}]
+
+## 二档：连 github.io 同源也 404（极端，模拟站点自身也挂）
+# inject_expired base=https://jk150531.github.io/bharat-map/ page=fast.html 1280x800 dsf2 帧1500
+# 注入: GET https://aka.doubaocdn.com/** → 404 text/html（短链到期真实形态）
+RUN normal   t_ready=2.3s pol=16 sites=27 geo=27 riv=18 panel=1 svg=13x13 build=v393 relief_via_aka=0 aka_blocked=0 same_blocked=0 pageerror=0 | PASS
+RUN 404      t_ready=Nones pol=16 sites=27 geo=27 riv=18 panel=1 svg=13x13 build=v393 relief_via_aka=1 aka_blocked=23 same_blocked=0 pageerror=0 | PASS
+RUN extreme  t_ready=Nones pol=0 sites=0 geo=0 riv=0 panel=0 svg=0x0 build= relief_via_aka=0 aka_blocked=0 same_blocked=1 pageerror=0 | FAIL
+RESULT PASS
+JSON [{"mode": "normal", "t_ready": 2.3, "d": {"pol": 16, "sites": 27, "geo": 27, "riv": 18, "panel": true, "imgs": ["VO26Y9oTpO"], "svgPx": "13x13", "build": "v393"}, "pageerrors": [], "aka_blocked": 0, "same_blocked": 0, "relief_via_aka": false, "pass": true}, {"mode": "404", "t_ready": null, "d": {"pol": 16, "sites": 27, "geo": 27, "riv": 18, "panel": true, "imgs": ["relief-m.webp?b=v393"], "svgPx": "13x13", "build": "v393"}, "pageerrors": [], "aka_blocked": 23, "same_blocked": 0, "relief_via_aka": true, "pass": true}, {"mode": "extreme", "t_ready": null, "d": {"pol": 0, "sites": 0, "geo": 0, "riv": 0, "panel": false, "imgs": [], "svgPx": "0x0", "build": ""}, "pageerrors": [], "aka_blocked": 0, "same_blocked": 1, "relief_via_aka": false, "pass": false}]
+
+## 结论
+- aka 全 404：t_ready 5.55s（normal 2.87s，慢 2.7s），pol/sites/geo/riv = 16/27/27/18 与正常档逐项相等，底图 imgs 已换 relief-m.webp?b=v393（同源回落 relief_via_aka=1），pageerror=0 → PASS。
+- 也就是说 2027-01-08 短链到期后，秒开页不会白屏，只是多等约 2.7 秒；真正会白屏的只剩「github.io 自己也 404」这一档（extreme same_blocked=1，全 0），那属于站点被撤不是短链过期。

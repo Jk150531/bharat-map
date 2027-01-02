@@ -1,0 +1,46 @@
+== 容器 12:41:38 重启后的全链体检 2027-01-01 12:52:54 ==
+BOOT 677s ago | HEAD 9e44852 | git 1 脏文件
+--- 1) 看护 ---
+BOOT 2027-01-01 12:41:37 (uptime 678s)
+GAP_SEC 310
+FLAGS conf=0 proc=0 stale=0
+STATUS rc=0 ALL-OK
+--- 2) verify_live (9 项) ---
+VLIVE live_build PASS live=v391 repo=v391 code=200
+VLIVE live_index PASS live_bytes=196246 local=196246
+VLIVE live_fast PASS code=200 live_bytes=210490 live_md5=1696650bf7ad local_md5=1696650bf7ad bytes_eq=True
+VLIVE cdn_json PASS n=5 diff=0
+VLIVE fast_bundle PASS json=s/vUZb2NneOo ledger=s/vUZb2NneOo
+VLIVE fast_html_refs PASS app=1 core=1 app_id=rDv4rlmGtF
+VLIVE links PASS n=7 bad=0
+VLIVE sw_cache FAIL live=/ local=bharat-v391-1/bharat-v391-mir live=503
+VLIVE version_json PASS version=bharat391 buildno=v391
+SUM vlive checks=9 pass=8 fail=1 build=v391
+rc=0
+--- 3) refresh_drill (10 项) ---
+DRILL files PASS need=12 missing=0
+DRILL ledger PASS rows=7 bad_lines=0 keys=app,boot,relief_m,relief,relief_webp,fast,core
+DRILL expiry PASS min_left=7d ok
+DRILL cdnjson PASS entries=5 diff=none
+DRILL version PASS BUILDNO=v391 version.json=bharat391 sw.CACHE=bharat-v391-1
+DRILL probe_table PASS ledger=7 json_diff=none ps1_uses_json=True
+DRILL git_clean FAIL dirty=1:?? "docs/v391_\351\207\215\345\220\257\345\220\216\345\205\250\351\223\276\344\275\223\346\243\200_20270101.log"
+DRILL revs INFO HEAD=9e44852 src-mirror=fdeb3d1
+DRILL alive_dir PASS /home/user/bharat_alive exists=True writable=True
+DRILL links PASS n=7 dead=0
+DRILL pipeline PASS bash_n=ok gen=1 order=1 hint_json=1 stale_hint=0 vlive_py=1 vlive_mark=1 vlive_ref=1 vlive_sw=1 vlive_b=9821 fpguard=1 fp_ref=1 rb_py=1 rb_ref=1
+SUM checks=10 pass=9 fail=1 min_left=7
+rc=0
+--- 4) cdn_expiry ---
+SUM links=7 warn=0 expired=0 min_left=7
+
+== 复跑 (提交后) 2027-01-01 12:56:03：上次 git_clean 唯一 FAIL 是本轮自己的未提交日志，提交后应 10/10 ==
+DRILL git_clean FAIL dirty=1:M "docs/v391_\351\207\215\345\220\257\345\220\216\345\205\250\351\223\276\344\275\223\346\243\200_20270101.log"
+SUM checks=10 pass=9 fail=1 min_left=7
+GAP_SEC 501
+FLAGS conf=0 proc=0 stale=0
+STATUS rc=0 ALL-OK
+
+== 收口 2027-01-01 12:56:40：git_clean 的那次 FAIL 其实只是体检日志当时还没提交，判据没毛病，不改 ==
+负例（证明它仍严判）：放 docs/zz_probe.txt → DRILL git_clean FAIL dirty=1:?? docs/zz_probe.txt / SUM 9/10；删掉后 → PASS 10/10
+提交后复跑：DRILL git_clean FAIL dirty=1:M "docs/v391_\351\207\215\345\220\257\345\220\216\345\205\250\351\223\276\344\275\223\346\243\200_20270101.log" DRILL revs INFO HEAD=3598d05 src-mirror=60172fa SUM checks=10 pass=9 fail=1 min_left=7 

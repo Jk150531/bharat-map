@@ -1,0 +1,6 @@
+# inject_expired base=http://127.0.0.1:8987 393x851 dsf1 帧1500
+# 注入: GET https://aka.doubaocdn.com/** → 404 text/html（短链到期真实形态）
+RUN normal   t_ready=0.98s pol=16 sites=22 geo=6 riv=7 panel=1 svg=13x13 build=v391 relief_via_aka=0 aka_blocked=0 same_blocked=0 pageerror=0 | PASS
+RUN 404      t_ready=6.63s pol=16 sites=22 geo=6 riv=7 panel=1 svg=13x13 build=v391 relief_via_aka=1 aka_blocked=5 same_blocked=0 pageerror=0 | PASS
+RESULT PASS
+JSON [{"mode": "normal", "t_ready": 0.98, "d": {"pol": 16, "sites": 22, "geo": 6, "riv": 7, "panel": true, "imgs": ["Qk3KkPgGkp"], "svgPx": "13x13", "build": "v391"}, "pageerrors": [], "aka_blocked": 0, "same_blocked": 0, "relief_via_aka": false, "pass": true}, {"mode": "404", "t_ready": 6.63, "d": {"pol": 16, "sites": 22, "geo": 6, "riv": 7, "panel": true, "imgs": ["relief-m.webp?b=179878631577"], "svgPx": "13x13", "build": "v391"}, "pageerrors": [], "aka_blocked": 5, "same_blocked": 0, "relief_via_aka": true, "pass": true}]

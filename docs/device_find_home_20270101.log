@@ -1,0 +1,7 @@
+== 2027-01-01T18:34:40 device_find_home host=JACKIE-HOME
+ADB D:\Tools\platform-tools\adb.exe
+TRANSPARENT n=0 []
+DIRECT 
+MDNS List of discovered mdns services | 
+SCAN 192.168.1.0/24 hosts=254 open5555=0 21.1s []
+RESULT NO-DEVICE cidr=192.168.1.0/24 direct=0 mdns=0 open5555=0 transparent=0

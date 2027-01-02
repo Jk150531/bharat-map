@@ -1,0 +1,8 @@
+# inject_expired base=https://jk150531.github.io/bharat-map 393x851 dsf1 帧1500
+# 注入: GET https://aka.doubaocdn.com/** → 404 text/html（短链到期真实形态）
+RUN normal   t_ready=4.27s pol=16 sites=22 geo=6 riv=7 panel=1 svg=13x13 build=v391 relief_via_aka=0 aka_blocked=0 same_blocked=0 pageerror=0 | PASS
+RUN 404      t_ready=11.1s pol=16 sites=22 geo=6 riv=7 panel=1 svg=13x13 build=v391 relief_via_aka=0 aka_blocked=5 same_blocked=0 pageerror=1 | FAIL
+  err: 0
+RUN extreme  t_ready=Nones pol=0 sites=0 geo=0 riv=0 panel=0 svg=0x0 build= relief_via_aka=0 aka_blocked=0 same_blocked=1 pageerror=0 | FAIL
+RESULT FAIL
+JSON [{"mode": "normal", "t_ready": 4.27, "d": {"pol": 16, "sites": 22, "geo": 6, "riv": 7, "panel": true, "imgs": ["Qk3KkPgGkp"], "svgPx": "13x13", "build": "v391"}, "pageerrors": [], "aka_blocked": 0, "same_blocked": 0, "relief_via_aka": false, "pass": true}, {"mode": "404", "t_ready": 11.1, "d": {"pol": 16, "sites": 22, "geo": 6, "riv": 7, "panel": true, "imgs": ["Qk3KkPgGkp"], "svgPx": "13x13", "build": "v391"}, "pageerrors": ["0"], "aka_blocked": 5, "same_blocked": 0, "relief_via_aka": false, "pass": false}, {"mode": "extreme", "t_ready": null, "d": {"pol": 0, "sites": 0, "geo": 0, "riv": 0, "panel": false, "imgs": [], "svgPx": "0x0", "build": ""}, "pageerrors": [], "aka_blocked": 0, "same_blocked": 1, "relief_via_aka": false, "pass": false}]

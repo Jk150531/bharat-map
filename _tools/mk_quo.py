@@ -1,0 +1,41 @@
+# -*- coding: utf-8 -*-
+import json,os
+Q=[]
+def q(s,y,src,zh,en,note=""):
+    Q.append({"s":s,"y":y,"src":src,"zh":zh,"en":en,"note":note})
+
+q("sindhu",-1700,"《梨俱吠陀》10.129 无有歌","那时既无「有」，也无「无」；没有天，没有地，没有覆罩。何物在动？何处？谁在护持？","Then there was neither being nor non-being: no sky, no earth, no covering. What stirred? Where? Who gave it guard?", "印度最早的哲学追问之一，晚于城市文明解体。")
+q("sindhu",-1500,"《梨俱吠陀》10.90 原人歌","原人千首、千眼、千足；他遍覆大地，仍余十指之宽。","The Man has a thousand heads, a thousand eyes, a thousand feet; he covers the earth and still exceeds it by ten fingers.")
+q("vedic",-900,"《广林奥义书》1.3.28","引我由虚妄入真实，由黑暗入光明，由死亡入不死。","Lead me from the unreal to the real, from darkness to light, from death to immortality.", "三句「asato ma」为印度最常被引用的祈愿。")
+q("vedic",-800,"《歌者奥义书》6.8.7","那就是你。","That thou art (tat tvam asi).", "「梵我一如」的核心句，与「我即梵」并称四大圣言。")
+q("vedic",-800,"《伊莎奥义书》1","凡动者皆为主所居；以此舍离，汝可享。勿贪他人之财。","All this, whatever moves, is dwelt in by the Lord. By renunciation enjoy. Covet no man's wealth.")
+q("mahajanapada",-500,"《经集》1.8 慈经","愿一切众生安乐，无论强弱、长短、大小、粗细。","May all beings be happy — the strong and the weak, the long and the short, the great and the small.", "南传佛教最常诵的慈心偈。")
+q("mahajanapada",-450,"《八章书》1.1.1","此中「词」的成就，在于音与义相合。","The accomplishment of a word lies in the union of sound and sense.", "巴尼尼语法学的第一句，被视为语言学史的起点。")
+q("maurya",-258,"阿育王第十三摩崖诏书","羯陵伽既克，杀者十万，死者更多。天爱喜见王由是悔焉。","When Kalinga was taken a hundred thousand were slain and many more died. Thereupon the Beloved of the Gods felt remorse.", "帝国自我批评的唯一古代文本。")
+q("maurya",-250,"阿育王石柱诏书","一切众生应得安稳、自持、安乐；此为吾之法令。","All beings should be secure, self-restrained, at peace: this is my command.", "「正法」诏书的常用句式。")
+q("maurya",-300,"《政事论》1.19","王者之福，在于臣民之福；王者之利，在于臣民之利。","In the happiness of his subjects lies the king's happiness; in their welfare his welfare.")
+q("shunga",-150,"《弥兰陀王问经》","车者，轴、轮、辕、箱之合也；人者，五蕴之合也。","A chariot is axle, wheel, pole and box together; a person is the five aggregates together.", "那先以车喻答米南德「谁是那先」。")
+q("shunga",50,"《摩诃婆罗多》12.109","非以刀兵，非以钱财，唯以舍弃，乃得安乐。","Not by arms, not by wealth, but by letting go comes peace.")
+q("kushan",150,"《薄伽梵歌》2.47","汝唯有行其事之权，而无享其果之权；勿以果为动机，勿执于不为。","Your right is to the act alone, never to its fruit. Let not the fruit be your motive, nor cling to inaction.", "业瑜伽最著名的一颂。")
+q("kushan",200,"《中论》24.18","众因缘生法，我说即是空，亦为是假名，亦是中道义。","Whatever arises dependently, I call emptiness; it is also a provisional name, and itself the middle way.", "龙树对空、假、中的一句总摄。")
+q("kushan",100,"《佛所行赞》","如月出东隅，如日照于世；瞿昙之出家，亦复如是。","As the moon rises in the east, as the sun lights the world, so went forth Gautama.")
+q("gupta",400,"迦梨陀娑《云使》前段","云啊，你将被风推着向北，越过群峰，向那山中的城去。","O cloud, the wind will push you north across the peaks, toward the city in the hills.", "梵语抒情诗的顶点，109 颂写思妇托云传书。")
+q("gupta",450,"《沙恭达罗》第三幕","国王：「因陀罗的箭雨落在莲花上，也只使它更开。」","King: 'The rain of Indra's arrows falls on the lotus and only opens it the more.'")
+q("gupta",400,"《阿耶波多历数书》1.1","向那至高之梵致敬，彼为时间之时间，诸天之天。","Salute the supreme brahman, the time of time, the god of gods.")
+q("harsha",640,"《大唐西域记》卷五","戒日王「勤励不息，日分三时，治事、礼佛、著述」。","Harsha laboured without pause, dividing the day in three: affairs of state, worship, and writing.", "玄奘对曲女城宫廷的记载。")
+q("harsha",650,"《南海寄归内法传》序","南海诸洲，唯斯为大；佛法之兴，实基于此。","Among the islands of the southern sea this is the greatest; the spread of the Dharma rested upon it.", "义净写室利佛逝的海上枢纽地位。")
+q("tripartite",850,"泰米尔桑伽姆诗《普拉纳努鲁》","他不知退，我们亦不知退；两军相向，如两山相撞。","He knew no retreat, nor did we: the two armies met like two hills in collision.")
+q("chola",1000,"《提鲁库拉尔》1","「阿」为众字母之首，如神为世界之首。","As 'A' stands first among letters, so stands God first in the world.", "泰米尔伦理经典，1330 对句。")
+q("chola",1050,"坦贾武尔大庙铭文","罗阇罗阇，王中之王，以金千枚覆庙顶。","Raja Raja, king of kings, covered the shrine with a thousand gold pieces.", "朱罗铭文的典型自述体。")
+q("sultanate",1300,"阿米尔·胡斯劳《五诗》","你若问印度，那是地上的一座花园；你若问花园，那是印度。","Ask of India: it is a garden on the earth. Ask of the garden: it is India.")
+q("sultanate",1450,"卡比尔诗","罗摩与安拉，我只见一个名；若你是信徒，何须分别。","Rama and Allah — I see only one name. If you are a believer, why divide them?")
+q("mughal",1600,"《阿克巴纳玛》序","帝王以智慧之光照四方，如日之升，不为一人而照。","The king lights the world with the lamp of wisdom, as the sun rises not for one man alone.")
+q("mughal",1650,"沙贾汗陵铭","若地上有天堂，此处即是。","If there is a paradise on earth, it is here, it is here, it is here.", "泰姬陵入口铭文，原为波斯诗人句。")
+q("maratha",1780,"佩什瓦档案","国之本在田赋，田赋之本在清册，清册之本在测量。","The state rests on the land revenue, the revenue on the register, the register on the survey.")
+q("raj",1900,"泰戈尔《吉檀迦利》35","在那里，心无恐惧，头高昂；知识自由；世界未被狭墙隔断。","Where the mind is without fear and the head is held high; where knowledge is free; where the world has not been broken up into fragments.")
+q("raj",1930,"甘地食盐进军演说","我不要求独立，我只要求把盐还给穷人。","I am not asking for independence; I am asking that salt be returned to the poor.")
+q("raj",1947,"印度宪法序言","我们印度人民，庄严决定，将印度建成主权、社会主义、世俗、民主的共和国。","We, the people of India, solemnly resolve to constitute India into a sovereign, socialist, secular, democratic republic.", "1949 年通过，1950 年 1 月 26 日生效。")
+
+out="/home/user/Doubao/chats/38459493251114242/bharat-site/data/quotations.json"
+json.dump(Q,open(out,"w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
+print("quo",len(Q),"bytes",os.path.getsize(out))

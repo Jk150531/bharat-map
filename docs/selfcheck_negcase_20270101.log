@@ -1,0 +1,7 @@
+# selfcheck.html 正/负例双档自证  2027-01-01T17:21:34+08:00
+# PAGE=docs/selfcheck.html  CPS=3568 所用字体集: POS=系统(有CJK)  NEG=FONTCONFIG_FILE=/tmp/ff/fonts.conf(只 DejaVuSans,无CJK/无天城文)
+POS | RESULT PASS tofu=0 blank=0 total=3568 notdefJudge=1 vp=1280x800 dsf=1
+POS | 视口 1280x800 · dpr 1 · 字体 system-ui, -apple-system, "Noto Sans CJK SC", sans-serif · UA Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) He
+NEG | RESULT FAIL tofu=3518 blank=0 total=3568 notdefJudge=1 vp=1280x800 dsf=1
+NEG | 视口 1280x800 · dpr 1 · 字体 system-ui, -apple-system, "Noto Sans CJK SC", sans-serif · UA Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) He
+VERDICT pos_pass=True neg_fail=True

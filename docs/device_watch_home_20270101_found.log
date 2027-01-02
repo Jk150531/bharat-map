@@ -1,0 +1,5 @@
+2027-01-01T18:47:08 == watch start rounds=1 interval=1s adb=D:\Tools\bharat\stubadb\adb.cmd
+2027-01-01T18:47:32 ROUND 1 rc=0 RESULT FOUND serial=21051182C model=2304FPN6DC device=nabu android=13
+2027-01-01T18:47:32 FOUND serial=21051182C -> 打开自检页 https://example.invalid/sc.html
+2027-01-01T18:47:48 SHOT D:\Tools\bharat\watch_b\accept_20270101_184747_21051182C.png bytes=9
+2027-01-01T18:47:48 TODO 平板端：点『复制结果』把 RESULT 行回传 → tools/selfcheck_judge.py 判 ACCEPT

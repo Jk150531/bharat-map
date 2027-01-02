@@ -1,0 +1,31 @@
+ts=2027-01-01 10:39:15 round=1 health_rc=1 link_rc=0 retry=2
+health_log=docs/watch/health_20270101_104036.log
+link_log=docs/watch/link_20270101_104036.log
+--- health ---
+EXPECT build=v391  app_short=https://aka.doubaocdn.com/s/rDv4rlmGtF?gz=1  fast_short=https://aka.doubaocdn.com/s/WUgKO8l8Qo
+LOCAL  app=29de9c426b27b16807cb08a5b5a23c9b  fast=1696650bf7adcf921eea506195240bf3
+PASS index 200 196246B 1.113443s __BUILD=v391
+PASS app   200 gz_md5=fccb3576f633f4020fac4b7c258aa712 raw_md5=29de9c426b27b16807cb08a5b5a23c9b
+FAIL fast  http=200 210490B md5=5870d48564b317d316042e1f59d7997f local=1696650bf7adcf921eea506195240bf3 app_links=42
+RESULT FAIL
+--- link 失败行 ---
+assets/relief-m.jpg                OK   http=200  bytes=87165     
+assets/relief-m.webp               OK   http=200  bytes=53280     
+assets/relief.jpg                  OK   http=200  bytes=591921    
+data/boot.json                     OK   http=200  bytes=188551    gz->549466B md5=local
+data/snap/f_chola_1050.json        OK   http=200  bytes=164746    
+data/snap/f_chola_1150.json        OK   http=200  bytes=185970    
+data/snap/f_delhi_1300.json        OK   http=200  bytes=145873    
+data/snap/f_delhi_1400.json        OK   http=200  bytes=182757    
+data/snap/f_gupta_400.json         OK   http=200  bytes=125170    
+data/snap/f_gupta_500.json         OK   http=200  bytes=145518    
+data/snap/f_harappa_1900.json      OK   http=200  bytes=54427     
+data/snap/f_harappa_2600.json      OK   http=200  bytes=54415     
+data/snap/f_harsha_640.json        OK   http=200  bytes=149425    
+data/snap/f_harsha_730.json        OK   http=200  bytes=129552    
+data/snap/f_kushan_150.json        OK   http=200  bytes=128411    
+data/snap/f_kushan_300.json        OK   http=200  bytes=155116    
+data/snap/f_maha_400.json          OK   http=200  bytes=112783    
+data/snap/f_maha_600.json          OK   http=200  bytes=131389    
+data/snap/f_maratha_1760.json      OK   http=200  bytes=163430    
+data/snap/f_maratha_1800.json      OK   http=200  bytes=142990    
