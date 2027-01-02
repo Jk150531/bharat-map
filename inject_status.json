@@ -1,16 +1,16 @@
 {
  "schema": "bharat-inject-status/1",
- "generated_at": "2027-01-02T15:45:38+0800",
+ "generated_at": "2027-01-02T15:49:26+0800",
  "last": {
-  "ts": "2027-01-02 15:42:48",
+  "ts": "2027-01-02 15:49:26",
   "build": "v395",
   "pol_cold": "[0, 0]",
-  "pol_warm": "[16, 16]",
+  "pol_warm": "[16, 0]",
   "verdict": "OK"
  },
- "last_rc": "3",
+ "last_rc": "0",
  "runs_total": 6,
- "history_rows": 7,
+ "history_rows": 8,
  "schedule": "supervisord bharat-inject, interval 21600s",
  "rule": "暖判据=至少一轮 pol>=1；warm_preheat_miss 单列不计红"
 }
